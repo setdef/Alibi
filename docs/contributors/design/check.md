@@ -23,6 +23,7 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `Request` | Reads the options and the names of the alibi files from the arguments, refusing a word that could be a command. | No |
 | `AlibiFileReader` | Reads an alibi file's bytes, and says in plain words why it can't. | Reads the file |
 | `AlibiFile` | Holds a glob, a pattern, and alibis, and checks a project against them, refusing a project the glob matches no file in. | No |
+| `AlibiFile::KdlReader` | Reads an alibi file's text as KDL 2, and gives the nodes at its top. | No |
 | `AlibiFile::Parser`, `AlibiFile::AlibiNode`, `AlibiFile::Nodes`, `AlibiFile::Node`, `AlibiFile::Argument` | Turn an alibi file's KDL into an `AlibiFile`, refusing anything else in it. `Nodes` holds the checks that apply to the nodes at one level: each is known, and a required one appears once. `Argument` reads a node's one string or integer. | No |
 | `AlibiFile::Alibi`, `AlibiFile::Alibis` | One alibi, which says which match it excuses or why it excuses none, and an alibi file's alibis, which refuse two of them with the same reason. | No |
 | `Reason` | An alibi's reason: whether it is blank, and whether another has the same words, whatever the whitespace between them. | No |

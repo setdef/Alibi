@@ -160,6 +160,18 @@ module Alibi
       def each: () { (Alibi alibi) -> void } -> Array[Alibi]
     end
 
+    # Reads the text of an alibi file as KDL 2, and gives the nodes at its top.
+    class KdlReader
+      @text: String
+
+      # The reader of +source+, bytes or a string, which it reads as UTF-8.
+      def initialize: (String source) -> void
+
+      # The nodes at the top of the document. Raises Error as AlibiFile.parse does when
+      # the text isn't UTF-8 or isn't KDL 2.
+      def nodes: () -> Array[KDL::Node]
+    end
+
     # Reads the KDL of an alibi file into an AlibiFile.
     class Parser
       NODES: Hash[Symbol, String]
