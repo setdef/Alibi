@@ -4,7 +4,7 @@ module Alibi
   class CanonicalForm
     class Hashes
       def initialize(text, quotes)
-        runs = text.scan(/(?=#{quotes}(#*))/o).flatten
+        runs = text.scan(/(?=#{quotes}(#*))/).flatten
         @longest = runs.max_by(&:size).to_s.size
         freeze
       end
