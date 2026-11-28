@@ -56,7 +56,7 @@ class ReportTest < Minitest::Test
 
   def test_a_pass_with_alibis_says_how_many_matches_they_excuse
     matches = [match("a.rb", 1, "TODO"), match("a.rb", 2, "TODO")]
-    report(Alibi::Verdict.new(paths: ["a.rb"], matches:, excused: matches))
+    report(Alibi::Verdict.new(paths: ["a.rb"], matches:, excused: matches.to_h { [it, ["an alibi"]] }))
 
     assert_equal("todos.kdl: passed: 2 matches in 1 file, each with its alibi\n", @out.string)
   end
@@ -65,7 +65,7 @@ class ReportTest < Minitest::Test
     matches = [1, 2, 3].map { match("a.rb", it, "TODO") }
     once, twice = matches
     failures = ['a.rb: the alibi for "x" matches nothing', 'a.rb:9: the alibi for "y" excuses no match']
-    report(Alibi::Verdict.new(paths: ["a.rb"], matches:, excused: [once, twice, twice], failures:))
+    report(Alibi::Verdict.new(paths: ["a.rb"], matches:, excused: { once => ["x"], twice => %w[x y] }, failures:))
 
     assert_equal(FAILED, @out.string)
   end

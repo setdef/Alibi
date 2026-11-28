@@ -6,7 +6,7 @@ module Alibi
   #
   #   file = Alibi::ProjectFile.new("lib/a.rb", "x # TODO # TODO\n")
   #   held = Alibi::SnippetMatches.new(file.matches(/TODO/), nil)
-  #   verdict = held.claim(Alibi::Excuses.new) { |why| "lib/a.rb:1: since #{why}" }
+  #   verdict = held.claim(Alibi::Excuses.new, "the alibi for x") { |why| "lib/a.rb:1: since #{why}" }
   #     .verdict(paths: ["lib/a.rb"], matches: [])
   #   verdict.first
   #   # => "lib/a.rb:1: since its snippet holds 2: cut the snippet down to ..."
@@ -23,8 +23,9 @@ module Alibi
     # match, or several and there is no occurrence, or fewer than the occurrence counts
     # to, it yields why and what to do, as the end of a sentence about the alibi, such
     # as `its snippet holds none: remove it, or bring its snippet up to date`, and tells
-    # +excuses+ the line the block returns. Returns +excuses+.
-    def claim: (Excuses excuses) { (String why) -> String } -> Excuses
+    # +excuses+ the line the block returns. Returns +excuses+. +alibi+ is the alibi that
+    # excuses the match, which +excuses+ keeps with it.
+    def claim: (Excuses excuses, _ToS alibi) { (String why) -> String } -> Excuses
 
     private def excused: () -> Match?
 

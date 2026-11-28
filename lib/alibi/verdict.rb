@@ -4,11 +4,10 @@ module Alibi
   class Verdict
     include Enumerable
 
-    def initialize(paths:, matches:, excused: [], failures: [])
+    def initialize(paths:, matches:, excused: {}, failures: [])
       @paths = paths
       @matches = matches
-      alibis = excused.tally
-      @unexcused = matches.filter_map { |match| match.failure(alibis.fetch(match, 0)) }
+      @unexcused = matches.filter_map { |match| match.failure(excused.fetch(match, [])) }
       @failures = failures
       freeze
     end

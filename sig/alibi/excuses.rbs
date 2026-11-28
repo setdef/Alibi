@@ -5,18 +5,19 @@ module Alibi
   # === Examples
   #
   #   match = Alibi::Match.new(path: "lib/a.rb", line: 3, text: "x # TODO")
-  #   excuses = Alibi::Excuses.new.excused(match).failed('lib/b.rb: the alibi for "y" matches nothing')
+  #   excuses = Alibi::Excuses.new.excused(match, "the alibi for \"x # TODO\"").failed('lib/b.rb: the alibi for "y" matches nothing')
   #   excuses.verdict(paths: ["lib/a.rb", "lib/b.rb"], matches: [match]).alibis_failed
   #   # => 1
   class Excuses
-    @excused: Array[Match]
+    @excused: Hash[Match, Array[_ToS]]
     @failures: Array[String]
 
     # No excuses yet.
     def initialize: () -> void
 
-    # Records that an alibi excuses +match+, and returns the excuses.
-    def excused: (Match match) -> Excuses
+    # Records that +alibi+, which a report shows as its +to_s+, excuses +match+, and
+    # returns the excuses.
+    def excused: (Match match, _ToS alibi) -> Excuses
 
     # Records +failure+, a line that says why an alibi excuses no match and what to do,
     # and returns the excuses.

@@ -11,7 +11,7 @@ module Alibi
   #   verdict.files_checked
   #   # => 2
   #   match = Alibi::Match.new(path: "lib/a.rb", line: 3, text: "x # TODO")
-  #   Alibi::Verdict.new(paths: ["lib/a.rb"], matches: [match], excused: [match]).passed?
+  #   Alibi::Verdict.new(paths: ["lib/a.rb"], matches: [match], excused: { match => ["an alibi"] }).passed?
   #   # => true
   class Verdict
     include Enumerable[_ToS]
@@ -21,11 +21,11 @@ module Alibi
     @unexcused: Array[Match | String]
     @failures: Array[String]
 
-    # The verdict on the files at +paths+, which hold +matches+. +excused+ lists the match
-    # that each alibi excuses, so a match listed twice has two alibis, and +failures+
-    # holds a line for each alibi that excuses no match, saying why. With neither, every
-    # match is unexcused, as in an alibi file that has no alibis.
-    def initialize: (paths: Array[String], matches: Array[Match], ?excused: Array[Match], ?failures: Array[String]) -> void
+    # The verdict on the files at +paths+, which hold +matches+. +excused+ maps each match
+    # to the alibis that excuse it, each shown as its +to_s+, so a match with two has two
+    # alibis, and +failures+ holds a line for each alibi that excuses no match, saying
+    # why. With neither, every match is unexcused, as in an alibi file that has no alibis.
+    def initialize: (paths: Array[String], matches: Array[Match], ?excused: Hash[Match, Array[_ToS]], ?failures: Array[String]) -> void
 
     # Yields each failure: first each match that doesn't have exactly one alibi, in the
     # order of the files, then of their text; then each line of +failures+, in order. An

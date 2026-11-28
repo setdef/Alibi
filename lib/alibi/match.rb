@@ -23,10 +23,11 @@ module Alibi
     end
 
     def failure(alibis)
-      return self if alibis.zero?
+      count = alibis.size
+      return self if count.zero?
 
       # One alibi for each match, so each reason is tied to one place.
-      "#{@path}:#{@line}: #{alibis} alibis excuse this match: keep one: #{@text}" if alibis > 1
+      "#{@path}:#{@line}: #{count} alibis excuse this match: keep one: #{@text}" if count > 1
     end
   end
 end

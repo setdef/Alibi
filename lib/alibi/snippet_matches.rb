@@ -8,9 +8,9 @@ module Alibi
       freeze
     end
 
-    def claim(excuses)
+    def claim(excuses, alibi)
       match = excused
-      match ? excuses.excused(match) : excuses.failed(yield(problem))
+      match ? excuses.excused(match, alibi) : excuses.failed(yield(problem))
     end
 
     private def excused

@@ -3,12 +3,12 @@
 module Alibi
   class Excuses
     def initialize
-      @excused = [] #: Array[Match]
+      @excused = {} #: Hash[Match, Array[_ToS]]
       @failures = [] #: Array[String]
     end
 
-    def excused(match)
-      @excused << match
+    def excused(match, alibi)
+      (@excused[match] ||= []) << alibi
       self
     end
 
