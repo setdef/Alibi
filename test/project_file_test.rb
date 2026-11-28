@@ -1,9 +1,11 @@
 # frozen_string_literal: true
 
+require "linear_steps"
 require "test_helper"
-require "timeout"
 
 class ProjectFileTest < Minitest::Test
+  include LinearSteps
+
   def test_finds_each_match_of_a_regexp_with_its_path_line_and_text
     file = Alibi::ProjectFile.new("lib/a.rb", "one\ntwo\nthree")
 
@@ -29,12 +31,13 @@ class ProjectFileTest < Minitest::Test
     assert_equal(["a.md:2: 日本語 é"], matches(file, /語/))
   end
 
-  def test_finds_a_hundred_thousand_matches_in_linear_time
-    file = Alibi::ProjectFile.new("big.txt", "a\n" * 100_000)
+  def test_finds_the_matches_of_a_file_of_short_lines_in_steps_that_grow_with_the_lines
+    found = assert_linear_steps(1000) do |size|
+      file = Alibi::ProjectFile.new("big.txt", "a\n" * size)
+      -> { matches(file, /a/) }
+    end
 
-    found = Timeout.timeout(2) { matches(file, /a/) }
-
-    assert_equal(["big.txt:1: a", "big.txt:100000: a"], [found.first, found.last])
+    assert_equal(["big.txt:1: a", "big.txt:2000: a"], [found.first, found.last])
   end
 
   def test_reads_bytes_as_utf8

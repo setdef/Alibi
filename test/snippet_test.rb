@@ -1,9 +1,11 @@
 # frozen_string_literal: true
 
+require "linear_steps"
 require "test_helper"
-require "timeout"
 
 class SnippetTest < Minitest::Test
+  include LinearSteps
+
   FILE = <<~RUBY
     def a
       x = 1 # TODO
@@ -74,15 +76,13 @@ class SnippetTest < Minitest::Test
     assert_equal('"x = 1 # TODO"', Alibi::Snippet.new("  x = 1 # TODO\n  y = 2").to_s)
   end
 
-  def test_finds_ten_thousand_snippets_in_a_file_of_ten_thousand_lines_in_linear_time
-    lines = Array.new(10_000) { "  x = #{it} # TODO\n" }
-    index = Alibi::SnippetIndex.new(lines.join)
-
-    found = Timeout.timeout(2) do
-      Array.new(10_000) { Alibi::Snippet.new("x = #{it} # TODO").places_in(index) }
+  def test_finds_a_snippet_for_each_line_of_a_file_in_steps_that_grow_with_the_lines
+    found = assert_linear_steps(1000) do |size|
+      index = Alibi::SnippetIndex.new((0...size).sum("") { "  x = #{it} # TODO\n" })
+      -> { Array.new(size) { Alibi::Snippet.new("x = #{it} # TODO").places_in(index) } }
     end
 
-    assert_equal([[1..1], [10_000..10_000]], [found.first, found.last])
+    assert_equal([[1..1], [2000..2000]], [found.first, found.last])
   end
 
   private def places(text)

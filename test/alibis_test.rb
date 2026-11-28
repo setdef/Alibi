@@ -1,13 +1,14 @@
 # frozen_string_literal: true
 
 require "alibi_check"
+require "linear_steps"
 require "test_helper"
-require "timeout"
 
 # An alibi file's alibis, checked against a project in both directions: every match has exactly one alibi, and every
 # alibi excuses exactly one match.
 class AlibisTest < Minitest::Test
   include AlibiCheck
+  include LinearSteps
 
   def test_passes_when_each_match_has_exactly_one_alibi
     verdict = check(*code_alibis)
@@ -41,11 +42,12 @@ class AlibisTest < Minitest::Test
     assert_equal("the alibi for \"x # TODO\" has occurrence 0: count the matches in its snippet from 1", error.message)
   end
 
-  def test_pairs_ten_thousand_alibis_with_ten_thousand_matches_in_one_file_in_linear_time
-    lines = Array.new(10_000) { "x = #{it} # TODO\n" }
-    alibis = Array.new(10_000) { alibi("x = #{it} # TODO") }
-
-    verdict = Timeout.timeout(2) { check(*alibis, file: lines.join) }
+  def test_pairs_each_alibi_with_its_match_in_steps_that_grow_with_the_alibis_and_matches
+    verdict = assert_linear_steps(1000) do |size|
+      file = (0...size).sum("") { "x = #{it} # TODO\n" }
+      alibis = Array.new(size) { alibi("x = #{it} # TODO") }
+      -> { check(*alibis, file:) }
+    end
 
     assert_predicate(verdict, :passed?)
   end
