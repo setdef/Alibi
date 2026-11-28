@@ -1,0 +1,32 @@
+// Alibi wrote this file. Don't edit it: Alibi checks the seal on its last line,
+// and fails the file when anything above the seal changes. Change its alibis
+// with alibi add, alibi amend, and alibi remove; for another glob or pattern,
+// write another alibi file with alibi init. https://github.com/setdef/Alibi
+format 1
+
+about #"""
+    RuboCop's checks hold everywhere in this project: fix the code instead.
+    """#
+files "**/*.rb"
+pattern #"#\s*rubocop\s*:\s*(disable|todo)\b"#
+
+alibi "lib/invoice.rb" {
+    snippet #"""
+        def total(lines) # rubocop:disable Metrics/AbcSize
+        """#
+    tried #"""
+        Split `total` into three methods. Each method then covers part of
+        two worksheet lines, and the auditor's line-by-line check fails.
+        """#
+    evidence #"""
+        Worksheet 7, lines 12 to 31, which the 2026 audit report cites by
+        line number.
+        """#
+    reason #"""
+        `total` follows the tax authority's worksheet line by line, and an
+        auditor checks it against that worksheet. Splitting it into methods
+        would break the correspondence.
+        """#
+}
+
+seal "sha256:df248527e21fbe2a3c68871ec2ac50f367c675415d7deaa460e7e09b26cd72b1"

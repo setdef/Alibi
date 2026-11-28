@@ -1,0 +1,35 @@
+module Alibi
+  # The seal of an alibi file: a digest of everything above the seal line, written as the
+  # file's last node, so that a file that something other than Alibi changed no longer
+  # matches its seal. Nothing reaches it yet.
+  #
+  # === Examples
+  #
+  #   seal = Alibi::Seal.new("files \"**/*.rb\"\n\n")
+  #   seal.to_s
+  #   # => "sha256:" and 64 lowercase hexadecimal digits
+  #   seal.line
+  #   # => "seal \"sha256:…\"\n"
+  class Seal
+    PREFIX: String
+
+    @text: String
+    @above: String
+
+    # The seal of +above+, the bytes of an alibi file above its seal line, ending with the
+    # line break that ends the last line above it. Text that isn't UTF-8 has a seal too.
+    def initialize: (String above) -> void
+
+    # `sha256:` and the lowercase hexadecimal SHA-256 digest of `alibi seal`, a line break,
+    # and the text above the seal line, with each CRLF read as LF. A CR with no LF after it
+    # stays as it is.
+    def to_s: () -> String
+
+    # The seal as the file's last node, `seal "sha256:…"`, and the one line break that ends
+    # the file.
+    def line: () -> String
+
+    # The text above the seal line, followed by the seal's line.
+    def sealed: () -> String
+  end
+end
