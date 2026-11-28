@@ -3,6 +3,7 @@
 require_relative("alibi/alibi_file")
 require_relative("alibi/alibi_file/alibi")
 require_relative("alibi/alibi_file/node")
+require_relative("alibi/alibi_file/nodes")
 require_relative("alibi/alibi_file/parser")
 require_relative("alibi/alibi_file_reader")
 require_relative("alibi/alibi_folder")

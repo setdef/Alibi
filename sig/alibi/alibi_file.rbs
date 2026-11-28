@@ -122,7 +122,7 @@ module Alibi
     class Parser
       NODES: Hash[Symbol, String]
 
-      @nodes: Array[Node]
+      @nodes: Nodes
 
       # The parser of +source+. Raises Error as AlibiFile.parse does when +source+ isn't
       # UTF-8 or isn't KDL 2.
@@ -130,10 +130,27 @@ module Alibi
 
       # The alibi file, or Error as AlibiFile.parse raises it.
       def alibi_file: () -> AlibiFile
+    end
 
-      private def once: (Symbol name) -> void
+    # The nodes at one level of an alibi file's KDL: the top of the file, or inside an
+    # `alibi` node.
+    class Nodes
+      @nodes: Array[Node]
 
-      private def string: (Symbol name) -> String
+      # The nodes +nodes+, in the order the file has them.
+      def initialize: (Array[Node] nodes) -> void
+
+      # Raises Error unless +names+, the nodes the level may have, has the name of each
+      # node.
+      def known: (Hash[Symbol, String] names) -> void
+
+      # Raises Error unless exactly one node is named +name+. +hint+ says what to put in
+      # the missing one: the message reads `no `files` node: add one, with +hint+`.
+      def once: (Symbol name, String hint) -> void
+
+      # The one string argument of the node named +name+, which the level has once.
+      # Raises Error as Node#string_if_named does.
+      def string: (Symbol name) -> String
     end
 
     # One node at the top of an alibi file's KDL, such as `files "lib/**/*.rb"`.
