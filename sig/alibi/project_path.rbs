@@ -1,0 +1,26 @@
+module Alibi
+  # A path from the project root, as an alibi file writes one in a glob or in an alibi:
+  # it has to stay inside the project root, on every system.
+  #
+  # === Examples
+  #
+  #   Alibi::ProjectPath.new("lib/alibi.rb").refusal
+  #   # => nil
+  #   Alibi::ProjectPath.new("../shared/a.rb").refusal
+  #   # => "has a \"..\" segment: write it inside the project root"
+  class ProjectPath
+    ABSOLUTE: Regexp
+    SEPARATOR: Regexp
+
+    @text: String
+
+    # The path +text+, as an alibi file has it.
+    def initialize: (String text) -> void
+
+    # Why the path can't be used, in words that follow its name, as `has a ".." segment:
+    # write it inside the project root`, or nil when it can. A path is refused when it is
+    # absolute (it starts with `/`, `\`, `~`, or a drive such as `C:`), has a `..` segment,
+    # or has a null character, which no path holds.
+    def refusal: () -> String?
+  end
+end

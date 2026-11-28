@@ -15,8 +15,6 @@ module Alibi
   #   # raises Alibi::Error
   class Glob
     FLAGS: Integer
-    ABSOLUTE: Regexp
-    SEPARATOR: Regexp
 
     @text: String
 
@@ -33,7 +31,5 @@ module Alibi
 
     # The glob as the alibi file has it.
     def to_s: () -> String
-
-    private def refusal: () -> String?
   end
 end
