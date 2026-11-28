@@ -1,0 +1,35 @@
+module Alibi
+  # The search for one snippet in the runs of a file's lines: the snippet's size and the
+  # hash that its runs share, so that SnippetIndex can offer the file's runs that hash
+  # alike, and the first two places where the snippet occurs among the runs offered.
+  #
+  # === Examples
+  #
+  #   search = Alibi::Snippet.new("b\nc").search({ "a" => 0, "b" => 1, "c" => 2 })
+  #   search.offer([0, 1, 2, 1, 2], 1).offer([0, 1, 2, 1, 2], 3).found.last
+  #   # => [2..3, 4..5]
+  class Search
+    @snippet: Snippet
+    @numbers: Array[Integer]
+    @firsts: Array[Integer]
+
+    # The number of lines the snippet has.
+    def size: () -> Integer
+
+    # The hash that a run of the snippet's lines has, as RollingHash gives it. Costs the
+    # snippet's length.
+    def fingerprint: () -> Integer
+
+    # The search for +snippet+, whose lines have the numbers +numbers+.
+    def initialize: (Snippet snippet, Array[Integer] numbers) -> void
+
+    # Compares the run of +lines+, the numbers of a file's lines, that starts at index
+    # +start+ with the snippet, and keeps the line number it starts on, counting from 1,
+    # when the two are equal and fewer than two places are kept. Returns the search.
+    def offer: (Array[Integer] lines, Integer start) -> Search
+
+    # The snippet and the lines it covers at each place kept, as Snippet#covering gives
+    # them.
+    def found: () -> [Snippet, Array[Range[Integer]]]
+  end
+end

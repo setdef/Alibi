@@ -33,9 +33,22 @@ module Alibi
     # counting from 1, as ranges in the same order.
     def covering: (Array[Integer] firsts) -> Array[Range[Integer]]
 
-    # The snippet's lines, each without its leading whitespace, as SnippetIndex compares
-    # them.
-    attr_reader lines: Array[String]
+    # The search for the snippet in a file whose lines have the numbers +numbers+, by
+    # line, as SnippetIndex gives them: nil when a line of the snippet isn't among them,
+    # since the snippet then occurs nowhere in the file.
+    def search: (Hash[String, Integer] numbers) -> Search?
+
+    # Whether +other+ is a snippet of the same lines, which are equal once each is
+    # without its leading whitespace. Two such snippets are the same Hash key.
+    def eql?: (untyped other) -> bool
+
+    def ==: (untyped other) -> bool
+
+    # Whether the snippet's lines, each without its leading whitespace, are +lines+.
+    def same_lines?: (Array[String] lines) -> bool
+
+    # A hash of the snippet's lines, equal for snippets that are #eql?.
+    def hash: () -> Integer
 
     # The snippet's first line, without its leading whitespace, in double quotes, as a
     # report shows it in a line about the snippet's alibi.

@@ -17,8 +17,8 @@ module Alibi
         raise(Error, "#{self} has occurrence #{occurrence}: count the matches in its snippet from 1")
       end
 
-      def wants
-        yield(@path, @snippet)
+      def wanted
+        [@path, @snippet]
       end
 
       def claim(files, excuses)

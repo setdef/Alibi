@@ -9,14 +9,18 @@ module Alibi
     private_constant(:BASE, :MODULUS)
 
     def initialize(numbers)
-      hash = 0
-      power = 1
-      # Each number counts one more than itself, so a run that starts with 0
-      # doesn't hash as the shorter run after it.
-      @prefixes = [0, *numbers.map { |number| hash = ((hash * BASE) + number + 1) % MODULUS }].freeze
-      # The hash of a run takes its prefix times BASE raised to the run's length, so
-      # each power is multiplied out once here, not raised afresh for each run.
-      @powers = [1, *numbers.map { power = (power * BASE) % MODULUS }].freeze
+      prefixes = [0]
+      powers = [1]
+      numbers.each do |number|
+        # Each number counts one more than itself, so a run that starts with 0
+        # doesn't hash as the shorter run after it.
+        prefixes << (((prefixes.last * BASE) + number + 1) % MODULUS)
+        # The hash of a run takes its prefix times BASE raised to the run's length, so
+        # each power is multiplied out once here, not raised afresh for each run.
+        powers << ((powers.last * BASE) % MODULUS)
+      end
+      @prefixes = prefixes.freeze
+      @powers = powers.freeze
       freeze
     end
 

@@ -70,7 +70,7 @@ class ProjectFileTest < Minitest::Test
   def test_indexes_its_lines_for_snippets_as_it_matches_them_with_crlf_as_lf
     index = Alibi::ProjectFile.new("a.txt", "a\r\n  b\r\n".b).snippet_index
 
-    assert_equal([1], index.places(%w[a b]))
+    assert_equal([1..2], index.places(Alibi::Snippet.new("a\nb")))
   end
 
   private def matches(file, regexp)

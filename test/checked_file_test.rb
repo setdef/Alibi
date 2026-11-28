@@ -36,7 +36,7 @@ class CheckedFileTest < Minitest::Test
 
   def test_finds_where_a_snippet_occurs
     snippet = Alibi::Snippet.new("b # TODO two # TODO three\nc = <<~TEXT # TODO four")
-    file = Alibi::CheckedFile.new(Alibi::SnippetIndex.new(TEXT).places_of([snippet.lines]), [])
+    file = Alibi::CheckedFile.new(Alibi::SnippetIndex.new(TEXT).places_of([snippet]), [])
 
     assert_equal([2..3], file.places(snippet))
   end

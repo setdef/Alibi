@@ -1,22 +1,20 @@
 module Alibi
   # The lines of one file's text, each without its leading whitespace, indexed so that
-  # Snippet#places_in finds where a run of lines occurs in them. The index costs the
-  # length of the text to build. Finding the places of runs costs the number of its lines
-  # again for each distinct number of lines among the runs asked for together, and each
-  # run costs its length, however many runs and matches the file has. The index keeps
-  # nothing of one search for the next, so it holds the text's length in memory, and a
-  # search holds only the runs of the file that hash as one asked for does, however many
-  # sizes of runs it is asked about.
+  # Snippet#places_in finds where a snippet occurs in them. The index costs the length of
+  # the text to build. Finding the places of snippets costs the number of its lines again
+  # for each distinct number of lines among the snippets asked for together, and each
+  # snippet costs its length, however many snippets and matches the file has. The index
+  # keeps nothing of one search for the next, so it holds the text's length in memory, and
+  # a search holds only what its snippets need, however many sizes of snippet it is asked
+  # about.
   #
   # === Examples
   #
   #   index = Alibi::SnippetIndex.new("a\n  b\na\nb\n")
-  #   index.places(["a", "b"])
-  #   # => [1, 3]
-  #   index.places(["b", "c"])
+  #   index.places(Alibi::Snippet.new("a\nb"))
+  #   # => [1..2, 3..4]
+  #   index.places(Alibi::Snippet.new("b\nc"))
   #   # => []
-  #   index.places_of([["a", "b"], ["b"]])
-  #   # => {["a", "b"]=>[1, 3], ["b"]=>[2, 4]}
   class SnippetIndex
     @numbers: Hash[String, Integer]
     @lines: Array[Integer]
@@ -26,24 +24,20 @@ module Alibi
     # with a line break has no empty line after it.
     def initialize: (String text) -> void
 
-    # The numbers of the first lines, counting from 1, of the first two places where
-    # +lines+ occur in a row, in order: empty when they occur nowhere, as an empty
-    # +lines+ does. Each of +lines+ is compared whole, without leading whitespace, so
-    # give them without it.
+    # The lines +snippet+ covers in the file, as Snippet#places_in gives them.
     #
-    # Costs the text's length for this one run: ask for several together with #places_of.
-    def places: (Array[String] lines) -> Array[Integer]
+    # Costs the text's length for this one snippet: ask for several together with
+    # #places_of.
+    def places: (Snippet snippet) -> Array[Range[Integer]]
 
-    # What #places gives for each of +runs+, by the run, found together: the text's
-    # length once for each distinct number of lines among +runs+, plus the length of each
-    # run. Keeps, for each number of lines, only the runs that hash as one of +runs+ does,
-    # and none of it when it returns.
-    def places_of: (Array[Array[String]] runs) -> Hash[Array[String], Array[Integer]]
+    # What #places gives for each of +snippets+, by the snippet, in the order the snippets
+    # first appear. Costs the text's length once for each distinct number of lines among
+    # +snippets+, plus the length of each snippet. Keeps, for each number of lines, only
+    # the runs that hash as one of +snippets+ does, and none of it when it returns.
+    def places_of: (Array[Snippet] snippets) -> Hash[Snippet, Array[Range[Integer]]]
 
-    private def numbered: (Array[Array[String]] runs) -> Array[[Array[String], Array[Integer]]]
+    private def scan: (Integer size, Array[Search] searches) -> void
 
-    private def scan: (Integer size, Array[[Array[String], Array[Integer]]] sought, Hash[Array[String], Array[Integer]] found) -> void
-
-    private def place: (Array[Integer] places, Integer start, Array[Integer] numbers) -> void
+    private def offer: (Array[Search]? searches, Integer start) -> void
   end
 end

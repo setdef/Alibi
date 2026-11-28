@@ -2,14 +2,14 @@
 
 module Alibi
   class CheckedFile
-    def initialize(starts, matches)
-      @starts = starts
+    def initialize(places, matches)
+      @places = places
       @matches = matches
       freeze
     end
 
     def places(snippet)
-      snippet.covering(@starts.fetch(snippet.lines))
+      @places[snippet]
     end
 
     def matches_within(lines)

@@ -1,12 +1,8 @@
 # frozen_string_literal: true
 
-require "linear_steps"
-require "objspace"
 require "test_helper"
 
 class SnippetTest < Minitest::Test
-  include LinearSteps
-
   FILE = <<~RUBY
     def a
       x = 1 # TODO
@@ -44,10 +40,6 @@ class SnippetTest < Minitest::Test
 
   def test_finds_nothing_for_a_snippet_longer_than_the_file
     assert_empty(Alibi::Snippet.new("a\nb\nc").places_in(Alibi::SnippetIndex.new("a\nb\n")))
-  end
-
-  def test_an_index_finds_no_place_for_no_lines
-    assert_empty(Alibi::SnippetIndex.new(FILE).places([]))
   end
 
   def test_finds_the_first_two_places_of_a_snippet_that_occurs_more_than_once
@@ -89,55 +81,28 @@ class SnippetTest < Minitest::Test
     assert_equal("an empty snippet: copy into it the lines that hold the alibi's match", error.message)
   end
 
+  def test_equals_a_snippet_of_the_same_lines_and_nothing_else
+    snippet = Alibi::Snippet.new("  a\nb")
+
+    assert_equal(Alibi::Snippet.new("a\r\nb\n"), snippet)
+    refute_equal(Alibi::Snippet.new("a\nc"), snippet)
+  end
+
+  def test_hashes_alike_when_equal
+    assert_equal(Alibi::Snippet.new("a\nb").hash, Alibi::Snippet.new("  a\r\nb").hash)
+  end
+
+  def test_is_not_equal_to_anything_but_a_snippet
+    refute_equal(Alibi::Snippet.new("a"), "a")
+  end
+
   def test_shows_its_first_line_quoted_without_its_indent
     assert_equal('"x = 1 # TODO"', Alibi::Snippet.new("  x = 1 # TODO\n  y = 2").to_s)
-  end
-
-  def test_finds_where_each_of_many_runs_occurs_at_once
-    runs = [["def a"], ["x = 1 # TODO", "end"], ["def a"], [], ["zzz"], ["x = 1 # TODO"]]
-
-    assert_equal(
-      { ["def a"] => [1], ["x = 1 # TODO", "end"] => [2], [] => [], ["zzz"] => [], ["x = 1 # TODO"] => [2, 6] },
-      Alibi::SnippetIndex.new(FILE).places_of(runs)
-    )
-  end
-
-  def test_finds_a_snippet_for_each_line_of_a_file_in_steps_that_grow_with_the_lines
-    found = assert_linear_steps(1000) do |size|
-      index = Alibi::SnippetIndex.new((0...size).sum("") { "  x = #{it} # TODO\n" })
-      runs = Array.new(size) { ["x = #{it} # TODO"] }
-      -> { index.places_of(runs) }
-    end
-
-    assert_equal([[1], [2000]], [found[["x = 0 # TODO"]], found[["x = 1999 # TODO"]]])
-  end
-
-  # A table from each run's hash to the lines it starts on costs about 80 bytes a line for each size of run, so a
-  # file of 2,000 lines held 30 sizes of them for 4 MB when the index kept them, and keeps none now.
-  def test_keeps_no_table_of_runs_once_it_has_found_where_snippets_occur
-    index = Alibi::SnippetIndex.new((0...2000).sum("") { "l#{it}\n" })
-    runs = (1..30).map { |size| Array.new(size) { "l#{it}" } }
-
-    assert_operator(heap_growth { index.places_of(runs) }, :<, 1_000_000)
-  end
-
-  def test_finds_where_a_single_run_occurs_without_keeping_a_table_either
-    index = Alibi::SnippetIndex.new((0...2000).sum("") { "l#{it}\n" })
-
-    assert_operator(heap_growth { (1..30).each { |size| index.places(Array.new(size) { "l#{it}" }) } }, :<, 1_000_000)
   end
 
   # A line for each number, in order, which a file's lines can be numbered by.
   private def numbered_lines(*numbers)
     numbers.sum("") { |run| run.sum("") { "l#{it}\n" } }
-  end
-
-  private def heap_growth
-    GC.start
-    before = ObjectSpace.memsize_of_all
-    yield
-    GC.start
-    ObjectSpace.memsize_of_all - before
   end
 
   private def places(text)

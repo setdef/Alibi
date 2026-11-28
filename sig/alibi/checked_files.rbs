@@ -13,6 +13,8 @@ module Alibi
   #   files.at("lib/a.rb").places(Alibi::Snippet.new("x # TODO"))
   #   # => [1..1]
   class CheckedFiles
+    @files: Hash[String, ProjectFile]
+    @matches: Hash[String, Array[Match]]
     @checked: Hash[String, CheckedFile]
 
     # The files +files+, by their paths, in which the pattern found +matches+, by the same
@@ -21,10 +23,11 @@ module Alibi
     # nothing.
     def initialize: (Hash[String, ProjectFile] files, Hash[String, Array[Match]] matches, Array[AlibiFile::Alibi] alibis) -> void
 
-    # The file at +path+, the same one each time: the path of one of the alibis. Raises
-    # KeyError for another path.
+    # The file at +path+, the same one each time: the path of one of the alibis.
     def at: (String path) -> CheckedFile
 
-    private def checked: (Hash[String, ProjectFile] files, Hash[String, Array[Match]] matches, String path, Array[Array[String]] runs) -> CheckedFile
+    private def wanted: (Array[AlibiFile::Alibi] alibis) -> Hash[String, Array[Snippet]]
+
+    private def checked: (String path, Array[Snippet] snippets) -> CheckedFile
   end
 end

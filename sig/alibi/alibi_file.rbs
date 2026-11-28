@@ -96,9 +96,9 @@ module Alibi
       # Raises Error when +occurrence+ is less than 1.
       def initialize: (path: String, snippet: Snippet, reason: String, ?occurrence: Integer?) -> void
 
-      # Yields the path of the file the alibi is for and its snippet, so that CheckedFiles
-      # looks for the snippets of all of a file's alibis together.
-      def wants: () { (String path, Snippet snippet) -> void } -> void
+      # The path of the file the alibi is for and its snippet, so that CheckedFiles looks
+      # for the snippets of all of a file's alibis together.
+      def wanted: () -> [String, Snippet]
 
       # Tells +excuses+ the match the alibi excuses among +files+, the files the glob
       # matched by their paths, built with this alibi among their alibis, or, when it
