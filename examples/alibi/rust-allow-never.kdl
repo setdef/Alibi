@@ -1,11 +1,13 @@
 // Bans the Rust attributes that turn a lint off with allow, in every form
 // that Rust reads: #[allow(...)] on an item, a statement, a field, or a
 // parameter; #![allow(...)] at the top of a module or a crate, where it
-// covers everything below it; and a cfg_attr attribute that carries an allow
+// covers everything below it; a cfg_attr attribute that carries an allow
 // (#[cfg_attr(test, allow(...))]), which applies only where its condition
-// holds. It finds each with spaces or line breaks anywhere Rust allows them,
-// so an attribute that spans lines is one match, shown at the line where it
-// starts.
+// holds; and #![doc(test(attr(allow(...))))], which turns a lint off in every
+// doctest. It finds each with spaces or line breaks anywhere Rust allows
+// them, so an attribute that spans lines is one match, shown at the line
+// where it starts. It also finds an allow on a doctest's line in a doc
+// comment, such as /// # #![allow(dead_code)].
 //
 // A lint warns about code that the compiler or Clippy suspects is wrong, so
 // that someone fixes it. An allow hides the warning, and a crate-level allow
@@ -14,8 +16,9 @@
 // leaves expect to rust-expect-never.kdl, and the lint unsafe_code to
 // rust-allow-unsafe-code-never.kdl, which finds it in an allow or an expect.
 //
-// An attribute is found when it starts a line, or follows one of ; { } ( , ]
-// on its line. A comment, a doc comment, or a string that mentions an
-// attribute is left alone, because its # follows other text.
+// An attribute is found when it starts a line (after a doc comment's marker,
+// if it has one), or follows one of ; { } ( , ] on its line. A comment or a
+// string that mentions an attribute in prose is left alone, because its #
+// follows other text.
 files "**/*.rs"
-pattern #"(?:^[ \t]*|[;{}(,\]][ \t]*)#\s*!?\s*\[\s*(?:allow\s*\(|cfg_attr\s*\([^\]]*\ballow\s*\()"#
+pattern #"(?:^[ \t]*(?://[/!][ \t]*(?:#[ \t]*)?)?|[;{}(,\]][ \t]*)#\s*!?\s*\[\s*(?:allow\s*\(|cfg_attr\s*\([^\]]*\ballow\s*\(|doc\s*\(\s*test\s*\(\s*attr\s*\(\s*allow\s*\()"#

@@ -1,7 +1,7 @@
 // Bans TypeScript's @ts-ignore comment, in every form the compiler reads: a
 // // or /// line comment, a /* */ or /** */ block comment, or the line that
 // starts with * inside a block comment, with any spaces after the comment
-// marker, on its own line or after code.
+// marker, on a line by itself or after code.
 //
 // TypeScript reports a type error so that someone fixes the type or the
 // code. @ts-ignore hides every error on the next line, whatever it is, and

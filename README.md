@@ -112,9 +112,29 @@ Alibi refuses a pattern that can match empty text, such as `a*` or `^`, because 
 
 Alibi reads each file as UTF-8 and reads each CRLF line break as LF, so a Windows checkout gets the same verdict as a Linux one. A file the glob matches that isn't valid UTF-8, such as an image, is an error: write the glob so that it matches only text files.
 
+### Example alibi files
+
+[`examples/alibi/`](examples/alibi/) holds alibi files that you can copy into a project's `.config/alibi/`. Each bans one thing, is named for what it bans and to what bar, and opens with a comment that says what it bans and why someone would ban it. They are ordinary alibi files, not part of Alibi: change the `files` glob to fit your folders, and delete the ones for tools you don't use.
+
+| Alibi file | What it bans |
+| --- | --- |
+| `rubocop-disable-never.kdl` | RuboCop comments that switch a cop off: `disable`, `todo`, `push`, `next`, and their `-next` forms, with the spaces RuboCop accepts |
+| `rubocop-cop-enabled-false-never.kdl` | `Enabled: false` in `.rubocop.yml` and other `.rubocop*.yml` files |
+| `steep-ignore-never.kdl` | Steep's `# steep:ignore`, with or without `:start` and `:end` |
+| `rust-allow-never.kdl` | Rust's `#[allow(...)]` and `#![allow(...)]`, in `cfg_attr`, and in doctests |
+| `rust-expect-never.kdl` | Rust's `#[expect(...)]` and `#![expect(...)]`, in the same forms |
+| `rust-allow-unsafe-code-never.kdl` | An allow or expect of the `unsafe_code` lint, in every form of the two files above |
+| `cargo-lint-allow-never.kdl` | A lint set to `"allow"` in `Cargo.toml` |
+| `ts-ignore-never.kdl` | TypeScript's `@ts-ignore` comment |
+| `ts-expect-error-never.kdl` | TypeScript's `@ts-expect-error` comment |
+| `ts-nocheck-never.kdl` | TypeScript's `@ts-nocheck` comment |
+
+A Rust attribute can span lines, and these patterns find it: a match is shown at the line where it starts. The Rust files overlap, so copy the ones that match the bar you want: `rust-allow-never.kdl` and `rust-expect-never.kdl` ban every lint, and `rust-allow-unsafe-code-never.kdl` bans one lint. The examples are under [MIT-0](LICENSES/MIT-0.txt), so copying them asks nothing of you.
+
 ## Documentation
 
 - [`CHANGELOG.md`](CHANGELOG.md) lists what changed in each release.
+- [`examples/alibi/`](examples/alibi/) holds alibi files to copy, for RuboCop, Steep, Rust, and TypeScript.
 - [`docs/glossary.md`](docs/glossary.md) defines the words Alibi uses, such as alibi file, glob, pattern, and match.
 
 ## Reporting problems
@@ -127,7 +147,7 @@ Open an issue at [github.com/setdef/Alibi/issues](https://github.com/setdef/Alib
 
 ## License
 
-Alibi's code is under the [MIT License](LICENSE), and its documentation under [CC BY 4.0](LICENSES/CC-BY-4.0.txt), copyright setdef.
+Alibi's code is under the [MIT License](LICENSE), its documentation under [CC BY 4.0](LICENSES/CC-BY-4.0.txt), and its example alibi files under [MIT-0](LICENSES/MIT-0.txt), copyright setdef.
 
 ## How this was made
 

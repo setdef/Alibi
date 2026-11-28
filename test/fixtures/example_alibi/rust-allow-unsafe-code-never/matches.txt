@@ -47,3 +47,13 @@ fn f(#[allow(unsafe_code)] x: i32) {}
 fn run() { #[allow(unsafe_code)] unsafe { call() } }
 
 #[allow(unsafe_code)] // the C library calls this
+
+#![doc(test(attr(allow(unsafe_code))))]
+
+#![doc(test(attr(expect(dead_code, unsafe_code))))]
+
+//! #![allow(unsafe_code)]
+
+/// # #![allow(unsafe_code)]
+
+/// #   #[expect(unsafe_code)]

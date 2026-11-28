@@ -22,8 +22,6 @@
 
 /// Never write `#[expect(dead_code)]` here.
 
-//! #![expect(dead_code)]
-
 // Do not use expect(dead_code); fix the code instead.
 
 let attribute = "#[expect(dead_code)]";
@@ -31,3 +29,9 @@ let attribute = "#[expect(dead_code)]";
 let value = result.expect("a value");
 
 fn expect(value: i32) -> i32 { value }
+
+/// Use #[expect(dead_code)] sparingly.
+
+/// # Panics, unless #[expect(dead_code)] is set.
+
+#[doc(test(attr(deny(dead_code))))]

@@ -30,8 +30,6 @@ struct Config { unsafe_code: bool }
 
 /// Never write `#[allow(unsafe_code)]` here.
 
-//! #![allow(unsafe_code)]
-
 // The unsafe_code lint is denied in this crate.
 
 let attribute = "#[allow(unsafe_code)]";

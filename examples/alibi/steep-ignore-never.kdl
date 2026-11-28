@@ -8,6 +8,10 @@
 // build to say so. Ban the comments everywhere, so that every call in the
 // project is one Steep has checked.
 //
+// The glob leaves out Ruby scripts with no extension, such as those in bin/
+// and exe/, since such a folder can hold programs that are not text. Add their
+// paths to the glob where every file in the folder is Ruby.
+//
 // A string that opens with the marker, such as "# steep:ignore", is left
 // alone.
 files "{**/*.{rb,rake,gemspec,ru},**/{Gemfile,Rakefile,Steepfile}}"

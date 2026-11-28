@@ -41,3 +41,19 @@ fn run() { #[allow(unused_variables)] let x = 1; }
 let a = 1; #[allow(unused_variables)] let b = 2;
 
 #[allow(dead_code)] // kept for the FFI
+
+#![doc(test(attr(allow(unused_extern_crates))))]
+
+#[doc(test(attr(allow(dead_code))))]
+
+//! #![allow(dead_code)]
+
+/// # #![allow(deprecated)]
+
+/// #   #[allow(deprecated)]
+
+/// ##[allow(deprecated)]
+
+/// #[allow(deprecated)]
+
+    ///   # #![allow(deprecated)]

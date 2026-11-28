@@ -24,8 +24,6 @@
 
 /// Never write `#[allow(dead_code)]` here.
 
-//! #![allow(dead_code)]
-
 // Do not use allow(dead_code); fix the code instead.
 
 let attribute = "#[allow(dead_code)]";
@@ -33,3 +31,9 @@ let attribute = "#[allow(dead_code)]";
 fn allow(value: i32) -> i32 { value }
 
 let allowed = [1, 2, 3];
+
+/// Use #[allow(dead_code)] sparingly.
+
+/// # Panics, unless #[allow(dead_code)] is set.
+
+#[doc(test(attr(deny(dead_code))))]

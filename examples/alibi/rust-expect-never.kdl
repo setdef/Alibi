@@ -1,10 +1,12 @@
 // Bans the Rust attributes that turn a lint off with expect, in every form
 // that Rust reads: #[expect(...)] on an item, a statement, a field, or a
 // parameter; #![expect(...)] at the top of a module or a crate, where it
-// covers everything below it; and a cfg_attr attribute that carries an
-// expect (#[cfg_attr(test, expect(...))]). It finds each with spaces or line
+// covers everything below it; a cfg_attr attribute that carries an expect
+// (#[cfg_attr(test, expect(...))]); and #![doc(test(attr(expect(...))))],
+// which turns a lint off in every doctest. It finds each with spaces or line
 // breaks anywhere Rust allows them, so an attribute that spans lines is one
-// match, shown at the line where it starts.
+// match, shown at the line where it starts. It also finds an expect on a
+// doctest's line in a doc comment, such as /// # #![expect(dead_code)].
 //
 // A lint warns about code that the compiler or Clippy suspects is wrong, so
 // that someone fixes it. An expect hides the warning as an allow does, and
@@ -14,8 +16,9 @@
 // and the lint unsafe_code to rust-allow-unsafe-code-never.kdl, which finds
 // it in an allow or an expect.
 //
-// An attribute is found when it starts a line, or follows one of ; { } ( , ]
-// on its line. A comment, a doc comment, or a string that mentions an
-// attribute is left alone, because its # follows other text.
+// An attribute is found when it starts a line (after a doc comment's marker,
+// if it has one), or follows one of ; { } ( , ] on its line. A comment or a
+// string that mentions an attribute in prose is left alone, because its #
+// follows other text. A call such as result.expect("...") is left alone.
 files "**/*.rs"
-pattern #"(?:^[ \t]*|[;{}(,\]][ \t]*)#\s*!?\s*\[\s*(?:expect\s*\(|cfg_attr\s*\([^\]]*\bexpect\s*\()"#
+pattern #"(?:^[ \t]*(?://[/!][ \t]*(?:#[ \t]*)?)?|[;{}(,\]][ \t]*)#\s*!?\s*\[\s*(?:expect\s*\(|cfg_attr\s*\([^\]]*\bexpect\s*\(|doc\s*\(\s*test\s*\(\s*attr\s*\(\s*expect\s*\()"#

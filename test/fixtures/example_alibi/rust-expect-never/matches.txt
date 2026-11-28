@@ -39,3 +39,19 @@ fn f(#[expect(unused_variables)] x: i32) {}
 fn run() { #[expect(unused_variables)] let x = 1; }
 
 #[expect(dead_code)] // kept for the FFI
+
+#![doc(test(attr(expect(unused_extern_crates))))]
+
+#[doc(test(attr(expect(dead_code))))]
+
+//! #![expect(dead_code)]
+
+/// # #![expect(deprecated)]
+
+/// #   #[expect(deprecated)]
+
+/// ##[expect(deprecated)]
+
+/// #[expect(deprecated)]
+
+    ///   # #![expect(deprecated)]
