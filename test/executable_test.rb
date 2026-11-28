@@ -11,7 +11,8 @@ require "tmpdir"
 class ExecutableTest < Minitest::Test
   EXECUTABLE = File.expand_path("../exe/alibi", __dir__)
   LIB = File.expand_path("../lib", __dir__)
-  private_constant(:EXECUTABLE, :LIB)
+  REMEDY = ": fix the code, or write an alibi for each match with no alibi"
+  private_constant(:EXECUTABLE, :LIB, :REMEDY)
 
   NOT_GIT = OutsideGit.folder("alibi-executable-not-git-")
   private_constant(:NOT_GIT)
@@ -50,12 +51,14 @@ class ExecutableTest < Minitest::Test
   end
 
   def test_exits_1_when_an_alibi_file_fails
-    assert_equal(["todos.kdl: failed: 1 match in 1 file\nlib/app.rb:1: x = 1 # TODO\n", "", 1], alibi("todos.kdl"))
+    out = "todos.kdl: failed: 1 match in 1 file#{REMEDY}\nlib/app.rb:1: x = 1 # TODO\n"
+
+    assert_equal([out, "", 1], alibi("todos.kdl"))
   end
 
   def test_checks_the_files_under_a_folder_that_is_no_working_tree
     assert_equal(
-      ["todos.kdl: failed: 1 match in 1 file\nlib/app.rb:1: x = 1 # TODO\n", "", 1],
+      ["todos.kdl: failed: 1 match in 1 file#{REMEDY}\nlib/app.rb:1: x = 1 # TODO\n", "", 1],
       alibi("todos.kdl", chdir: NOT_GIT)
     )
   end

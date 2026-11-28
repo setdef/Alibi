@@ -1,0 +1,31 @@
+module Alibi
+  # The matches of an alibi file's pattern in the files it checked, with the alibis that
+  # excuse each.
+  #
+  # === Examples
+  #
+  #   match = Alibi::Match.new(path: "lib/a.rb", line: 3, text: "x # TODO")
+  #   matches = Alibi::Matches.new([match], {})
+  #   matches.size
+  #   # => 1
+  #   matches.without_alibi
+  #   # => 1
+  class Matches
+    @matches: Array[Match]
+    @excused: Hash[Match, Array[_ToS]]
+
+    # The +matches+, in order, and +excused+, which maps each of them that an alibi
+    # excuses to the alibis that do, each shown as its +to_s+.
+    def initialize: (Array[Match] matches, Hash[Match, Array[_ToS]] excused) -> void
+
+    # How many matches there are, excused or not.
+    def size: () -> Integer
+
+    # What each match that doesn't have exactly one alibi fails as, in order, as
+    # Match#failure gives it.
+    def failures: () -> Array[Match | String]
+
+    # How many matches have no alibi.
+    def without_alibi: () -> Integer
+  end
+end

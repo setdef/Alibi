@@ -38,6 +38,7 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `CheckedFiles`, `CheckedFile` | The files the glob matched, each with where each alibi's snippet occurs and its matches, indexed only when an alibi names one. | No |
 | `SnippetMatches` | The matches a snippet holds, and which one the occurrence picks. | No |
 | `Excuses` | Collects the match each alibi excuses, and why each other alibi excuses none. | No |
+| `Matches` | The matches found, each with the alibis that excuse it, and which fail. | No |
 | `Verdict` | The files checked, the matches in them, and what the alibis excuse; it fails on each match without exactly one alibi and each alibi without one match. | No |
 | `Projects` | Chooses the project for an alibi file's folder: the git working tree that holds it, or else the folder where Alibi runs. | Through `GitListing` |
 | `Project` | Keeps the regular files among a listing's paths, and reads one. | Reads files |
@@ -67,6 +68,8 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 Which of the two Alibi is in comes from one question to git, `git rev-parse --show-toplevel`, and only git's answer that no repository is there means to walk. Any other failure is an error: git refuses a checkout that someone else owns ("dubious ownership") and a folder that is gone, and a walk after either would read the build output of a tree Alibi couldn't list. Git words its answer in the user's language, so the call sets `LC_ALL=C` to read it in English.
 
 **A pattern can't hang Alibi.** Alibi refuses a regexp unless `Regexp.linear_time?` is true for it. That keeps the verdict from depending on how fast the machine is, which a timeout alone would not. Lookahead and lookbehind stay, which RE2's syntax would have dropped, and the build needs no native extension, which RE2 would bring to every platform. The 2-second timeout on each file is a backstop that a linear-time pattern reaches only on an enormous file.
+
+**A match's line stays `PATH:LINE: TEXT`, and the advice is said once.** Editors link to that form and `grep` finds it, so the line for a match with no alibi carries nothing more. What to do about such a match, fix the code or write an alibi, ends the summary line instead, and only when some match has none. A match with several alibis has a line of its own that says what to do, and an alibi that excuses no match has one too, so neither adds to the summary.
 
 **A glob that matches no file is an error.** An alibi file that checks nothing passes whatever the project holds, so a mistyped glob would leave a ban unenforced, unseen, for as long as nobody looks. Alibi refuses a bare `alibi` with no alibi file to run for the same reason. It is a fact about the alibi file and a project together, since the same glob matches in one project and none in another, so `AlibiFile#check` decides it, from the paths the project lists; `Glob` knows only its text, and `Verdict` only reports what was checked.
 

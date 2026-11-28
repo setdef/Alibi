@@ -5,13 +5,14 @@ require "test_helper"
 
 class ReportTest < Minitest::Test
   FAILED = <<~OUT
-    todos.kdl: failed: 2 matches and 2 alibis in 1 file
+    todos.kdl: failed: 2 matches and 2 alibis in 1 file: fix the code, or write an alibi for each match with no alibi
     a.rb:2: 2 alibis excuse this match: x and y; keep one: TODO
     a.rb:3: TODO
     a.rb: the alibi for "x" matches nothing
     a.rb:9: the alibi for "y" excuses no match
   OUT
-  private_constant(:FAILED)
+  REMEDY = ": fix the code, or write an alibi for each match with no alibi"
+  private_constant(:FAILED, :REMEDY)
 
   def setup
     @out = StringIO.new
@@ -27,13 +28,15 @@ class ReportTest < Minitest::Test
     matches = [match("lib/a.rb", 3, "# TODO"), match("lib/b.rb", 1, "x # TODO")]
     report(Alibi::Verdict.new(paths: ["lib/a.rb", "lib/b.rb"], matches:))
 
-    assert_equal("todos.kdl: failed: 2 matches in 2 files\nlib/a.rb:3: # TODO\nlib/b.rb:1: x # TODO\n", @out.string)
+    out = "todos.kdl: failed: 2 matches in 2 files#{REMEDY}\nlib/a.rb:3: # TODO\nlib/b.rb:1: x # TODO\n"
+
+    assert_equal(out, @out.string)
   end
 
   def test_counts_one_file_and_one_match_in_the_singular
     report(Alibi::Verdict.new(paths: ["a.rb"], matches: [match("a.rb", 1, "TODO")]))
 
-    assert_equal("todos.kdl: failed: 1 match in 1 file\n", @out.string.lines.first)
+    assert_equal("todos.kdl: failed: 1 match in 1 file#{REMEDY}\n", @out.string.lines.first)
   end
 
   def test_shows_control_characters_from_a_project_file_as_escapes
@@ -68,6 +71,16 @@ class ReportTest < Minitest::Test
     report(Alibi::Verdict.new(paths: ["a.rb"], matches:, excused: { once => ["x"], twice => %w[x y] }, failures:))
 
     assert_equal(FAILED, @out.string)
+  end
+
+  def test_a_match_with_several_alibis_is_not_advised_an_alibi
+    crowded = match("a.rb", 2, "TODO")
+    report(Alibi::Verdict.new(paths: ["a.rb"], matches: [crowded], excused: { crowded => %w[x y] }))
+
+    assert_equal(
+      "todos.kdl: failed: 1 match in 1 file\na.rb:2: 2 alibis excuse this match: x and y; keep one: TODO\n",
+      @out.string
+    )
   end
 
   def test_a_failure_of_alibis_alone_counts_only_them

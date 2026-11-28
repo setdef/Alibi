@@ -16,10 +16,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   nowhere, occurs more than once, or holds no match or the wrong number of them, with a line that says what to do.
 - Alibi refuses a blank reason, and two alibis in one alibi file with the same reason once whitespace is
   collapsed.
-- When several alibis excuse one match, Alibi's line for that match names each of them.
+- When several alibis excuse one match, Alibi's line for that match lists each of them.
 
 ### Changed
 
+- The first line of a failed alibi file's output ends with what to do about a match that has no alibi: fix the code,
+  or write an alibi for each such match. The line for each match stays `PATH:LINE: TEXT`.
 - An alibi file that no git working tree holds is no longer an error. Alibi then takes the folder where you run it as
   the project root, and the glob matches every regular file under that folder, found by walking the folders, with
   no `.gitignore` read. Inside a git working tree, nothing changes.

@@ -15,7 +15,7 @@ module Alibi
 
     private def summary
       name = Escaped.new(@name)
-      @verdict.passed? ? "#{name}: passed: #{excused}" : "#{name}: failed: #{failed} #{scope}"
+      @verdict.passed? ? "#{name}: passed: #{excused}" : "#{name}: failed: #{failed} #{scope}#{advice}"
     end
 
     private def excused
@@ -26,6 +26,11 @@ module Alibi
     private def failed
       matches = Count.new(@verdict.matches_failed, "match", "matches")
       [matches, Count.new(@verdict.alibis_failed, "alibi", "alibis")].reject(&:none?).join(" and ")
+    end
+
+    private def advice
+      # A match with several alibis has a line of its own that says what to do, so only a match with none is advised.
+      @verdict.matches_without_alibi.zero? ? "" : ": fix the code, or write an alibi for each match with no alibi"
     end
 
     private def scope

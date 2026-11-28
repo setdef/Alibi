@@ -20,7 +20,7 @@ With one such comment in `lib/invoice.rb`, Alibi fails and prints the name of th
 
 ```console
 $ alibi
-.config/alibi/rubocop-disable-never.kdl: failed: 1 match in 1 file
+.config/alibi/rubocop-disable-never.kdl: failed: 1 match in 1 file: fix the code, or write an alibi for each match with no alibi
 lib/invoice.rb:2:   def total(lines) # rubocop:disable Metrics/AbcSize
 ```
 
@@ -59,12 +59,12 @@ Now someone changes the line to `def total(lines, rate) # rubocop:disable Metric
 
 ```console
 $ alibi
-.config/alibi/rubocop-disable-never.kdl: failed: 1 match and 1 alibi in 1 file
+.config/alibi/rubocop-disable-never.kdl: failed: 1 match and 1 alibi in 1 file: fix the code, or write an alibi for each match with no alibi
 lib/invoice.rb:2:   def total(lines, rate) # rubocop:disable Metrics/AbcSize
 lib/invoice.rb: the alibi for "def total(lines) # rubocop:disable Metrics/AbcSize" matches nothing: remove it, or bring its path and snippet up to date
 ```
 
-Whoever changed the line fixes the code, or brings the snippet up to date and reads the reason again while doing it.
+The first line says what to do about a match that has no alibi: fix the code, or write an alibi for it. Whoever changed the line here brings the snippet up to date, and reads the reason again while doing it.
 
 ## Install
 
@@ -116,7 +116,7 @@ Alibi runs `git` to tell whether a folder is in a git working tree and to list t
 
 `alibi FILE.kdl` checks one alibi file, and `alibi A.kdl B.kdl` checks each in turn. A bare `alibi` checks every `*.kdl` file directly in `.config/alibi/` of the folder you run it in, in order of name, so a new alibi file there runs without anyone adding it to a command line. Keep one alibi file for each thing you ban, named for what it bans and to what bar, such as `rubocop-disable-never.kdl`.
 
-For each alibi file, Alibi prints one line on standard output with the alibi file's name, whether it passed, and how many files it checked. After a failure, it prints a line for each match that has no alibi as `PATH:LINE: TEXT`, with the path from the project root and the whole line where the match starts, then a line for each other failure, which says what is wrong and what to do about it: a match that has several alibis, and an alibi that excuses no match. Alibi prints no color. It shows a control character from a file, other than a tab, as an escape such as `\x1B`, and does the same for each character that changes the order of the text around it or breaks the line: a bidirectional override or isolate, and the line and paragraph separators.
+For each alibi file, Alibi prints one line on standard output with the alibi file's name, whether it passed, and how many files it checked. A failure that includes a match with no alibi ends that line with what to do about it, once for all such matches: fix the code, or write an alibi for each. After a failure, it prints a line for each match that has no alibi as `PATH:LINE: TEXT`, with the path from the project root and the whole line where the match starts, then a line for each other failure, which says what is wrong and what to do about it: a match that has several alibis, and an alibi that excuses no match. Alibi prints no color. It shows a control character from a file, other than a tab, as an escape such as `\x1B`, and does the same for each character that changes the order of the text around it or breaks the line: a bidirectional override or isolate, and the line and paragraph separators.
 
 Errors go to standard error, one line each, starting with `alibi:` and the alibi file's name. After an error in one alibi file, Alibi still checks the rest.
 

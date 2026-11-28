@@ -6,8 +6,8 @@ module Alibi
 
     def initialize(paths:, matches:, excused: {}, failures: [])
       @paths = paths
-      @matches = matches
-      @unexcused = matches.filter_map { |match| match.failure(excused.fetch(match, [])) }
+      @matches = Matches.new(matches, excused)
+      @unexcused = @matches.failures
       @failures = failures
       freeze
     end
@@ -30,6 +30,10 @@ module Alibi
 
     def alibis_failed
       @failures.size
+    end
+
+    def matches_without_alibi
+      @matches.without_alibi
     end
 
     def passed?

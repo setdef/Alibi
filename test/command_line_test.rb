@@ -49,7 +49,7 @@ class CommandLineTest < Minitest::Test
 
     assert_equal(1, run_with("fixmes.kdl"))
     assert_equal(<<~OUT, @out.string)
-      fixmes.kdl: failed: 2 matches in 2 files
+      fixmes.kdl: failed: 2 matches in 2 files: fix the code, or write an alibi for each match with no alibi
       lib/b.rb:1: x = 1 # FIXME
       lib/b.rb:3: # FIXME too
     OUT
@@ -94,7 +94,7 @@ class CommandLineTest < Minitest::Test
 
     assert_equal(1, run_with)
     assert_equal(<<~OUT, @out.string)
-      .config/alibi/fixmes.kdl: failed: 2 matches in 2 files
+      .config/alibi/fixmes.kdl: failed: 2 matches in 2 files: fix the code, or write an alibi for each match with no alibi
       lib/b.rb:1: x = 1 # FIXME
       lib/b.rb:3: # FIXME too
       .config/alibi/todos.kdl: passed: no matches in 2 files
