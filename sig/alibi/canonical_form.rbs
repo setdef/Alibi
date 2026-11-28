@@ -107,6 +107,38 @@ module Alibi
       def written: (String indent) -> String
     end
 
+    # A multi-line text argument, for a snippet, a reason, or any other text of one or more
+    # lines: a multi-line raw string, `#"""` to `"""#`, whose lines sit one level deeper
+    # than the node. A raw string takes no escapes, so it holds code as written and a
+    # backslash as typed, and it keeps each line's trailing whitespace.
+    class Text
+      @text: String
+
+      # The argument +text+, whose lines are separated by LF. Raises Error when +text+
+      # isn't UTF-8.
+      def initialize: (String text) -> void
+
+      # The text as a multi-line raw string, with a blank line for each empty line of the
+      # text, and a last empty line when a line break ends the text. The raw string has
+      # one more `#` on each end than the longest run of `#` that follows `"""` in the
+      # text, so `"""#` in the text can't end it early.
+      def written: (String indent) -> String
+
+      private def lines: () -> Array[String]
+    end
+
+    # The run of `#` that fences a raw string.
+    class Hashes
+      @longest: Integer
+
+      # The fence for a raw string of +text+ that ends at +quotes+ and its hashes.
+      def initialize: (String text, String quotes) -> void
+
+      # One more `#` than the longest run that follows +quotes+ in the text, and at least
+      # one.
+      def to_s: () -> String
+    end
+
     # A text that is UTF-8, as every text in an alibi file is.
     class Unicode
       @text: String
