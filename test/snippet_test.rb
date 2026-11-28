@@ -34,6 +34,10 @@ class SnippetTest < Minitest::Test
     assert_empty(places("x = 1 # TODO\nz = 3"))
   end
 
+  def test_finds_nothing_where_the_lines_occur_but_not_in_a_row_like_the_snippet
+    assert_empty(places("y = 2\nx = 1 # TODO"))
+  end
+
   def test_finds_nothing_for_a_snippet_longer_than_the_file
     assert_empty(Alibi::Snippet.new("a\nb\nc").places_in(Alibi::SnippetIndex.new("a\nb\n")))
   end
@@ -60,6 +64,18 @@ class SnippetTest < Minitest::Test
         Alibi::Snippet.new(text).places_in(index)
       end
     )
+  end
+
+  def test_finds_only_the_runs_that_are_equal_when_two_runs_hash_alike
+    # SnippetIndex numbers each distinct line by where it first occurs, so these two runs of three lines get the
+    # numbers below once the file lists lines 0 to 2999 ahead of them. RollingHash gives both runs one hash.
+    one = [2203, 1850, 2919]
+    other = [2816, 1674, 1374]
+    lines = ->(numbers) { numbers.map { "l#{it}\n" }.join }
+    index = Alibi::SnippetIndex.new(lines.call((0...3000).to_a) + lines.call(one) + lines.call(other))
+
+    assert_equal(*[one, other].map { Alibi::RollingHash.new(it).of(0, 3) })
+    assert_equal([[3001..3003], [3004..3006]], [one, other].map { Alibi::Snippet.new(lines.call(it)).places_in(index) })
   end
 
   def test_reads_a_crlf_snippet_as_lf

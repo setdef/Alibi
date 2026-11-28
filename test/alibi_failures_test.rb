@@ -43,6 +43,15 @@ class AlibiFailuresTest < Minitest::Test
     assert_equal([3, 1], [verdict.matches_failed, verdict.alibis_failed])
   end
 
+  def test_an_ambiguous_alibi_says_the_line_where_its_snippet_occurs_again_starts
+    verdict = check(alibi("x # TODO\nend"), file: "x # TODO\nend\nx # TODO\nend\n")
+
+    assert_equal(
+      ["lib/a.rb:1: x # TODO", "lib/a.rb:3: x # TODO", AMBIGUOUS.sub("line 2", "line 3")],
+      verdict.map(&:to_s)
+    )
+  end
+
   def test_an_alibi_whose_snippet_holds_no_match_fails
     assert_equal([NONE], check(alibi("end\n\ndef b"), file: CODE.gsub("TODO", "DONE")).map(&:to_s))
   end
