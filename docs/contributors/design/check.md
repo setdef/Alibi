@@ -1,6 +1,6 @@
 # The check
 
-How Alibi reaches a verdict on an alibi file, and why it is built this way, for the people who change it. The words are the [glossary](../../glossary.md)'s: alibi file, glob, pattern, project root, project file, match, verdict, alibi, snippet, occurrence, reason, unexcused match, stale alibi, and ambiguous alibi.
+How Alibi reaches a verdict on an alibi file, and why it is built this way, for the people who change it. The words are the [glossary](../../glossary.md)'s: alibi file, glob, pattern, project root, project file, match, verdict, alibi, snippet, occurrence, reason, unexcused match, stale alibi, ambiguous alibi, canonical form, and seal.
 
 ## What the check does
 
@@ -49,6 +49,10 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `Count` | A number with the word for one thing or several, as a report writes it. | No |
 | `Series`, `LineSpan` | Items as a list in a sentence, and a range of line numbers as `line 3` or `lines 2 to 3`, as a failure line writes them. | No |
 | `Escaped` | Shows a text from the project, such as a path, a line, or an error message that quotes one, so it is safe to print. | No |
+| `CanonicalForm`, `CanonicalForm::Block`, `CanonicalForm::Comment`, `CanonicalForm::Node`, `CanonicalForm::Number`, `CanonicalForm::Quoted`, `CanonicalForm::Raw`, `CanonicalForm::Text` | Write comments and nodes as an alibi file's KDL in the canonical form, and read the text back with the reader of alibi files before returning it. Nothing calls them yet. | No |
+| `CanonicalForm::Hashes`, `CanonicalForm::Escaping`, `CanonicalForm::Unicode` | The `#` fence of a raw string, the escapes of a string, and the refusal of text that isn't UTF-8. | No |
+| `Seal` | The seal of the text above an alibi file's seal line: its digest, and its node. Nothing calls it yet. | No |
+| `SealedFile` | Says whether an alibi file's seal matches, doesn't match, isn't the last line, or is missing. Nothing calls it yet. | No |
 
 `AlibiFile#check` takes any object with `paths` and `file(path)`, the `_Project` interface in `sig/alibi/alibi_file.rbs`, and `CommandLine` takes any object with `containing(folder)`. `Project` and `Projects` are the real ones. The choice between git and a walk is made once, in `Projects`, and each of the two listings hands `Project` plain paths, so nothing in the core knows which one it has. The tests pass `MemoryProject` (in `test/memory_project.rb`), which holds its files in memory, so everything but the project, the two listings, and the executable is tested without a subprocess. Only `ProjectTest`, which builds one working tree for all its tests, and `ExecutableTest`, one run of `exe/alibi` for each exit status and one outside a working tree, start git or Ruby. `FolderListingTest` walks real folders, since a walk is I/O. Every test of what Alibi does outside a working tree uses a folder from `test/outside_git.rb`, which is under the system's temporary folder and raises when git finds a working tree there, so the result never depends on where the checkout is.
 
@@ -139,6 +143,58 @@ The modulus, `2**31 - 1`, keeps every product under `2**62`, so the arithmetic n
 **A parse error names the alibi by its path, and any other error by its snippet.** An alibi that Alibi can't read has no snippet yet, and its path is what a reader finds in the file. Once it is read, its snippet tells the alibis of one file apart, so `Alibi#to_s` and every failure line use that.
 
 **A file is indexed only when some alibi is for it.** `CheckedFiles` builds the index of each file that some alibi names, finds all of the file's snippets, and drops the index, so an alibi file with no alibis reads each file as it did before alibis existed.
+
+## The writer and the seal
+
+Nothing reaches `CanonicalForm`, `Seal`, or `SealedFile` yet. Only their tests call them, so that the commands that write alibi files ([#14](https://github.com/setdef/Alibi/issues/14)) can use them once those exist, and users see no change. #14 hasn't settled which nodes an alibi file holds, so none of the three refers to a node by name: the caller says which nodes there are, in which order, and how to write each argument.
+
+### Writing the canonical form
+
+`CanonicalForm` takes blocks of comments and nodes, and writes the lines of each block with one blank line between blocks. A node has a name, arguments, and child nodes. The caller chooses the kind of each argument, since the kind says how Alibi writes the text:
+
+| Kind | For | Written as |
+| --- | --- | --- |
+| `Number` | an integer | decimal digits |
+| `Quoted` | a glob, a path, or a seal | one line in double quotes, with escapes |
+| `Raw` | a pattern | one line as `#"…"#`, so it reads as Ruby reads it |
+| `Text` | anything that runs over several lines | a multi-line raw string, `#"""` to `"""#` |
+
+**Alibi writes this KDL itself because the kdl gem's writer can't write the form.** Given a document with a header comment, a pattern, and an alibi with a two-line snippet, `Document#to_s` in kdl 2.2.0 wrote:
+
+```kdl
+format 1
+files "**/*.rb"
+pattern "#\\s*rubocop"
+alibi "lib/a.rb" {
+    snippet "def total(lines) # rubocop:disable Metrics/AbcSize\n  x = \"q\""
+}
+```
+
+It dropped the comment and wrote the snippet on one line with `\n` and `\"`, so a reviewer would read every snippet in a diff as one escaped string. Code written in place of a library needs a written reason ([CONTRIBUTING.md](../../../CONTRIBUTING.md), "Reuse before you build"), and this is it. The writer covers only what an alibi file holds: comments, nodes, integers, strings, and child nodes. It writes no property, type annotation, or float.
+
+**The writer reads what it wrote.** `CanonicalForm#to_s` gives its text to `AlibiFile::KdlReader`, the reader of alibi files, and raises `Error` when the reader refuses it, as it does for a node name that isn't a KDL identifier. So the writer can't write a file that the reader refuses. That checks only that the text parses. The tests check that the values read back are the ones written, for every kind of text below.
+
+Its traps:
+
+- **KDL refuses some characters anywhere, and reads others as line breaks.** The source of kdl 2.2.0's tokenizer lists U+0000 to U+0008, U+000E to U+001F, U+007F, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069, and U+FEFF as forbidden, and reads U+000A, U+000B, U+000C, U+000D, U+0085, U+2028, and U+2029 as line breaks. A run of every code point through `KDL.parse`, inside a multi-line raw string, refused exactly those. A raw string can't hold any of them, so `Text` writes a text that holds one as a multi-line string with escapes, `\u{202E}` for a character, and a reviewer sees the escape and not a character that reorders the text around it. `Quoted` escapes them too. A CR counts: a CRLF reads as LF, and a CR alone ends a line.
+- **A line of only whitespace reads as an empty line,** in a raw string and in a string with escapes alike, so a text with such a line, such as a snippet's blank line that holds spaces, would come back changed. `Text` writes the characters of such a line as escapes. Whitespace here is what the tokenizer reads as whitespace: tab, space, U+00A0, U+1680, U+2000 to U+200A, U+202F, U+205F, and U+3000. Whitespace after other text on a line survives in a raw string, though no editor shows it.
+- **`"""#` in a text ends a raw string early.** `Hashes` gives each raw string one more `#` than the longest run that follows `"""` in the text, or `"` in a one-line text. A quote before the hash counts, as in `""""#`.
+- **A one-line raw string can look like the start of a multi-line one.** `#"` followed by `""` reads as `#"""`, so `Raw` writes a pattern that is a single `"`, or that starts with `""`, as a `Text`. It does the same for a pattern with a line break or a character KDL refuses.
+- **A text must be UTF-8.** `Unicode` raises `Error` for a string that isn't labeled UTF-8 or isn't valid, since the escapes depend on each character.
+- **A name is written as given.** A name that isn't a KDL identifier is the caller's fault, and the reader refuses what it makes.
+
+### The seal
+
+`Seal` computes the digest of the text above the seal line and writes the seal's node. `SealedFile` takes a file's bytes and says what its seal is: `:matches`, `:mismatched` (the last line is a seal, but not the seal of the text above it), `:misplaced` (a line starts with the node `seal`, but it isn't the last line, no line break follows it, or it holds more than one string), or `:missing`. It reads bytes and doesn't parse KDL, so a file that doesn't parse, or isn't UTF-8, still has a state.
+
+- **The digest covers bytes, not parsed alibis.** An edit to anything breaks the seal, a comment and the header included. A digest of the parsed alibis would let an edit to whitespace or a comment through, and would tie every version of Alibi to one canonical form.
+- **Each CRLF is read as LF,** by `Seal` and by `SealedFile`, so a checkout with `core.autocrlf` gets the digest the file was written with. Without it, every sealed file would fail on such a checkout. A CR that no LF follows stays as it is.
+- **`alibi seal` and a line break come first in the digest,** so the `sha256sum` of the text alone isn't a seal. The prefix is in Alibi's source, so the seal catches an edit made in an editor and not someone who reads that source. It has no key, since anyone who can run Alibi would have the key.
+- **The seal is the last node,** a node and not a comment, so the reader that parses an alibi file sees it. The text above it ends with the blank line that sets it apart from the last block, and the digest covers that line.
+- **`SealedFile` finds a seal by its line,** not by parsing: the last line has to be `seal`, one string, and a line break. Any other line that starts with `seal` and a space or a tab makes the state `:misplaced`. A file that Alibi wrote can't hold one inside a multi-line string, since every line of such a string is indented.
+- **A file with two seals** holds the first among the text above the second, so its state says nothing about the first. The reader that parses the file has to refuse a second `seal` node, as it refuses any other node in the wrong place. Nothing does yet.
+
+The check will say what each state means and which exit status it returns. It doesn't read seals yet.
 
 ## Traps
 
