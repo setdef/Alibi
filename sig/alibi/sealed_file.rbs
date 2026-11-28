@@ -1,0 +1,36 @@
+module Alibi
+  # The bytes of an alibi file, read for its seal: whether the seal is there, where it
+  # is, and whether it matches the text above it. It doesn't parse the KDL. Nothing
+  # reaches it yet.
+  #
+  # === Examples
+  #
+  #   Alibi::SealedFile.new(Alibi::Seal.new("files \"**/*.rb\"\n\n").sealed).state
+  #   # => :matches
+  #   Alibi::SealedFile.new("files \"**/*.rb\"\n").state
+  #   # => :missing
+  class SealedFile
+    LAST_LINE: Regexp
+    ANY_SEAL: Regexp
+
+    @text: String
+
+    # The file whose bytes are +bytes+. They needn't be UTF-8, and each CRLF in them is
+    # read as LF, as the seal reads it.
+    def initialize: (String bytes) -> void
+
+    # What the file's seal is:
+    #
+    # `:matches`:: the file's last line is its seal, a node of one string, and the seal is
+    #              the seal of the text above that line.
+    # `:mismatched`:: the file's last line is its seal, but the seal isn't the seal of the
+    #                 text above it, so something other than Alibi changed the file.
+    # `:misplaced`:: a line of the file starts with the node `seal`, but no line break
+    #                follows it, something follows it, or it holds more than one string.
+    # `:missing`:: no line of the file starts with the node `seal`.
+    #
+    # A file with two seals has the first one among the text above the last, so the
+    # file's state says nothing about the first.
+    def state: () -> (:matches | :mismatched | :misplaced | :missing)
+  end
+end
