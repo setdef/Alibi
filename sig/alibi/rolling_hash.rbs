@@ -17,9 +17,10 @@ module Alibi
     MODULUS: Integer
 
     @prefixes: Array[Integer]
+    @powers: Array[Integer]
 
     # The hashes of the runs in +numbers+, a sequence of integers from 0 up, each under
-    # 2**41. Costs the length of +numbers+.
+    # 2**41. Costs the length of +numbers+, in time and in memory.
     def initialize: (Array[Integer] numbers) -> void
 
     # The hash, an integer from 0 up to 2**31, of the +size+ numbers that start at index
