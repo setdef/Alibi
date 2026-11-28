@@ -63,6 +63,17 @@ class ExecutableTest < Minitest::Test
     )
   end
 
+  def test_exits_2_with_one_line_when_git_is_not_on_the_path
+    message = "git isn't on the PATH, and Alibi needs it to tell whether a folder is in a git working tree: " \
+      "install git, or add the folder that holds it to the PATH"
+
+    Dir.mktmpdir("alibi-executable-no-git-") do |no_git|
+      env = { PATH: no_git }.transform_keys(&:to_s)
+
+      assert_equal(["", "alibi: todos.kdl: #{message}\n", 2], alibi("todos.kdl", env:))
+    end
+  end
+
   def test_exits_2_on_an_error
     assert_equal(["", "alibi: invalid option: --bogus\n", 2], alibi("--bogus"))
   end
@@ -72,8 +83,8 @@ class ExecutableTest < Minitest::Test
     File.binwrite(File.join(@root, path), text)
   end
 
-  private def alibi(*, chdir: @root)
-    out, err, status = Open3.capture3(RbConfig.ruby, "-I#{LIB}", EXECUTABLE, *, chdir:)
+  private def alibi(*, chdir: @root, env: {})
+    out, err, status = Open3.capture3(env, RbConfig.ruby, "-I#{LIB}", EXECUTABLE, *, chdir:)
     [out, err, status.exitstatus]
   end
 end

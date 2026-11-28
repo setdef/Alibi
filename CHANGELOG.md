@@ -30,6 +30,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the project root, and the glob matches every regular file under that folder, found by walking the folders, with
   no `.gitignore` read. Inside a git working tree, nothing changes.
 
+### Fixed
+
+- When `git` isn't on the `PATH`, Alibi writes one line to standard error that says git is needed and how to get it
+  onto the `PATH`, and exits with 2. It wrote Ruby's "No such file or directory - git" before. Alibi still doesn't
+  walk the folder then, since it can't tell whether a git working tree holds it, and a walk would read the build
+  output that git leaves out.
+
 ## [0.1.0] - 2026-11-28
 
 ### Added

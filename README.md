@@ -108,7 +108,7 @@ linux-arm64 = { asset_pattern = "alibi-aarch64-linux-musl.tar.gz" }
 | `x86_64-linux-musl`, `aarch64-linux-musl` | Linux with musl |
 | `x64-mingw-ucrt`, `aarch64-mingw-ucrt` | Windows 11, on x64 or ARM64 |
 
-Alibi runs `git` to tell whether a folder is in a git working tree and to list the files of one, so it needs `git` on the `PATH`.
+Alibi runs `git` to tell whether a folder is in a git working tree and to list the files of one, so it needs `git` on the `PATH`. Without it, Alibi checks nothing: it can't tell whether a git working tree holds an alibi file, and walking the folder instead would read build output that git leaves out. It writes an error that says so, with exit status 2.
 
 ## Usage
 
@@ -126,7 +126,7 @@ Errors go to standard error, one line each, starting with `alibi:` and the alibi
 | --- | --- |
 | 0 | Every alibi file passed, or the command line was `--version` or `--help`. |
 | 1 | An alibi file failed, and none had an error. |
-| 2 | An error: a command line Alibi can't use, such as an unknown option or a word with no `.` or `/` in it; an alibi file that is missing, unreadable, or isn't valid; a glob that matches no file; a pattern Alibi refuses; a matched file that isn't UTF-8 text; or a bare `alibi` with no `*.kdl` file in `.config/alibi/`. |
+| 2 | An error: a command line Alibi can't use, such as an unknown option or a word with no `.` or `/` in it; an alibi file that is missing, unreadable, or isn't valid; a glob that matches no file; a pattern Alibi refuses; a matched file that isn't UTF-8 text; no `git` on the `PATH`; or a bare `alibi` with no `*.kdl` file in `.config/alibi/`. |
 
 ### Writing an alibi file
 

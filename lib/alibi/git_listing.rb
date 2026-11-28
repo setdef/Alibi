@@ -13,15 +13,23 @@ module Alibi
     ENGLISH = { LC_ALL: "C" }.transform_keys(&:to_s).freeze
     private_constant(:ENGLISH)
 
-    def self.toplevel(folder)
+    MISSING = "git isn't on the PATH, and Alibi needs it to tell whether a folder is in a git working tree: " \
+      "install git, or add the folder that holds it to the PATH"
+    private_constant(:MISSING)
+
+    def self.toplevel(folder, environment: ENGLISH)
       # Git words its errors in the user's language unless it runs in the C locale.
-      root, errors, status = Open3.capture3(ENGLISH, *GIT, "-C", folder, "rev-parse", "--show-toplevel")
+      root, errors, status = Open3.capture3(environment, *GIT, "-C", folder, "rev-parse", "--show-toplevel")
       return root.chomp if status.success?
       # Any other failure, such as a folder that is gone or a checkout that
       # someone else owns, says nothing about whether a working tree is here.
       return if errors.include?("not a git repository")
 
       raise(Error, "git couldn't find the working tree of #{folder}: #{errors.chomp}")
+    rescue Errno::ENOENT
+      # Without git, nothing says whether a working tree holds the folder, and a walk
+      # would read the build output that git leaves out.
+      raise(Error, MISSING)
     end
 
     def initialize(root)

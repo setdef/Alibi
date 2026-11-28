@@ -28,8 +28,9 @@ module Alibi
     # is inside, or, when it is inside none, the folder the command runs in.
     #
     # Raises Error when git can't tell whether +folder+ is inside a working tree, as it
-    # can't when +folder+ is gone or someone else owns the checkout. Raises Errno::ENOENT
-    # when no `git` is on the `PATH`.
+    # can't when +folder+ is gone, someone else owns the checkout, or no `git` is on the
+    # `PATH`. In none of these does it walk the folder, since the files of a working tree
+    # that git can't list would be read as build output.
     def containing: (String folder) -> Project
   end
 end

@@ -18,13 +18,19 @@ module Alibi
     # What makes git word its errors in English, whatever the user's language.
     ENGLISH: Hash[String, String]
 
+    # The message of the Error that says git isn't on the `PATH`.
+    MISSING: String
+
     # The top of the git working tree that holds +folder+, or nil when +folder+ isn't
-    # inside one.
+    # inside one. It runs git with +environment+, which words git's errors in English
+    # unless a caller gives another, such as a different `PATH`.
     #
     # Raises Error when git fails for another reason, as it does when +folder+ is gone or
     # someone else owns the checkout, since neither says that no working tree is there.
-    # Raises Errno::ENOENT when no `git` is on the `PATH`.
-    def self.toplevel: (String folder) -> String?
+    # Raises Error too when no `git` is on the `PATH`: without git, nothing says whether a
+    # working tree holds +folder+, so Alibi doesn't walk it. The message says that git is
+    # needed and how to get it onto the `PATH`.
+    def self.toplevel: (String folder, ?environment: Hash[String, String]) -> String?
 
     # The listing of the git working tree whose top is +root+.
     def initialize: (String root) -> void
