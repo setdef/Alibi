@@ -25,9 +25,17 @@ module Alibi
     # the first two in order when it occurs more than once. Two places may overlap, as
     # `a`, `a` does twice in three lines of `a`.
     #
-    # Costs the snippet's length, not the file's, once +index+ has seen a snippet with as
-    # many lines.
+    # Costs the file's length, since +index+ keeps nothing of an earlier search: an alibi
+    # file's alibis ask SnippetIndex#places_of for all their snippets in a file together.
     def places_in: (SnippetIndex index) -> Array[Range[Integer]]
+
+    # The lines the snippet covers when it starts on each of +firsts+, line numbers
+    # counting from 1, as ranges in the same order.
+    def covering: (Array[Integer] firsts) -> Array[Range[Integer]]
+
+    # The snippet's lines, each without its leading whitespace, as SnippetIndex compares
+    # them.
+    attr_reader lines: Array[String]
 
     # The snippet's first line, without its leading whitespace, in double quotes, as a
     # report shows it in a line about the snippet's alibi.

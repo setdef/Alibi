@@ -1,27 +1,30 @@
 module Alibi
   # The files the glob matched, by their paths, as alibis look for their matches in them.
-  # Each file's lines are indexed the first time an alibi asks for the file, and only
-  # then, so a file that no alibi is for costs nothing more than its matches did.
+  # Each file some alibi is for is indexed once, when the files are built, to find where
+  # every snippet its alibis name occurs, and the index is dropped when the file's
+  # snippets are found, so a file that no alibi is for costs nothing more than its matches
+  # did, and no file's index outlives its own search.
   #
   # === Examples
   #
   #   file = Alibi::ProjectFile.new("lib/a.rb", "x # TODO\n")
-  #   files = Alibi::CheckedFiles.new({ "lib/a.rb" => file }, { "lib/a.rb" => file.matches(/TODO/) })
+  #   alibi = Alibi::AlibiFile::Alibi.new(path: "lib/a.rb", snippet: Alibi::Snippet.new("x # TODO"), reason: "r")
+  #   files = Alibi::CheckedFiles.new({ "lib/a.rb" => file }, { "lib/a.rb" => file.matches(/TODO/) }, [alibi])
   #   files.at("lib/a.rb").places(Alibi::Snippet.new("x # TODO"))
   #   # => [1..1]
-  #   files.at("lib/gone.rb").places(Alibi::Snippet.new("x # TODO"))
-  #   # => []
   class CheckedFiles
-    @files: Hash[String, ProjectFile]
-    @matches: Hash[String, Array[Match]]
     @checked: Hash[String, CheckedFile]
 
     # The files +files+, by their paths, in which the pattern found +matches+, by the same
-    # paths.
-    def initialize: (Hash[String, ProjectFile] files, Hash[String, Array[Match]] matches) -> void
+    # paths, as +alibis+ look for their snippets in them. A path of an alibi that isn't
+    # among the files is an empty file, where no snippet occurs and the pattern found
+    # nothing.
+    def initialize: (Hash[String, ProjectFile] files, Hash[String, Array[Match]] matches, Array[AlibiFile::Alibi] alibis) -> void
 
-    # The file at +path+, the same one each time. A path that isn't among the files is an
-    # empty file, where no snippet occurs and the pattern found nothing.
+    # The file at +path+, the same one each time: the path of one of the alibis. Raises
+    # KeyError for another path.
     def at: (String path) -> CheckedFile
+
+    private def checked: (Hash[String, ProjectFile] files, Hash[String, Array[Match]] matches, String path, Array[Array[String]] runs) -> CheckedFile
   end
 end

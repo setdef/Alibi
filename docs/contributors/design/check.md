@@ -33,7 +33,7 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `Snippet` | An alibi's lines without their indent, and the places they occur in a file. | No |
 | `SnippetIndex` | A file's lines, numbered and hashed so that finding a snippet costs the snippet's length. | No |
 | `RollingHash` | The hash of any run of numbers in a sequence, in constant time. | No |
-| `CheckedFiles`, `CheckedFile` | The files the glob matched, each with its index and its matches, indexed only when an alibi names one. | No |
+| `CheckedFiles`, `CheckedFile` | The files the glob matched, each with where each alibi's snippet occurs and its matches, indexed only when an alibi names one. | No |
 | `SnippetMatches` | The matches a snippet holds, and which one the occurrence picks. | No |
 | `Excuses` | Collects the match each alibi excuses, and why each other alibi excuses none. | No |
 | `Verdict` | The files checked, the matches in them, and what the alibis excuse; it fails on each match without exactly one alibi and each alibi without one match. | No |
@@ -76,7 +76,17 @@ The verdict then counts the alibis that excuse each match. A match fails with no
 
 **A snippet is lines, compared whole.** Ignoring the indent means reindenting code doesn't make an alibi stale, as #5 decided; anything else on a line counts, trailing whitespace included, because a change there is a change to the code the reason was written about.
 
-**Finding a snippet costs the snippet's length, not the file's.** `SnippetIndex` gives each distinct line of a file, without its indent, a number, so comparing two lines costs the same however long they are. For each number of lines that some snippet has, it hashes every run of that many lines once, with `RollingHash`: the polynomial hash of Rabin and Karp's string search, taken over line numbers and kept as the hash of each prefix of the file, so each run's hash costs a multiplication and a subtraction. The index then looks up the snippet's hash and compares the runs that share it in full, stopping at the second equal one, which is all an ambiguous alibi's message needs. A file costs its lines once for each distinct snippet size, and each alibi costs its snippet's length. The options set aside:
+**Finding a snippet costs the snippet's length, not the file's.** `SnippetIndex` gives each distinct line of a file, without its indent, a number, so comparing two lines costs the same however long they are. For each number of lines that some snippet has, it hashes every run of that many lines once, with `RollingHash`: the polynomial hash of Rabin and Karp's string search, taken over line numbers and kept as the hash of each prefix of the file, so each run's hash costs a multiplication and a subtraction: `RollingHash` multiplies out the powers of its base once, when it is built, so no hash raises a number to a power. The index looks for the snippets of one size together, in one pass over the file's runs that keeps only the runs whose hash is some snippet's, and compares those in full, stopping at the second equal one, which is all an ambiguous alibi's message needs.
+
+**The cost.** In time, a file costs its lines once for each distinct snippet size, and each alibi costs its snippet's length. In memory, a check holds one file's index at a time, which is a few numbers for each line, and for each size only the runs that hash like a snippet, so the memory doesn't grow with the number of sizes. `CheckedFiles` asks for it by collecting every snippet of a file's alibis first, searching the file once for all of them, and dropping the index, keeping the places (at most two for each snippet) for the alibis to read. The first version kept a table from each hash to the runs that start with it, for every size and every file, until the check ended: about 80 bytes a line for each size, 200 MB in a measured check of 50,000 lines and 50 sizes. The shapes weighed for the memory:
+
+- **Keeping each size's table, but dropping it after its snippets are found** bounds the memory at one table, about 80 bytes a line, and needs the same grouping of snippets by file and size. Keeping only the runs that hash like a snippet does the same grouping and holds nothing for the file's other runs.
+- **Rebuilding a table for each alibi** holds nothing, and costs the alibis times the file's length.
+- **Keeping the last table built** serves only alibis that happen to be next to each other in the alibi file, so a file whose alibis alternate between sizes costs the alibis times the file's length.
+- **Sorting the alibis by file and size, and checking them in that order** needs no collection first, but reports their failures in that order instead of the order the alibi file lists them, or sorts them back.
+- **A smaller table**, such as sorted pairs of hash and start, still holds one for each size, so the memory still grows with the sizes.
+
+The options set aside for the search:
 
 - **Searching the file once for each alibi** costs the alibis times the file's length, the same shape as counting lines for each match, which made the check look like a hang before `Lines` replaced it.
 - **Ruby's `String#index` over a string with one character for each distinct line** is the standard library's own substring search, written in C, and would save this code. It still searches the file once for each alibi, though, so it has the same shape as the option above, only with a smaller constant.
@@ -93,7 +103,7 @@ The modulus, `2**31 - 1`, keeps every product under `2**62`, so the arithmetic n
 
 **An alibi excuses one place, or none.** An ambiguous alibi excuses none of its places, and a snippet with several matches and no occurrence excuses none of them, so a reason is never stretched over places it wasn't written for, as #7 decided. The matches it leaves are reported as unexcused, beside the alibi's failure.
 
-**A file is indexed only when some alibi is for it.** `CheckedFiles` builds a file's index the first time it checks an alibi for that file, so an alibi file with no alibis reads each file as it did before alibis existed.
+**A file is indexed only when some alibi is for it.** `CheckedFiles` builds the index of each file that some alibi names, finds all of the file's snippets, and drops the index, so an alibi file with no alibis reads each file as it did before alibis existed.
 
 ## Traps
 

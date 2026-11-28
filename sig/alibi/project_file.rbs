@@ -29,7 +29,8 @@ module Alibi
 
     # The file's lines, indexed so that Snippet#places_in can find where an alibi's
     # snippet occurs in them. Each call builds a new index, at the cost of the text's
-    # length, so build one for each file that alibis name, and keep it.
+    # length, so build one for each file that alibis name, ask it for all their snippets
+    # together with SnippetIndex#places_of, and drop it.
     def snippet_index: () -> SnippetIndex
 
     private def match_at: (MatchData match_data) -> Match

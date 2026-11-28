@@ -46,9 +46,11 @@ module Alibi
     # for each match without exactly one alibi, and each alibi without exactly one
     # match; Alibi::AlibiFile::Alibi says when an alibi excuses one.
     #
-    # Builds the index of a file's lines once, and only for a file that some alibi is for, so a
-    # check costs the length of the files plus the length of the alibis' snippets, not
-    # the alibis times the files.
+    # Indexes a file's lines once, and only for a file that some alibi is for, and drops
+    # the index when it has found where all of that file's snippets occur. A check costs
+    # the length of the files for each distinct number of lines among the snippets in
+    # each, plus the length of the snippets, not the alibis times the files; it holds
+    # one file's index and one table of it at a time, not a table for each size.
     #
     # Raises Error when the glob matches no file in +project+, since an alibi file that
     # checks nothing most likely has a mistyped glob. Raises Error when a file the glob
@@ -94,9 +96,13 @@ module Alibi
       # Raises Error when +occurrence+ is less than 1.
       def initialize: (path: String, snippet: Snippet, reason: String, ?occurrence: Integer?) -> void
 
+      # Yields the path of the file the alibi is for and its snippet, so that CheckedFiles
+      # looks for the snippets of all of a file's alibis together.
+      def wants: () { (String path, Snippet snippet) -> void } -> void
+
       # Tells +excuses+ the match the alibi excuses among +files+, the files the glob
-      # matched by their paths, or, when it excuses none, a line that says why and what
-      # to do. The line starts with the path, and with the first line the snippet covers
+      # matched by their paths, built with this alibi among their alibis, or, when it
+      # excuses none, a line that says why and what to do. The line starts with the path, and with the first line the snippet covers
       # when it covers any once, as `lib/a.rb:3: the alibi for "x # TODO" excuses no
       # match, since its snippet holds none: ...`.
       def claim: (CheckedFiles files, Excuses excuses) -> Excuses

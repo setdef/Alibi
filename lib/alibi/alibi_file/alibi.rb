@@ -17,6 +17,10 @@ module Alibi
         raise(Error, "#{self} has occurrence #{occurrence}: count the matches in its snippet from 1")
       end
 
+      def wants
+        yield(@path, @snippet)
+      end
+
       def claim(files, excuses)
         file = files.at(@path)
         lines, again = file.places(@snippet)

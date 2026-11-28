@@ -5,20 +5,23 @@ module Alibi
   # === Examples
   #
   #   file = Alibi::ProjectFile.new("lib/a.rb", "a # TODO\nb # TODO\n")
-  #   checked = Alibi::CheckedFile.new(file.snippet_index, file.matches(/TODO/))
-  #   checked.places(Alibi::Snippet.new("b # TODO"))
+  #   snippet = Alibi::Snippet.new("b # TODO")
+  #   checked = Alibi::CheckedFile.new(file.snippet_index.places_of([snippet.lines]), file.matches(/TODO/))
+  #   checked.places(snippet)
   #   # => [2..2]
   #   checked.matches_within(2..2).map(&:to_s)
   #   # => ["lib/a.rb:2: b # TODO"]
   class CheckedFile
-    @index: SnippetIndex
+    @starts: Hash[Array[String], Array[Integer]]
     @matches: Array[Match]
 
-    # The file whose lines +index+ holds, and in which the pattern found +matches+, in
-    # the order they start, as ProjectFile#matches gives them.
-    def initialize: (SnippetIndex index, Array[Match] matches) -> void
+    # The file in which +starts+ say where runs of lines begin, as SnippetIndex#places_of
+    # gives them by the run, and in which the pattern found +matches+, in the order they
+    # start, as ProjectFile#matches gives them.
+    def initialize: (Hash[Array[String], Array[Integer]] starts, Array[Match] matches) -> void
 
-    # The lines +snippet+ covers in the file, as Snippet#places_in finds them.
+    # The lines +snippet+ covers in the file, as Snippet#places_in finds them. Raises
+    # KeyError for a snippet whose lines aren't among +starts+.
     def places: (Snippet snippet) -> Array[Range[Integer]]
 
     # The matches that start and end within +lines+, a range of line numbers, in order. A
