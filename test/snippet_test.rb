@@ -16,7 +16,10 @@ class SnippetTest < Minitest::Test
       y = 2
     end
   RUBY
-  private_constant(:FILE)
+  # SnippetIndex numbers each distinct line by where it first occurs, so once a file lists lines 0 to 2999 ahead of
+  # them, each of these runs of three lines has the numbers it is named by. RollingHash gives both runs one hash.
+  COLLIDING = [[2203, 1850, 2919], [2816, 1674, 1374]].freeze
+  private_constant(:FILE, :COLLIDING)
 
   def test_finds_the_lines_a_snippet_covers
     assert_equal([6..7], places("x = 1 # TODO\ny = 2"))
@@ -67,15 +70,12 @@ class SnippetTest < Minitest::Test
   end
 
   def test_finds_only_the_runs_that_are_equal_when_two_runs_hash_alike
-    # SnippetIndex numbers each distinct line by where it first occurs, so these two runs of three lines get the
-    # numbers below once the file lists lines 0 to 2999 ahead of them. RollingHash gives both runs one hash.
-    one = [2203, 1850, 2919]
-    other = [2816, 1674, 1374]
-    lines = ->(numbers) { numbers.map { "l#{it}\n" }.join }
-    index = Alibi::SnippetIndex.new(lines.call((0...3000).to_a) + lines.call(one) + lines.call(other))
+    index = Alibi::SnippetIndex.new(numbered_lines(0...3000, *COLLIDING))
 
-    assert_equal(*[one, other].map { Alibi::RollingHash.new(it).of(0, 3) })
-    assert_equal([[3001..3003], [3004..3006]], [one, other].map { Alibi::Snippet.new(lines.call(it)).places_in(index) })
+    assert_equal(*COLLIDING.map { Alibi::RollingHash.new(it).of(0, 3) })
+    assert_equal(
+      [[3001..3003], [3004..3006]], COLLIDING.map { Alibi::Snippet.new(numbered_lines(it)).places_in(index) }
+    )
   end
 
   def test_reads_a_crlf_snippet_as_lf
@@ -99,6 +99,11 @@ class SnippetTest < Minitest::Test
     end
 
     assert_equal([[1..1], [2000..2000]], [found.first, found.last])
+  end
+
+  # A line for each number, in order, which a file's lines can be numbered by.
+  private def numbered_lines(*numbers)
+    numbers.sum("") { |run| run.sum("") { "l#{it}\n" } }
   end
 
   private def places(text)
