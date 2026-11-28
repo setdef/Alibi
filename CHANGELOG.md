@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- An alibi file with a `/*` comment that is never closed no longer hangs Alibi. It is an error, which names the
+  file and the line the text ends on.
+- An alibi file that ends in the middle of a string, after a backslash, no longer crashes Alibi with a backtrace.
+  It is an error that names the file, the line, and the column.
+- An alibi file may have a space or a comment after the `}` that closes an `alibi` node, on the same line, as KDL 2
+  allows. Alibi had refused it with `unexpected NEWLINE`.
+
 ## [0.2.0] - 2026-11-28
 
 ### Added

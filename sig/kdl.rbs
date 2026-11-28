@@ -1,15 +1,48 @@
 # The part of the kdl gem that Alibi uses, which ships no signatures of its own.
 module KDL
-  # The document that +input+ holds, read as KDL +version+. With +parse_types+ false, a
-  # value with a type annotation keeps its plain value and its annotation.
-  #
-  # Raises Error when +input+ isn't KDL of that version.
-  def self.parse: (String input, version: Integer, parse_types: bool) -> Document
-
   # A document +input+ isn't valid KDL, with its line and column at the end of the
   # message.
   class Error < StandardError
   end
+
+  # An +input+ that isn't KDL 2, as the tokenizer or the grammar finds it.
+  class ParseError < Error
+    # The error with +message+, to which the gem adds +line+ and +column+ when it has a line.
+    def initialize: (::String message, ?::String? filename, ?Integer? line, ?Integer? column) -> void
+  end
+
+  # The gem's tokenizer, which reads the text of a KDL 2 document as tokens.
+  class Tokenizer
+    @str: ::String
+    @line: Integer
+    @filename: ::String?
+
+    # The character at +index+ of the text.
+    def []: (Integer index) -> ::String?
+
+    # Raises +error+, a ParseError, or one made from a message with the tokenizer's position.
+    # A token the tokenizer read.
+    class Token
+    end
+
+    private def raise_error: (Error | ::String error) -> bot
+  end
+
+  # The gem's KDL 2 parser.
+  class Parser
+    # A parser that keeps type annotations as written when +parse_types+ is false.
+    def initialize: (?parse_types: bool) -> void
+
+    # The document that +input+ holds. Raises Error when +input+ isn't KDL 2.
+    def parse: (::String input) -> Document
+
+    # The next token of the text as a pair of its type and the token.
+    private def next_token: () -> token
+  end
+
+  # A token of the text, with its type, its value, and where it starts. The type of the
+  # last one is false.
+  type token = [Symbol | false, Tokenizer::Token]
 
   # A KDL document.
   class Document

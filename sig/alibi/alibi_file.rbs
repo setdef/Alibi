@@ -161,15 +161,60 @@ module Alibi
     end
 
     # Reads the text of an alibi file as KDL 2, and gives the nodes at its top.
+    #
+    # Works around three faults of the kdl gem, 2.2.0, which setdef/Proof works around too:
+    # a block comment that never ends, which makes the gem loop forever; a string that a
+    # backslash ends the text in, which makes it raise a TypeError; and a space or a
+    # comment after a closing brace on the same line, which it refuses though KDL 2 allows
+    # it.
     class KdlReader
       @text: String
+      @parser: AfterBraceParser
 
       # The reader of +source+, bytes or a string, which it reads as UTF-8.
       def initialize: (String source) -> void
 
-      # The nodes at the top of the document. Raises Error as AlibiFile.parse does when
-      # the text isn't UTF-8 or isn't KDL 2.
+      # The nodes at the top of the document. Raises Error, whose message is one line,
+      # when the text isn't UTF-8 or isn't KDL 2: the gem's message with its line and
+      # column; for a block comment that has no end, the line the text ends on; and for
+      # a string that a backslash ends the text in, the line and column at the end.
       def nodes: () -> Array[KDL::Node]
+
+      # The line the text ends on, and the column just after its last character.
+      private def end_line: () -> Integer
+
+      private def end_column: () -> Integer
+    end
+
+    # Makes the gem's tokenizer refuse to read far past the end of its text, as a block
+    # comment with no end makes it do, where it would loop forever. Taken from
+    # setdef/Proof's lib/proof/kdl_lines/end_of_text.rb.
+    module EndOfText : KDL::Tokenizer
+      REACH: Integer
+      ENDS_IN_COMMENT: String
+
+      # The character at +index+ of the text, or the gem's error when +index+ is
+      # past the end of the text by more than the tokenizer ever looks ahead.
+      def []: (Integer index) -> String?
+    end
+
+    # The gem's KDL 2 parser, which reads a space after a block's closing brace as KDL 2
+    # does. Taken from setdef/Proof's lib/proof/kdl_lines/lined_parser.rb.
+    class AfterBraceParser < KDL::Parser
+      ENDS_OF_NODE: Array[Symbol]
+
+      @held: Array[KDL::token]
+      @after_brace: bool
+
+      # A parser that keeps type annotations as written when +parse_types+ is false.
+      def initialize: (parse_types: bool) -> void
+
+      private def next_token: () -> KDL::token
+
+      # The +token+ the parser would read, or the one after it, when +token+ is a space
+      # after a closing brace and the node ends right after the space. The block yields
+      # the next token.
+      private def after_brace_space: (KDL::token token) { () -> KDL::token } -> KDL::token
     end
 
     # Reads the KDL of an alibi file into an AlibiFile.
