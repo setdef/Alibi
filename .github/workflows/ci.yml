@@ -4,14 +4,21 @@
 # A tag's run also builds Alibi with Fledge for every platform Fledge
 # supports, on a runner of each, with the tag's version stamped into the
 # build, and runs each archive with no Ruby on PATH. Its last job releases
-# what the run built, through release.yml, and a job after that installs the
-# release through mise and runs it. A trunk run builds and releases nothing.
+# what the run built, by calling setdef/Cutter's release workflow
+# (https://github.com/setdef/Cutter/blob/trunk/docs/reference/release.md),
+# and a job after that installs the release through mise and runs it. A trunk
+# run builds and releases nothing.
 name: CI
 
 on:
   push:
     branches: [trunk]
     tags: ["v0.*.*"]
+  # Cutter's release workflow starts this workflow on the commit that records
+  # a release in trunk's changelog, since GitHub starts none for a push made
+  # with a run's token, and Cutter's record step fails when this workflow has
+  # no such trigger.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -264,28 +271,35 @@ jobs:
           delete-merged: true
           compression-level: 0
 
-  # Last job of a tag's run, once the gate, the builds, and the smoke tests
-  # have passed.
+  # Cutter's release workflow publishes the artifact `collect` made as the
+  # GitHub release of the tag, and dates the release in trunk's changelog.
+  # Cutter stops a release unless every other job of this run succeeded, so
+  # each job but `install`, which needs this one, is in `needs:`. No
+  # `record-command`: Alibi's version is stamped into each build from the
+  # tag, so no commit to trunk changes a version file.
   release:
     name: Release
     if: github.ref_type == 'tag'
     needs: [gate, build, smoke, collect]
     permissions:
-      actions: read
-      attestations: write
       contents: write
-      id-token: write
-    uses: ./.github/workflows/release.yml
+      actions: write
+    uses: setdef/Cutter/.github/workflows/release.yml@647ae70dfa73d93ba218f1c4686b9524829b8adf # v0.1.0
     with:
       artifact: release
+      title: Alibi
 
   # Installs the published release through mise's github backend, as
   # README.md says, on a computer of each platform with no Ruby on PATH, and
   # runs it. Nothing downstream waits for this job: the release is public
-  # already, so a failure here reports a release to fix.
+  # already, so a failure here reports a release to fix. GitHub lists a job
+  # that needs the release job only once that job has finished, so Cutter's
+  # check of this run's jobs doesn't see this one. It runs after a release
+  # whose record on trunk failed, too, since that release is public.
   install:
     name: Install through mise (${{ matrix.platform }})
     needs: release
+    if: ${{ !cancelled() && needs.release.outputs.version != '' }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 15
     strategy:
