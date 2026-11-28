@@ -1,4 +1,5 @@
 // The command line of `alibi`, as a usage spec (https://usage.jdx.dev/spec/).
+// The command-line reference, docs/reference/cli.md, is generated from this file.
 // test/command_line_contract_test.rb checks that lib/alibi/request.rb reaches the
 // same outcome as this spec on every command line the spec defines.
 
@@ -14,6 +15,8 @@ repository "https://github.com/setdef/Alibi"
 
 about "Fail your build when a pattern you ban turns up in your project's files"
 long_about #"""
+This page is generated from [`alibi.usage.kdl`](../../alibi.usage.kdl). Regenerate it with `usage generate markdown --file alibi.usage.kdl --out-file docs/reference/cli.md` and never edit it by hand.
+
 Alibi checks each alibi file you name, or each `*.kdl` file directly in `.config/alibi/` when you name none. For each one, it prints whether it passed, and a line for each match that has no alibi. [README.md](../../README.md#running-alibi) says how Alibi reads an alibi file and what it prints.
 """#
 
@@ -52,9 +55,10 @@ exit_code 0 "Every alibi file passed, or the command line was --version or --hel
 exit_code 1 "An alibi file failed, and none had an error."
 exit_code 2 "An error: a command line Alibi can't use, such as an unknown option or a word with no `.` or `/` in it; an alibi file that is missing, unreadable, or isn't valid; a glob that matches no file; a pattern Alibi refuses; a matched file that isn't UTF-8 text; no `git` on the `PATH`; or a bare `alibi` with no `*.kdl` file in `.config/alibi/`."
 
-// https://usage.jdx.dev/spec/reference/#examples
-example "alibi" header="Check every alibi file in .config/alibi/" help="Runs each *.kdl file directly in .config/alibi/, in order of name."
-example "alibi .config/alibi/rubocop-disable-never.kdl" header="Check one alibi file"
-example "alibi a.kdl b.kdl" header="Check each alibi file in turn"
-example "alibi -- unsafe" header="Check a file whose name has no . or /" help="Every word after -- is an alibi file."
-example "alibi --version" header="Print the version"
+// https://usage.jdx.dev/spec/reference/#examples: `lang` tags each generated code block, since
+// RuboCop reads an untagged block in a Markdown file as Ruby.
+example "alibi" lang="sh" header="Check every alibi file in .config/alibi/" help="Runs each *.kdl file directly in .config/alibi/, in order of name."
+example "alibi .config/alibi/rubocop-disable-never.kdl" lang="sh" header="Check one alibi file"
+example "alibi a.kdl b.kdl" lang="sh" header="Check each alibi file in turn"
+example "alibi -- unsafe" lang="sh" header="Check a file whose name has no . or /" help="Every word after -- is an alibi file."
+example "alibi --version" lang="sh" header="Print the version"

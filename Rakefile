@@ -16,6 +16,7 @@ multitask default: %w[
   rdoc:coverage
   docs:placement
   usage:lint
+  usage:references
   actionlint
   shellcheck
   alibi

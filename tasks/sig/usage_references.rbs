@@ -1,0 +1,14 @@
+class UsageReferences
+  SPEC: String
+  REFERENCE: String
+
+  @folder: String
+
+  def self.regenerate_command: () -> String
+
+  def initialize: (String folder) -> void
+
+  def stale?: () -> bool
+
+  private def generated: () -> String
+end

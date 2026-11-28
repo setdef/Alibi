@@ -212,6 +212,7 @@ A Rust attribute can span lines, and these patterns find it: a match is shown at
 ## Documentation
 
 - [`CHANGELOG.md`](CHANGELOG.md) lists what changed in each release.
+- [`docs/reference/cli.md`](docs/reference/cli.md) lists the options, the argument, and the exit statuses of the `alibi` command.
 - [`examples/alibi/`](examples/alibi/) holds alibi files to copy, for RuboCop, Steep, Rust, and TypeScript.
 - [`docs/glossary.md`](docs/glossary.md) defines the words Alibi uses, such as alibi file, glob, pattern, and match.
 
