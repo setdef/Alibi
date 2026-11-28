@@ -1,0 +1,60 @@
+// The command line of `alibi`, as a usage spec (https://usage.jdx.dev/spec/).
+// test/command_line_contract_test.rb checks that lib/alibi/request.rb reaches the
+// same outcome as this spec on every command line the spec defines.
+
+// https://usage.jdx.dev/spec/reference/#identity-and-metadata: the version of usage that mise.toml pins.
+min_usage_version "7.4.1"
+name "Alibi"
+bin "alibi"
+// No `version` node: the version is Alibi::VERSION, and a second copy here would drift
+// from it. A spec with a version also gets a `-V` flag that Alibi doesn't have.
+author "setdef"
+license "MIT"
+repository "https://github.com/setdef/Alibi"
+
+about "Fail your build when a pattern you ban turns up in your project's files"
+long_about #"""
+Alibi checks each alibi file you name, or each `*.kdl` file directly in `.config/alibi/` when you name none. For each one, it prints whether it passed, and a line for each match that has no alibi. [README.md](../../README.md#running-alibi) says how Alibi reads an alibi file and what it prints.
+"""#
+
+// https://usage.jdx.dev/spec/reference/cmd (`unknown_flags`) and
+// https://usage.jdx.dev/spec/argv (unrecognized flags): a word that starts with `-` and
+// matches no flag is an error. usage also gives a word that names no flag to the positional
+// arguments by default, which `unknown_flags "error"` turns off.
+unknown_flags "error"
+
+// https://usage.jdx.dev/spec/reference/#root-command-policy: `disable_help` removes usage's
+// built-in `-h`, `-?`, and `help`. Alibi has `--help` only, and refuses `-h`.
+disable_help #true
+
+// https://usage.jdx.dev/spec/reference/flag
+flag "--help" help="Print how to use Alibi, and exit" {
+  long_help "Prints one line on standard output that says how to use Alibi, and exits with 0, without checking any alibi file. With --version, prints the version first."
+}
+flag "--version" help="Print the version of Alibi, and exit" {
+  long_help "Prints the version of Alibi on standard output and exits with 0, without checking any alibi file."
+}
+
+// https://usage.jdx.dev/spec/reference/arg: `[FILE]...` is zero or more words. Alibi
+// takes a word with a `.` or a `/` in it as an alibi file, and every word after `--`.
+// A word with neither, such as `unsafe`, is an error Alibi raises itself after parsing
+// (setdef/Alibi#9): usage gives every unmatched word to this argument, and its `validate`
+// cannot tell a word after `--` from one before it. The contract test records that gap.
+// https://usage.jdx.dev/spec/reference/arg: a positional's `conflicts` names flags with dashes.
+arg "[FILE]..." help="An alibi file to check; without one, every *.kdl file in .config/alibi/" {
+  long_help "An alibi file to check, such as `.config/alibi/rubocop-disable-never.kdl`. A word with a `.` or a `/` in it is an alibi file, and so is every word after `--`, which ends the options. A word with neither is an error: write ./unsafe or -- unsafe for a file of that name."
+  conflicts "--version" "--help"
+}
+
+// https://usage.jdx.dev/spec/reference/output: the statuses Alibi exits with.
+// README.md's exit-status table says the same, in more words.
+exit_code 0 "Every alibi file passed, or the command line was --version or --help."
+exit_code 1 "An alibi file failed, and none had an error."
+exit_code 2 "An error: a command line Alibi can't use, such as an unknown option or a word with no `.` or `/` in it; an alibi file that is missing, unreadable, or isn't valid; a glob that matches no file; a pattern Alibi refuses; a matched file that isn't UTF-8 text; no `git` on the `PATH`; or a bare `alibi` with no `*.kdl` file in `.config/alibi/`."
+
+// https://usage.jdx.dev/spec/reference/#examples
+example "alibi" header="Check every alibi file in .config/alibi/" help="Runs each *.kdl file directly in .config/alibi/, in order of name."
+example "alibi .config/alibi/rubocop-disable-never.kdl" header="Check one alibi file"
+example "alibi a.kdl b.kdl" header="Check each alibi file in turn"
+example "alibi -- unsafe" header="Check a file whose name has no . or /" help="Every word after -- is an alibi file."
+example "alibi --version" header="Print the version"

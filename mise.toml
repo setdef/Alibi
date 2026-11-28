@@ -31,6 +31,9 @@ ruby = { version = "4.1.0-preview1", os = ["linux", "macos"] }
 python = "3.12"
 uv = "0.13.4"
 "pipx:reuse" = { version = "6.3.0", extras = "charset-normalizer" }
+# usage lints the command-line spec, alibi.usage.kdl, and generates the
+# command-line reference from it (rake usage:lint, rake usage:references).
+usage = "7.4.1"
 # actionlint lints the workflows in .github/workflows. shellcheck is the
 # shell linter actionlint runs on each workflow's run steps when it finds it.
 actionlint = "1.7.12"
