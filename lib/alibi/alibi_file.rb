@@ -9,7 +9,7 @@ module Alibi
     def initialize(glob:, pattern:, alibis: [])
       @glob = glob
       @pattern = pattern
-      @alibis = alibis
+      @alibis = Alibis.new(alibis)
       freeze
     end
 

@@ -3,7 +3,7 @@
 require "memory_project"
 
 # Checks alibis against lib/a.rb, which holds CODE unless a test gives other text, and test/a.rb, which the glob
-# doesn't match. The parser doesn't read alibis yet, so each check builds its alibi file by hand.
+# doesn't match. Each check builds its alibi file by hand.
 module AlibiCheck
   CODE = <<~RUBY
     def a
@@ -18,9 +18,12 @@ module AlibiCheck
   STALE = "matches nothing: remove it, or bring its path and snippet up to date"
   public_constant(:CODE, :STALE)
 
-  # An alibi for the file at path, whose snippet is the given text.
-  def alibi(snippet, path: "lib/a.rb", occurrence: nil)
-    Alibi::AlibiFile::Alibi.new(path:, snippet: Alibi::Snippet.new(snippet), reason: "Why.", occurrence:)
+  # An alibi for the file at path, whose snippet is the given text. Each has a reason of its own, as an alibi file's
+  # alibis must, unless the test gives one.
+  def alibi(snippet, path: "lib/a.rb", occurrence: nil, reason: nil)
+    @reasons = (@reasons || 0) + 1
+    reason ||= "Why #{@reasons}."
+    Alibi::AlibiFile::Alibi.new(path:, snippet: Alibi::Snippet.new(snippet), reason:, occurrence:)
   end
 
   # The alibis that excuse each match in CODE.

@@ -24,11 +24,13 @@ module Alibi
   class AlibiFile
     @glob: Glob
     @pattern: Pattern
-    @alibis: Array[Alibi]
+    @alibis: Alibis
 
     # The alibi file whose glob is +glob+, whose pattern is +pattern+, and whose alibis
     # are +alibis+, in the order the file lists them. AlibiFile.parse gives none, since
     # the parser doesn't read alibis yet.
+    #
+    # Raises Error when two of the alibis have the same reason, as Alibis.new does.
     def initialize: (glob: Glob, pattern: Pattern, ?alibis: Array[Alibi]) -> void
 
     # The alibi file whose KDL is +source+, as bytes or as a string.
@@ -83,18 +85,29 @@ module Alibi
     #   # => "the alibi for \"x # TODO\""
     class Alibi
       STALE: String
+      BLANK: String
 
       @path: String
       @snippet: Snippet
-      @reason: String
+      @reason: Reason
       @occurrence: Integer?
 
       # The alibi for the file at +path+, from the project root, whose snippet is
       # +snippet+ and whose reason is +reason+, which Alibi doesn't check. +occurrence+,
       # counting from 1, picks one of the matches in the snippet.
       #
-      # Raises Error when +occurrence+ is less than 1.
+      # Raises Error when +path+ is absolute or has a `..` segment or a null character, as
+      # a glob can't; when +reason+ is blank, which is empty or only whitespace as Unicode
+      # counts it; and when +occurrence+ is less than 1.
       def initialize: (path: String, snippet: Snippet, reason: String, ?occurrence: Integer?) -> void
+
+      # The alibi, as a reader finds it in an alibi file: `the alibi for "x # TODO" in
+      # lib/a.rb`, so that a message about several alibis tells them apart.
+      def located: () -> String
+
+      # The alibi's reason and the alibi, so that AlibiFile::Alibis finds the alibis that
+      # share a reason.
+      def reasoned: () -> [Reason, Alibi]
 
       # The path of the file the alibi is for and its snippet, so that CheckedFiles looks
       # for the snippets of all of a file's alibis together.
@@ -111,11 +124,32 @@ module Alibi
       # snippet, quoted, as `the alibi for "x # TODO"`.
       def to_s: () -> String
 
+      private def refusal: () -> String?
+
       private def hold: (CheckedFile file, Range[Integer] lines, Excuses excuses) -> Excuses
 
       private def ambiguous: (Range[Integer] lines, Range[Integer] again) -> String
 
       private def none: (Range[Integer] lines, String why) -> String
+    end
+
+    # The alibis of an alibi file, in the order the file lists them.
+    class Alibis
+      include Enumerable[Alibi]
+
+      SHARED: String
+
+      @alibis: Array[Alibi]
+
+      # The alibis +alibis+.
+      #
+      # Raises Error when two or more of them have the same reason, once whitespace is
+      # collapsed, since each reason argues for its own place. The message names each of
+      # the first group that shares one.
+      def initialize: (Array[Alibi] alibis) -> void
+
+      # Yields each alibi, in order.
+      def each: () { (Alibi alibi) -> void } -> Array[Alibi]
     end
 
     # Reads the KDL of an alibi file into an AlibiFile.

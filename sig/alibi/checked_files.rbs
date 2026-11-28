@@ -21,7 +21,7 @@ module Alibi
     # paths, as +alibis+ look for their snippets in them. A path of an alibi that isn't
     # among the files is an empty file, where no snippet occurs and the pattern found
     # nothing.
-    def initialize: (Hash[String, ProjectFile] files, Hash[String, Array[Match]] matches, Array[AlibiFile::Alibi] alibis) -> void
+    def initialize: (Hash[String, ProjectFile] files, Hash[String, Array[Match]] matches, Enumerable[AlibiFile::Alibi] alibis) -> void
 
     # The file at +path+, the same one each time: the path of one of the alibis.
     def at: (String path) -> CheckedFile

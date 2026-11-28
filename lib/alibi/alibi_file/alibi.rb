@@ -4,21 +4,29 @@ module Alibi
   class AlibiFile
     class Alibi
       STALE = "matches nothing: remove it, or bring its path and snippet up to date"
-      private_constant(:STALE)
+      BLANK = "has a blank reason: say why its match is necessary here, for a reader who wasn't there"
+      private_constant(:STALE, :BLANK)
 
       def initialize(path:, snippet:, reason:, occurrence: nil)
         @path = path
         @snippet = snippet
-        @reason = reason
+        @reason = Reason.new(reason)
         @occurrence = occurrence
         freeze
-        return unless occurrence&.<(1)
-
-        raise(Error, "#{self} has occurrence #{occurrence}: count the matches in its snippet from 1")
+        problem = refusal
+        raise(Error, "#{self} #{problem}") if problem
       end
 
       def wanted
         [@path, @snippet]
+      end
+
+      def reasoned
+        [@reason, self]
+      end
+
+      def located
+        "#{self} in #{@path}"
       end
 
       def claim(files, excuses)
@@ -32,6 +40,14 @@ module Alibi
 
       def to_s
         "the alibi for #{@snippet}"
+      end
+
+      private def refusal
+        path = ProjectPath.new(@path).refusal
+        return "has the path #{@path.inspect}, which #{path}" if path
+        return BLANK if @reason.blank?
+
+        "has occurrence #{@occurrence}: count the matches in its snippet from 1" if @occurrence&.<(1)
       end
 
       private def hold(file, lines, excuses)

@@ -14,7 +14,11 @@ class AlibisTest < Minitest::Test
     '"x # TODO" on lines 2 to 3; keep one:   x # TODO'
   THREE = 'lib/a.rb:2: 3 alibis excuse this match: the alibi for "def a" on lines 1 to 2, the alibi for ' \
     '"x # TODO" on lines 2 to 3, and the alibi for "x # TODO" on line 2; keep one:   x # TODO'
-  private_constant(:BOTH, :THREE)
+  BLANK = 'the alibi for "x # TODO" has a blank reason: say why its match is necessary here, for a reader who ' \
+    "wasn't there"
+  SHARED = 'the alibi for "def b" in lib/a.rb and the alibi for "y # TODO" in lib/a.rb share a reason, whitespace ' \
+    "aside: give each its own, since a reason argues for one place"
+  private_constant(:BOTH, :THREE, :BLANK, :SHARED)
 
   def test_passes_when_each_match_has_exactly_one_alibi
     verdict = check(*code_alibis)
@@ -47,6 +51,52 @@ class AlibisTest < Minitest::Test
     verdict = check(*alibis, file: "def a\n  x # TODO\nend\n")
 
     assert_equal([THREE], verdict.map(&:to_s))
+  end
+
+  def test_a_blank_reason_is_an_error
+    ["", " ", "\n  \t\n", "\u00A0"].each do |reason|
+      error = assert_raises(Alibi::Error) { alibi("x # TODO", reason:) }
+
+      assert_equal(BLANK, error.message)
+    end
+  end
+
+  def test_a_path_outside_the_project_root_is_an_error
+    ["/etc/passwd", "C:/x", "~/x", "lib/../../x", "a\0b"].each do |path|
+      assert_raises(Alibi::Error, path) { alibi("x # TODO", path:) }
+    end
+    error = assert_raises(Alibi::Error) { alibi("x # TODO", path: "../a.rb") }
+
+    assert_equal(
+      'the alibi for "x # TODO" has the path "../a.rb", which has a ".." segment: write it inside the project root',
+      error.message
+    )
+  end
+
+  def test_two_alibis_with_one_reason_are_an_error
+    error = assert_raises(Alibi::Error) { check(alibi("def b", reason: "Why."), alibi("y # TODO", reason: "Why.")) }
+
+    assert_equal(SHARED, error.message)
+  end
+
+  def test_reasons_are_compared_with_their_whitespace_collapsed
+    first = alibi("def b", reason: "Waits on #12,\n  which ships soon.")
+    second = alibi("y # TODO", reason: " Waits on #12, which\tships soon.\n")
+
+    error = assert_raises(Alibi::Error) { check(first, second) }
+
+    assert_equal(SHARED, error.message)
+  end
+
+  def test_names_every_alibi_that_shares_a_reason
+    alibis = [alibi("def b", reason: "Why."), alibi("y # TODO", reason: "Why."), alibi("def a", reason: "Why.")]
+    error = assert_raises(Alibi::Error) { check(*alibis) }
+
+    assert_includes(error.message, 'the alibi for "y # TODO" in lib/a.rb, and the alibi for "def a" in lib/a.rb share')
+  end
+
+  def test_alibis_with_different_reasons_are_fine
+    assert_predicate(check(*code_alibis), :passed?)
   end
 
   def test_an_occurrence_counts_from_one
