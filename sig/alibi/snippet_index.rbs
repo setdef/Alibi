@@ -36,6 +36,8 @@ module Alibi
     # the runs that hash as one of +snippets+ does, and none of it when it returns.
     def places_of: (Array[Snippet] snippets) -> Hash[Snippet, Array[Range[Integer]]]
 
+    private def searched: (Array[Snippet] snippets) -> Array[Search]
+
     private def scan: (Integer size, Array[Search] searches) -> void
 
     private def offer: (Array[Search]? searches, Integer start) -> void

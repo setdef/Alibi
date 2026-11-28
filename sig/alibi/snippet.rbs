@@ -39,10 +39,9 @@ module Alibi
     def search: (Hash[String, Integer] numbers) -> Search?
 
     # Whether +other+ is a snippet of the same lines, which are equal once each is
-    # without its leading whitespace. Two such snippets are the same Hash key.
-    def eql?: (untyped other) -> bool
-
-    def ==: (untyped other) -> bool
+    # without its leading whitespace. Two such snippets are the same Hash key. Only
+    # another snippet can be compared, since Hash compares the keys it holds.
+    def eql?: (Snippet other) -> bool
 
     # Whether the snippet's lines, each without its leading whitespace, are +lines+.
     def same_lines?: (Array[String] lines) -> bool

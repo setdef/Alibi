@@ -7,17 +7,13 @@ module Alibi
       @matches = matches
       # Each file some alibi is for is indexed once, to find every snippet its alibis
       # name, and then forgotten, so a file's index never outlasts the search of it.
-      @checked = wanted(alibis).to_h { |path, snippets| [path, checked(path, snippets)] }
+      wanted = alibis.map(&:wanted).group_by(&:first)
+      @checked = wanted.to_h { |path, pairs| [path, checked(path, pairs.map(&:last))] }
       freeze
     end
 
     def at(path)
       @checked[path]
-    end
-
-    private def wanted(alibis)
-      wanting = alibis.map(&:wanted).group_by(&:first)
-      wanting.transform_values { |pairs| pairs.map(&:last) }
     end
 
     private def checked(path, snippets)

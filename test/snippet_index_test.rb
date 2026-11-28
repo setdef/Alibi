@@ -24,7 +24,7 @@ class SnippetIndexTest < Minitest::Test
     found = Alibi::SnippetIndex.new(FILE).places_of(snippets(*texts))
 
     assert_equal([[1..1], [2..3], [], [2..2, 6..6]], found.values)
-    assert_equal(snippets(*texts.uniq), found.keys)
+    assert_equal(snippets(*texts.uniq).map(&:to_s), found.keys.map(&:to_s))
   end
 
   def test_finds_nothing_for_a_snippet_that_has_a_line_the_file_lacks

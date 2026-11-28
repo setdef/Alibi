@@ -26,8 +26,6 @@ module Alibi
     # The file at +path+, the same one each time: the path of one of the alibis.
     def at: (String path) -> CheckedFile
 
-    private def wanted: (Array[AlibiFile::Alibi] alibis) -> Hash[String, Array[Snippet]]
-
     private def checked: (String path, Array[Snippet] snippets) -> CheckedFile
   end
 end

@@ -16,13 +16,17 @@ module Alibi
     end
 
     def places_of(snippets)
+      found = searched(snippets).to_h(&:found)
+      snippets.to_h { |snippet| [snippet, found.fetch(snippet, [])] }
+    end
+
+    private def searched(snippets)
       # A snippet with a line the file doesn't have has no search, since it can't occur.
       searches = snippets.uniq.filter_map { |snippet| snippet.search(@numbers) }
       # Each size of snippet hashes every run of that many lines once, so a file costs
       # its lines for each size, and a snippet costs its own length.
       searches.group_by(&:size).each { |size, same| scan(size, same) }
-      found = searches.to_h(&:found)
-      snippets.to_h { |snippet| [snippet, found.fetch(snippet, [])] }
+      searches
     end
 
     private def scan(size, searches)

@@ -81,19 +81,10 @@ class SnippetTest < Minitest::Test
     assert_equal("an empty snippet: copy into it the lines that hold the alibi's match", error.message)
   end
 
-  def test_equals_a_snippet_of_the_same_lines_and_nothing_else
-    snippet = Alibi::Snippet.new("  a\nb")
+  def test_is_one_hash_key_with_a_snippet_of_the_same_lines
+    keys = { Alibi::Snippet.new("  a\nb") => 1, Alibi::Snippet.new("a\nc") => 2 }
 
-    assert_equal(Alibi::Snippet.new("a\r\nb\n"), snippet)
-    refute_equal(Alibi::Snippet.new("a\nc"), snippet)
-  end
-
-  def test_hashes_alike_when_equal
-    assert_equal(Alibi::Snippet.new("a\nb").hash, Alibi::Snippet.new("  a\r\nb").hash)
-  end
-
-  def test_is_not_equal_to_anything_but_a_snippet
-    refute_equal(Alibi::Snippet.new("a"), "a")
+    assert_equal([1, nil], [keys[Alibi::Snippet.new("a\r\nb\n")], keys[Alibi::Snippet.new("b\na")]])
   end
 
   def test_shows_its_first_line_quoted_without_its_indent

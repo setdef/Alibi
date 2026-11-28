@@ -23,11 +23,7 @@ module Alibi
     end
 
     def eql?(other)
-      other.is_a?(Snippet) && other.same_lines?(@lines)
-    end
-
-    def ==(other)
-      eql?(other)
+      other.same_lines?(@lines)
     end
 
     def same_lines?(lines)
