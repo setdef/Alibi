@@ -107,6 +107,24 @@ module Alibi
       def written: (String indent) -> String
     end
 
+    # A one-line raw string argument, for a pattern: `#"…"#`, which takes no escapes, so
+    # the pattern reads as Ruby reads it. A pattern that can't be one line is a Text: one
+    # that holds LF, a character KDL refuses or reads as a line break, or a quote at its
+    # start that would make the opening `#"` read as `#"""`.
+    class Raw
+      @text: String
+
+      # The argument +text+. Raises Error when +text+ isn't UTF-8.
+      def initialize: (String text) -> void
+
+      # The text as a raw string with one more `#` on each end than the longest run of `#`
+      # that follows a `"` in the text, so that a `"#` in the text can't end it early, or
+      # as Text writes it when it can't be one line.
+      def written: (String indent) -> String
+
+      private def one_line?: () -> bool
+    end
+
     # A multi-line text argument, for a snippet, a reason, or any other text of one or more
     # lines, whose lines sit one level deeper than the node. It is a multi-line raw string,
     # `#"""` to `"""#`, which takes no escapes, so it holds code as written and a backslash
