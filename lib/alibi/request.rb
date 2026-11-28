@@ -19,19 +19,30 @@ module Alibi
 
     def initialize(arguments)
       @options = {} #: Hash[Symbol, bool]
-      @leftovers = PARSER.parse(arguments, into: @options)
+      @alibi_files = [] #: Array[String]
+      # The block gets each argument before a `--`; order returns the ones after it.
+      after = PARSER.order(arguments, into: @options) { |argument| @alibi_files << file_named(argument) }
+      @alibi_files.concat(after)
     rescue OptionParser::ParseError => e
       raise(UsageError, e.message)
     end
 
     def answers
-      raise(UsageError, "--version and --help take no alibi file") unless @leftovers.empty? || @options.empty?
+      raise(UsageError, "--version and --help take no alibi file") unless @alibi_files.empty? || @options.empty?
 
       [(VERSION if @options[:version]), (USAGE if @options[:help])].compact
     end
 
     def alibi_files
-      @leftovers.empty? ? yield : @leftovers
+      @alibi_files.empty? ? yield : @alibi_files
+    end
+
+    private def file_named(argument)
+      # No command's name will have a `.` or a `/`, so a command added later can't change
+      # what an existing command line does.
+      return argument if argument.match?(%r{[./]})
+
+      raise(UsageError, "#{argument} isn't an Alibi command: to check a file of that name, write ./#{argument}")
     end
   end
 end

@@ -40,9 +40,11 @@ module Alibi
     #
     # `--version` writes the version on a line, and `--help` writes a usage line, each
     # returning 0. A command line that Alibi can't use, such as an option Alibi doesn't
-    # have or an alibi file beside an option, or a bare `alibi` with no `.config/alibi/`
-    # folder or no `*.kdl` file in it, writes one line to +err+ that starts with
-    # `alibi:` and returns 2, with nothing on +out+.
+    # have, an alibi file beside an option, a bare word with no `.` or `/` in it such as
+    # `unsafe` (which isn't an Alibi command, and is a file only after a `--` or written
+    # `./unsafe`), or a bare `alibi` with no `.config/alibi/` folder or no `*.kdl` file in
+    # it, writes one line to +err+ that starts with `alibi:` and returns 2, with nothing
+    # on +out+.
     def run: (Array[String] arguments) -> Integer
 
     private def answer: (Array[String] lines) -> Integer?

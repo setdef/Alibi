@@ -116,6 +116,8 @@ Alibi runs `git` to tell whether a folder is in a git working tree and to list t
 
 `alibi FILE.kdl` checks one alibi file, and `alibi A.kdl B.kdl` checks each in turn. A bare `alibi` checks every `*.kdl` file directly in `.config/alibi/` of the folder you run it in, in order of name, so a new alibi file there runs without anyone adding it to a command line. Keep one alibi file for each thing you ban, named for what it bans and to what bar, such as `rubocop-disable-never.kdl`.
 
+An argument with a `.` or a `/` in it is an alibi file, and so is every argument after a `--`, which ends the options. An argument with neither, such as `alibi unsafe`, is an error: it isn't an Alibi command, and a file of that name is written `./unsafe` or `-- unsafe`. Alibi has no commands today, and none added later will have a `.` or a `/` in its name, so a command line that names a file with either keeps its meaning.
+
 For each alibi file, Alibi prints one line on standard output with the alibi file's name, whether it passed, and how many files it checked. A failure that includes a match with no alibi ends that line with what to do about it, once for all such matches: fix the code, or write an alibi for each. After a failure, it prints a line for each match that has no alibi as `PATH:LINE: TEXT`, with the path from the project root and the whole line where the match starts, then a line for each other failure, which says what is wrong and what to do about it: a match that has several alibis, and an alibi that excuses no match. Alibi prints no color. It shows a control character from a file, other than a tab, as an escape such as `\x1B`, and does the same for each character that changes the order of the text around it or breaks the line: a bidirectional override or isolate, and the line and paragraph separators.
 
 Errors go to standard error, one line each, starting with `alibi:` and the alibi file's name. After an error in one alibi file, Alibi still checks the rest.
@@ -124,7 +126,7 @@ Errors go to standard error, one line each, starting with `alibi:` and the alibi
 | --- | --- |
 | 0 | Every alibi file passed, or the command line was `--version` or `--help`. |
 | 1 | An alibi file failed, and none had an error. |
-| 2 | An error: a command line Alibi can't use; an alibi file that is missing, unreadable, or isn't valid; a glob that matches no file; a pattern Alibi refuses; a matched file that isn't UTF-8 text; or a bare `alibi` with no `*.kdl` file in `.config/alibi/`. |
+| 2 | An error: a command line Alibi can't use, such as an unknown option or a word with no `.` or `/` in it; an alibi file that is missing, unreadable, or isn't valid; a glob that matches no file; a pattern Alibi refuses; a matched file that isn't UTF-8 text; or a bare `alibi` with no `*.kdl` file in `.config/alibi/`. |
 
 ### Writing an alibi file
 

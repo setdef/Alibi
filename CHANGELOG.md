@@ -20,6 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- An argument with no `.` and no `/`, such as `alibi unsafe`, is an error that says it isn't an Alibi command and
+  that a file of that name is written `./unsafe`. Alibi took it for a file before. An argument with a `.` or a `/`
+  is still a file, and so is every argument after `--`. Alibi has no commands yet, and none added later will have a
+  `.` or a `/` in its name, so a command line that names a file with either keeps its meaning.
 - The first line of a failed alibi file's output ends with what to do about a match that has no alibi: fix the code,
   or write an alibi for each such match. The line for each match stays `PATH:LINE: TEXT`.
 - An alibi file that no git working tree holds is no longer an error. Alibi then takes the folder where you run it as

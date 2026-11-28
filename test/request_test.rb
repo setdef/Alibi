@@ -40,4 +40,38 @@ class RequestTest < Minitest::Test
 
     assert_equal("invalid option: --vers", error.message)
   end
+
+  def test_an_argument_with_a_dot_or_a_slash_is_an_alibi_file
+    names = ["todos.kdl", "concerns/todos", "./unsafe", ".", "a/b.kdl"]
+
+    assert_equal(names, Alibi::Request.new(names).alibi_files { [] })
+  end
+
+  def test_a_bare_word_is_an_error_that_says_how_to_name_a_file_of_that_name
+    error = assert_raises(Alibi::UsageError) { Alibi::Request.new(["unsafe"]) }
+
+    assert_equal("unsafe isn't an Alibi command: to check a file of that name, write ./unsafe", error.message)
+  end
+
+  def test_a_bare_word_is_an_error_among_alibi_files_and_before_a_double_dash
+    assert_raises(Alibi::UsageError) { Alibi::Request.new(["a.kdl", "unsafe", "b.kdl"]) }
+    assert_raises(Alibi::UsageError) { Alibi::Request.new(["unsafe", "--", "b.kdl"]) }
+  end
+
+  def test_every_argument_after_a_double_dash_is_an_alibi_file
+    request = Alibi::Request.new(["a.kdl", "--", "unsafe", "--version", "--"])
+
+    assert_empty(request.answers)
+    assert_equal(["a.kdl", "unsafe", "--version", "--"], request.alibi_files { [] })
+  end
+
+  def test_a_double_dash_alone_names_no_alibi_file
+    assert_equal(["conventional.kdl"], Alibi::Request.new(["--"]).alibi_files { ["conventional.kdl"] })
+  end
+
+  def test_an_option_before_a_double_dash_still_takes_no_alibi_file_after_it
+    error = assert_raises(Alibi::UsageError) { Alibi::Request.new(["--help", "--", "FILE.kdl"]).answers }
+
+    assert_equal("--version and --help take no alibi file", error.message)
+  end
 end

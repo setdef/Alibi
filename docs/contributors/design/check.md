@@ -20,7 +20,7 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | --- | --- | --- |
 | `CommandLine` | Turns a command line into alibi files to check, checks each, and picks the exit status. | Reads alibi files; writes to the two streams |
 | `AlibiFolder` | Names the alibi files in a folder's `.config/alibi/`, for a bare `alibi`. | Lists the folder |
-| `Request` | Reads the options and the names of the alibi files from the arguments. | No |
+| `Request` | Reads the options and the names of the alibi files from the arguments, refusing a word that could be a command. | No |
 | `AlibiFileReader` | Reads an alibi file's bytes, and says in plain words why it can't. | Reads the file |
 | `AlibiFile` | Holds a glob, a pattern, and alibis, and checks a project against them, refusing a project the glob matches no file in. | No |
 | `AlibiFile::Parser`, `AlibiFile::AlibiNode`, `AlibiFile::Nodes`, `AlibiFile::Node`, `AlibiFile::Argument` | Turn an alibi file's KDL into an `AlibiFile`, refusing anything else in it. `Nodes` holds the checks that apply to the nodes at one level: each is known, and a required one appears once. `Argument` reads a node's one string or integer. | No |
@@ -54,6 +54,8 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 ## Why it is shaped this way
 
 **Objects answer questions instead of handing out their fields.** `Verdict#passed?`, `Verdict#files_checked`, and `Match#to_s` give the caller what it asks for, and no class has an attribute reader. This is the project's style under its gates as well as a design choice: Steep, with every diagnostic an error, counts only a `def` as a method's implementation, so a reader from `attr_reader` or `Data.define` would need a `# @dynamic` annotation, which switches off Steep's check that the method exists; and RuboCop's `Style/TrivialAccessors` flags a `def` that only returns an instance variable.
+
+**An argument with a `.` or a `/` is a file, and a bare word is an error.** No command's name will have either character, so a command added later can't change what an existing command line does, which is the failure clig.dev's "Don't have a catch-all subcommand" warns of. The refusal starts before any command exists, or the rule would protect nothing, and its message says to write `./NAME`. `--` ends the options, and `Request` takes each argument after it as a file, so any name can still be given. `OptionParser#order` does both halves: it hands `Request` each argument before the `--`, and returns the rest. A bare `alibi` with no argument stays the check of `.config/alibi/`. This is [#9](https://github.com/setdef/Alibi/issues/9)'s decision.
 
 **KDL is read as KDL 2, always.** Without `version: 2`, the kdl gem reads a document it can't parse as KDL 2 as KDL 1, so a typo could make an alibi file mean something else. Without `parse_types: false`, it turns a value with a type annotation, such as `(regex)"…"`, into an object of that type; with it, the parser sees the annotation and refuses it. A KDL syntax error keeps the gem's message, which ends with the line and column.
 

@@ -10,6 +10,12 @@ module Alibi
   #   # => ["todos.kdl"]
   #   Alibi::Request.new([]).alibi_files { [".config/alibi/todos.kdl"] }
   #   # => [".config/alibi/todos.kdl"]
+  #   Alibi::Request.new(["--", "unsafe"]).alibi_files { [] }
+  #   # => ["unsafe"]
+  #
+  # An argument that holds a `.` or a `/` is an alibi file, and `--` ends the options, so
+  # every argument after it is one too. Any other argument, such as `unsafe`, is an error,
+  # so that a command added later can't change what an existing command line does.
   class Request
     USAGE: String
 
@@ -17,10 +23,13 @@ module Alibi
     PARSER: OptionParser
 
     @options: Hash[Symbol, bool]
-    @leftovers: Array[String]
+    @alibi_files: Array[String]
 
     # A request read from the command line +arguments+. Raises UsageError when +arguments+
-    # name an option Alibi doesn't have, or abbreviate one.
+    # name an option Alibi doesn't have, or abbreviate one, or when an argument before a
+    # `--` is neither an option nor an alibi file: it holds no `.` and no `/`. The message
+    # says that the word isn't an Alibi command, and that a file of that name is written
+    # `./NAME`.
     def initialize: (Array[String] arguments) -> void
 
     # The lines to print, `--version` before `--help`, for the options that the arguments
@@ -32,5 +41,7 @@ module Alibi
     # The names of the alibi files to check, as the command line gives them. A bare
     # `alibi` gives none, and then the names are what the block returns.
     def alibi_files: () { () -> Array[String] } -> Array[String]
+
+    private def file_named: (String argument) -> String
   end
 end
