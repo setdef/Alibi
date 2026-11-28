@@ -1,5 +1,6 @@
 module Alibi
-  # A listing of paths, as a Project takes it: Alibi::GitListing is one.
+  # A listing of paths, as a Project takes it: Alibi::GitListing and Alibi::FolderListing
+  # are two.
   interface _Listing
     # The paths of the files, from the project root, with `/` between folders.
     def paths: () -> Array[String]

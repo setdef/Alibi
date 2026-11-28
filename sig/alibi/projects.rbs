@@ -7,16 +7,28 @@ module Alibi
 
   # Where Alibi finds the project that holds an alibi file.
   #
+  # Inside a git working tree, the project is the tree: its root is the top of the tree, and
+  # its files are those git lists. Outside one, the project is the folder the command runs
+  # in: its root is that folder, and its files are every regular file under it, found by
+  # walking the file system with no `.gitignore` read.
+  #
   # === Examples
   #
-  #   project = Alibi::Projects.new.containing(".config/alibi")
-  #   project.paths
+  #   projects = Alibi::Projects.new(Dir.pwd)
+  #   projects.containing(".config/alibi").paths
   #   # => [".gitignore", "lib/alibi.rb", "lib/alibi/glob.rb"]
   class Projects
-    # The project that holds +folder+: the git working tree it is inside, whose root is the
-    # top of that tree.
+    @folder: String
+
+    # The projects of a command that runs in +folder+, the root of a project that no git
+    # working tree holds.
+    def initialize: (String folder) -> void
+
+    # The project that holds +folder+, the folder of an alibi file: the git working tree it
+    # is inside, or, when it is inside none, the folder the command runs in.
     #
-    # Raises Error when +folder+ isn't inside a git working tree. Raises Errno::ENOENT
+    # Raises Error when git can't tell whether +folder+ is inside a working tree, as it
+    # can't when +folder+ is gone or someone else owns the checkout. Raises Errno::ENOENT
     # when no `git` is on the `PATH`.
     def containing: (String folder) -> Project
   end

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- An alibi file that no git working tree holds is no longer an error. Alibi then takes the folder where you run it as
+  the project root, and the glob matches every regular file under that folder, found by walking the folders, with
+  no `.gitignore` read. Inside a git working tree, nothing changes.
+
 ## [0.1.0] - 2026-11-28
 
 ### Added

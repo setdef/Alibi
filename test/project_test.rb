@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "fileutils"
+require "outside_git"
 require "test_helper"
 require "tmpdir"
 
@@ -11,12 +12,16 @@ class ProjectTest < Minitest::Test
 
   Minitest.after_run { FileUtils.remove_entry(ROOT) }
 
-  def self.write(root, files)
-    files.each do |path, text|
-      FileUtils.mkdir_p(File.dirname(File.join(root, path)))
-      File.binwrite(File.join(root, path), text)
-    end
+  def self.write(...)
+    OutsideGit.write(...)
   end
+
+  # Folders in no working tree: the one the command runs in, and the one that holds an alibi file.
+  NOT_GIT = OutsideGit.folder("alibi-not-git-")
+  ELSEWHERE = OutsideGit.folder("alibi-elsewhere-")
+  private_constant(:NOT_GIT, :ELSEWHERE)
+
+  write(NOT_GIT, [["notes.txt", "n\n"]])
 
   system("git", "-C", ROOT, "init", "--quiet", exception: true)
   write(
@@ -70,23 +75,23 @@ class ProjectTest < Minitest::Test
   git("merge", "--quiet", "other", out: File::NULL, err: File::NULL)
 
   def test_a_path_with_an_unresolved_merge_conflict_is_listed_once
-    assert_equal(["conflict.txt"], Alibi::Projects.new.containing(CONFLICT_ROOT).paths)
+    assert_equal(["conflict.txt"], Alibi::Projects.new(NOT_GIT).containing(CONFLICT_ROOT).paths)
   end
 
   def test_runs_no_command_that_the_checkouts_config_names
-    Alibi::Projects.new.containing(File.join(FSMONITOR_ROOT, "lib")).paths
+    Alibi::Projects.new(NOT_GIT).containing(File.join(FSMONITOR_ROOT, "lib")).paths
 
     refute_path_exists(FSMONITOR_MARKER)
   end
 
   def test_finds_the_top_of_the_working_tree_from_a_folder_inside_it
-    assert_includes(Alibi::Projects.new.containing(File.join(ROOT, "lib")).paths, "docs/a café.md")
+    assert_includes(Alibi::Projects.new(NOT_GIT).containing(File.join(ROOT, "lib")).paths, "docs/a café.md")
   end
 
   def test_lists_tracked_and_untracked_files_but_not_ignored_deleted_or_linked_ones
     assert_equal(
       [".gitignore", "docs/a café.md", "lib/tracked.rb", "lib/untracked.rb"],
-      Alibi::Projects.new.containing(ROOT).paths.sort
+      Alibi::Projects.new(NOT_GIT).containing(ROOT).paths.sort
     )
   end
 
@@ -99,23 +104,30 @@ class ProjectTest < Minitest::Test
   end
 
   def test_reads_a_file_by_its_path_from_the_root
-    file = Alibi::Projects.new.containing(File.join(ROOT, "docs")).file("lib/untracked.rb")
+    file = Alibi::Projects.new(NOT_GIT).containing(File.join(ROOT, "docs")).file("lib/untracked.rb")
 
     assert_equal(["lib/untracked.rb:1: 4"], file.matches(/4$/).map(&:to_s))
   end
 
-  def test_a_folder_outside_any_working_tree_is_an_error
-    Dir.mktmpdir("alibi-not-git-") do |folder|
-      # The temporary folder may sit inside a working tree. A .git file that
-      # points nowhere makes git stop at the folder, as it would at the top.
-      File.write(File.join(folder, ".git"), "gitdir: #{File.join(folder, 'nowhere')}\n")
+  def test_a_folder_outside_any_working_tree_is_the_root_of_the_folder_the_command_runs_in
+    project = Alibi::Projects.new(NOT_GIT).containing(ELSEWHERE)
 
-      error = assert_raises(Alibi::Error) { Alibi::Projects.new.containing(folder) }
+    assert_equal(["notes.txt"], project.paths)
+    assert_equal(["notes.txt:1: n"], project.file("notes.txt").matches(/n/).map(&:to_s))
+  end
 
-      assert_equal(
-        "#{folder} isn't inside a git working tree: keep the alibi file in the project it checks",
-        error.message
-      )
-    end
+  def test_a_folder_inside_a_working_tree_is_that_tree_wherever_the_command_runs
+    assert_includes(Alibi::Projects.new(NOT_GIT).containing(File.join(ROOT, "lib")).paths, "docs/a café.md")
+  end
+
+  def test_a_folder_that_git_can_not_look_in_is_an_error_instead_of_the_folder_the_command_runs_in
+    folder = File.join(ROOT, "gone")
+
+    error = assert_raises(Alibi::Error) { Alibi::Projects.new(NOT_GIT).containing(folder) }
+
+    assert_match(
+      /\Agit couldn't find the working tree of #{Regexp.escape(folder)}: fatal: cannot change to/,
+      error.message
+    )
   end
 end

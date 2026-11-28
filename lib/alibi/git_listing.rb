@@ -10,9 +10,18 @@ module Alibi
     LIST = %w[ls-files -z --cached --others --exclude-standard].freeze
     private_constant(:LIST)
 
+    ENGLISH = { LC_ALL: "C" }.transform_keys(&:to_s).freeze
+    private_constant(:ENGLISH)
+
     def self.toplevel(folder)
-      root, _errors, status = Open3.capture3(*GIT, "-C", folder, "rev-parse", "--show-toplevel")
-      root.chomp if status.success?
+      # Git words its errors in the user's language unless it runs in the C locale.
+      root, errors, status = Open3.capture3(ENGLISH, *GIT, "-C", folder, "rev-parse", "--show-toplevel")
+      return root.chomp if status.success?
+      # Any other failure, such as a folder that is gone or a checkout that
+      # someone else owns, says nothing about whether a working tree is here.
+      return if errors.include?("not a git repository")
+
+      raise(Error, "git couldn't find the working tree of #{folder}: #{errors.chomp}")
     end
 
     def initialize(root)

@@ -7,7 +7,7 @@ module Alibi
     ERRORED = 2
     private_constant(:PASSED, :FAILED, :ERRORED)
 
-    def initialize(out:, err:, folder: Dir.pwd, projects: Projects.new)
+    def initialize(out:, err:, folder: Dir.pwd, projects: Projects.new(folder))
       @out = out
       @err = err
       @folder = folder

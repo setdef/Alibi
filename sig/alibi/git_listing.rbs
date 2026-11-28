@@ -15,9 +15,14 @@ module Alibi
 
     @root: String
 
+    # What makes git word its errors in English, whatever the user's language.
+    ENGLISH: Hash[String, String]
+
     # The top of the git working tree that holds +folder+, or nil when +folder+ isn't
     # inside one.
     #
+    # Raises Error when git fails for another reason, as it does when +folder+ is gone or
+    # someone else owns the checkout, since neither says that no working tree is there.
     # Raises Errno::ENOENT when no `git` is on the `PATH`.
     def self.toplevel: (String folder) -> String?
 

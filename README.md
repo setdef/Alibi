@@ -75,7 +75,7 @@ linux-arm64 = { asset_pattern = "alibi-aarch64-linux-musl.tar.gz" }
 | `x86_64-linux-musl`, `aarch64-linux-musl` | Linux with musl |
 | `x64-mingw-ucrt`, `aarch64-mingw-ucrt` | Windows 11, on x64 or ARM64 |
 
-Alibi runs `git` to find a project's files, so it needs `git` on the `PATH`.
+Alibi runs `git` to tell whether a folder is in a git working tree and to list the files of one, so it needs `git` on the `PATH`.
 
 ## Usage
 
@@ -91,7 +91,7 @@ Errors go to standard error, one line each, starting with `alibi:` and the alibi
 | --- | --- |
 | 0 | Every alibi file passed, or the command line was `--version` or `--help`. |
 | 1 | An alibi file failed, and none had an error. |
-| 2 | An error: a command line Alibi can't use; an alibi file that is missing, unreadable, or isn't valid; a glob that matches no file; a pattern Alibi refuses; an alibi file outside a git working tree; a matched file that isn't UTF-8 text; or a bare `alibi` with no `*.kdl` file in `.config/alibi/`. |
+| 2 | An error: a command line Alibi can't use; an alibi file that is missing, unreadable, or isn't valid; a glob that matches no file; a pattern Alibi refuses; a matched file that isn't UTF-8 text; or a bare `alibi` with no `*.kdl` file in `.config/alibi/`. |
 
 ### Writing an alibi file
 
@@ -102,9 +102,14 @@ An alibi file is [KDL 2](https://kdl.dev/) with exactly two nodes, each with one
 
 Comments start with `//`. A raw string such as `#"\s*"#` takes no escapes, so a pattern can be written as Ruby would read it. Anything else in the file, such as another node, a second `files` node, an argument that isn't a string, a property, a child node, or a type annotation, is an error. So is an `alibi` node, until a later version reads alibis.
 
-**The glob** starts from the project root: the top of the git working tree that holds the alibi file, wherever the alibi file sits in it. `*` matches any part of a name, `**/` matches any number of folders, and braces list alternatives, as in `{lib,test}/**/*.rb`. A `*` also matches a name that starts with a dot. Write `/` between folders on every system. A glob that is absolute, such as `/etc/*` or `C:/src/*`, or that has a `..` segment or a null character, is an error.
+**The glob** starts from the project root. In a git working tree, that is the top of the tree that holds the alibi file, wherever the alibi file sits in it. Anywhere else, it is the folder where you run `alibi`. `*` matches any part of a name, `**/` matches any number of folders, and braces list alternatives, as in `{lib,test}/**/*.rb`. A `*` also matches a name that starts with a dot. Write `/` between folders on every system. A glob that is absolute, such as `/etc/*` or `C:/src/*`, or that has a `..` segment or a null character, is an error.
 
-Alibi matches the glob against the files git tracks and the files git would track: untracked files that no `.gitignore` lists. A new file counts before anyone stages it, and ignored build output never does. Alibi never follows a symlink, and skips a tracked file that has been deleted. A glob that matches no file is an error, since an alibi file that checks nothing most likely has a mistyped glob.
+Which files the glob can match depends on where the alibi file is:
+
+- **In a git working tree,** Alibi matches the glob against the files git tracks and the files git would track: untracked files that no `.gitignore` lists. A new file counts before anyone stages it, and ignored build output never does.
+- **Anywhere else,** Alibi matches the glob against every regular file under the folder where you run `alibi`, in folders of any depth, including dot files and the files in dot folders. It reads no `.gitignore` there, so a glob such as `**/*.rb` also matches build output and installed dependencies under that folder. Write the glob for the folders you mean.
+
+Alibi never follows a symlink, and skips a tracked file that has been deleted. A glob that matches no file is an error, since an alibi file that checks nothing most likely has a mistyped glob.
 
 **The pattern** is a regular expression that Alibi runs over each file's whole text, so it can span lines. A match on several lines is shown at the line where it starts. A pattern has no flags in the alibi file; write them inline, such as `(?i)` to ignore case or `(?m)` to let `.` match a line break.
 

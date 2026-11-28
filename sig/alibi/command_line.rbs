@@ -25,7 +25,7 @@ module Alibi
     # A command that writes its output to +out+ and its errors to +err+, which take
     # anything with a +puts+ method, such as +$stdout+ and +$stderr+. It reads the alibi
     # files it is given from +folder+, and finds the project that holds each one with
-    # +projects+.
+    # +projects+, which is Alibi::Projects for +folder+ when none is given.
     def initialize: (out: IO | StringIO, err: IO | StringIO, ?folder: String, ?projects: _Projects) -> void
 
     # Runs the command line +arguments+ and returns the exit status: 0 when every alibi

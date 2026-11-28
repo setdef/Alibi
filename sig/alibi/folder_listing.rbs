@@ -1,0 +1,27 @@
+module Alibi
+  # The files under a folder, found by walking the file system, for a project that no git
+  # working tree holds.
+  #
+  # The walk reads no `.gitignore`, so it lists build output and every other file under the
+  # folder. It lists dot files and the files in dot folders, and it never follows a symlink
+  # to a folder.
+  #
+  # === Examples
+  #
+  #   Alibi::FolderListing.new("/home/me/notes").paths
+  #   # => [".config", ".config/editor.yml", "a.txt", "todo.txt"]
+  class FolderListing
+    @root: String
+
+    # The listing of the folder +root+.
+    def initialize: (String root) -> void
+
+    # The paths of everything under the root, from the root, with `/` between folders, in
+    # the order the walk reaches them: folders, symlinks, and files alike, so a Project
+    # filters out all but the regular files. The root itself is not among them.
+    #
+    # Raises SystemCallError when the root is gone, or when a folder under it can't be
+    # read, since a check that skipped it would pass on files it never saw.
+    def paths: () -> Array[String]
+  end
+end
