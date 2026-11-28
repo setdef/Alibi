@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   It is an error that names the file, the line, and the column.
 - An alibi file may have a space or a comment after the `}` that closes an `alibi` node, on the same line, as KDL 2
   allows. Alibi had refused it with `unexpected NEWLINE`.
+- An alibi file that takes longer than five seconds to read as KDL is an error that names the file, so a fault in the
+  KDL reader that nobody has found yet can't hang Alibi.
 
 ## [0.2.0] - 2026-11-28
 

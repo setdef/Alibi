@@ -4,7 +4,7 @@
 # that any signature names has to load in every target. A target that lacks one
 # fails to build its types, and Steep then checks none of its files and reports
 # no error. A library goes in this list, once, for all of them.
-libraries = %w[digest find json minitest open3 optparse stringio].freeze
+libraries = %w[digest find json minitest open3 optparse stringio timeout].freeze
 
 target :lib do
   signature "sig"

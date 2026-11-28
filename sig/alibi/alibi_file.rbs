@@ -168,17 +168,36 @@ module Alibi
     # comment after a closing brace on the same line, which it refuses though KDL 2 allows
     # it.
     class KdlReader
-      @text: String
-      @parser: AfterBraceParser
+      LIMIT: Integer
 
-      # The reader of +source+, bytes or a string, which it reads as UTF-8.
-      def initialize: (String source) -> void
+      @text: String
+      @limit: Numeric
+      @parser: _Parser
+
+      # The reader of +source+, bytes or a string, which it reads as UTF-8. It gives up
+      # after +limit+ seconds of parsing, and a test gives it a +parser+ of its own.
+      def initialize: (String source, ?limit: Numeric, ?parser: _Parser) -> void
+
+      # Something that reads KDL text into a document, as KDL::Parser does.
+      interface _Parser
+        # The document that +text+ holds. Raises KDL::Error when +text+ isn't KDL.
+        def parse: (String text) -> KDL::Document
+      end
 
       # The nodes at the top of the document. Raises Error, whose message is one line,
       # when the text isn't UTF-8 or isn't KDL 2: the gem's message with its line and
       # column; for a block comment that has no end, the line the text ends on; and for
       # a string that a backslash ends the text in, the line and column at the end.
+      # Raises Error too when the parse takes longer than the limit, which is five seconds
+      # unless a test says otherwise.
       def nodes: () -> Array[KDL::Node]
+
+      # The document the parser reads from the text, within the limit.
+      private def parse: () -> KDL::Document
+
+      # What to tell the person about +error+, which is a KDL::Error, a Timeout::Error, or
+      # the TypeError of a string that a backslash ends the text in.
+      private def said: (KDL::Error | Timeout::Error | TypeError error) -> String
 
       # The line the text ends on, and the column just after its last character.
       private def end_line: () -> Integer
