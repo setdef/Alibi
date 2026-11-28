@@ -1,0 +1,19 @@
+# Steep checks this file.
+
+# Never write steep:ignore here, and fix the code instead.
+
+sh("bundle", "exec", "steep", "check")
+
+# @type var total: Integer
+
+directive = "steep:ignore"
+
+warn "# steep:ignore NoMethod"
+
+# steep:ignored
+
+# steep:ignore_all
+
+target :lib do
+  check "lib"
+end

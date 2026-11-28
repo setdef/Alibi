@@ -1,0 +1,15 @@
+total = lines.sum(&:amount) # steep:ignore
+
+total = lines.sum(&:amount) # steep:ignore NoMethod
+
+total = lines.sum(&:amount) # steep:ignore NoMethod, ArgumentTypeMismatch
+
+# steep:ignore:start
+
+# steep:ignore:end
+
+#steep:ignore
+
+#   steep:ignore NoMethod
+
+  # steep:ignore:start
