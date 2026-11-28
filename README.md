@@ -149,7 +149,14 @@ Alibi never follows a symlink, and skips a tracked file that has been deleted. A
 
 **The pattern** is a regular expression that Alibi runs over each file's whole text, so it can span lines. A match on several lines is shown at the line where it starts. A pattern has no flags in the alibi file; write them inline, such as `(?i)` to ignore case or `(?m)` to let `.` match a line break.
 
-Alibi refuses a pattern that can match empty text, such as `a*` or `^`, because it would match at every position of every file; write it so that every match has at least one character. Alibi also refuses a pattern that Ruby can't match in linear time, so no pattern can hang it. Back-references, captures inside lookarounds, nested quantifiers, the absence operator, and conditionals make a pattern slower than that. Lookahead and lookbehind are allowed. As a backstop, a pattern that runs for more than 2 seconds over one file is an error.
+Alibi refuses a pattern that can match empty text, such as `a*` or `^`, because it would match at every position of every file; write it so that every match has at least one character. Alibi also refuses a pattern that Ruby can't match in linear time, so no pattern can hang it. Alibi takes the answer of Ruby's `Regexp.linear_time?`, at the Ruby that comes in Alibi's build, so no list here is complete. Back-references, the absence operator, and conditionals always fail it, and so do a capture inside a lookahead and, in some patterns, a quantifier inside another quantifier. Lookahead and lookbehind pass or fail by the same test. A lookahead that holds a quantifier followed by more of the pattern, such as `(?!\s*#)`, can fail it, and the natural pattern for a line that isn't a comment does:
+
+| Pattern | Alibi |
+| --- | --- |
+| `^(?![ \t]*#).*\buntyped\b` | Refused: Ruby can't match it in linear time. |
+| `^[ \t]*+(?!#).*\buntyped\b` | Accepted. |
+
+Both find a line whose first character that isn't a space or a tab is not `#`, and that has `untyped` after it. The second moves the quantifier out of the lookahead and makes it possessive (`*+`), so it takes every blank at the start of the line and the lookahead looks at the character after them. As a backstop, a pattern that runs for more than 2 seconds over one file is an error.
 
 Alibi reads each file as UTF-8 and reads each CRLF line break as LF, so a Windows checkout gets the same verdict as a Linux one. A file the glob matches that isn't valid UTF-8, such as an image, is an error: write the glob so that it matches only text files.
 

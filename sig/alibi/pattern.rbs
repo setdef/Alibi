@@ -25,9 +25,11 @@ module Alibi
     #
     # Raises Error when +source+ isn't a valid Ruby regexp, when the pattern can match
     # empty text, as `a*` and `^` can, since it would match at every position of every
-    # file, or when Ruby can't match it in linear time, as it can't a pattern with a back-reference, a capture inside a
-    # lookaround, nested quantifiers, the absence operator, or a conditional. Lookahead
-    # and lookbehind are allowed.
+    # file, or when Ruby can't match it in linear time, as `Regexp.linear_time?` says. Ruby
+    # can't for a pattern with a back-reference, a capture inside a lookaround, nested
+    # quantifiers, the absence operator, or a conditional, nor for a lookahead that holds a
+    # quantifier followed by more of the pattern, such as `(?!\s*#)`. A
+    # lookahead or lookbehind passes when `Regexp.linear_time?` says it does.
     def initialize: (String source, ?timeout: Float) -> void
 
     # Every match in +file+, as ProjectFile#matches finds them.
