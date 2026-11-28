@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ones, and adds a quantifier inside a lookahead that is followed by more of the pattern, as in `^(?!\s*#).*x`.
   The README says what Alibi accepts: what `Regexp.linear_time?` says, at the Ruby in Alibi's build.
 
+## [0.2.1] - 2026-11-28
+
 ### Fixed
 
 - An alibi file with a `/*` comment that is never closed no longer hangs Alibi. It is an error, which names the
@@ -84,6 +86,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   file, a pattern it refuses, an alibi file outside a git working tree, a matched file that isn't UTF-8 text, or a
   bare `alibi` with no `*.kdl` file in `.config/alibi/`.
 
-[Unreleased]: https://github.com/setdef/Alibi/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/setdef/Alibi/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/setdef/Alibi/releases/tag/v0.2.1
 [0.2.0]: https://github.com/setdef/Alibi/releases/tag/v0.2.0
 [0.1.0]: https://github.com/setdef/Alibi/releases/tag/v0.1.0
