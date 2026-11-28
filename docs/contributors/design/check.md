@@ -23,9 +23,10 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `Request` | Reads the options and the names of the alibi files from the arguments. | No |
 | `AlibiFileReader` | Reads an alibi file's bytes, and says in plain words why it can't. | Reads the file |
 | `AlibiFile` | Holds a glob, a pattern, and alibis, and checks a project against them, refusing a project the glob matches no file in. | No |
-| `AlibiFile::Parser`, `AlibiFile::Node` | Turn an alibi file's KDL into an `AlibiFile`, refusing anything else in it. | No |
+| `AlibiFile::Parser`, `AlibiFile::Nodes`, `AlibiFile::Node` | Turn an alibi file's KDL into an `AlibiFile`, refusing anything else in it. `Nodes` holds the checks that apply to the nodes at one level: each is known, and a required one appears once. | No |
 | `AlibiFile::Alibi` | One alibi: says which match it excuses, or why it excuses none. | No |
 | `Glob` | Chooses, among a project's paths, the ones the alibi file applies to. | No |
+| `ProjectPath` | Refuses a path or glob that leaves the project root: an absolute one, or one with a `..` segment. | No |
 | `Pattern` | Compiles and vets the regexp: it refuses one that can match empty text or can't match in linear time. | No |
 | `ProjectFile` | Decodes one file's bytes, finds a regexp's matches in its text, and indexes its lines for snippets. | No |
 | `Lines` | Tells which line, and what text, a byte offset in a text is on. | No |
@@ -43,6 +44,7 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `FolderListing` | Lists everything under a folder by walking it. | Walks the file system |
 | `Report` | Writes a verdict for a person or a log. | Writes to the stream it is given |
 | `Count` | A number with the word for one thing or several, as a report writes it. | No |
+| `Series`, `LineSpan` | Items as a list in a sentence, and a range of line numbers as `line 3` or `lines 2 to 3`, as a failure line writes them. | No |
 | `Escaped` | Shows a text from the project, such as a path, a line, or an error message that quotes one, so it is safe to print. | No |
 
 `AlibiFile#check` takes any object with `paths` and `file(path)`, the `_Project` interface in `sig/alibi/alibi_file.rbs`, and `CommandLine` takes any object with `containing(folder)`. `Project` and `Projects` are the real ones. The choice between git and a walk is made once, in `Projects`, and each of the two listings hands `Project` plain paths, so nothing in the core knows which one it has. The tests pass `MemoryProject` (in `test/memory_project.rb`), which holds its files in memory, so everything but the project, the two listings, and the executable is tested without a subprocess. Only `ProjectTest`, which builds one working tree for all its tests, and `ExecutableTest`, one run of `exe/alibi` for each exit status and one outside a working tree, start git or Ruby. `FolderListingTest` walks real folders, since a walk is I/O. Every test of what Alibi does outside a working tree uses a folder from `test/outside_git.rb`, which is under the system's temporary folder and raises when git finds a working tree there, so the result never depends on where the checkout is.
@@ -83,7 +85,7 @@ An alibi has a path from the project root, a snippet, a reason, and an optional 
 2. It finds where the snippet occurs in the file, comparing line by line, with each line's leading whitespace ignored on both sides. A snippet that occurs nowhere makes the alibi stale, and one that occurs more than once makes it ambiguous; either way, the alibi excuses nothing.
 3. It takes the matches that start and end within the lines the snippet covers. The alibi excuses the only one, or the one its occurrence counts to, from 1. A snippet that holds no match, or several when the alibi has no occurrence, or fewer than its occurrence counts to, excuses nothing.
 
-The verdict then counts the alibis that excuse each match. A match fails with none, as an unexcused match, and with more than one. Each alibi that excuses nothing fails too, on a line that says why and what to do.
+The verdict then counts the alibis that excuse each match. A match fails with none, as an unexcused match, and with more than one, in a line that names each of its alibis and the lines its snippet covers, so a reader with overlapping snippets sees which to keep. Each alibi that excuses nothing fails too, on a line that says why and what to do.
 
 **A snippet is lines, compared whole.** Ignoring the indent means reindenting code doesn't make an alibi stale, as #5 decided; anything else on a line counts, trailing whitespace included, because a change there is a change to the code the reason was written about.
 

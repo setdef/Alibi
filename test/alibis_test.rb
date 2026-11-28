@@ -10,6 +10,12 @@ class AlibisTest < Minitest::Test
   include AlibiCheck
   include LinearSteps
 
+  BOTH = 'lib/a.rb:2: 2 alibis excuse this match: the alibi for "def a" on lines 1 to 2 and the alibi for ' \
+    '"x # TODO" on lines 2 to 3; keep one:   x # TODO'
+  THREE = 'lib/a.rb:2: 3 alibis excuse this match: the alibi for "def a" on lines 1 to 2, the alibi for ' \
+    '"x # TODO" on lines 2 to 3, and the alibi for "x # TODO" on line 2; keep one:   x # TODO'
+  private_constant(:BOTH, :THREE)
+
   def test_passes_when_each_match_has_exactly_one_alibi
     verdict = check(*code_alibis)
 
@@ -32,8 +38,15 @@ class AlibisTest < Minitest::Test
   def test_two_alibis_that_excuse_one_match_fail_on_that_match
     verdict = check(alibi("def a\nx # TODO"), *code_alibis)
 
-    assert_equal(["lib/a.rb:2: 2 alibis excuse this match: keep one:   x # TODO"], verdict.map(&:to_s))
+    assert_equal([BOTH], verdict.map(&:to_s))
     assert_equal([1, 0], [verdict.matches_failed, verdict.alibis_failed])
+  end
+
+  def test_names_every_alibi_that_excuses_a_match_when_there_are_more_than_two
+    alibis = [alibi("def a\nx # TODO"), alibi("x # TODO\nend"), alibi("x # TODO")]
+    verdict = check(*alibis, file: "def a\n  x # TODO\nend\n")
+
+    assert_equal([THREE], verdict.map(&:to_s))
   end
 
   def test_an_occurrence_counts_from_one

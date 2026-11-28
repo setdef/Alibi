@@ -29,9 +29,10 @@ module Alibi
     # The match as `PATH:LINE: TEXT`, the form editors and terminals link to the line.
     def to_s: () -> String
 
-    # What the match fails as when +alibis+, each shown as its +to_s+, excuse it: the match itself, an
-    # unexcused match, for none; nothing for one; and for more than one a line that says
-    # so, as `lib/a.rb:3: 2 alibis excuse this match: keep one: x = 1 # TODO`.
+    # What the match fails as when +alibis+, each shown as its +to_s+, excuse it: the match
+    # itself, an unexcused match, for none; nothing for one; and for more than one a line
+    # that names each alibi, as `lib/a.rb:3: 2 alibis excuse this match: the alibi for "x"
+    # on line 3 and the alibi for "y" on lines 2 to 3; keep one: x = 1 # TODO`.
     def failure: (Array[_ToS] alibis) -> (Match | String | nil)
   end
 end

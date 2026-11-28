@@ -1,0 +1,22 @@
+module Alibi
+  # Items written as a list in a sentence, with the serial comma.
+  #
+  # === Examples
+  #
+  #   Alibi::Series.new(["a"]).to_s
+  #   # => "a"
+  #   Alibi::Series.new(%w[a b]).to_s
+  #   # => "a and b"
+  #   Alibi::Series.new(%w[a b c]).to_s
+  #   # => "a, b, and c"
+  class Series
+    @items: Array[String]
+
+    # The series of +items+, each shown as its +to_s+, in order. A series of none is
+    # empty text.
+    def initialize: (Array[_ToS] items) -> void
+
+    # The items as `a`, `a and b`, or `a, b, and c`.
+    def to_s: () -> String
+  end
+end

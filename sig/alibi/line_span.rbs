@@ -1,0 +1,21 @@
+module Alibi
+  # A range of line numbers, written as a report shows it.
+  #
+  # === Examples
+  #
+  #   Alibi::LineSpan.new(3..3).to_s
+  #   # => "line 3"
+  #   Alibi::LineSpan.new(2..3).to_s
+  #   # => "lines 2 to 3"
+  class LineSpan
+    @first: Integer
+    @last: Integer
+
+    # The span of +lines+, a range of line numbers that counts from 1 and ends at the
+    # last line it covers.
+    def initialize: (Range[Integer] lines) -> void
+
+    # The span as `line 3` for one line, and `lines 2 to 3` for more.
+    def to_s: () -> String
+  end
+end

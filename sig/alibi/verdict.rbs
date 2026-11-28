@@ -30,7 +30,7 @@ module Alibi
     # Yields each failure: first each match that doesn't have exactly one alibi, in the
     # order of the files, then of their text; then each line of +failures+, in order. An
     # unexcused match is the Match itself, shown as `PATH:LINE: TEXT`. A match with
-    # several alibis is a line, `PATH:LINE: 2 alibis excuse this match: keep one: TEXT`.
+    # several alibis is a line that names each, as Match#failure shows it.
     def each: () { (_ToS failure) -> void } -> Array[_ToS]
 
     # How many files the glob matched, which Alibi read.

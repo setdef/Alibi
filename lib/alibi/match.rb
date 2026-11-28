@@ -27,7 +27,7 @@ module Alibi
       return self if count.zero?
 
       # One alibi for each match, so each reason is tied to one place.
-      "#{@path}:#{@line}: #{count} alibis excuse this match: keep one: #{@text}" if count > 1
+      "#{@path}:#{@line}: #{count} alibis excuse this match: #{Series.new(alibis)}; keep one: #{@text}" if count > 1
     end
   end
 end

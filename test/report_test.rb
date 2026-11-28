@@ -6,7 +6,7 @@ require "test_helper"
 class ReportTest < Minitest::Test
   FAILED = <<~OUT
     todos.kdl: failed: 2 matches and 2 alibis in 1 file
-    a.rb:2: 2 alibis excuse this match: keep one: TODO
+    a.rb:2: 2 alibis excuse this match: x and y; keep one: TODO
     a.rb:3: TODO
     a.rb: the alibi for "x" matches nothing
     a.rb:9: the alibi for "y" excuses no match

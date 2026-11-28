@@ -35,7 +35,8 @@ module Alibi
       end
 
       private def hold(file, lines, excuses)
-        SnippetMatches.new(file.matches_within(lines), @occurrence).claim(excuses, self) { |why| none(lines, why) }
+        matches = SnippetMatches.new(file.matches_within(lines), @occurrence)
+        matches.claim(excuses, "#{self} on #{LineSpan.new(lines)}") { |why| none(lines, why) }
       end
 
       private def ambiguous(lines, again)
