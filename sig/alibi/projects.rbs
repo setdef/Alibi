@@ -1,0 +1,23 @@
+module Alibi
+  # Finds a project in a folder, as Alibi::Projects does. CommandLine takes one.
+  interface _Projects
+    # The project that holds +folder+.
+    def containing: (String folder) -> _Project
+  end
+
+  # Where Alibi finds the project that holds an alibi file.
+  #
+  # === Examples
+  #
+  #   project = Alibi::Projects.new.containing(".config/alibi")
+  #   project.paths
+  #   # => [".gitignore", "lib/alibi.rb", "lib/alibi/glob.rb"]
+  class Projects
+    # The project that holds +folder+: the git working tree it is inside, whose root is the
+    # top of that tree.
+    #
+    # Raises Error when +folder+ isn't inside a git working tree. Raises Errno::ENOENT
+    # when no `git` is on the `PATH`.
+    def containing: (String folder) -> Project
+  end
+end

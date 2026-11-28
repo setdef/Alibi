@@ -70,36 +70,36 @@ class ProjectTest < Minitest::Test
   git("merge", "--quiet", "other", out: File::NULL, err: File::NULL)
 
   def test_a_path_with_an_unresolved_merge_conflict_is_listed_once
-    assert_equal(["conflict.txt"], Alibi::Project.containing(CONFLICT_ROOT).paths)
+    assert_equal(["conflict.txt"], Alibi::Projects.new.containing(CONFLICT_ROOT).paths)
   end
 
   def test_runs_no_command_that_the_checkouts_config_names
-    Alibi::Project.containing(File.join(FSMONITOR_ROOT, "lib")).paths
+    Alibi::Projects.new.containing(File.join(FSMONITOR_ROOT, "lib")).paths
 
     refute_path_exists(FSMONITOR_MARKER)
   end
 
   def test_finds_the_top_of_the_working_tree_from_a_folder_inside_it
-    assert_includes(Alibi::Project.containing(File.join(ROOT, "lib")).paths, "docs/a café.md")
+    assert_includes(Alibi::Projects.new.containing(File.join(ROOT, "lib")).paths, "docs/a café.md")
   end
 
   def test_lists_tracked_and_untracked_files_but_not_ignored_deleted_or_linked_ones
     assert_equal(
       [".gitignore", "docs/a café.md", "lib/tracked.rb", "lib/untracked.rb"],
-      Alibi::Project.containing(ROOT).paths.sort
+      Alibi::Projects.new.containing(ROOT).paths.sort
     )
   end
 
   def test_a_root_that_git_can_not_list_is_an_error_instead_of_a_project_with_no_files
     root = File.join(ROOT, "gone")
 
-    error = assert_raises(Alibi::Error) { Alibi::Project.new(root).paths }
+    error = assert_raises(Alibi::Error) { Alibi::GitListing.new(root).paths }
 
     assert_match(/\Agit couldn't list the files of #{Regexp.escape(root)}: .*gone/, error.message)
   end
 
   def test_reads_a_file_by_its_path_from_the_root
-    file = Alibi::Project.containing(File.join(ROOT, "docs")).file("lib/untracked.rb")
+    file = Alibi::Projects.new.containing(File.join(ROOT, "docs")).file("lib/untracked.rb")
 
     assert_equal(["lib/untracked.rb:1: 4"], file.matches(/4$/).map(&:to_s))
   end
@@ -110,7 +110,7 @@ class ProjectTest < Minitest::Test
       # points nowhere makes git stop at the folder, as it would at the top.
       File.write(File.join(folder, ".git"), "gitdir: #{File.join(folder, 'nowhere')}\n")
 
-      error = assert_raises(Alibi::Error) { Alibi::Project.containing(folder) }
+      error = assert_raises(Alibi::Error) { Alibi::Projects.new.containing(folder) }
 
       assert_equal(
         "#{folder} isn't inside a git working tree: keep the alibi file in the project it checks",

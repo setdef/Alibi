@@ -1,0 +1,35 @@
+module Alibi
+  # The files of a git working tree, as git lists them.
+  #
+  # === Examples
+  #
+  #   root = Alibi::GitListing.toplevel(".config/alibi")
+  #   Alibi::GitListing.new(root).paths
+  #   # => [".gitignore", "lib/alibi.rb", "lib/alibi/glob.rb"]
+  class GitListing
+    # What starts each call to git, with the settings in a checkout's config that
+    # could make git run a command switched off, since a clone is untrusted.
+    GIT: Array[String]
+
+    LIST: Array[String]
+
+    @root: String
+
+    # The top of the git working tree that holds +folder+, or nil when +folder+ isn't
+    # inside one.
+    #
+    # Raises Errno::ENOENT when no `git` is on the `PATH`.
+    def self.toplevel: (String folder) -> String?
+
+    # The listing of the git working tree whose top is +root+.
+    def initialize: (String root) -> void
+
+    # The paths of the files git tracks and of those it would track, untracked and not
+    # ignored, from the root, with `/` between folders, in the order git lists them.
+    # A tracked file that no longer exists, a symlink, and a submodule are among them
+    # when git lists them, so a Project filters them out.
+    #
+    # Raises Error when git can't list the files, as it can't when the root is gone.
+    def paths: () -> Array[String]
+  end
+end
