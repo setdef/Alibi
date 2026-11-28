@@ -47,6 +47,10 @@ module Alibi
     # KDL identifier does.
     def to_s: () -> String
 
+    # The document, a blank line, and the document's seal as its last node, followed by one
+    # line break: the text of a sealed alibi file. Raises Error as to_s does.
+    def sealed: () -> String
+
     # A list of comments and nodes, which a blank line sets apart from the next list.
     class Block
       @items: Array[_Item]

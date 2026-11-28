@@ -18,5 +18,10 @@ module Alibi
     rescue Error => e
       raise(Error, "the KDL it wrote isn't valid: #{e.message}")
     end
+
+    def sealed
+      # The seal is the last block, so a blank line sets it apart, and the digest covers that line.
+      Seal.new("#{self}\n").sealed
+    end
   end
 end
