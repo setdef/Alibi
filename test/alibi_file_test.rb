@@ -82,15 +82,8 @@ class AlibiFileTest < Minitest::Test
 
   def test_an_unknown_node_is_an_error
     assert_error(
-      "unknown node `glob`: an alibi file has only `files` and `pattern`",
+      "unknown node `glob`: an alibi file has only `files`, `pattern`, and `alibi`",
       %(glob "a"\nfiles "a"\npattern "x"\n)
-    )
-  end
-
-  def test_an_alibi_is_an_error_until_alibi_reads_them
-    assert_error(
-      "an `alibi` node: this version of Alibi doesn't read alibis yet",
-      %(files "a"\npattern "x"\nalibi "a" {\n  reason "r"\n}\n)
     )
   end
 

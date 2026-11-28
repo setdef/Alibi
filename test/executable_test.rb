@@ -36,6 +36,13 @@ class ExecutableTest < Minitest::Test
     FileUtils.remove_entry(@root)
   end
 
+  def test_exits_0_when_every_match_has_its_alibi
+    alibi_node = %(alibi "lib/app.rb" {\n  snippet "x = 1 # TODO"\n  reason "Why."\n}\n)
+    write("todos.kdl", %(files "lib/**/*.rb"\npattern "TODO"\n#{alibi_node}))
+
+    assert_equal(["todos.kdl: passed: 1 match in 1 file, each with its alibi\n", "", 0], alibi("todos.kdl"))
+  end
+
   def test_exits_0_when_every_alibi_file_passes
     write("fixmes.kdl", %(files "lib/**/*.rb"\npattern "FIXME"\n))
 

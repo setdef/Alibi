@@ -7,6 +7,8 @@ module Alibi
     class Parser
       NODES = { files: "the glob of the files to check", pattern: "a regexp" }.freeze
       private_constant(:NODES)
+      ALLOWED = NODES.merge(alibi: "an alibi").freeze
+      private_constant(:ALLOWED)
 
       def initialize(source)
         text = source.dup.force_encoding(Encoding::UTF_8)
@@ -21,9 +23,13 @@ module Alibi
       end
 
       def alibi_file
-        @nodes.known(NODES)
+        @nodes.known(ALLOWED, "an alibi file")
         NODES.each { |name, hint| @nodes.once(name, hint) }
-        AlibiFile.new(glob: Glob.new(@nodes.string(:files)), pattern: Pattern.new(@nodes.string(:pattern)))
+        AlibiFile.new(glob: Glob.new(@nodes.string(:files)), pattern: Pattern.new(@nodes.string(:pattern)), alibis:)
+      end
+
+      private def alibis
+        @nodes.named(:alibi).map { |node| AlibiNode.new(node).alibi }
       end
     end
   end

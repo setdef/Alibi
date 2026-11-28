@@ -43,6 +43,12 @@ module KDL
     # The value as Ruby has it.
     def value: () -> (::String | Integer | Float | bool | nil)
 
+    # A KDL integer.
+    class Int < Value
+      # The integer.
+      def value: () -> Integer
+    end
+
     # A KDL string.
     class String < Value
       # The string.

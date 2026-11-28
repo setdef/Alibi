@@ -6,10 +6,10 @@ How Alibi reaches a verdict on an alibi file, and why it is built this way, for 
 
 For each alibi file it is given, Alibi:
 
-1. reads the file's bytes and parses them as KDL 2 into a glob and a pattern, refusing anything else;
+1. reads the file's bytes and parses them as KDL 2 into a glob, a pattern, and alibis, refusing anything else;
 2. finds the project root and the project files: in a git working tree, git gives the top of the tree that holds the alibi file, which is the root, and lists the files; anywhere else, the root is the folder where Alibi runs, and the files are every regular file found by walking it;
 3. keeps the project files the glob matches, reads each one as UTF-8 with LF line breaks, and runs the pattern over its whole text;
-4. reaches a verdict: a pass when there is no match, a failure otherwise, and an error when the glob matched no file;
+4. reaches a verdict: a pass when every match has exactly one alibi and every alibi excuses one match, a failure otherwise, and an error when the glob matched no file;
 5. prints the verdict, and returns an exit status. Over several alibi files, the highest status wins: 2 for an error, then 1 for a failure, then 0.
 
 ## How the pieces fit
@@ -23,7 +23,7 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `Request` | Reads the options and the names of the alibi files from the arguments. | No |
 | `AlibiFileReader` | Reads an alibi file's bytes, and says in plain words why it can't. | Reads the file |
 | `AlibiFile` | Holds a glob, a pattern, and alibis, and checks a project against them, refusing a project the glob matches no file in. | No |
-| `AlibiFile::Parser`, `AlibiFile::Nodes`, `AlibiFile::Node` | Turn an alibi file's KDL into an `AlibiFile`, refusing anything else in it. `Nodes` holds the checks that apply to the nodes at one level: each is known, and a required one appears once. | No |
+| `AlibiFile::Parser`, `AlibiFile::AlibiNode`, `AlibiFile::Nodes`, `AlibiFile::Node`, `AlibiFile::Argument` | Turn an alibi file's KDL into an `AlibiFile`, refusing anything else in it. `Nodes` holds the checks that apply to the nodes at one level: each is known, and a required one appears once. `Argument` reads a node's one string or integer. | No |
 | `AlibiFile::Alibi`, `AlibiFile::Alibis` | One alibi, which says which match it excuses or why it excuses none, and an alibi file's alibis, which refuse two of them with the same reason. | No |
 | `Reason` | An alibi's reason: whether it is blank, and whether another has the same words, whatever the whitespace between them. | No |
 | `Glob` | Chooses, among a project's paths, the ones the alibi file applies to. | No |
@@ -78,7 +78,7 @@ Which of the two Alibi is in comes from one question to git, `git rev-parse --sh
 
 ## How an alibi finds its match
 
-The parser doesn't read alibis yet. The format of an `alibi` node, with its `snippet`, `reason`, and `occurrence`, is proposed on [#38](https://github.com/setdef/Alibi/issues/38) and not yet accepted, and what Alibi checks in a reason is open on [#11](https://github.com/setdef/Alibi/issues/11). So the engine is built by branch by abstraction: `AlibiFile.new` takes alibis, only tests pass any, and `AlibiFile.parse` refuses an `alibi` node as it always has, so every alibi file anyone can write is checked as [What the check does](#what-the-check-does) says. The engine meanwhile follows the decisions on [#4](https://github.com/setdef/Alibi/issues/4), [#5](https://github.com/setdef/Alibi/issues/5), [#6](https://github.com/setdef/Alibi/issues/6), and [#7](https://github.com/setdef/Alibi/issues/7).
+The format of an `alibi` node is [#38](https://github.com/setdef/Alibi/issues/38)'s, what Alibi checks in a reason is [#11](https://github.com/setdef/Alibi/issues/11)'s, and the engine follows the decisions on [#4](https://github.com/setdef/Alibi/issues/4), [#5](https://github.com/setdef/Alibi/issues/5), [#6](https://github.com/setdef/Alibi/issues/6), and [#7](https://github.com/setdef/Alibi/issues/7).
 
 An alibi has a path from the project root, a snippet, a reason, and an optional occurrence. After the pattern has run, `AlibiFile#check` takes each alibi in the order the alibi file lists them:
 
@@ -117,6 +117,10 @@ The modulus, `2**31 - 1`, keeps every product under `2**62`, so the arithmetic n
 
 **An alibi excuses one place, or none.** An ambiguous alibi excuses none of its places, and a snippet with several matches and no occurrence excuses none of them, so a reason is never stretched over places it wasn't written for, as #7 decided. The matches it leaves are reported as unexcused, beside the alibi's failure.
 
+**Each reason argues for one place.** `AlibiFile.new` refuses alibis that share a reason, so the rule holds however an alibi file is built, as #11 decided. Reasons are compared as words, since a reason rewrapped across lines, or indented by a multi-line string, is still the same reason. A reason that is blank is refused by `Alibi.new` itself, as an occurrence below 1 is, since neither says anything about the alibi file around it.
+
+**A parse error names the alibi by its path, and any other error by its snippet.** An alibi that Alibi can't read has no snippet yet, and its path is what a reader finds in the file. Once it is read, its snippet tells the alibis of one file apart, so `Alibi#to_s` and every failure line use that.
+
 **A file is indexed only when some alibi is for it.** `CheckedFiles` builds the index of each file that some alibi names, finds all of the file's snippets, and drops the index, so an alibi file with no alibis reads each file as it did before alibis existed.
 
 ## Traps
@@ -137,8 +141,7 @@ The modulus, `2**31 - 1`, keeps every product under `2**62`, so the arithmetic n
 
 ## What the check doesn't do
 
-- **Read alibis.** An `alibi` node, with its snippet, reason, and occurrence, is an error until #38 settles its format and #11 what Alibi checks in a reason; until then, an alibi file passes only while its pattern matches nothing, and only tests reach the engine in [How an alibi finds its match](#how-an-alibi-finds-its-match).
-- **Check a reason.** An alibi holds its reason as a string and checks nothing in it.
+- **Check a reason beyond two facts about it.** A reason must not be blank, and must not be another alibi's in the same alibi file, once whitespace is collapsed. Whether it holds up for a reader who wasn't there is for review, so a reason such as "same as above" passes.
 - **Ignore whitespace inside or at the end of a line,** or match a snippet against part of a line.
 - **Say every place of an ambiguous snippet.** Its message gives the first two, which is enough to show that the snippet needs more lines.
 - **Tell a path the glob doesn't match from a snippet that occurs nowhere.** Both make the alibi stale, with one message, since the same two remedies fix both.

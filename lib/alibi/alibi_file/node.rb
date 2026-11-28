@@ -5,6 +5,7 @@ module Alibi
     class Node
       def initialize(node)
         @node = node
+        @argument = Argument.new(node)
         freeze
       end
 
@@ -12,28 +13,36 @@ module Alibi
         @node.name == name.name
       end
 
-      def known(names)
+      def known(names, owner)
         name = @node.name
-        raise(Error, "an `alibi` node: this version of Alibi doesn't read alibis yet") if name == "alibi"
         return if names.key?(name.to_sym)
 
-        raise(Error, "unknown node `#{name}`: an alibi file has only `files` and `pattern`")
+        allowed = Series.new(names.keys.map { |known| "`#{known}`" })
+        raise(Error, "unknown node `#{name}`: #{owner} has only #{allowed}")
       end
 
       def string_if_named(name)
         string if named?(name)
       end
 
-      private def string
-        arguments = @node.arguments
-        argument = arguments.first
-        return argument.value if argument.is_a?(KDL::Value::String) && arguments.size == 1 && plain?(argument)
-
-        raise(Error, "give the `#{@node.name}` node one string argument and nothing else")
+      def integer_if_named(name)
+        integer if named?(name)
       end
 
-      private def plain?(argument)
-        @node.properties.empty? && @node.children.empty? && [@node.type, argument.type].none?
+      def string
+        @argument.string
+      end
+
+      def integer
+        @argument.integer
+      end
+
+      def path
+        @argument.path
+      end
+
+      def children
+        Nodes.new(@node.children.map { |child| Node.new(child) })
       end
     end
   end

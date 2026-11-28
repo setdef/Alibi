@@ -5,7 +5,7 @@ The words Alibi's code, documentation, and issues use, with the meaning each has
 | Word | Meaning | Avoid |
 | --- | --- | --- |
 | **match** | What an alibi file's pattern finds in the files the alibi file applies to. | hit |
-| **alibi** | One item in an alibi file: a snippet that identifies one match, and the reason that match is necessary at its place. It excuses that match and no other. | entry, approval, exception, allow |
+| **alibi** | One item in an alibi file: the path of a file, from the project root, a snippet of that file that identifies one match, and the reason that match is necessary at its place. It excuses that match and no other. | entry, approval, exception, allow |
 | **alibi file** | A KDL file, named on the command line, that lists the files it applies to, a pattern, and its alibis. | ledger, exceptions file, allow-list, baseline (a baseline lists existing violations to tolerate, with nothing in the source marking them) |
 | **glob** | An alibi file's `files` value: a pattern of paths, from the project root, that matches the files the alibi file applies to. | file pattern (a pattern is the regexp) |
 | **pattern** | An alibi file's `pattern` value: a Ruby regular expression that Alibi runs over the text of each file the glob matches. It may ban anything, not only a suppression. | rule, ban, regex |
@@ -14,7 +14,7 @@ The words Alibi's code, documentation, and issues use, with the meaning each has
 | **verdict** | What Alibi concludes about one alibi file: it passes or it fails. On an error, such as an alibi file that isn't valid, Alibi reaches no verdict on that file. | result, status, outcome |
 | **snippet** | Lines copied from a file, written as a KDL multi-line raw string, that occur exactly once in that file and contain exactly one match of the alibi file's pattern, or several that the alibi's occurrence picks from. Alibi ignores each line's leading whitespace when it compares a snippet with the file. | excerpt |
 | **occurrence** | An alibi's optional `occurrence` value: a positive integer that says which of the matches in its snippet the alibi excuses, counting from 1, for matches that share a line. | index, nth |
-| **reason** | The text in an alibi that says why that match is necessary at its place, written for a reader who wasn't there when it was added. | justification, comment |
+| **reason** | The text in an alibi that says why that match is necessary at its place, written for a reader who wasn't there when it was added. Alibi refuses a blank reason, and two alibis in one alibi file with the same reason once whitespace is collapsed. | justification, comment |
 | **unexcused match** | A match that no alibi excuses. Each one fails the verdict. | violation, offense |
 | **stale alibi** | An alibi that matches nothing: its snippet occurs nowhere in its file, or the glob doesn't match its file. It fails the verdict until someone removes it or brings it up to date. | orphan, dead entry |
 | **ambiguous alibi** | An alibi whose snippet occurs more than once in its file. It excuses none of those places, and fails the verdict until its snippet has enough lines to occur once. | duplicate |

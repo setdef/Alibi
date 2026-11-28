@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- An alibi file may have `alibi` nodes, each excusing one match with the reason it is necessary there. An
+  `alibi "PATH"` node has a `snippet`, lines copied from that file that hold the match; a `reason`; and, when the
+  snippet holds several matches, an `occurrence` that counts to one of them from 1. An alibi file passes when
+  every match has exactly one alibi and every alibi excuses one match. Alibi fails an alibi whose snippet occurs
+  nowhere, occurs more than once, or holds no match or the wrong number of them, with a line that says what to do.
+- Alibi refuses a blank reason, and two alibis in one alibi file with the same reason once whitespace is
+  collapsed.
+- When several alibis excuse one match, Alibi's line for that match names each of them.
+
 ### Changed
 
 - An alibi file that no git working tree holds is no longer an error. Alibi then takes the folder where you run it as

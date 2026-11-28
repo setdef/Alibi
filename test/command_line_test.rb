@@ -83,7 +83,10 @@ class CommandLineTest < Minitest::Test
     write(["bad.kdl", %("\\u{1b}[2J" 1\n)])
 
     assert_equal(2, run_with("bad.kdl"))
-    assert_equal("alibi: bad.kdl: unknown node `\\x1B[2J`: an alibi file has only `files` and `pattern`\n", @err.string)
+    assert_equal(
+      "alibi: bad.kdl: unknown node `\\x1B[2J`: an alibi file has only `files`, `pattern`, and `alibi`\n",
+      @err.string
+    )
   end
 
   def test_with_no_alibi_file_checks_each_one_in_the_alibi_folder_by_name

@@ -10,11 +10,17 @@ module Alibi
   end
 
   # An alibi file: KDL that has a `files` node with its glob and a `pattern` node with its
-  # pattern, each with one string argument and nothing else.
+  # pattern, each with one string argument and nothing else, and an `alibi` node for each
+  # match it excuses.
   #
   #   // Every TODO waits on an issue instead.
   #   files "lib/**/*.rb"
   #   pattern #"TODO\b"#
+  #
+  #   alibi "lib/parser.rb" {
+  #     snippet "x = read # TODO"
+  #     reason "Waits on #12, which adds the call this one stands in for."
+  #   }
   #
   # === Examples
   #
@@ -27,8 +33,7 @@ module Alibi
     @alibis: Alibis
 
     # The alibi file whose glob is +glob+, whose pattern is +pattern+, and whose alibis
-    # are +alibis+, in the order the file lists them. AlibiFile.parse gives none, since
-    # the parser doesn't read alibis yet.
+    # are +alibis+, in the order the file lists them.
     #
     # Raises Error when two of the alibis have the same reason, as Alibis.new does.
     def initialize: (glob: Glob, pattern: Pattern, ?alibis: Array[Alibi]) -> void
@@ -36,11 +41,14 @@ module Alibi
     # The alibi file whose KDL is +source+, as bytes or as a string.
     #
     # Raises Error when +source+ isn't UTF-8, isn't KDL 2 (the message ends with the line
-    # and column, as `(1:9)`), or has anything but one `files` node and one `pattern`
-    # node, each with one string argument and nothing else: an unknown node, a second
-    # one, another argument, a property, a child, or a type annotation. An `alibi` node is
-    # an error too, since this version of Alibi doesn't read alibis. Raises Error when
-    # Glob.new or Pattern.new refuses the glob or the pattern.
+    # and column, as `(1:9)`), or has anything but one `files` node, one `pattern` node,
+    # each with one string argument and nothing else, and `alibi` nodes: an unknown node,
+    # a second `files` or `pattern`, another argument, a property, a child, or a type
+    # annotation. Raises Error, naming the alibi by its path, when an `alibi` node has
+    # anything but its path and, as children, one `snippet` and one `reason`, each with
+    # one string, and an `occurrence` with one integer at most; AlibiNode#alibi says
+    # which. Raises Error when Glob.new or Pattern.new refuses the glob or the pattern,
+    # and as AlibiFile.new does.
     def self.parse: (String source) -> AlibiFile
 
     # The verdict on +project+: the pattern run over each file the glob matches, and
@@ -155,6 +163,7 @@ module Alibi
     # Reads the KDL of an alibi file into an AlibiFile.
     class Parser
       NODES: Hash[Symbol, String]
+      ALLOWED: Hash[Symbol, String]
 
       @nodes: Nodes
 
@@ -164,6 +173,8 @@ module Alibi
 
       # The alibi file, or Error as AlibiFile.parse raises it.
       def alibi_file: () -> AlibiFile
+
+      private def alibis: () -> Array[Alibi]
     end
 
     # The nodes at one level of an alibi file's KDL: the top of the file, or inside an
@@ -175,21 +186,34 @@ module Alibi
       def initialize: (Array[Node] nodes) -> void
 
       # Raises Error unless +names+, the nodes the level may have, has the name of each
-      # node.
-      def known: (Hash[Symbol, String] names) -> void
+      # node. +owner+ says whose nodes they are, as `an alibi file`, for the message.
+      def known: (Hash[Symbol, String] names, String owner) -> void
 
       # Raises Error unless exactly one node is named +name+. +hint+ says what to put in
       # the missing one: the message reads `no `files` node: add one, with +hint+`.
       def once: (Symbol name, String hint) -> void
 
+      # Raises Error when more than one node is named +name+.
+      def at_most_once: (Symbol name) -> void
+
       # The one string argument of the node named +name+, which the level has once.
       # Raises Error as Node#string_if_named does.
       def string: (Symbol name) -> String
+
+      # The one integer argument of the node named +name+, or nil when the level has
+      # none. Raises Error as Node#integer_if_named does.
+      def integer: (Symbol name) -> Integer?
+
+      # The nodes named +name+, in order.
+      def named: (Symbol name) -> Array[Node]
+
+      private def more_than_one: (Symbol name) -> bot
     end
 
-    # One node at the top of an alibi file's KDL, such as `files "lib/**/*.rb"`.
+    # One node of an alibi file's KDL, such as `files "lib/**/*.rb"`.
     class Node
       @node: KDL::Node
+      @argument: Argument
 
       # The alibi file's view of the KDL +node+.
       def initialize: (KDL::Node node) -> void
@@ -197,20 +221,84 @@ module Alibi
       # Whether the node's name is +name+.
       def named?: (Symbol name) -> bool
 
-      # Raises Error unless +names+, the nodes an alibi file may have, has the node's
-      # name. An `alibi` node has its own message, since this version of Alibi doesn't
-      # read alibis.
-      def known: (Hash[Symbol, String] names) -> void
+      # Raises Error unless +names+, the nodes its level may have, has the node's name.
+      # +owner+ says whose nodes they are, as `an alibi file`, for the message.
+      def known: (Hash[Symbol, String] names, String owner) -> void
 
       # The node's one string argument when the node's name is +name+, and nil when it
-      # isn't. Raises Error when the node is named +name+ and has no argument, another
-      # argument, an argument that isn't a string, a property, a child, or a type
-      # annotation on itself or its argument.
+      # isn't. Raises Error as #string does.
       def string_if_named: (Symbol name) -> String?
 
-      private def string: () -> String
+      # The node's one integer argument when the node's name is +name+, and nil when it
+      # isn't. Raises Error as #integer does.
+      def integer_if_named: (Symbol name) -> Integer?
 
-      private def plain?: (KDL::Value argument) -> bool
+      # The node's one string argument. Raises Error as Argument#string does.
+      def string: () -> String
+
+      # The node's one integer argument. Raises Error as Argument#integer does.
+      def integer: () -> Integer
+
+      # The node's one string argument, as the path of an `alibi` node, which has
+      # children. Raises Error as Argument#path does.
+      def path: () -> String
+
+      # The nodes inside the node.
+      def children: () -> Nodes
+    end
+
+    # The one argument of a node, as an alibi file allows one.
+    class Argument
+      @node: KDL::Node
+
+      # The argument of the KDL +node+.
+      def initialize: (KDL::Node node) -> void
+
+      # The one string argument, for a node with no property, no child, and no type
+      # annotation on itself or its argument. Raises Error, naming the node, when it has
+      # no argument, another argument, an argument that isn't a string, or any of those.
+      def string: () -> String
+
+      # The one integer argument, with the same conditions as #string. KDL's `1.5` and
+      # `"1"` aren't integers.
+      def integer: () -> Integer
+
+      # The one string argument, for a node that may have children. Raises Error as
+      # #string does, but for children.
+      def path: () -> String
+
+      private def childless?: () -> bool
+
+      private def one: [T] (String wanted) { (String | Integer | Float | bool | nil value) -> T? } -> T
+
+      private def lone: () -> KDL::Value?
+    end
+
+    # One `alibi` node: a path with children, a `snippet` and a `reason`, each once, and
+    # an `occurrence`, at most once. Reads the node into an Alibi.
+    class AlibiNode
+      REQUIRED: Hash[Symbol, String]
+      OPTIONAL: Hash[Symbol, String]
+
+      @node: Node
+      @children: Nodes
+
+      # The alibi node +node+.
+      def initialize: (Node node) -> void
+
+      # The alibi the node writes.
+      #
+      # Raises Error, naming the node by its path, when it has no path or more than one
+      # argument, a property, or a type annotation, or lacks or repeats a child, or has a
+      # child of another name, or when a child has anything but its one string (an
+      # integer for `occurrence`) and nothing else, or when the snippet is empty. Raises
+      # Error as Alibi.new does for a path outside the project root, a blank reason, and
+      # an occurrence below 1.
+      def alibi: () -> Alibi
+
+      private def read: () -> [Snippet, String, Integer?]
+
+      private def named_by: [T] (String path) { () -> T } -> T
     end
   end
 end
