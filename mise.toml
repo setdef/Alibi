@@ -2,18 +2,21 @@
 # mise, as `mise x -- bundle exec rake`, and mise installs what this file
 # pins first.
 
-# The oldest mise known to read this file.
-min_version = "2026.10.11"
+# The oldest mise known to read this file. 2026.11.10 is the first mise
+# that finds a precompiled Ruby among the releases GitHub marks as
+# prereleases (jdx/mise#15830), as jdx/ruby marks 4.1.0-preview1.
+min_version = "2026.11.10"
 
 # Alibi runs on the Ruby that Fledge's runtimes carry, 4.1.0-preview1.
-# mise finds a precompiled Ruby among jdx/ruby's releases, but not among
-# the ones GitHub marks as prereleases, as jdx/ruby marks 4.1.0-preview1,
-# so precompiled_url holds the URL of jdx/ruby's asset for each version
-# and platform. ruby.compile = false makes an install fail when that download
-# does, where mise would otherwise compile Ruby from source against
-# whatever libraries the computer has.
+# mise installs it from jdx/ruby's precompiled builds. Naming the
+# repository, where a URL template would name each asset, makes mise
+# compare the download with the SHA-256 that GitHub records for the asset
+# and verify the asset's GitHub artifact attestation. A URL template gets
+# neither check. ruby.compile = false makes an install fail when the
+# download does, where mise would otherwise compile Ruby from source
+# against whatever libraries the computer has.
 [settings]
-ruby.precompiled_url = "https://github.com/jdx/ruby/releases/download/{version}/ruby-{version}.{platform}.tar.gz"
+ruby.precompiled_url = "jdx/ruby"
 ruby.compile = false
 
 [tools]
