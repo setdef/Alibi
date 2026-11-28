@@ -107,6 +107,18 @@ module Alibi
       def written: (String indent) -> String
     end
 
+    # A text that is UTF-8, as every text in an alibi file is.
+    class Unicode
+      @text: String
+
+      # The text +text+.
+      def initialize: (String text) -> void
+
+      # The text itself. Raises Error when its encoding isn't UTF-8 or it holds a byte
+      # sequence that isn't valid UTF-8.
+      def to_s: () -> String
+    end
+
     # A text written with the escapes of a quoted string.
     class Escaping
       UNSAFE: Regexp

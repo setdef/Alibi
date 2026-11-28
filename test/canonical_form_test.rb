@@ -82,6 +82,12 @@ class CanonicalFormTest < Minitest::Test
     assert_equal("can't write text that isn't UTF-8", error.message)
   end
 
+  def test_refuses_text_that_is_not_labeled_as_utf8
+    error = assert_raises(Alibi::Error) { quoted("plain".b) }
+
+    assert_equal("can't write text that isn't UTF-8", error.message)
+  end
+
   def test_refuses_a_name_that_makes_kdl_that_the_reader_would_refuse
     error = assert_raises(Alibi::Error) { written([[Form::Node.new("a{", [Form::Number.new(1)])]]) }
 

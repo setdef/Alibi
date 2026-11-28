@@ -9,9 +9,7 @@ module Alibi
       private_constant(:SPECIAL)
 
       def initialize(text)
-        @text = text.dup.force_encoding(Encoding::UTF_8)
-        raise(Error, "can't write text that isn't UTF-8") unless @text.valid_encoding?
-
+        @text = Unicode.new(text).to_s
         freeze
       end
 
