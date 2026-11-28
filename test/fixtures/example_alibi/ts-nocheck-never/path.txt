@@ -1,0 +1,10 @@
+src/index.ts
+src/App.tsx
+lib/a.mts
+lib/b.cts
+scripts/build.js
+src/App.jsx
+lib/x.mjs
+lib/y.cjs
+types/globals.d.ts
+index.ts

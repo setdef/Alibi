@@ -1,0 +1,32 @@
+// @ts-nocheck
+
+//@ts-nocheck
+
+//   @ts-nocheck
+
+/// @ts-nocheck
+
+// @ts-nocheck: the library types are wrong
+
+/* @ts-nocheck */
+
+/** @ts-nocheck */
+
+/*@ts-nocheck*/
+
+const total = add(a, b); // @ts-nocheck
+
+    // @ts-nocheck
+
+{/* @ts-nocheck */}
+
+ * @ts-nocheck
+
+   *   @ts-nocheck
+
+call(a, b); /* @ts-nocheck */
+
+if (x) { // @ts-nocheck
+
+f(a,// @ts-nocheck
+ b)

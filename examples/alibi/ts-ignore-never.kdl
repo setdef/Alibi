@@ -1,0 +1,19 @@
+// Bans TypeScript's @ts-ignore comment, in every form the compiler reads: a
+// // or /// line comment, a /* */ or /** */ block comment, or the line that
+// starts with * inside a block comment, with any spaces after the comment
+// marker, on its own line or after code.
+//
+// TypeScript reports a type error so that someone fixes the type or the
+// code. @ts-ignore hides every error on the next line, whatever it is, and
+// goes on hiding the errors that later edits cause there, with nothing in
+// the build to say so. Ban it everywhere, so that every line has the types
+// the compiler checked. This file leaves @ts-expect-error to
+// ts-expect-error-never.kdl, and @ts-nocheck to ts-nocheck-never.kdl.
+//
+// A comment is found when it starts a line, or follows a space, a tab, or
+// one of ; { } ( ) , on its line. A comment that mentions the directive in
+// prose, and a string that opens with the comment marker, are left alone.
+// A string with a space before the marker, such as " // @ts-ignore", is
+// found as a comment would be.
+files "**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"
+pattern #"(?:^|[ \t;{}(),])(?://+|/\*+)\s*@ts-ignore\b|^[ \t]*\*+\s*@ts-ignore\b"#

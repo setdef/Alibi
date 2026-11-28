@@ -1,0 +1,27 @@
+// Never use @ts-expect-error here; fix the type instead.
+
+/* The @ts-expect-error comment hides an error. */
+
+ * The @ts-expect-error comment hides an error.
+
+const note = "// @ts-expect-error";
+
+const note = '/* @ts-expect-error */';
+
+const note = `// @ts-expect-error`;
+
+const url = "https://example.com/@ts-expect-error";
+
+// @ts-expect-errored
+
+// @ts-expect-error_all
+
+// @ts-check
+
+const tsDirective = true;
+
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+
+// @ts-ignore
+
+/* @ts-nocheck */

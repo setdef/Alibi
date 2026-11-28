@@ -1,0 +1,32 @@
+// @ts-ignore
+
+//@ts-ignore
+
+//   @ts-ignore
+
+/// @ts-ignore
+
+// @ts-ignore: the library types are wrong
+
+/* @ts-ignore */
+
+/** @ts-ignore */
+
+/*@ts-ignore*/
+
+const total = add(a, b); // @ts-ignore
+
+    // @ts-ignore
+
+{/* @ts-ignore */}
+
+ * @ts-ignore
+
+   *   @ts-ignore
+
+call(a, b); /* @ts-ignore */
+
+if (x) { // @ts-ignore
+
+f(a,// @ts-ignore
+ b)

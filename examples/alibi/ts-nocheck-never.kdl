@@ -1,0 +1,19 @@
+// Bans TypeScript's @ts-nocheck comment, in every form the compiler reads: a
+// // or /// line comment, a /* */ or /** */ block comment, or the line that
+// starts with * inside a block comment, with any spaces after the comment
+// marker, on its own line or after code.
+//
+// TypeScript reports a type error so that someone fixes the type or the
+// code. @ts-nocheck at the top of a file hides every error in it, including
+// those that later edits cause, so the file's types stop meaning anything
+// while the build stays green. Ban it everywhere, so that every file has the
+// types the compiler checked. This file leaves @ts-ignore to
+// ts-ignore-never.kdl, and @ts-expect-error to ts-expect-error-never.kdl.
+//
+// A comment is found when it starts a line, or follows a space, a tab, or
+// one of ; { } ( ) , on its line. A comment that mentions the directive in
+// prose, and a string that opens with the comment marker, are left alone.
+// A string with a space before the marker, such as " // @ts-nocheck", is
+// found as a comment would be.
+files "**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"
+pattern #"(?:^|[ \t;{}(),])(?://+|/\*+)\s*@ts-nocheck\b|^[ \t]*\*+\s*@ts-nocheck\b"#

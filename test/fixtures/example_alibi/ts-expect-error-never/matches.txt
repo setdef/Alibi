@@ -1,0 +1,32 @@
+// @ts-expect-error
+
+//@ts-expect-error
+
+//   @ts-expect-error
+
+/// @ts-expect-error
+
+// @ts-expect-error: the library types are wrong
+
+/* @ts-expect-error */
+
+/** @ts-expect-error */
+
+/*@ts-expect-error*/
+
+const total = add(a, b); // @ts-expect-error
+
+    // @ts-expect-error
+
+{/* @ts-expect-error */}
+
+ * @ts-expect-error
+
+   *   @ts-expect-error
+
+call(a, b); /* @ts-expect-error */
+
+if (x) { // @ts-expect-error
+
+f(a,// @ts-expect-error
+ b)

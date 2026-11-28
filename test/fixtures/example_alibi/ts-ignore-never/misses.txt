@@ -1,0 +1,27 @@
+// Never use @ts-ignore here; fix the type instead.
+
+/* The @ts-ignore comment hides an error. */
+
+ * The @ts-ignore comment hides an error.
+
+const note = "// @ts-ignore";
+
+const note = '/* @ts-ignore */';
+
+const note = `// @ts-ignore`;
+
+const url = "https://example.com/@ts-ignore";
+
+// @ts-ignoreed
+
+// @ts-ignore_all
+
+// @ts-check
+
+const tsDirective = true;
+
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+
+// @ts-expect-error
+
+/* @ts-nocheck */
