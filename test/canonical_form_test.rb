@@ -1,22 +1,13 @@
 # frozen_string_literal: true
 
+require "kdl_characters"
 require "test_helper"
 
 class CanonicalFormTest < Minitest::Test
   Form = Alibi::CanonicalForm
 
-  # Each character that the kdl gem's tokenizer refuses anywhere (checked at 2.2.0), and each that it reads as a line
-  # break other than LF.
-  REFUSED = [
-    "\u0000".."\u0008",
-    "\u000E".."\u001F",
-    "\u007F".."\u007F",
-    "\u200E".."\u200F",
-    "\u202A".."\u202E",
-    "\u2066".."\u2069",
-    "\uFEFF".."\uFEFF",
-  ].flat_map(&:to_a).freeze
-  LINE_BREAKS = ["\u000B", "\u000C", "\r", "\u0085", "\u2028", "\u2029"].freeze
+  REFUSED = KdlCharacters::REFUSED
+  LINE_BREAKS = KdlCharacters::LINE_BREAKS
   public_constant(:REFUSED, :LINE_BREAKS, :Form)
 
   def test_writes_a_node_with_its_arguments_on_one_line
@@ -71,7 +62,7 @@ class CanonicalFormTest < Minitest::Test
   end
 
   def test_leaves_the_characters_beside_those_that_kdl_refuses_alone
-    beside = ["\t", " ", "~", "\u0080", "\u2027", "\u2030", "\u2065", "\u206A", "\uFEFE", "\uFF00"]
+    beside = [*KdlCharacters::BESIDE, *KdlCharacters::WHITESPACE]
 
     beside.each { |character| assert_equal(%("#{character}"), quoted(character)) }
   end

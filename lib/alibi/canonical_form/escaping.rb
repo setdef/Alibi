@@ -8,16 +8,21 @@ module Alibi
       SPECIAL = /[\\"\n]|#{UNSAFE}/
       private_constant(:SPECIAL)
 
-      def initialize(text)
+      def initialize(text, special: SPECIAL)
         @text = Unicode.new(text).to_s
+        @special = special
         freeze
+      end
+
+      def unsafe?
+        @text.match?(UNSAFE)
       end
 
       def to_s
         # UNSAFE holds what the kdl gem's tokenizer refuses anywhere in a document (U+0000 to U+0008, U+000E to U+001F,
         # U+007F, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069, and U+FEFF) and what it reads as a line break
         # other than LF (U+000B, U+000C, U+000D, U+0085, U+2028, and U+2029), checked at 2.2.0.
-        @text.gsub(SPECIAL) { |character| escape(character) }
+        @text.gsub(@special) { |character| escape(character) }
       end
 
       private def escape(character)

@@ -108,23 +108,34 @@ module Alibi
     end
 
     # A multi-line text argument, for a snippet, a reason, or any other text of one or more
-    # lines: a multi-line raw string, `#"""` to `"""#`, whose lines sit one level deeper
-    # than the node. A raw string takes no escapes, so it holds code as written and a
-    # backslash as typed, and it keeps each line's trailing whitespace.
+    # lines, whose lines sit one level deeper than the node. It is a multi-line raw string,
+    # `#"""` to `"""#`, which takes no escapes, so it holds code as written and a backslash
+    # as typed, and keeps each line's trailing whitespace. Raw is impossible for a text that
+    # holds a character KDL refuses or reads as a line break, or a line of only whitespace,
+    # which KDL reads as an empty line; Alibi writes such a text as a multi-line string with
+    # escapes, `"""` to `"""`, instead, so the reader sees the escape and not the character.
     class Text
+      BLANK: Regexp
+
       @text: String
+      @lines: Array[String]
+      @raw: bool
 
       # The argument +text+, whose lines are separated by LF. Raises Error when +text+
       # isn't UTF-8.
       def initialize: (String text) -> void
 
-      # The text as a multi-line raw string, with a blank line for each empty line of the
-      # text, and a last empty line when a line break ends the text. The raw string has
-      # one more `#` on each end than the longest run of `#` that follows `"""` in the
-      # text, so `"""#` in the text can't end it early.
+      # The text as a multi-line string, with a blank line for each empty line of the
+      # text, and a last empty line when a line break ends the text. A raw string has one
+      # more `#` on each end than the longest run of `#` that follows `"""` in the text, so
+      # `"""#` in the text can't end it early. A string with escapes writes each backslash
+      # and quote with a backslash, each character that KDL refuses or reads as a line
+      # break as `\u{HEX}`, and each character of a line of only whitespace as `\u{HEX}`.
       def written: (String indent) -> String
 
-      private def lines: () -> Array[String]
+      private def body: (String inner) -> String
+
+      private def shown: (String line) -> String
     end
 
     # The run of `#` that fences a raw string.
@@ -157,9 +168,16 @@ module Alibi
       SPECIAL: Regexp
 
       @text: String
+      @special: Regexp
 
-      # The text +text+. Raises Error when it isn't UTF-8.
-      def initialize: (String text) -> void
+      # The text +text+, in which +special+ matches each character to escape: a backslash,
+      # a double quote, LF, and each character KDL refuses or reads as a line break, unless
+      # the caller says otherwise. Raises Error when +text+ isn't UTF-8.
+      def initialize: (String text, ?special: Regexp) -> void
+
+      # Whether the text holds a character that KDL refuses anywhere in a document or reads
+      # as a line break other than LF, which no raw string can hold.
+      def unsafe?: () -> bool
 
       # The text with each backslash, double quote, and LF written as `\\`, `\"`, and `\n`,
       # and each character that the kdl gem refuses anywhere in a document or reads as

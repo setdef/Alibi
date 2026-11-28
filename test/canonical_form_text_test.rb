@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "kdl_characters"
 require "test_helper"
 
 class CanonicalFormTextTest < Minitest::Test
