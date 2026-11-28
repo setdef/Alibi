@@ -1,0 +1,43 @@
+#[allow(dead_code)]
+
+#![allow(unsafe_code)]
+
+#[allow(clippy::needless_pass_by_value)]
+
+    #[allow(unsafe_code)]
+
+#[ allow ( dead_code ) ]
+
+# [allow(dead_code)]
+
+#!  [ allow(dead_code)]
+
+#[allow(
+    dead_code,
+    reason = "kept for the FFI"
+)]
+
+#[
+    allow(dead_code)
+]
+
+#[cfg_attr(test, allow(dead_code))]
+
+#![cfg_attr(not(test), allow(unsafe_code))]
+
+#[cfg_attr(feature = "ffi", derive(Debug), allow(dead_code))]
+
+#[cfg_attr(
+    feature = "ffi",
+    allow(dead_code)
+)]
+
+fn f(#[allow(unused_variables)] x: i32) {}
+
+#[derive(Debug)] #[allow(dead_code)]
+
+fn run() { #[allow(unused_variables)] let x = 1; }
+
+let a = 1; #[allow(unused_variables)] let b = 2;
+
+#[allow(dead_code)] // kept for the FFI

@@ -1,0 +1,49 @@
+#[allow(unsafe_code)]
+
+#![allow(unsafe_code)]
+
+#[expect(unsafe_code)]
+
+#![expect(unsafe_code)]
+
+    #[allow(unsafe_code)]
+
+#[allow(dead_code, unsafe_code)]
+
+#[allow(unsafe_code, reason = "the C library calls this")]
+
+#[allow(unsafe_code, dead_code, reason = "see [1]")]
+
+#[ allow ( unsafe_code ) ]
+
+# [allow(unsafe_code)]
+
+#[allow(
+    // Called by the C library.
+    unsafe_code,
+    reason = "the C library calls this"
+)]
+
+#[
+    expect(
+        dead_code,
+        unsafe_code
+    )
+]
+
+#[cfg_attr(test, allow(unsafe_code))]
+
+#![cfg_attr(not(test), expect(unsafe_code))]
+
+#[cfg_attr(feature = "ffi", derive(Debug), allow(unsafe_code))]
+
+#[cfg_attr(
+    feature = "ffi",
+    allow(unsafe_code)
+)]
+
+fn f(#[allow(unsafe_code)] x: i32) {}
+
+fn run() { #[allow(unsafe_code)] unsafe { call() } }
+
+#[allow(unsafe_code)] // the C library calls this

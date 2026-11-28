@@ -1,0 +1,21 @@
+// Bans the Rust attributes that turn a lint off with expect, in every form
+// that Rust reads: #[expect(...)] on an item, a statement, a field, or a
+// parameter; #![expect(...)] at the top of a module or a crate, where it
+// covers everything below it; and a cfg_attr attribute that carries an
+// expect (#[cfg_attr(test, expect(...))]). It finds each with spaces or line
+// breaks anywhere Rust allows them, so an attribute that spans lines is one
+// match, shown at the line where it starts.
+//
+// A lint warns about code that the compiler or Clippy suspects is wrong, so
+// that someone fixes it. An expect hides the warning as an allow does, and
+// only adds that the compiler warns when the lint no longer fires there.
+// That is no reason the code needs it, so ban expect everywhere, to hold
+// every lint at every line. This file leaves allow to rust-allow-never.kdl,
+// and the lint unsafe_code to rust-allow-unsafe-code-never.kdl, which finds
+// it in an allow or an expect.
+//
+// An attribute is found when it starts a line, or follows one of ; { } ( , ]
+// on its line. A comment, a doc comment, or a string that mentions an
+// attribute is left alone, because its # follows other text.
+files "**/*.rs"
+pattern #"(?:^[ \t]*|[;{}(,\]][ \t]*)#\s*!?\s*\[\s*(?:expect\s*\(|cfg_attr\s*\([^\]]*\bexpect\s*\()"#

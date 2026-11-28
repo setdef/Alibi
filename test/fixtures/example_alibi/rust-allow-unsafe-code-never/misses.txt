@@ -1,0 +1,39 @@
+#[derive(Debug)]
+
+#[deny(unsafe_code)]
+
+#![forbid(unsafe_code)]
+
+#[warn(unsafe_code)]
+
+#[allow(dead_code)]
+
+#[expect(dead_code)]
+
+#[allow(clippy::needless_pass_by_value)]
+
+#[allow(unsafe_op_in_unsafe_fn)]
+
+#[allow(unsafe_code_extra)]
+
+#[cfg_attr(test, allow(dead_code))]
+
+#[cfg_attr(test, derive(Debug))]
+
+#[allow(dead_code)]
+fn unsafe_code() {}
+
+#[derive(Debug)]
+struct Config { unsafe_code: bool }
+
+// #[allow(unsafe_code)] stays in the history for now.
+
+/// Never write `#[allow(unsafe_code)]` here.
+
+//! #![allow(unsafe_code)]
+
+// The unsafe_code lint is denied in this crate.
+
+let attribute = "#[allow(unsafe_code)]";
+
+let unsafe_code = 1;

@@ -1,0 +1,41 @@
+#[expect(dead_code)]
+
+#![expect(unsafe_code)]
+
+#[expect(clippy::needless_pass_by_value)]
+
+    #[expect(unsafe_code)]
+
+#[ expect ( dead_code ) ]
+
+# [expect(dead_code)]
+
+#!  [ expect(dead_code)]
+
+#[expect(
+    dead_code,
+    reason = "kept for the FFI"
+)]
+
+#[
+    expect(dead_code)
+]
+
+#[cfg_attr(test, expect(dead_code))]
+
+#![cfg_attr(not(test), expect(unsafe_code))]
+
+#[cfg_attr(feature = "ffi", derive(Debug), expect(dead_code))]
+
+#[cfg_attr(
+    feature = "ffi",
+    expect(dead_code)
+)]
+
+fn f(#[expect(unused_variables)] x: i32) {}
+
+#[derive(Debug)] #[expect(dead_code)]
+
+fn run() { #[expect(unused_variables)] let x = 1; }
+
+#[expect(dead_code)] // kept for the FFI

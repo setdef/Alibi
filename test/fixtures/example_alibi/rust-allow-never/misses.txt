@@ -1,0 +1,35 @@
+#[derive(Debug)]
+
+#[deny(dead_code)]
+
+#![forbid(unsafe_code)]
+
+#[warn(dead_code)]
+
+#[expect(dead_code)]
+
+#![expect(unsafe_code)]
+
+#[cfg_attr(test, expect(dead_code))]
+
+#[cfg_attr(test, derive(Debug))]
+
+#[cfg_attr(feature = "allow", derive(Debug))]
+
+#[allow_internal_unstable(thread_local)]
+
+#[unsafe(no_mangle)]
+
+// #[allow(dead_code)] stays in the history for now.
+
+/// Never write `#[allow(dead_code)]` here.
+
+//! #![allow(dead_code)]
+
+// Do not use allow(dead_code); fix the code instead.
+
+let attribute = "#[allow(dead_code)]";
+
+fn allow(value: i32) -> i32 { value }
+
+let allowed = [1, 2, 3];

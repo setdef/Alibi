@@ -1,0 +1,22 @@
+// Bans turning off Rust's unsafe_code lint, whether with allow or with
+// expect, in every form that Rust reads: #[allow(unsafe_code)] on an item or
+// a statement; #![allow(unsafe_code)] at the top of a module or a crate; a
+// cfg_attr attribute that carries one of them; and any of these with other
+// lints in the same list, or with a reason, or a line break anywhere Rust
+// allows one. An attribute that spans lines is one match, shown at the line
+// where it starts.
+//
+// A crate that sets unsafe_code to deny or to forbid means that its code is
+// safe Rust, and the compiler holds it to that. An allow makes one place
+// exempt, and a crate-level allow makes the whole crate exempt, so that the
+// setting no longer says what the crate is. Ban the allow everywhere, and
+// keep unsafe code in a crate that is written for it.
+//
+// This file overlaps rust-allow-never.kdl and rust-expect-never.kdl, which
+// each find every lint. Keep this one when the project allows other lints,
+// such as Clippy's, and never this one. An attribute is found when it starts
+// a line, or follows one of ; { } ( , ] on its line. A comment, a doc
+// comment, or a string that mentions an attribute is left alone, because its
+// # follows other text.
+files "**/*.rs"
+pattern #"(?:^[ \t]*|[;{}(,\]][ \t]*)#\s*!?\s*\[\s*(?:allow|expect|cfg_attr\s*\([^\]]*\b(?:allow|expect))\s*\([^\]]*\bunsafe_code\b"#

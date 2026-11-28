@@ -51,7 +51,7 @@ class AlibiSamples
   end
 
   def alibi_file
-    Alibi::AlibiFile.parse(source)
+    @alibi_file ||= Alibi::AlibiFile.parse(source)
   end
 
   def paths
