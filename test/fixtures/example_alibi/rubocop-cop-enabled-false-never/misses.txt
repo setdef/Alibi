@@ -1,0 +1,13 @@
+  Enabled: true
+
+  # Enabled: false
+
+AllCops:
+  EnabledByDefault: true
+
+  Enabled: falsey
+
+  Disabled: false
+
+  Include:
+    - lib/enabled: false.rb

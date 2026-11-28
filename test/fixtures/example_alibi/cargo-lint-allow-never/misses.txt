@@ -1,0 +1,17 @@
+unsafe_code = "deny"
+
+unsafe_code = "forbid"
+
+unsafe_code = { level = "deny" }
+
+unsafe_code = { level = "forbid", priority = 1 }
+
+# unsafe_code = "allow"
+
+name = "allowance"
+
+description = "Tells whether to allow it"
+
+level = "allowed"
+
+allow = true

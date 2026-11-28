@@ -1,0 +1,15 @@
+// Bans setting a lint to "allow" in Cargo.toml, the way a [lints] or a
+// [workspace.lints] table does: lint = "allow", lint = { level = "allow" },
+// and the level = "allow" line of a table named for one lint.
+//
+// A lint set to deny or forbid holds for every line of the crates it covers.
+// Setting it to allow in the manifest, or loosening it from forbid to allow
+// so that a change can pass, switches the lint off for all of them at once,
+// and no attribute in the code shows it. Ban the allow everywhere, so that a
+// lint that holds stays holding, and a change that needs a lint off to pass
+// has to fix the code.
+//
+// This file finds any setting whose value is "allow", in any table, since a
+// manifest holds few other settings with that value.
+files "**/Cargo.toml"
+pattern #"^[ \t]*(?:[\w:-]+|"[\w:-]+")[ \t]*=[ \t]*(?:"allow"|\{[^}\n]*\blevel[ \t]*=[ \t]*"allow")"#

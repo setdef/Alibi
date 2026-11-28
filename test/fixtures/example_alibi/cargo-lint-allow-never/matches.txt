@@ -1,0 +1,19 @@
+unsafe_code = "allow"
+
+dead_code = "allow"
+
+pedantic = "allow"
+
+unsafe_code = { level = "allow" }
+
+unsafe_code = { level = "allow", priority = 1 }
+
+unsafe_code = { priority = -1, level = "allow" }
+
+level = "allow"
+
+"clippy::all" = "allow"
+
+  unsafe_code = "allow"
+
+unsafe_code   =   "allow" # the C library calls it
