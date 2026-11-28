@@ -1,0 +1,129 @@
+module Alibi
+  # An alibi file's KDL in its canonical form, written from nodes: the same bytes for the
+  # same nodes, in every run. Alibi writes the KDL itself, since the kdl gem's
+  # `Document#to_s` writes each string on one line with escapes, and drops comments.
+  # Nothing reaches it yet.
+  #
+  # A document is a list of blocks, and a block is a list of comments and nodes. One blank
+  # line separates a block from the next. The form doesn't know which nodes an alibi file
+  # holds, so the caller chooses the nodes, their order, and their blocks.
+  #
+  # === Examples
+  #
+  #   form = Alibi::CanonicalForm
+  #   header = [form::Comment.new("Alibi wrote this file."), form::Node.new("format", [form::Number.new(1)])]
+  #   alibi = form::Node.new("alibi", [form::Quoted.new("lib/invoice.rb")])
+  #   form.new([header, [alibi]]).to_s
+  #   # => "// Alibi wrote this file.\nformat 1\n\nalibi \"lib/invoice.rb\"\n"
+  class CanonicalForm
+    # The text of one level of nesting.
+    STEP: String
+
+    # A comment or a node, which writes itself at an indent.
+    interface _Item
+      # The item's lines at +indent+, each ending with a line break.
+      def written: (String indent) -> String
+    end
+
+    # A node's argument, which writes itself on the node's line.
+    interface _Argument
+      # The argument as it follows the node's name. +indent+ is the node's, for an argument
+      # that runs over several lines.
+      def written: (String indent) -> String
+    end
+
+    @blocks: Array[Block]
+
+    # The document of +blocks+, each a list of comments and nodes.
+    def initialize: (Array[Array[_Item]] blocks) -> void
+
+    # The document in its canonical form: UTF-8 with no byte order mark, LF line breaks,
+    # four spaces for each level of nesting, and one blank line between blocks. Alibi reads
+    # what it wrote with AlibiFile::KdlReader, the reader of alibi files, before it
+    # returns, so the writer can't write KDL that the reader refuses. A document of no
+    # blocks is empty text.
+    #
+    # Raises Error when the nodes make KDL that the reader refuses, as a name that isn't a
+    # KDL identifier does.
+    def to_s: () -> String
+
+    # A list of comments and nodes, which a blank line sets apart from the next list.
+    class Block
+      @items: Array[_Item]
+
+      # The block of +items+.
+      def initialize: (Array[_Item] items) -> void
+
+      # The items one after the other, each at the top level.
+      def written: () -> String
+    end
+
+    # A node: a name, arguments, and child nodes. The name is a KDL identifier, which the
+    # caller writes as it is.
+    class Node
+      @name: String
+      @arguments: Array[_Argument]
+      @children: Array[_Item]
+
+      # The node called +name+, with +arguments+ and +children+.
+      def initialize: (String name, Array[_Argument] arguments, ?Array[_Item] children) -> void
+
+      # The node at +indent+: its name and arguments on one line, then, when it has
+      # children, a block of them one level deeper, closed by `}` at +indent+.
+      def written: (String indent) -> String
+    end
+
+    # A comment on one line.
+    class Comment
+      @text: String
+
+      # The comment +text+, which is one line with no character that KDL refuses.
+      def initialize: (String text) -> void
+
+      # The comment at +indent+, as `// text`, or as `//` when it holds nothing.
+      def written: (String indent) -> String
+    end
+
+    # An integer argument.
+    class Number
+      @integer: Integer
+
+      # The argument +integer+.
+      def initialize: (Integer integer) -> void
+
+      # The integer in decimal.
+      def written: (String indent) -> String
+    end
+
+    # A quoted string argument, for a glob, a path, or a seal: one line, with escapes.
+    class Quoted
+      @escaping: Escaping
+
+      # The argument +text+. Raises Error when +text+ isn't UTF-8.
+      def initialize: (String text) -> void
+
+      # The text in double quotes, with `\\`, `\"`, `\n`, and each character that KDL refuses
+      # or reads as a line break written as `\u{HEX}`.
+      def written: (String indent) -> String
+    end
+
+    # A text written with the escapes of a quoted string.
+    class Escaping
+      UNSAFE: Regexp
+      SPECIAL: Regexp
+
+      @text: String
+
+      # The text +text+. Raises Error when it isn't UTF-8.
+      def initialize: (String text) -> void
+
+      # The text with each backslash, double quote, and LF written as `\\`, `\"`, and `\n`,
+      # and each character that the kdl gem refuses anywhere in a document or reads as
+      # another line break (U+000B, U+000C, U+000D, U+0085, U+2028, U+2029) written as
+      # `\u{HEX}`. A tab stays as it is.
+      def to_s: () -> String
+
+      private def escape: (String character) -> String
+    end
+  end
+end
