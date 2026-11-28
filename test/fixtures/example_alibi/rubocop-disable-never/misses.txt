@@ -1,0 +1,21 @@
+# RuboCop checks this file.
+
+# Never write rubocop:disable here, and fix the code instead.
+
+# rubocop:enable Metrics/AbcSize
+
+# rubocop:pop
+
+# rubocop:disabled
+
+# rubocop:disable_all
+
+sh("bundle", "exec", "rubocop")
+
+directive = "rubocop:disable"
+
+warn "# rubocop:disable Style/Foo"
+
+warn '# rubocop:todo Style/Foo'
+
+# See https://docs.rubocop.org/rubocop/configuration.html for the cops.

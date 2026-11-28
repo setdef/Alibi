@@ -1,42 +1,57 @@
 # frozen_string_literal: true
 
+require "alibi_samples"
 require "memory_project"
 require "test_helper"
 
-# Each of the project's own alibi files in .config/alibi/ finds every form of what it bans, and nothing else. The forms
-# are in test/fixtures/alibi/, in text files that no alibi file's glob matches, so the project's check never reads them:
-# path.txt holds a path the glob has to match, each line of matches.txt one form the pattern has to find, and
-# misses.txt lines it has to leave alone.
+# Each of the project's own alibi files in .config/alibi/, and each example in examples/alibi/, finds every form of
+# what it bans, and nothing else. AlibiSamples says where the samples are and how they are written. A new alibi file
+# there needs a folder of samples too, or these tests fail.
 class AlibiFilesTest < Minitest::Test
-  ALIBI_FILES = File.expand_path("../.config/alibi", __dir__)
-  FIXTURES = File.expand_path("fixtures/alibi", __dir__)
-  private_constant(:ALIBI_FILES, :FIXTURES)
-
-  def test_each_alibi_file_has_fixtures
-    names = Dir.glob("*.kdl", base: ALIBI_FILES).map { File.basename(it, ".kdl") }
-
-    assert_equal(names.sort!, Dir.children(FIXTURES).sort!)
+  def test_each_alibi_file_has_samples
+    AlibiSamples::FOLDERS.each do |alibi_folder, fixtures|
+      assert_empty(AlibiSamples.orphans(alibi_folder, fixtures), "samples that no alibi file in #{alibi_folder} has")
+      AlibiSamples.for_folder(alibi_folder, fixtures).each { |samples| assert_path_exists(samples.folder) }
+    end
   end
 
-  def test_each_pattern_finds_every_line_of_its_matches
-    each_fixture do |name, path|
-      lines = File.readlines(File.join(FIXTURES, name, "matches.txt"), chomp: true)
-      expected = lines.each_with_index.map { |line, index| "#{path}:#{index + 1}: #{line}" }
+  def test_each_alibi_file_opens_with_a_comment
+    AlibiSamples.all.each { |samples| assert_match(%r{\A(?://[^\n]*\n){3,}}, samples.source, samples.name) }
+  end
 
-      assert_equal(expected, check(name, path, "matches.txt").map(&:to_s), name)
+  def test_each_glob_matches_each_of_its_paths
+    AlibiSamples.all.each do |samples|
+      samples.paths.each do |path|
+        assert_equal(1, samples.check(path, "x\n").files_checked, "#{samples.name}: #{path}")
+      end
+    end
+  end
+
+  def test_each_glob_skips_each_of_its_skipped_paths
+    AlibiSamples.all.each do |samples|
+      samples.skipped_paths.each do |path|
+        project = MemoryProject.new([samples.paths.first, "x\n"], [path, "x\n"])
+
+        assert_equal(1, samples.alibi_file.check(project).files_checked, "#{samples.name} reads #{path}")
+      end
+    end
+  end
+
+  def test_each_pattern_finds_exactly_one_match_in_each_form
+    AlibiSamples.all.each do |samples|
+      samples.forms.product(samples.paths).each do |form, path|
+        found = samples.check(path, "#{form}\n").map(&:to_s)
+
+        assert_equal(["#{path}:1: #{form.lines.first.chomp}"], found, "#{samples.name}: #{form}")
+      end
     end
   end
 
   def test_each_pattern_finds_nothing_in_its_misses
-    each_fixture { |name, path| assert_predicate(check(name, path, "misses.txt"), :passed?, name) }
-  end
-
-  private def each_fixture
-    Dir.children(FIXTURES).each { |name| yield(name, File.read(File.join(FIXTURES, name, "path.txt")).strip) }
-  end
-
-  private def check(name, path, fixture)
-    alibi_file = Alibi::AlibiFile.parse(File.binread(File.join(ALIBI_FILES, "#{name}.kdl")))
-    alibi_file.check(MemoryProject.new([path, File.binread(File.join(FIXTURES, name, fixture))]))
+    AlibiSamples.all.each do |samples|
+      samples.misses.product(samples.paths).each do |text, path|
+        assert_empty(samples.check(path, "#{text}\n").map(&:to_s), "#{samples.name}: #{text}")
+      end
+    end
   end
 end

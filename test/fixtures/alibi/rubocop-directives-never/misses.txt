@@ -1,3 +1,5 @@
 # RuboCop checks this file.
+
 sh("bundle", "exec", "rubocop")
+
 directive = "rubocop:disable"

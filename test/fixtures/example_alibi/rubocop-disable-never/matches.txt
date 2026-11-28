@@ -1,0 +1,25 @@
+# rubocop:disable Metrics/AbcSize
+
+total = lines.sum(&:amount) # rubocop:disable Style/SymbolProc
+
+# rubocop:todo Layout/LineLength
+
+# rubocop:disable-next Lint/UselessAssignment
+
+# rubocop:disable-next-line Lint/UselessAssignment
+
+# rubocop:todo-next Lint/UselessAssignment
+
+# rubocop:push -Layout/LineLength
+
+# rubocop:next -Layout/LineLength
+
+# rubocop : disable Lint/UselessAssignment
+
+#rubocop:disable all
+
+#   rubocop  :   todo Style/Foo
+
+  # rubocop:disable Style/Foo, Style/Bar
+
+total = lines.sum(&:amount) # rubocop:disable all # because
