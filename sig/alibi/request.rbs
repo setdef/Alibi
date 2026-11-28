@@ -13,6 +13,9 @@ module Alibi
   class Request
     USAGE: String
 
+    # The options Alibi has, which every request reads its arguments with.
+    PARSER: OptionParser
+
     @options: Hash[Symbol, bool]
     @leftovers: Array[String]
 
