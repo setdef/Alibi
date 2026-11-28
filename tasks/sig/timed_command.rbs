@@ -1,0 +1,32 @@
+class TimedCommand
+  class TimedOut < StandardError
+  end
+
+  GRACE: Integer
+
+  interface _System
+    def spawn_options: () -> Hash[Symbol, bool]
+
+    def kill_command: (Integer pid) -> Array[String]
+  end
+
+  class Unix
+    include _System
+  end
+
+  class Windows
+    include _System
+  end
+
+  SYSTEMS: Hash[bool, _System]
+
+  @command: Array[String]
+  @seconds: Numeric
+  @system: _System
+
+  def initialize: (*String command, seconds: Numeric, ?windows: bool) -> void
+
+  def run: () -> Process::Status
+
+  def end_group: (Integer pid) -> bool?
+end
