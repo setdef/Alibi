@@ -1,0 +1,21 @@
+// RDoc's coverage check fails on a public class, module, constant, or method
+// that has no documentation, so that someone documents it. RDoc leaves code
+// that carries a :nodoc: directive out of its output and out of that count, and
+// a reviewer reading the change sees a comment, not a method that went without
+// documentation. A project bans it so that each place that stays undocumented
+// has a reason on the record, where whoever answers for the code can read it.
+//
+// This finds the directive in each form RDoc 8.1.0 reads: on a comment line of
+// its own, with any number of # signs and any spaces or tabs after them, and
+// after a definition on the same line (def helper # :nodoc:), with or without
+// the all that hides what a class or module holds. RDoc reads a directive in
+// any case, so :NODOC: is found too. It also finds the directive at the start
+// of a line with no # sign, where a =begin block holds it. A comment that
+// mentions :nodoc: inside a sentence, one with the directive's colon escaped,
+// and one that names another directive are left alone.
+//
+// The glob covers the files RDoc reads as Ruby, and the RBS files it reads for
+// the declarations that document this project, with the files that Bundler,
+// Rake, and Steep read.
+files "{**/*.{rbs,rb,rbw,rake,gemspec},**/Gemfile,Rakefile,Steepfile,exe/*}"
+pattern #"(?i)(?:#|^)[ \t]*:nodoc:"#

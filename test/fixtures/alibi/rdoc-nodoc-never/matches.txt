@@ -1,0 +1,35 @@
+# :nodoc:
+
+#:nodoc:
+
+  # :nodoc:
+
+## :nodoc:
+
+# :nodoc: all
+
+#  :nodoc:
+
+#	:nodoc:
+
+# :NODOC:
+
+# :NoDoc:
+
+def helper # :nodoc:
+
+def helper #:nodoc:
+
+class Sample # :nodoc: all
+
+module Sample # :nodoc:
+
+attr_reader :name # :nodoc:
+
+CONSTANT = 1 # :nodoc:
+
+  def helper(value) # :nodoc:
+
+  :nodoc: all
+
+:nodoc:
