@@ -18,10 +18,18 @@ module Alibi
     def initialize: (String text) -> void
 
     # The number of the line that holds the byte at +offset+, counting from 1. An offset
-    # at the very end of a text that ends with a line break is on the line after it.
+    # at the very end of a text that ends with a line break is on the line after it, and
+    # at the end of one that doesn't, on its last line.
     def number: (Integer offset) -> Integer
+
+    # The number of the character at +offset+ on its line, counting from 1, as characters
+    # and not bytes: the column a person finds the place in. An offset at the end of a
+    # line is the column after its last character.
+    def column: (Integer offset) -> Integer
 
     # The line that holds the byte at +offset+, without its line break.
     def at: (Integer offset) -> String
+
+    private def line_start: (Integer offset) -> Integer
   end
 end

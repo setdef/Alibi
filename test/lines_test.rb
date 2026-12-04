@@ -36,6 +36,24 @@ class LinesTest < Minitest::Test
     assert_equal("two", lines.at(7))
   end
 
+  def test_numbers_the_column_of_an_offset_on_its_line_from_one
+    lines = Alibi::Lines.new("one\ntwo\r\nthree")
+
+    assert_equal([1, 3, 4, 1, 3, 4, 1, 6], [0, 2, 3, 4, 6, 7, 9, 14].map { lines.column(it) })
+  end
+
+  def test_counts_columns_in_characters_not_bytes
+    lines = Alibi::Lines.new("é\n日本x")
+
+    assert_equal([1, 2, 1, 2, 3, 4], [0, 2, 3, 6, 9, 10].map { lines.column(it) })
+  end
+
+  def test_the_column_at_the_end_of_a_text_is_after_its_last_character
+    assert_equal(4, Alibi::Lines.new("one").column(3))
+    assert_equal(1, Alibi::Lines.new("one\n").column(4))
+    assert_equal(1, Alibi::Lines.new("").column(0))
+  end
+
   def test_an_empty_text_has_one_empty_line
     lines = Alibi::Lines.new("")
 

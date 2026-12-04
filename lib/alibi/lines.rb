@@ -17,9 +17,17 @@ module Alibi
       @starts.bsearch_index { |start| start > offset } || @starts.size
     end
 
+    def column(offset)
+      @text.byteslice(line_start(offset)...offset).to_s.length + 1
+    end
+
     def at(offset)
-      start = @starts.slice(number(offset) - 1) #: Integer
+      start = line_start(offset)
       @text.byteslice(start, (@text.byteindex("\n", offset) || @text.bytesize) - start).to_s
+    end
+
+    private def line_start(offset)
+      @starts.slice(number(offset) - 1) #: Integer
     end
   end
 end
