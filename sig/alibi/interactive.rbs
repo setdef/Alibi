@@ -1,0 +1,33 @@
+module Alibi
+  # Answers a question that no flag gave a file for: with an editor when someone is there
+  # to use it, and otherwise with an error that names the flag to pass. Alibi never waits
+  # for input that can't come: with no terminal, or with `--no-input`, nothing is asked.
+  #
+  # === Examples
+  #
+  #   interactive = Alibi::Interactive.new(terminal: $stdin.tty?, input: true, editor: editor)
+  #   interactive.answer(Alibi::Question.new("reason", "Why?"))
+  #   # at a terminal: the Answer from the editor
+  #   # anywhere else: raises Alibi::Error, "`reason` has no answer, since standard input isn't a terminal: ..."
+  class Interactive
+    # What asks a person in an editor: Editor is one.
+    interface _Editor
+      # The Answer to +question+, from the file the editor leaves.
+      def answer: (Question question) -> Answer
+    end
+
+    @terminal: bool
+    @input: bool
+    @editor: _Editor
+
+    # The way to answer when no flag gave a file. +terminal+ is whether standard input is a
+    # terminal, +input+ is false after `--no-input`, and +editor+ answers when both are true.
+    def initialize: (terminal: bool, input: bool, editor: _Editor) -> void
+
+    # The Answer to +question+ from the editor, when standard input is a terminal and input
+    # is allowed. Raises Error otherwise, with the question's words for a missing answer and
+    # the cause: `--no-input was passed`, which comes first, or `standard input isn't a
+    # terminal`.
+    def answer: (Question question) -> Answer
+  end
+end

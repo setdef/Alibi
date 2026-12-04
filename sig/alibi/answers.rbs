@@ -1,0 +1,55 @@
+module Alibi
+  # How a command takes the answer to each of its questions, without requiring a prompt.
+  # A question whose flag names a file is answered from that file, or from standard input
+  # when the path is `-`. Any other question goes to +otherwise+, which is Interactive.
+  # An answer with nothing in it stops the command, writing nothing.
+  #
+  # Only one answer can come from standard input, so two flags that name `-` are refused
+  # before any question is asked.
+  #
+  # === Examples
+  #
+  #   reason = Alibi::Question.new("reason", "Why is the match necessary here?")
+  #   answers = Alibi::Answers.new(files: { reason => "why.txt" }, stdin: $stdin, folder: ".", otherwise: interactive)
+  #   answers.ask(reason)
+  #   # => "The worksheet's order is the auditor's order."
+  class Answers
+    # What reads standard input: $stdin is one.
+    interface _Stdin
+      # Everything that is left to read, as a String.
+      def read: () -> String
+    end
+
+    # What answers a question when no flag names a file: Interactive is one.
+    interface _Otherwise
+      # The Answer to +question+, or an Error that says why there is none.
+      def answer: (Question question) -> Answer
+    end
+
+    # The path that names standard input.
+    STANDARD_INPUT: String
+
+    @files: Hash[Question, String]
+    @stdin: _Stdin
+    @folder: String
+    @otherwise: _Otherwise
+
+    # The answers a command takes. +files+ maps each question whose flag the
+    # command line gave to the path it named, `-` for standard input. A path is read
+    # from +folder+ when it is relative. +stdin+ is where `-` reads. +otherwise+ answers every
+    # question that has no file. Raises Error when two questions map to `-`.
+    def initialize: (files: Hash[Question, String], stdin: _Stdin, folder: String, otherwise: _Otherwise) -> void
+
+    # The text of the answer to +question+, as Answer has it: UTF-8, with each CRLF read as
+    # LF and the whitespace that ends the text trimmed. Raises Stopped when it is empty, and
+    # Error when its file can't be read or isn't UTF-8 text, or when +otherwise+ has no
+    # answer to give.
+    def ask: (Question question) -> String
+
+    private def from: (String path, Question question) -> Answer
+
+    private def refuse_two_from_standard_input: () -> void
+
+    private def named_from_standard_input: () -> Array[String]
+  end
+end
