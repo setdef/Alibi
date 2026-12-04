@@ -1,0 +1,110 @@
+AllCops:
+  Include:
+    - "**/*.rb"
+
+AllCops:
+  NewCops: enable
+  Include:
+    - "**/*.rb"
+
+AllCops:
+  # RuboCop reads these files besides its own list.
+  Include:
+    - "**/*.rb"
+
+AllCops:
+# A comment in the first column.
+  Include:
+    - "**/*.rb"
+
+AllCops:
+  Include : ["**/*.rb"]
+
+AllCops:
+  "Include":
+    - "**/*.rb"
+
+AllCops:
+  'Include':
+    - "**/*.rb"
+
+"AllCops":
+  Include:
+    - "**/*.rb"
+
+'AllCops':
+  Include:
+    - "**/*.rb"
+
+AllCops: { Include: ["**/*.rb"] }
+
+AllCops: {NewCops: enable, Include: ["**/*.rb"]}
+
+AllCops: {"Include": ["**/*.rb"]}
+
+AllCops:
+  Include:
+    - "**/*.rb"
+Style/Documentation:
+  Enabled: true
+
+Style/Documentation:
+  Enabled: true
+AllCops:
+  Include:
+    - "**/*.rb"
+
+Style/Documentation:
+  Enabled: true
+# AllCops:
+AllCops:
+  Include:
+    - "**/*.rb"
+
+Style/Documentation:
+  Enabled: true
+
+Style/Documentation:
+  # Include:
+  Enabled: true
+
+# Include:
+Style/Documentation:
+  Enabled: true
+
+Style/Documentation:
+  Enabled: true # Include: lib
+
+Style/Documentation:
+  inherit_mode:
+    merge:
+      - Include
+
+Style/Documentation:
+  inherit_mode:
+    override:
+      - Include
+
+Style/Documentation:
+  AllowedMethods:
+    - Include
+
+Style/Documentation:
+  Includes: 2
+
+Style/Documentation:
+  IncludeLimit: 2
+
+Style/Documentation:
+  NotInclude: lib
+
+Style/Documentation:
+  AutoInclude: lib
+
+Style/Documentation:
+  Exclude:
+    - lib/Include: x.rb
+
+Style/Documentation:
+  Exclude:
+    - lib/include: x.rb

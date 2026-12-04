@@ -1,0 +1,81 @@
+Style/Documentation:
+  Include:
+    - "lib/**/*.rb"
+
+Style/Documentation:
+  Enabled: true
+  Include:
+    - "lib/**/*.rb"
+
+Style/Documentation:
+  Exclude:
+    - "test/**/*.rb"
+  Include:
+    - "lib/**/*.rb"
+
+Style/Documentation:
+  AllowedMethods:
+    - call
+  Include:
+    - "lib/**/*.rb"
+
+Style/Documentation:
+  # Only the library has to carry comments.
+  Include:
+    - "lib/**/*.rb"
+
+Style/Documentation:
+  
+  Include:
+    - "lib/**/*.rb"
+
+Style/Documentation:
+# A comment in the first column.
+  Include:
+    - "lib/**/*.rb"
+
+Style/Documentation:
+  Enabled: true # on
+  Include: # the library only
+    - "lib/**/*.rb"
+
+Style/Documentation:
+  Include : ["lib/**/*.rb"]
+
+Style/Documentation:
+	Include:	["lib/**/*.rb"]
+
+Style/Documentation:
+  "Include":
+    - "lib/**/*.rb"
+
+Style/Documentation:
+  'Include':
+    - "lib/**/*.rb"
+
+"Style/Documentation":
+  Include:
+    - "lib/**/*.rb"
+
+'Style/Documentation':
+  Include:
+    - "lib/**/*.rb"
+
+Style:
+  Include:
+    - "lib/**/*.rb"
+
+Style/Documentation: { Include: ["lib/**/*.rb"] }
+
+Style/Documentation: {Include: ["lib/**/*.rb"]}
+
+Style/Documentation: {Enabled: true, Include: ["lib/**/*.rb"]}
+
+Style/Documentation: {"Include": ["lib/**/*.rb"]}
+
+Style/Documentation: { 'Include': ["lib/**/*.rb"] }
+
+Style/Documentation: { Exclude: [], Include: ["lib/**/*.rb"] }
+
+Include:
+  - "lib/**/*.rb"
