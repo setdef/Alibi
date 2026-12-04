@@ -14,21 +14,11 @@ class QuestionTest < Minitest::Test
     assert_equal("--reason-file", QUESTION.flag)
   end
 
-  def test_its_template_has_room_for_the_answer_above_its_text_as_comment_lines
-    assert_equal(<<~TEMPLATE, QUESTION.template)
+  def test_its_template_is_made_of_its_text
+    template = QUESTION.template
 
-      # Why is the match necessary here?
-      # Say what a reader needs to know.
-      #
-      # Write the answer above these lines. Lines that start with # are dropped.
-      # To stop and write nothing, leave the answer empty.
-    TEMPLATE
-  end
-
-  def test_a_blank_line_in_its_text_is_a_bare_comment_marker
-    template = Alibi::Question.new("tried", "First.\n\nSecond.").template
-
-    assert_includes(template, "# First.\n#\n# Second.\n")
+    assert_kind_of(Alibi::Template, template)
+    assert_includes(template.to_s, "# Why is the match necessary here?\n# Say what a reader needs to know.\n")
   end
 
   def test_its_stop_says_nothing_was_written_and_to_fix_the_code_instead
@@ -36,6 +26,14 @@ class QuestionTest < Minitest::Test
 
     assert_kind_of(Alibi::Stopped, error)
     assert_equal("nothing was written, since `reason` has no answer: fix the code instead", error.message)
+  end
+
+  def test_its_missing_answer_gives_each_remedy_before_the_flag
+    error = QUESTION.missing("no editor is set", "set VISUAL", "set EDITOR")
+
+    instead = "set VISUAL, or set EDITOR, or pass --reason-file PATH, with - for standard input"
+
+    assert_equal("`reason` has no answer, since no editor is set: #{instead}", error.message)
   end
 
   def test_its_missing_answer_names_the_flag_and_what_it_takes

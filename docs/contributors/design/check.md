@@ -1,6 +1,6 @@
 # The check
 
-How Alibi reaches a verdict on an alibi file, and why it is built this way, for the people who change it. The words are the [glossary](../../glossary.md)'s: alibi file, glob, pattern, project root, project file, match, verdict, alibi, snippet, occurrence, ID, reason, unexcused match, stale alibi, ambiguous alibi, canonical form, seal, command, list, usage spec, hint, interruption, question, and answer.
+How Alibi reaches a verdict on an alibi file, and why it is built this way, for the people who change it. The words are the [glossary](../../glossary.md)'s: alibi file, glob, pattern, project root, project file, match, verdict, alibi, snippet, occurrence, ID, reason, unexcused match, stale alibi, ambiguous alibi, canonical form, seal, command, list, usage spec, hint, interruption, question, answer, and template.
 
 ## What the check does
 
@@ -72,7 +72,8 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `CanonicalForm::Hashes`, `CanonicalForm::Escaping`, `CanonicalForm::Unicode` | The `#` fence of a raw string, the escapes of a string, and the refusal of text that isn't UTF-8. | No |
 | `Seal` | The seal of the text above an alibi file's seal line: its digest, and its node. Nothing calls it yet. | No |
 | `SealedFile` | Says whether an alibi file's seal matches, doesn't match, isn't the last line, or is missing. Nothing calls it yet. | No |
-| `Question` | A question a command asks before it writes an alibi: its name, which gives its flag, its text, the template of the file an editor opens, and the words of each way it stops. Nothing calls it yet. | No |
+| `Question` | A question a command asks before it writes an alibi: its name, which gives its flag, its text, its `Template`, and the words of each way it stops. Nothing calls it yet. | No |
+| `Template` | The text of the file an editor opens for a question, and the reading of the file the editor leaves into an `Answer`, with the comment lines dropped. Nothing calls it yet. | No |
 | `Answer` | The answer to a question, from the bytes of a file: UTF-8, each CRLF read as LF, the whitespace that ends the whole text trimmed, and, for an editor's file, the comment lines left out. Nothing calls it yet. | No |
 | `Stopped` | What stops a command that asks questions before it has written anything, with a message that says nothing was written. An `Error`. Nothing calls it yet. | No |
 | `Answers` | Takes the answer to each question of a command: from the file the question's flag names, with `-` for standard input, and otherwise from what answers when no flag does. Nothing calls it yet. | Reads files and standard input |

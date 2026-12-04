@@ -2,13 +2,6 @@
 
 module Alibi
   class Question
-    COMMENT = "#"
-    HOW_TO_ANSWER = [
-      "Write the answer above these lines. Lines that start with # are dropped.",
-      "To stop and write nothing, leave the answer empty.",
-    ].freeze
-    private_constant(:COMMENT, :HOW_TO_ANSWER)
-
     def initialize(name, text)
       @name = name
       @text = text
@@ -24,16 +17,16 @@ module Alibi
     end
 
     def template
-      lines = [*@text.lines, "\n", *HOW_TO_ANSWER].map(&:chomp)
-      ["", *lines.map { |line| line.empty? ? COMMENT : "#{COMMENT} #{line}" }].join("\n") << "\n"
+      Template.new(@text)
     end
 
     def stopped
       Stopped.new("nothing was written, since `#{@name}` has no answer: fix the code instead")
     end
 
-    def missing(cause)
-      Error.new("`#{@name}` has no answer, since #{cause}: pass #{flag} PATH, with - for standard input")
+    def missing(cause, *remedies)
+      instead = [*remedies, "pass #{flag} PATH, with - for standard input"].join(", or ")
+      Error.new("`#{@name}` has no answer, since #{cause}: #{instead}")
     end
   end
 end

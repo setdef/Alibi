@@ -12,12 +12,6 @@ module Alibi
   #   question.stopped.message
   #   # => "nothing was written, since `reason` has no answer: fix the code instead"
   class Question
-    # What starts each comment line of the template.
-    COMMENT: String
-
-    # The lines at the end of the template that say how to answer and how to stop.
-    HOW_TO_ANSWER: Array[String]
-
     @name: String
     @text: String
 
@@ -31,17 +25,17 @@ module Alibi
     # The flag that names a file to take the answer from: `--NAME-file`.
     def flag: () -> String
 
-    # The text of the file an editor opens: an empty first line for the answer, then the
-    # question's text as comment lines, then how to answer and how to stop. Every line after
-    # the first starts with the comment marker, `#`, so that all of it is dropped.
-    def template: () -> String
+    # The Template of the file an editor opens for the question, which has the question's
+    # text in it as comment lines.
+    def template: () -> Template
 
     # The Stopped error for a question whose answer has nothing in it: it says that nothing
     # was written and to fix the code instead.
     def stopped: () -> Stopped
 
     # The Error for a question that has no answer to take, because of +cause+, a phrase that
-    # says why, such as `there is no terminal to ask on`. It names the flag to pass.
-    def missing: (String cause) -> Error
+    # says why, such as `there is no terminal`. It says to do each of +remedies+, such as `set
+    # VISUAL`, or else to pass the flag, which it names.
+    def missing: (String cause, *String remedies) -> Error
   end
 end
