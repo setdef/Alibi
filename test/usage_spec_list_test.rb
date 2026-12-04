@@ -51,11 +51,11 @@ class UsageSpecListTest < Minitest::Test
     assert_empty(parsed.alibi_files)
   end
 
-  def test_the_help_flag_after_list_beside_an_alibi_file_is_an_error
+  def test_the_help_flag_after_list_beside_an_alibi_file_is_an_error_with_one_fault
     [["list", "a.kdl", "--help"], ["list", "--help", "a.kdl"]].each do |arguments|
       error = assert_raises(Alibi::UsageError) { read(*arguments) }
 
-      assert_includes(error.message, "Invalid flag `FILE`: conflicts with --help", arguments.inspect)
+      assert_equal(["Invalid flag `FILE`: conflicts with --help"], error.faults, arguments.inspect)
     end
   end
 

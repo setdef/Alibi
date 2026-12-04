@@ -61,10 +61,10 @@ cmd "list" help="Print every alibi in the alibi files, with its ID" {
   flag "--help" help="Print how to use alibi list, and exit" {
     long_help "Prints how to use alibi list on standard output, and exits with 0, without reading any alibi file."
   }
-  // https://usage.jdx.dev/spec/reference/arg: a positional's `conflicts` names flags with dashes.
+  // No `conflicts "--help"` here: the root's `FILE` has it, usage applies it to `list a.kdl --help` too, and a second one
+  // made usage report that one fault twice.
   arg "[FILE]..." help="An alibi file to list; without one, every *.kdl file in .config/alibi/" {
     long_help "An alibi file to list, such as `.config/alibi/rubocop-disable-never.kdl`. A word with a `.` or a `/` in it is an alibi file, and so is every word after `--`, which ends the options."
-    conflicts "--help"
   }
   exit_code 0 "Every alibi file was read and listed, or the command line was list --help."
   exit_code 1 "Not used: a list checks no alibi file."
