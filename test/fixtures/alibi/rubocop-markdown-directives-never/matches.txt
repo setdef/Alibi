@@ -1,0 +1,84 @@
+```ruby
+total = lines.sum(&:amount) # rubocop:disable Style/SymbolProc
+```
+
+```ruby
+# rubocop:disable Metrics/AbcSize
+def total(lines)
+end
+```
+
+```ruby
+puts 1
+puts 2
+# rubocop:todo Layout/LineLength
+```
+
+```ruby
+# rubocop:enable all
+```
+
+```ruby
+# rubocop:disable-next-line Lint/UselessAssignment
+x = 1
+```
+
+```ruby
+#rubocop:disable all
+```
+
+```ruby
+# rubocop : disable all
+```
+
+```rb
+# rubocop:disable all
+```
+
+```jruby
+# rubocop:disable all
+```
+
+```macruby
+# rubocop:disable all
+```
+
+```rake
+# rubocop:disable all
+```
+
+```rbx
+# rubocop:disable all
+```
+
+``` ruby
+# rubocop:disable all
+```
+
+```ruby title="total.rb"
+# rubocop:disable all
+```
+
+```ruby {1}
+# rubocop:disable all
+```
+
+````ruby
+# rubocop:disable all
+````
+
+~~~ruby
+# rubocop:disable all
+~~~
+
+  ```ruby
+  # rubocop:disable all
+  ```
+
+   ```ruby
+   # rubocop:disable all
+   ```
+
+```ruby
+value = 1 # rubocop:push -Lint/UselessAssignment
+```

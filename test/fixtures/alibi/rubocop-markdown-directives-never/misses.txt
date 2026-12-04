@@ -1,0 +1,46 @@
+```ruby
+total = lines.sum(&:amount)
+```
+
+```kdl
+# rubocop:disable Metrics/AbcSize
+```
+
+```sh
+bundle exec rubocop # rubocop:disable all
+```
+
+```rbs
+# rubocop:disable all
+```
+
+```rubyish
+# rubocop:disable all
+```
+
+```Ruby
+# rubocop:disable all
+```
+
+```ruby
+# RuboCop checks this code.
+sh("bundle", "exec", "rubocop")
+```
+
+```ruby
+directive = "rubocop:disable"
+```
+
+```
+code
+```
+Prose that names `# rubocop:disable Metrics/AbcSize` after a closing fence.
+
+Prose that names `# rubocop:disable Metrics/AbcSize`.
+
+# rubocop:disable all
+
+```ruby
+puts 1
+```
+Then `# rubocop:disable all` in the next paragraph.

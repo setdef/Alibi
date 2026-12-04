@@ -1,0 +1,6 @@
+README.md
+docs/guide.md
+docs/contributors/design/check.md
+CHANGELOG.markdown
+docs/notes.mkd
+docs/notebook.livemd
