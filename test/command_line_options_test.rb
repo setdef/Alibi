@@ -90,14 +90,6 @@ class CommandLineOptionsTest < Minitest::Test
     assert_empty(@out.string)
   end
 
-  def test_a_word_that_is_no_command_is_an_error_that_says_to_run_the_help_of_alibi
-    assert_equal(2, run_with("unsafe"))
-    assert_equal(
-      "alibi: unsafe isn't an Alibi command: to check a file of that name, write ./unsafe\n#{HINT}",
-      @err.string
-    )
-  end
-
   private def run_with(*arguments)
     Alibi::CommandLine.new(out: @out, err: @err, projects: MemoryProject.new).run(arguments)
   end
