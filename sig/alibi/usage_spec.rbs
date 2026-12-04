@@ -62,7 +62,7 @@ module Alibi
     # command, which `alibi list --help` prints.
     def help: (?String? command) -> String
 
-    # The line that says what to run after a command line that Alibi can't use, such as
+    # The hint: the line that says what to run after a command line that Alibi can't use, such as
     # `run alibi --help to see how to use Alibi`, with no `alibi:` before it. For a command
     # line whose first argument is a command, such as `list`, it sends the person to the
     # help of that command: `run alibi list --help to see how to use alibi list`.

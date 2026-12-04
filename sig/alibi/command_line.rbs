@@ -49,16 +49,15 @@ module Alibi
     # have, an alibi file or `list` beside an option, or a bare word with no `.` or `/` in
     # it such as `unsafe` (which isn't an Alibi command, and is a file only after a `--` or
     # written `./unsafe`), writes a line to +err+ that starts with `alibi:` for each fault in
-    # it, then one more line that says what to run for help, `alibi: run alibi --help to see
+    # it, then the hint, `alibi: run alibi --help to see
     # how to use Alibi`, or `alibi: run alibi list --help to see how to use alibi list` when
     # the first argument is `list`, and returns 2, with nothing on +out+. A bare `alibi` with
     # no `.config/alibi/` folder or no `*.kdl` file in it writes its one line and returns 2,
-    # as an error in an alibi file does, and neither has the line that says what to run.
+    # as an error in an alibi file does, and neither has the hint.
     def run: (Array[String] arguments) -> Integer
 
     # Reads +arguments+ by +usage_spec+ and answers as #run does. A command line that
-    # +usage_spec+ refuses ends with the line that says what to run, after the line for each
-    # fault.
+    # +usage_spec+ refuses ends with the hint, after the line for each fault.
     private def understand: (UsageSpec usage_spec, Array[String] arguments) -> Integer
 
     private def answer: (Array[String] lines) -> Integer?
