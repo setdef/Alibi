@@ -55,8 +55,11 @@ module Alibi
 
     # The page `--help` prints: the short one that usage writes in plain text, with no
     # color. It starts with what Alibi is for, then its usage, command, arguments, flags,
-    # and examples, as the spec holds them. It ends with a line break. For +command+, such
-    # as `list`, it is the page of that command, which `alibi list --help` prints.
+    # and examples, as the spec holds them. After the examples, the page of `alibi` lists
+    # its exit statuses, and every page ends with where to report a problem, where the
+    # documentation is on the web, and where the source is, from the spec's `after_help`.
+    # It ends with a line break. For +command+, such as `list`, it is the page of that
+    # command, which `alibi list --help` prints.
     def help: (?String? command) -> String
 
     # The line that says what to run after a command line that Alibi can't use, such as

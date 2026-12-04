@@ -66,10 +66,35 @@ cmd "list" help="Print every alibi in the alibi files, with its ID" {
   arg "[FILE]..." help="An alibi file to list; without one, every *.kdl file in .config/alibi/" {
     long_help "An alibi file to list, such as `.config/alibi/rubocop-disable-never.kdl`. A word with a `.` or a `/` in it is an alibi file, and so is every word after `--`, which ends the options."
   }
+  after_help #"""
+Report a problem: https://github.com/setdef/Alibi/issues
+Documentation: https://github.com/setdef/Alibi/blob/trunk/README.md
+Source: https://github.com/setdef/Alibi
+"""#
+  after_help_md ""
   exit_code 0 "Every alibi file was read and listed, or the command line was list --help."
   exit_code 1 "Not used: a list checks no alibi file."
   exit_code 2 "An error: a command line Alibi can't use, such as an option other than --help or a word with no `.` or `/` in it; an alibi file that is missing, unreadable, or isn't valid; or no `*.kdl` file in `.config/alibi/`. The alibi files that could be read are still listed."
 }
+
+// https://usage.jdx.dev/spec/reference/#help-variants: usage renders `after_help` as the last part of a help page, after
+// the examples, and renders no `exit_code`, so the help page has the statuses here, in fewer words than the nodes below,
+// with the support path and the documentation that clig.dev asks every help page for. `alibi list --help` has its own
+// `after_help`, since usage gives a command's page that command's alone. `usage generate markdown` leaves the root's
+// `after_help` out of docs/reference/cli.md, which has the statuses in a table and the repository in its header, and
+// writes a command's as one run-on paragraph, so `list` has an empty `after_help_md`.
+// test/usage_spec_help_test.rb checks that the page has each status the nodes below have, and the repository's URLs.
+// usage drops the two-space indent of a line that isn't a list item, so each status is one.
+after_help #"""
+Exit statuses:
+  - 0: Every alibi file passed, or the command line was --version or --help.
+  - 1: An alibi file failed, and none had an error.
+  - 2: An error, such as a command line or an alibi file that Alibi can't use.
+
+Report a problem: https://github.com/setdef/Alibi/issues
+Documentation: https://github.com/setdef/Alibi/blob/trunk/README.md
+Source: https://github.com/setdef/Alibi
+"""#
 
 // https://usage.jdx.dev/spec/reference/output: the statuses Alibi exits with.
 // README.md's exit-status table says the same, in more words.
