@@ -33,7 +33,7 @@ module Alibi
       end
 
       def claim(files, excuses, ids)
-        Claim.new(called(ids), @path, @occurrence).on(files.at(@path), @snippet, excuses)
+        Claim.new(called(ids), @path, @snippet, @occurrence).on(files.at(@path), excuses)
       end
 
       def to_s

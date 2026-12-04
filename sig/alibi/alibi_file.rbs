@@ -177,30 +177,35 @@ module Alibi
     #
     # === Examples
     #
-    #   snippet = Alibi::Snippet.new("x # TODO")
-    #   claim = Alibi::AlibiFile::Claim.new(snippet.to_s, "lib/a.rb", nil)
-    #   claim.class
-    #   # => Alibi::AlibiFile::Claim
+    #   file = Alibi::ProjectFile.new("lib/a.rb", "a # TODO\nb # TODO\n")
+    #   snippet = Alibi::Snippet.new("b # TODO")
+    #   matches = file.matches(/TODO/)
+    #   checked = Alibi::CheckedFile.new(file.snippet_index.places_of([snippet]), matches)
+    #   claim = Alibi::AlibiFile::Claim.new("the alibi b819d75 for \"b # TODO\"", "lib/a.rb", snippet, nil)
+    #   excuses = claim.on(checked, Alibi::Excuses.new)
+    #   excuses.verdict(paths: ["lib/a.rb"], matches:).map(&:to_s)
+    #   # => ["lib/a.rb:1: a # TODO"]
     class Claim
       STALE: String
 
       @name: String
       @path: String
+      @snippet: Snippet
       @occurrence: Integer?
 
       # The claim of the alibi that a report calls +name+, for the file at +path+, which
-      # excuses the match of its snippet that +occurrence+, counting from 1, picks, or
-      # the only one when it is nil.
-      def initialize: (String name, String path, Integer? occurrence) -> void
+      # excuses the match of +snippet+ that +occurrence+, counting from 1, picks, or the
+      # only one when it is nil.
+      def initialize: (String name, String path, Snippet snippet, Integer? occurrence) -> void
 
-      # Tells +excuses+ the match of +snippet+ in +file+ that the alibi excuses, or, when
+      # Tells +excuses+ the match of the snippet in +file+ that the alibi excuses, or, when
       # it excuses none, a line that says why and what to do: the snippet occurs nowhere
       # (a stale alibi), occurs more than once (an ambiguous alibi), holds no match, or
       # several and no occurrence, or fewer than the occurrence counts to. The line
       # starts with the path, and with the first line the snippet covers when it covers
       # any once, as `lib/a.rb:3: the alibi b819d75 for "x # TODO" excuses no match,
       # since its snippet holds none: ...`. Returns +excuses+.
-      def on: (CheckedFile file, Snippet snippet, Excuses excuses) -> Excuses
+      def on: (CheckedFile file, Excuses excuses) -> Excuses
 
       private def hold: (CheckedFile file, Range[Integer] lines, Excuses excuses) -> Excuses
 

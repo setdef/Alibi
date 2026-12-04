@@ -6,15 +6,16 @@ module Alibi
       STALE = "matches nothing: remove it, or bring its path and snippet up to date"
       private_constant(:STALE)
 
-      def initialize(name, path, occurrence)
+      def initialize(name, path, snippet, occurrence)
         @name = name
         @path = path
+        @snippet = snippet
         @occurrence = occurrence
         freeze
       end
 
-      def on(file, snippet, excuses)
-        lines, again = file.places(snippet)
+      def on(file, excuses)
+        lines, again = file.places(@snippet)
         return excuses.failed("#{@path}: #{@name} #{STALE}") unless lines
 
         # An alibi excuses one place, so it never picks one of several.
