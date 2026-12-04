@@ -1,0 +1,22 @@
+  # Max: 20
+
+Metrics/MethodLength:
+  CountComments: true
+
+  MaxLineLength: 80
+
+  Maximum: 10
+
+  AllowedMax: 3
+
+  Include:
+    - lib/Max: 20.rb
+
+  Include:
+    - lib/max: 20.rb
+
+  inherit_mode:
+    merge:
+      - Max
+
+  Mixed: 2

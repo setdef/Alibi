@@ -1,0 +1,25 @@
+  Max: 20
+
+Max: 120
+
+  Max: 5 # a long method
+
+  Max : 15
+
+  Max:15
+
+  Max:	15
+
+  Max:
+
+  "Max": 30
+
+  'Max': 30
+
+  - Max: 10
+
+Metrics/MethodLength: { Max: 25 }
+
+Layout/LineLength: {AllowedPatterns: [], Max: 140}
+
+Metrics/AbcSize: {"Max": 30}
