@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
-# The characters that the kdl gem's tokenizer, at 2.2.0, treats differently from other text. A scan of every code point,
-# written as a raw multi-line string in a document, found these refused and these read as line breaks, and nothing else.
+# The characters that KDL 2 forbids or reads as line breaks, which the writer of alibi files escapes. A scan of every
+# code point, written in a raw multi-line string in a document, found ferro-kdl 0.1.3 refuse each forbidden one but
+# U+007F, which it reads as text, and read each line break as one.
 module KdlCharacters
   REFUSED = [
     "\u0000".."\u0008",

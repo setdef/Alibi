@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- An alibi file with a `/*` comment that is never closed is an error at once, with a message such as
+  `Expected closing of multi-line comment (1:1)`. 0.4.0 gave up after 5 seconds and said that reading the alibi file as
+  KDL took longer than that. Alibi no longer sets a time limit on reading an alibi file: it reads alibi files with
+  [ferro-kdl](https://github.com/setdef/Ferro) in place of the kdl gem, and ferro-kdl ends such a comment with an error.
+- An alibi file may have a space or a comment after the `}` that closes an `alibi` node, on the same line, as KDL 2
+  allows. 0.4.0 refused it with `unexpected NEWLINE` and a line and column.
+- An alibi file that ends in the middle of a string, after a backslash, is an error that gives the place where the
+  string starts, as `Expected quoted string (2:9)`. 0.4.0 said that the text ends in the middle of a string, at the
+  place where the text ends.
+- The message for a KDL syntax error may differ from 0.4.0's. It is ferro-kdl's message for the first fault in the alibi
+  file, then the line and column where that fault starts, in parentheses: `Non-digit character found after the '.' of a
+  float (1:5)`. The column counts characters.
+
 ## [0.4.0] - 2026-12-04
 
 ### Changed

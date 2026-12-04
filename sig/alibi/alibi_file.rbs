@@ -216,39 +216,63 @@ module Alibi
 
     # Reads the text of an alibi file as KDL 2, and gives the nodes at its top.
     #
-    # Calls the kdl gem, 2.2.0, and wraps the call from outside, since the gem has faults
-    # that Alibi leaves to it ([kdl-rb](https://github.com/danini-the-panini/kdl-rb)): a
-    # time limit ends a block comment that never ends, which makes the gem loop forever,
-    # and a rescue turns the TypeError of a string that a backslash ends the text in into
-    # an error of one line.
+    # Reads with ferro-kdl, 0.1.3, which binds the kdl crate of Rust, and calls only its
+    # public API. The parse is native code, which Ruby's Timeout can't interrupt, so the
+    # reader sets no time limit: ferro-kdl ends a block comment that is never closed, and
+    # a string that a backslash ends the text in, with an error. A document nested past
+    # about 41,000 levels ends the process, which the reader doesn't guard against: an
+    # alibi file is two levels deep.
     class KdlReader
-      LIMIT: Integer
+      # What parses the text: Ferro::Kdl::KdlDocument.
+      interface _Document
+        # The document that +text+ holds. Raises Ferro::Kdl::KdlError when +text+ isn't KDL.
+        def parse: (String text) -> Ferro::Kdl::KdlDocument
+      end
 
       @text: String
-      @limit: Numeric
+      @document: _Document
 
-      # The reader of +source+, bytes or a string, which it reads as UTF-8. It gives up
-      # after +limit+ seconds of parsing.
-      def initialize: (String source, ?limit: Numeric) -> void
+      # The reader of +source+, bytes or a string, which it reads as UTF-8, with +document+,
+      # which parses it. A test passes another to stand in for a failure inside ferro-kdl,
+      # which no text is known to cause.
+      def initialize: (String source, ?document: _Document) -> void
 
       # The nodes at the top of the document. Raises Error, whose message is one line,
-      # when the text isn't UTF-8 or isn't KDL 2: the gem's message with its line and
-      # column; and for a string that a backslash ends the text in, the line and column at
-      # the end. Raises Error too when the parse takes longer than the limit, which is five
-      # seconds unless a test says otherwise, as a block comment that has no end makes it.
-      def nodes: () -> Array[KDL::Node]
+      # when the text isn't UTF-8 or isn't KDL 2: the message of the first fault that
+      # ferro-kdl reports, with its line and column, as Diagnostic gives them; and for a
+      # failure inside ferro-kdl itself, ferro-kdl's message.
+      def nodes: () -> Array[Ferro::Kdl::KdlNode]
 
-      # The document that KDL.parse reads from the text, as KDL 2, within the limit.
-      private def parse: () -> KDL::Document
+      # The document that the text holds. Raises Error when the text isn't UTF-8.
+      private def parse: () -> Ferro::Kdl::KdlDocument
+    end
 
-      # What to tell the person about +error+, which is a KDL::Error, a Timeout::Error, or
-      # the TypeError of a string that a backslash ends the text in.
-      private def said: (KDL::Error | Timeout::Error | TypeError error) -> String
+    # What an alibi file's syntax error says: the message of the first fault that
+    # ferro-kdl reports, and where it starts.
+    #
+    # === Examples
+    #
+    #   begin
+    #     Ferro::Kdl::KdlDocument.parse("foo 1.")
+    #   rescue Ferro::Kdl::KdlError => error
+    #     Alibi::AlibiFile::Diagnostic.new(error).to_s
+    #   end
+    #   # => "Non-digit character found after the '.' of a float (1:5)"
+    class Diagnostic
+      @message: String
+      @fault: Ferro::Kdl::KdlDiagnostic?
+      @lines: Lines
 
-      # The line the text ends on, and the column just after its last character.
-      private def end_line: () -> Integer
+      # The diagnostic of +error+, a syntax error that ferro-kdl raised.
+      def initialize: (Ferro::Kdl::KdlError error) -> void
 
-      private def end_column: () -> Integer
+      # The message of the first fault, then its line and column in parentheses, as `(2:9)`,
+      # both counting from 1, the column in characters. A fault with no message has the
+      # message of the error, and an error with no fault says its message and no place.
+      def to_s: () -> String
+
+      # The line and column of the byte at +offset+ in the text the error holds, as `2:9`.
+      private def place: (Integer offset) -> String
     end
 
     # Reads the KDL of an alibi file into an AlibiFile.
@@ -303,11 +327,12 @@ module Alibi
 
     # One node of an alibi file's KDL, such as `files "lib/**/*.rb"`.
     class Node
-      @node: KDL::Node
+      @node: Ferro::Kdl::KdlNode
+      @children: Array[Ferro::Kdl::KdlNode]
       @argument: Argument
 
       # The alibi file's view of the KDL +node+.
-      def initialize: (KDL::Node node) -> void
+      def initialize: (Ferro::Kdl::KdlNode node) -> void
 
       # Whether the node's name is +name+.
       def named?: (Symbol name) -> bool
@@ -340,10 +365,11 @@ module Alibi
 
     # The one argument of a node, as an alibi file allows one.
     class Argument
-      @node: KDL::Node
+      @node: Ferro::Kdl::KdlNode
+      @children: Array[Ferro::Kdl::KdlNode]
 
-      # The argument of the KDL +node+.
-      def initialize: (KDL::Node node) -> void
+      # The argument of the KDL +node+, which has the nodes +children+ inside it.
+      def initialize: (Ferro::Kdl::KdlNode node, Array[Ferro::Kdl::KdlNode] children) -> void
 
       # The one string argument, for a node with no property, no child, and no type
       # annotation on itself or its argument. Raises Error, naming the node, when it has
@@ -360,9 +386,9 @@ module Alibi
 
       private def childless?: () -> bool
 
-      private def one: [T] (String wanted) { (String | Integer | Float | bool | nil value) -> T? } -> T
+      private def one: [T] (String wanted) { (Ferro::Kdl::KdlEntry entry) -> T? } -> T
 
-      private def lone: () -> KDL::Value?
+      private def lone: () -> Ferro::Kdl::KdlEntry?
     end
 
     # One `alibi` node: a path with children, a `snippet` and a `reason`, each once, and

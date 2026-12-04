@@ -1,8 +1,9 @@
 module Alibi
   # An alibi file's KDL in its canonical form, written from nodes: the same bytes for the
   # same nodes, in every run. Alibi writes the KDL itself, since the kdl gem's
-  # `Document#to_s` writes each string on one line with escapes, and drops comments.
-  # Nothing reaches it yet.
+  # `Document#to_s` writes each string on one line with escapes, and drops comments, and
+  # ferro-kdl, which reads alibi files, makes and changes no document yet. Nothing reaches
+  # it yet.
   #
   # A document is a list of blocks, and a block is a list of comments and nodes. One blank
   # line separates a block from the next. The form doesn't know which nodes an alibi file
@@ -134,8 +135,9 @@ module Alibi
     # `#"""` to `"""#`, which takes no escapes, so it holds code as written and a backslash
     # as typed, and keeps each line's trailing whitespace. Raw is impossible for a text that
     # holds a character KDL refuses or reads as a line break, or a line of only whitespace,
-    # which KDL reads as an empty line; Alibi writes such a text as a multi-line string with
-    # escapes, `"""` to `"""`, instead, so the reader sees the escape and not the character.
+    # which KDL reads as an empty line, or is one quote, which ferro-kdl refuses in a raw
+    # string; Alibi writes such a text as a multi-line string with escapes, `"""` to
+    # `"""`, instead, so the reader sees the escape and not the character.
     class Text
       BLANK: Regexp
 
@@ -202,7 +204,7 @@ module Alibi
       def unsafe?: () -> bool
 
       # The text with each backslash, double quote, and LF written as `\\`, `\"`, and `\n`,
-      # and each character that the kdl gem refuses anywhere in a document or reads as
+      # and each character that KDL 2 forbids anywhere in a document or reads as
       # another line break (U+000B, U+000C, U+000D, U+0085, U+2028, U+2029) written as
       # `\u{HEX}`. A tab stays as it is.
       def to_s: () -> String

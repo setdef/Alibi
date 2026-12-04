@@ -71,7 +71,7 @@ class CanonicalFormEscapedTextTest < Minitest::Test
   end
 
   private def parsed_value(text)
-    Alibi::AlibiFile::KdlReader.new(written(text)).nodes.first.arguments.first.value
+    Alibi::AlibiFile::KdlReader.new(written(text)).nodes.first.get(0).as_string
   end
 
   private def written(text)

@@ -38,7 +38,7 @@ class CanonicalFormSealedTest < Minitest::Test
   def test_what_it_seals_is_a_file_that_the_reader_accepts_with_the_seal_as_its_last_node
     nodes = Alibi::AlibiFile::KdlReader.new(example_form.sealed).nodes
 
-    assert_equal(%w[format about files pattern alibi seal], nodes.map(&:name))
+    assert_equal(%w[format about files pattern alibi seal], nodes.map { |node| node.name.value })
   end
 
   private def example_form
@@ -51,13 +51,14 @@ class CanonicalFormSealedTest < Minitest::Test
   end
 
   private def written(node)
-    arguments = node.arguments.map { |argument| argument(node.name, argument.value) }
-    Form::Node.new(node.name, arguments, node.children.map { |child| written(child) })
+    name = node.name.value
+    arguments = node.entries.map { |entry| argument(name, entry.value) }
+    Form::Node.new(name, arguments, (node.children&.nodes || []).map { |child| written(child) })
   end
 
   private def argument(name, value)
-    return Form::Number.new(value) if value.is_a?(Integer)
+    return Form::Number.new(value.as_integer) if value.as_integer
 
-    KINDS[name.to_sym].new(value)
+    KINDS[name.to_sym].new(value.as_string)
   end
 end

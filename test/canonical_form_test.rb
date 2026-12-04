@@ -96,7 +96,7 @@ class CanonicalFormTest < Minitest::Test
   end
 
   private def parsed_value(argument)
-    Alibi::AlibiFile::KdlReader.new(written([[Form::Node.new("x", [argument])]])).nodes.first.arguments.first.value
+    Alibi::AlibiFile::KdlReader.new(written([[Form::Node.new("x", [argument])]])).nodes.first.get(0).as_string
   end
 
   private def quoted(text)

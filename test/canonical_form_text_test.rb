@@ -90,11 +90,11 @@ class CanonicalFormTextTest < Minitest::Test
     child = Form::Node.new("snippet", [Form::Text.new(text)])
     nodes = Alibi::AlibiFile::KdlReader.new(Form.new([[Form::Node.new("alibi", [], [child])]]).to_s).nodes
 
-    assert_equal(text, nodes.first.children.first.arguments.first.value)
+    assert_equal(text, nodes.first.children.nodes.first.get(0).as_string)
   end
 
   private def parsed_value(text)
-    Alibi::AlibiFile::KdlReader.new(written(text)).nodes.first.arguments.first.value
+    Alibi::AlibiFile::KdlReader.new(written(text)).nodes.first.get(0).as_string
   end
 
   private def written(text)

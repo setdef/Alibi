@@ -56,8 +56,8 @@ class CanonicalFormRawTest < Minitest::Test
     assert_equal(%(pattern #"""\n    ""x"\n    """#\n), written('""x"'))
   end
 
-  def test_writes_a_pattern_of_one_quote_as_a_multi_line_raw_string
-    assert_equal(%(pattern #"""\n    "\n    """#\n), written('"'))
+  def test_writes_a_pattern_of_one_quote_as_a_multi_line_string_with_escapes
+    assert_equal(%(pattern """\n    \\"\n    """\n), written('"'))
   end
 
   def test_writes_a_pattern_that_starts_with_one_quote_on_one_line
@@ -79,7 +79,7 @@ class CanonicalFormRawTest < Minitest::Test
   end
 
   private def parsed_value(text)
-    Alibi::AlibiFile::KdlReader.new(written(text)).nodes.first.arguments.first.value
+    Alibi::AlibiFile::KdlReader.new(written(text)).nodes.first.get(0).as_string
   end
 
   private def written(text)

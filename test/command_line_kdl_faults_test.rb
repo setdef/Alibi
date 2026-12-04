@@ -7,8 +7,9 @@ require "test_helper"
 require "timeout"
 require "tmpdir"
 
-# What a person who runs alibi sees for each fault of the kdl gem that once hung Alibi or crashed it with a backtrace: a
-# line on standard error that names the alibi file, and exit status 2, as for any other mistake in it.
+# What a person who runs alibi sees for each fault of the kdl gem, 2.2.0, that once hung Alibi, crashed it with a
+# backtrace, or refused KDL 2: a line on standard error that names the alibi file, and exit status 2, for the first two,
+# which ferro-kdl reads as the mistakes they are; and no error for a space or a comment after a closing brace.
 class CommandLineKdlFaultsTest < Minitest::Test
   HEAD = %(files "lib/**/*.rb"\npattern "TODO"\n)
   private_constant(:HEAD)
@@ -23,25 +24,27 @@ class CommandLineKdlFaultsTest < Minitest::Test
     FileUtils.remove_entry(@folder)
   end
 
-  # The reader's time limit is five seconds, so the test gives it a short one. Everything else is the real reader.
-  def test_a_block_comment_with_no_end_is_a_one_line_error_that_names_the_time_limit
-    File.write(File.join(@folder, "bad.kdl"), "#{HEAD}/* x\n")
-
-    assert_equal(2, with_limit(0.05) { run_with("bad.kdl") })
-    assert_equal(
-      "alibi: bad.kdl: reading the alibi file as KDL took longer than 0.05 seconds, so Alibi gave up\n",
-      @err.string
-    )
+  def test_a_block_comment_with_no_end_is_a_one_line_error_that_says_where_it_is
+    assert_one_line_error("#{HEAD}/* x\n", "Expected closing of multi-line comment (1:1)")
   end
 
   def test_a_string_that_a_backslash_ends_the_text_in_is_a_one_line_error
-    assert_one_line_error(%(files "lib/**/*.rb"\npattern "TODO\\), "the text ends in the middle of a string (2:15)")
+    assert_one_line_error(%(files "lib/**/*.rb"\npattern "TODO\\), "Expected quoted string (2:9)")
   end
 
-  def test_a_comment_after_a_closing_brace_is_a_one_line_error_with_the_gems_message
-    text = "#{HEAD}alibi \"lib/a.rb\" {\n  snippet \"x\"\n  reason \"y\"\n} // z\n"
+  def test_a_syntax_error_says_its_line_and_its_column_in_characters
+    assert_one_line_error(
+      %(files "lib/**/*.rb"\né "TODO" 1.\n),
+      "Non-digit character found after the '.' of a float (2:10)"
+    )
+  end
 
-    assert_one_line_error(text, "unexpected NEWLINE \"\\n\" (6:7)")
+  def test_a_comment_after_a_closing_brace_is_read
+    alibi = %(alibi "lib/a.rb" {\n  snippet "TODO"\n  reason "y"\n} // z\n)
+    File.binwrite(File.join(@folder, "ok.kdl"), "#{HEAD}#{alibi}")
+
+    assert_equal(0, Timeout.timeout(5) { run_with("ok.kdl") })
+    assert_equal(["ok.kdl: passed: 1 match in 1 file, each with its alibi\n", ""], [@out.string, @err.string])
   end
 
   private def assert_one_line_error(text, message)
@@ -51,17 +54,8 @@ class CommandLineKdlFaultsTest < Minitest::Test
     assert_equal("alibi: bad.kdl: #{message}\n", @err.string)
   end
 
-  private def with_limit(limit)
-    reader = Alibi::AlibiFile::KdlReader
-    original = reader.method(:new)
-    reader.define_singleton_method(:new) { |source, **| original.call(source, limit:) }
-    yield
-  ensure
-    reader.singleton_class.remove_method(:new)
-  end
-
   private def run_with(*arguments)
-    projects = MemoryProject.new(["lib/a.rb", "done\n"])
+    projects = MemoryProject.new(["lib/a.rb", "TODO\n"])
     Alibi::CommandLine.new(out: @out, err: @err, folder: @folder, projects:).run(arguments)
   end
 end
