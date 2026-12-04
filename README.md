@@ -81,32 +81,19 @@ macos-arm64 = { asset_pattern = "alibi-arm64-darwin.tar.gz" }
 linux-x64 = { asset_pattern = "alibi-x86_64-linux.tar.gz" }
 linux-arm64 = { asset_pattern = "alibi-aarch64-linux.tar.gz" }
 windows-x64 = { asset_pattern = "alibi-x64-mingw-ucrt.zip" }
-windows-arm64 = { asset_pattern = "alibi-aarch64-mingw-ucrt.zip" }
 ```
 
 `mise exec -- alibi --version` then prints the installed version. With `strip_components` and `bin_path`, mise puts the `alibi` program on your `PATH` and leaves out the Ruby that comes in the build. Without them, mise puts that Ruby first on your `PATH`, ahead of any Ruby you use.
 
 With mise 2026.10.11 and newer, mise's github backend applies a default `minimum_release_age` of 24 hours when it resolves `latest`, so `version = "latest"` installs the newest release that is at least a day old. To install a release sooner, write that release's number in place of `latest`, as in `version = "X.Y.Z"`: mise doesn't filter an exact version.
 
-On Linux with [musl](https://musl.libc.org/), such as [Alpine](https://alpinelinux.org/), use the musl builds:
-
-```toml
-[tools."github:setdef/Alibi"]
-version = "latest"
-strip_components = 1
-bin_path = "."
-
-[tools."github:setdef/Alibi".platforms]
-linux-x64 = { asset_pattern = "alibi-x86_64-linux-musl.tar.gz" }
-linux-arm64 = { asset_pattern = "alibi-aarch64-linux-musl.tar.gz" }
-```
-
 | Platform | Runs on |
 | --- | --- |
 | `arm64-darwin` | macOS 14 or newer, on Apple silicon |
 | `x86_64-linux`, `aarch64-linux` | Linux with glibc 2.39 or newer, such as Ubuntu 24.04 |
-| `x86_64-linux-musl`, `aarch64-linux-musl` | Linux with musl |
-| `x64-mingw-ucrt`, `aarch64-mingw-ucrt` | Windows 11, on x64 or ARM64 |
+| `x64-mingw-ucrt` | Windows 11, on x64 |
+
+Alibi has no build for Linux with [musl](https://musl.libc.org/), such as [Alpine](https://alpinelinux.org/), or for Windows on ARM64.
 
 Alibi runs `git` to tell whether a folder is in a git working tree and to list the files of one, so it needs `git` on the `PATH`. Without it, Alibi checks nothing: it can't tell whether a git working tree holds an alibi file, and walking the folder instead would read build output that git leaves out. It writes an error that says so, with exit status 2.
 

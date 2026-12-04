@@ -16,6 +16,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   two alibis in one alibi file share those seven digits, each is shown with as many digits as tell it apart from the
   other. An alibi file doesn't hold the ID, so no alibi file changes.
 
+### Removed
+
+- **Breaking:** Releases have no builds for Linux with musl (`x86_64-linux-musl` and `aarch64-linux-musl`) or for
+  Windows on ARM64 (`aarch64-mingw-ucrt`). 0.3.0 is the last release with them. The README no longer has the install
+  recipe for musl.
+
 ## [0.3.0] - 2026-12-04
 
 ### Changed

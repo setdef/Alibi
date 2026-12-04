@@ -6,19 +6,17 @@
 # `alibi --version` doesn't print VERSION, or when any command runs longer
 # than 120 seconds.
 #
-#   verify-mise-install.sh VERSION RECIPE
+#   verify-mise-install.sh VERSION
 #
-# RECIPE is the number of the toml block under README.md's Install heading
-# that fits this computer: 1 for macOS, Linux with glibc, and Windows, and 2
-# for Linux with musl. Only the blocks under that heading count, and the
-# script fails unless it has exactly two, so that a toml block elsewhere in
-# README.md can't shift the numbering. Needs mise on PATH, and bash and awk.
-# Run it in a folder of its own: it writes mise.toml there.
+# The recipe is the toml block under README.md's Install heading. Only the
+# blocks under that heading count, and the script fails unless it has exactly
+# one, so that a toml block elsewhere in README.md can't be taken for it.
+# Needs mise on PATH, and bash and awk. Run it in a folder of its own: it
+# writes mise.toml there.
 
 set -eu
 
-version=${1:?usage: verify-mise-install.sh VERSION RECIPE}
-recipe=${2:?usage: verify-mise-install.sh VERSION RECIPE}
+version=${1:?usage: verify-mise-install.sh VERSION}
 root=$(cd "$(dirname "$0")/../.." && pwd)
 
 # Prints the number of fenced toml blocks under the Install heading, or, given
@@ -33,9 +31,8 @@ install_blocks() {
   ' "$root/README.md"
 }
 blocks=$(install_blocks)
-[ "$blocks" = 2 ] || { echo "verify-mise-install.sh: README.md's Install section has $blocks toml blocks, not the 2 this script numbers" >&2; exit 1; }
-readme_recipe=$(install_blocks "$recipe")
-[ -n "$readme_recipe" ] || { echo "verify-mise-install.sh: README.md's Install section has no toml block number $recipe" >&2; exit 1; }
+[ "$blocks" = 1 ] || { echo "verify-mise-install.sh: README.md's Install section has $blocks toml blocks, not the 1 recipe this script reads" >&2; exit 1; }
+readme_recipe=$(install_blocks 1)
 echo "verify-mise-install.sh: the recipe README.md gives:"
 echo "$readme_recipe"
 
@@ -48,7 +45,7 @@ echo "$readme_recipe" | awk -v version="$version" '
   $0 == "version = \"latest\"" { print "version = \"" version "\""; replaced++; next }
   { print }
   END { exit replaced != 1 }
-' > mise.toml || { echo "verify-mise-install.sh: README.md's recipe $recipe doesn't have exactly one line: version = \"latest\"" >&2; exit 1; }
+' > mise.toml || { echo "verify-mise-install.sh: README.md's recipe doesn't have exactly one line: version = \"latest\"" >&2; exit 1; }
 echo "verify-mise-install.sh: the mise.toml this script runs mise on:"
 cat mise.toml
 
