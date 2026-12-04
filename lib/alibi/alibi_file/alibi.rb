@@ -28,9 +28,8 @@ module Alibi
         Id.new(path: @path, snippet: @snippet, occurrence: @occurrence)
       end
 
-      def listing(ids)
-        snippet = @snippet.text.split("\n", -1).map { |line| "  #{line}" }
-        ["alibi #{ids.name(id)} #{@path}", *snippet, "  reason:", *@reason.lines.map { |line| "  #{line}" }]
+      def listed(ids)
+        [ids.name(id), @path, @snippet.text.split("\n", -1), @reason.lines]
       end
 
       def located(ids)

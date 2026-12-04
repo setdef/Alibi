@@ -1,0 +1,29 @@
+module Alibi
+  # One alibi as `alibi list` lays it out: a line with `alibi`, its ID, and its path, and
+  # then, indented by two spaces, the lines of its snippet, the line `reason:`, and the
+  # lines of its reason. The lines aren't escaped; Alibi::AlibiList does that.
+  #
+  # === Examples
+  #
+  #   Alibi::ListedAlibi.new("0a916d4", "lib/invoice.rb", ["def total(lines)"], ["Mirrors the worksheet."]).lines
+  #   # => ["alibi 0a916d4 lib/invoice.rb",
+  #   #     "  def total(lines)",
+  #   #     "  reason:",
+  #   #     "  Mirrors the worksheet."]
+  class ListedAlibi
+    INDENT: String
+
+    @id: String
+    @path: String
+    @snippet: Array[String]
+    @reason: Array[String]
+
+    # The alibi whose ID, as a message shows it, is +id+, for the file at +path+, with the
+    # lines of its +snippet+ and of its +reason+.
+    def initialize: (String id, String path, Array[String] snippet, Array[String] reason) -> void
+
+    # The lines of the alibi. A blank line in the snippet or the reason is only the indent,
+    # so a blank line never comes inside an alibi.
+    def lines: () -> Array[String]
+  end
+end

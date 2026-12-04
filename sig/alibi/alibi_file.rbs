@@ -51,12 +51,12 @@ module Alibi
     # and as AlibiFile.new does.
     def self.parse: (String source) -> AlibiFile
 
-    # What `alibi list` prints for each alibi, in the order the file lists them: one array
-    # of lines for each. An alibi's lines are `alibi`, its ID, and its path; its snippet's
-    # lines; `reason:`; and its reason's lines, all but the first indented by two spaces. Its
-    # ID has as many digits as tell it apart from the other alibis of the alibi file, as
-    # in a failure line. The lines aren't escaped; Alibi::AlibiList does that.
-    def listing: () -> Array[Array[String]]
+    # What `alibi list` shows of each alibi, in the order the file lists them: for each, its
+    # ID, its path, the lines of its snippet without their indent, and the lines of its
+    # reason as written. An ID has as many digits as tell it apart from the other alibis of
+    # the alibi file, as in a failure line. These are facts and no layout: Alibi::AlibiList
+    # lays them out.
+    def listed: () -> Array[[String, String, Array[String], Array[String]]]
 
     # The verdict on +project+: the pattern run over each file the glob matches, and
     # over no other file, and each match paired with the alibi that excuses it. It fails
@@ -125,11 +125,10 @@ module Alibi
       # ID has the digits +ids+ gives it among the alibis of its alibi file.
       def located: (Ids ids) -> String
 
-      # The alibi's lines in the list: a line with `alibi`, its ID as +ids+ gives it among
-      # the alibis of its alibi file, and its path; the lines of its snippet, without their
-      # indent; `reason:`; and the lines of its reason as written. Every line but the first
-      # is indented by two spaces.
-      def listing: (Ids ids) -> Array[String]
+      # What a list shows of the alibi: its ID as +ids+ gives it among the alibis of its
+      # alibi file, its path, the lines of its snippet without their indent, and the lines
+      # of its reason as written.
+      def listed: (Ids ids) -> [String, String, Array[String], Array[String]]
 
       # The alibi's reason and the alibi, so that AlibiFile::Alibis finds the alibis that
       # share a reason.
@@ -179,9 +178,9 @@ module Alibi
       # Yields each alibi, in order.
       def each: () { (Alibi alibi) -> void } -> Array[Alibi]
 
-      # The lines of each alibi in the list, in order, each with the digits of its ID that
-      # tell it apart from the others.
-      def listing: () -> Array[Array[String]]
+      # What a list shows of each alibi, in order, each with the digits of its ID that tell
+      # it apart from the others.
+      def listed: () -> Array[[String, String, Array[String], Array[String]]]
 
       # Has each alibi tell +excuses+ the match it excuses among +files+, or why it excuses
       # none, in the order the alibis are listed, and returns +excuses+. Each alibi calls

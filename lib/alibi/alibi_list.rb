@@ -18,10 +18,12 @@ module Alibi
     end
 
     private def blocks
-      @files.flat_map do |(name, file)|
-        listing = file.listing
-        @headed ? headed(name, listing) : listing
-      end
+      @files.flat_map { |(name, file)| listing(name, file) }
+    end
+
+    private def listing(name, file)
+      alibis = file.listed.map { |id, path, snippet, reason| ListedAlibi.new(id, path, snippet, reason).lines }
+      @headed ? headed(name, alibis) : alibis
     end
 
     private def headed(name, listing)

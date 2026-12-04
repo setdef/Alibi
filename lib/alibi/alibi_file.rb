@@ -13,8 +13,8 @@ module Alibi
       freeze
     end
 
-    def listing
-      @alibis.listing
+    def listed
+      @alibis.listed
     end
 
     def check(project)

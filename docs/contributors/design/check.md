@@ -29,7 +29,7 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `AlibiFile` | Holds a glob, a pattern, and alibis, and checks a project against them, refusing a project the glob matches no file in. | No |
 | `AlibiFile::KdlReader`, `AlibiFile::Diagnostic` | Read an alibi file's text as KDL 2 with ferro-kdl, and give the nodes at its top, and say a syntax error by the message of its first fault and where it starts. | No |
 | `AlibiFile::Parser`, `AlibiFile::AlibiNode`, `AlibiFile::Nodes`, `AlibiFile::Node`, `AlibiFile::Argument` | Turn an alibi file's KDL into an `AlibiFile`, refusing anything else in it. `Nodes` holds the checks that apply to the nodes at one level: each is known, and a required one appears once. `Argument` reads a node's one string or integer. | No |
-| `AlibiFile::Alibi`, `AlibiFile::Alibis` | One alibi, which asks its claim to say which match it excuses or why it excuses none, and an alibi file's alibis, which refuse two of them with the same reason and give each alibi the ID digits it shows. Each also gives its lines in a list. | No |
+| `AlibiFile::Alibi`, `AlibiFile::Alibis` | One alibi, which asks its claim to say which match it excuses or why it excuses none, and an alibi file's alibis, which refuse two of them with the same reason and give each alibi the ID digits it shows. Each also gives what a list shows of an alibi, with no layout. | No |
 | `AlibiFile::Claim` | What one alibi claims in a file: where its snippet occurs, and the match it excuses there, or the line that says why it excuses none, with the alibi named as a message names it. | No |
 | `Id` | An alibi's ID, worked out from its path, snippet, and occurrence, and the first digits of it. | No |
 | `Ids` | An alibi file's IDs, and how many digits of each a message shows: seven, or as many as tell it apart from the others that start with the same seven. | No |
@@ -53,7 +53,8 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `GitListing` | Finds the top of a git working tree, and lists its files. | Runs git |
 | `FolderListing` | Lists everything under a folder by walking it. | Walks the file system |
 | `Report` | Writes a verdict for a person or a log. | Writes to the stream it is given |
-| `AlibiList` | The lines of `alibi list`: each alibi's ID and path with its snippet and its reason, escaped, a blank line between alibis, and each alibi file's name when there are several. | Writes to the stream it is given |
+| `AlibiList` | The lines of `alibi list`: each alibi laid out by `ListedAlibi`, escaped, a blank line between alibis, and each alibi file's name when there are several. | Writes to the stream it is given |
+| `ListedAlibi` | One alibi as `alibi list` lays it out: a line with its ID and path, then its snippet and its reason, indented. | No |
 | `Count` | A number with the word for one thing or several, as a report writes it. | No |
 | `Series`, `LineSpan` | Items as a list in a sentence, and a range of line numbers as `line 3` or `lines 2 to 3`, as a failure line writes them. | No |
 | `ErrorLine` | Writes an error as `alibi: ` and a message, safe to print. | Writes to the stream it is given |
@@ -191,6 +192,12 @@ The modulus, `2**31 - 1`, keeps every product under `2**62`, so the arithmetic n
 - **A `nil` for each file that couldn't be read** was the first version. It spread the failure into every consumer: the list passed `nil` to `AlibiFiles#map` to stand in for a file, `CommandLine` needed a cast to tell Steep that what remained was a file, and `AlibiList` counted its `nil`s.
 - **An object that stands for an unread file**, which lists nothing, lost because the rule for a heading asks whether a file was read, so every consumer would still ask each file, with a message where it asked `nil?` before.
 - **A status for each file**, with the block that lists a file adding it to a collection as a side effect, lost because the list would still be built by the block that has to say which files failed, in a variable that the block and its caller share.
+
+**`AlibiList` and `ListedAlibi` own the layout, and the alibi file gives them facts.** `AlibiFile#listed` gives, for each alibi in order, its ID with the digits that tell it apart from the others, its path, the lines of its snippet, and the lines of its reason, and no layout. `ListedAlibi` lays out one alibi: the word `alibi`, the line `reason:`, and the indent are its. `AlibiList` adds the headings and the blank lines between alibis, and escapes. What `alibi list` prints is the command's output, as what the check prints is `Report`'s, so a change to the layout touches the classes that write it, and the classes that hold an alibi file's alibis stay as they are. The options weighed:
+
+- **The layout in `Alibi#listing`**, as the first version had it, spread the format of a command's output over three classes of the alibi file, `Alibi`, `Alibis`, and `AlibiFile`, each passing the lines to the next, so that a change to the indent or the label changed the classes that hold the alibis.
+- **An alibi that writes itself to the list**, by a method on `AlibiList` that takes each fact, would keep the facts inside the alibi, but gives `AlibiList` a public method that only an alibi file calls, and `AlibiFile` and `Alibis` would still pass the list down to each alibi.
+- **A class for one listed alibi that `Alibi` builds** would make the classes of an alibi file depend on a class of the command line, so `AlibiList` builds `ListedAlibi` from the facts instead.
 
 **The layout is plain lines, and a blank line always ends an alibi.** A blank line inside a snippet or a reason is written as the two spaces of its indent, so a reader or a program that splits the list at blank lines gets one alibi in each part. The snippet is shown without the indent of its lines, since that is the text the ID covers. `AlibiList` passes each line through `Escaped`, so an alibi file can't change what a terminal shows. It has no color and no other format.
 
