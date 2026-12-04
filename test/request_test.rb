@@ -3,51 +3,32 @@
 require "test_helper"
 
 class RequestTest < Minitest::Test
-  USAGE = "Usage: alibi [FILE.kdl ...] [--version] [--help]\n       alibi list [FILE.kdl ...]"
-  ALONE = "--version and --help take no command or alibi file"
   BARE = "unsafe isn't an Alibi command: to check a file of that name, write ./unsafe"
   LIST_FIRST = "list is a command only as the first argument: to check a file of that name, write ./list"
-  private_constant(:USAGE, :ALONE, :BARE, :LIST_FIRST)
+  USAGE_SPEC = Struct.new(:help).new("the help\n")
+  private_constant(:BARE, :LIST_FIRST, :USAGE_SPEC)
 
-  def test_version_answers_with_the_version
-    assert_equal([Alibi::VERSION], request(flags: ["version"]).answers)
+  def test_the_version_flag_asks_for_the_version
+    assert_equal([Alibi::VERSION], request(flags: ["version"]).answers(USAGE_SPEC))
   end
 
-  def test_help_answers_with_the_usage
-    assert_equal([USAGE], request(flags: ["help"]).answers)
+  def test_the_help_flag_asks_for_the_help_of_the_usage_spec
+    assert_equal(["the help\n"], request(flags: ["help"]).answers(USAGE_SPEC))
   end
 
-  def test_both_flags_answer_with_the_version_before_the_usage_line_whatever_their_order
-    assert_equal([Alibi::VERSION, USAGE], request(flags: %w[help version]).answers)
+  def test_both_flags_ask_for_the_version_before_the_help_whatever_their_order
+    assert_equal([Alibi::VERSION, "the help\n"], request(flags: %w[help version]).answers(USAGE_SPEC))
   end
 
-  def test_alibi_files_have_no_answers
+  def test_alibi_files_ask_for_no_answer
     request = request(files_before_separator: ["a.kdl", "b.kdl"])
 
-    assert_empty(request.answers)
+    assert_empty(request.answers(USAGE_SPEC))
     assert_equal(["a.kdl", "b.kdl"], request.alibi_files { ["conventional.kdl"] })
   end
 
   def test_with_no_alibi_file_names_the_ones_the_block_gives
     assert_equal(["conventional.kdl"], request.alibi_files { ["conventional.kdl"] })
-  end
-
-  def test_an_alibi_file_beside_a_flag_is_an_error
-    error = assert_raises(Alibi::UsageError) { request(flags: ["version"], files_before_separator: ["FILE.kdl"]).answers }
-
-    assert_equal(ALONE, error.message)
-  end
-
-  def test_an_alibi_file_after_the_separator_beside_a_flag_is_an_error
-    error = assert_raises(Alibi::UsageError) { request(flags: ["help"], files_after_separator: ["FILE.kdl"]).answers }
-
-    assert_equal(ALONE, error.message)
-  end
-
-  def test_the_command_list_beside_a_flag_is_an_error
-    error = assert_raises(Alibi::UsageError) { request(command: "list", flags: ["help"]).answers }
-
-    assert_equal(ALONE, error.message)
   end
 
   def test_an_argument_with_a_dot_or_a_slash_is_an_alibi_file
@@ -70,7 +51,6 @@ class RequestTest < Minitest::Test
   def test_every_argument_after_the_separator_is_an_alibi_file
     request = request(files_before_separator: ["a.kdl"], files_after_separator: ["unsafe", "--version", "--"])
 
-    assert_empty(request.answers)
     assert_equal(["a.kdl", "unsafe", "--version", "--"], request.alibi_files { [] })
   end
 
@@ -78,7 +58,6 @@ class RequestTest < Minitest::Test
     request = request(command: "list")
 
     assert_predicate(request, :list?)
-    assert_empty(request.answers)
     assert_equal([".config/alibi/todos.kdl"], request.alibi_files { [".config/alibi/todos.kdl"] })
   end
 
@@ -107,12 +86,12 @@ class RequestTest < Minitest::Test
     assert_equal(["list"], request.alibi_files { [] })
   end
 
-  def test_list_is_a_command_only_as_the_first_argument
+  def test_list_before_the_separator_is_a_command_that_isnt_first_and_an_error
     [
       { files_before_separator: ["a.kdl", "list"] },
       { flags: ["version"], files_before_separator: ["list"] },
       { command: "list", files_before_separator: ["list"] },
-].each do |words|
+    ].each do |words|
       error = assert_raises(Alibi::UsageError) { request(**words) }
 
       assert_equal(LIST_FIRST, error.message, words.inspect)

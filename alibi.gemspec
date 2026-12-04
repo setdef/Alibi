@@ -28,7 +28,7 @@ Gem::Specification.new do |spec|
   spec.metadata["bug_tracker_uri"] = "#{spec.homepage}/issues"
   spec.metadata["changelog_uri"] = "#{spec.homepage}/blob/trunk/CHANGELOG.md"
 
-  spec.files = Dir["lib/**/*.rb", "sig/**/*.rbs", "exe/*", "CHANGELOG.md", "LICENSE"]
+  spec.files = Dir["lib/**/*.rb", "sig/**/*.rbs", "exe/*", "alibi.usage.kdl", "CHANGELOG.md", "LICENSE"]
   spec.bindir = "exe"
   spec.executables = ["alibi"]
   spec.require_paths = ["lib"]

@@ -1,16 +1,17 @@
 module Alibi
-  # What a command line asks Alibi to do: print the version or the usage, check alibi
+  # What a command line asks Alibi to do: print the version or the help, check alibi
   # files, or, with the command `list`, list them.
   #
-  # A request holds two refusals that the command line's parser doesn't make. An argument
-  # before a `--` that holds a `.` or a `/` is an alibi file, and any other argument, such
-  # as `unsafe`, is an error, so that a command added later can't change what an existing
-  # command line does. The word `list` is a command only as the first argument.
+  # A request holds two refusals that the usage spec doesn't make. An argument before a
+  # `--` that holds a `.` or a `/` is an alibi file, and any other argument, such as
+  # `unsafe`, is an error, so that a command added later can't change what an existing
+  # command line does. The word `list` is a command only as the first argument, and a
+  # `list` anywhere else is such an argument.
   #
   # === Examples
   #
   #   parsed = Alibi::ParsedCommandLine.new(flags: ["version"])
-  #   Alibi::Request.new(parsed).answers
+  #   Alibi::Request.new(parsed).answers(Alibi::UsageSpec.new)
   #   # => ["0.0.0"]
   #   parsed = Alibi::ParsedCommandLine.new(files_before_separator: ["todos.kdl"])
   #   Alibi::Request.new(parsed).alibi_files { [".config/alibi/todos.kdl"] }
@@ -20,25 +21,25 @@ module Alibi
   #   Alibi::Request.new(Alibi::ParsedCommandLine.new(command: "list")).list?
   #   # => true
   class Request
-    USAGE: String
-
-    ALONE: String
+    # What writes the help for `--help`: UsageSpec.
+    interface _Help
+      # The page that `--help` prints.
+      def help: () -> String
+    end
 
     @parsed: ParsedCommandLine
 
-    # A request for the command line +parsed+. Raises UsageError when an alibi file
-    # before the `--` is neither an alibi file nor a command: it holds no `.` and no `/`.
-    # The message says that the word isn't an Alibi command, and that a file of that name
-    # is written `./NAME`. Raises UsageError too for `list` anywhere but first, and says
-    # that it is a command only as the first argument.
+    # A request for the command line +parsed+. Raises UsageError when a word before the
+    # `--` is neither an alibi file nor a command: it holds no `.` and no `/`. The message
+    # says that the word isn't an Alibi command, and that a file of that name is written
+    # `./NAME`. Raises UsageError too for the word `list` there, and says that it is a
+    # command only as the first argument.
     def initialize: (ParsedCommandLine parsed) -> void
 
-    # The lines to print, `--version` before `--help`, for the flags that the command
-    # line uses: empty when it uses neither, as a request to check alibi files does.
-    #
-    # Raises UsageError when the command line uses a flag and names an alibi file or the
-    # command `list`.
-    def answers: () -> Array[String]
+    # What the command line asks Alibi to print: the version for `--version`, then the help
+    # of +usage_spec+ for `--help`. Empty when it uses neither flag, as a request to check
+    # or list alibi files does.
+    def answers: (_Help usage_spec) -> Array[String]
 
     # Whether the command is `list`, which asks Alibi to print the alibis in the alibi
     # files instead of checking them.
@@ -48,8 +49,6 @@ module Alibi
     # command line gives them. A bare `alibi` or `alibi list` gives none, and then the names
     # are what the block returns.
     def alibi_files: () { () -> Array[String] } -> Array[String]
-
-    private def flags?: () -> bool
 
     private def file_named: (String argument) -> void
 

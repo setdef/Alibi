@@ -1,0 +1,64 @@
+module Alibi
+  # Alibi's command line as `alibi.usage.kdl` describes it, in the format of
+  # [usage](https://usage.jdx.dev/spec/): reads a command line by it, and writes the
+  # help that `--help` prints from it.
+  #
+  # The file comes with Alibi, and the program finds it relative to its own files, so it
+  # is the same whatever folder the program runs in. Reading and writing go through the
+  # public API of ferro-usage_lib, which binds the usage-lib crate. The spec holds no
+  # `mount` or `choices run=`, so no command line, and no help, runs a command.
+  #
+  # === Examples
+  #
+  #   usage_spec = Alibi::UsageSpec.new
+  #   usage_spec.read(["list", "todos.kdl"]).list?
+  #   # => true
+  #   usage_spec.help.lines.first
+  #   # => "Fail your build when a pattern you ban turns up in your project's files\n"
+  class UsageSpec
+    PATH: String
+    PROGRAM: String
+
+    # What parses a command line by the spec: Ferro::UsageLib::Parser.
+    interface _Parser
+      # The command line +words+, with the program's name first, as the spec reads it.
+      # Raises Ferro::UsageLib::Miette::Error for a line the spec refuses.
+      def parse: (Array[String] words) -> Ferro::UsageLib::Parse::ParseOutput
+    end
+
+    # What makes a parser for a spec: the class Ferro::UsageLib::Parser.
+    interface _ParserClass
+      # A parser for +spec+, which parses one command line.
+      def new: (Ferro::UsageLib::Spec spec) -> _Parser
+    end
+
+    @spec: Ferro::UsageLib::Spec
+    @parser: _ParserClass
+
+    # The usage spec at +path+, which is Alibi's own when none is given, read with
+    # +parser+, which is Ferro::UsageLib::Parser. A test passes another to stand in for a
+    # failure inside usage-lib, which no command line is known to cause.
+    def initialize: (?path: String, ?parser: _ParserClass) -> void
+
+    # The command line made of +arguments+, the words after `alibi`, as a
+    # ParsedCommandLine. A command that isn't the first argument, which usage reads after
+    # a flag, is a word before the separator, for a Request to refuse.
+    #
+    # Raises UsageError, with the message of usage-lib, for a command line the spec
+    # refuses: an option it doesn't have or that is only part of a name, an alibi file or
+    # `list` beside `--help` or `--version`, or an option after `list`. Raises Error for a
+    # failure inside usage-lib itself, with its message.
+    #
+    # usage reads `--help=1` as `--help`, and drops the value.
+    def read: (Array[String] arguments) -> ParsedCommandLine
+
+    # The page `--help` prints: the short one that usage writes in plain text, with no
+    # color. It starts with what Alibi is for, then its usage, command, arguments, flags,
+    # and examples, as the spec holds them. It ends with a line break.
+    def help: () -> String
+
+    # What usage-lib made of +arguments+. Raises UsageError, with usage-lib's message, for a
+    # command line the spec refuses, and Error for a failure inside usage-lib.
+    private def parse: (Array[String] arguments) -> Ferro::UsageLib::Parse::ParseOutput
+  end
+end

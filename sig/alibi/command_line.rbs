@@ -47,8 +47,9 @@ module Alibi
     # writes the same line to +err+ as in a check and makes the status 2, and the others
     # are still listed.
     #
-    # `--version` writes the version on a line, and `--help` writes the usage, each
-    # returning 0. A command line that Alibi can't use, such as an option Alibi doesn't
+    # `--version` writes the version on a line, and `--help` writes the help that
+    # UsageSpec renders from `alibi.usage.kdl`, each returning 0. With both, the version
+    # comes first. A command line that Alibi can't use, such as an option Alibi doesn't
     # have, an alibi file or `list` beside an option, a bare word with no `.` or `/` in it such as
     # `unsafe` (which isn't an Alibi command, and is a file only after a `--` or written
     # `./unsafe`), or a bare `alibi` with no `.config/alibi/` folder or no `*.kdl` file in

@@ -113,7 +113,7 @@ class CommandLineListTest < Minitest::Test
     write(["a.kdl", TOTAL])
 
     assert_equal(2, run_with("list", "--version", "a.kdl"))
-    assert_equal("alibi: --version and --help take no command or alibi file\n", @err.string)
+    assert_equal("alibi: Invalid flag `--version`: no such flag\n", @err.string)
     assert_empty(@out.string)
   end
 

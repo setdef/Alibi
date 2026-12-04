@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Unpacks a release archive and runs `alibi` from it with an empty folder
 # as PATH, so that any Ruby installed on this computer is out of reach.
-# Fails when `alibi --version` doesn't print VERSION, or when any run
+# Fails when `alibi --version` doesn't print VERSION, when `alibi --help`
+# doesn't print its usage, or when any run
 # exits with another status than expected, or runs longer than 60 seconds.
 #
 #   smoke-archive.sh ARCHIVE VERSION
@@ -74,4 +75,11 @@ printed=$(expect 0 --version)
 case "$printed" in
   "$version" | "alibi $version") echo "alibi --version: $printed" ;;
   *) echo "smoke-archive.sh: alibi --version printed '$printed', expected '$version'" >&2; exit 1 ;;
+esac
+
+# alibi reads its help from alibi.usage.kdl, which comes in the archive, and the run starts in a folder that has none.
+printed=$(expect 0 --help)
+case "$printed" in
+  *"Usage: alibi"*) echo "alibi --help: prints its usage" ;;
+  *) echo "smoke-archive.sh: alibi --help printed '$printed', expected its usage" >&2; exit 1 ;;
 esac

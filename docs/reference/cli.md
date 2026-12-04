@@ -65,7 +65,7 @@ alibi --version
 - **`[FILE]…`** — An alibi file to check, such as `.config/alibi/rubocop-disable-never.kdl`. A word with a `.` or a `/` in it is an alibi file, and so is every word after `--`, which ends the options. A word with neither is an error: write ./unsafe or -- unsafe for a file of that name.
 
 ## Flags
-- **`--help`** — Prints two lines on standard output that say how to use Alibi, and exits with 0, without checking any alibi file. With --version, prints the version first.
+- **`--help`** — Prints how to use Alibi on standard output, and exits with 0, without checking any alibi file. With --version, prints the version first.
 - **`--version`** — Prints the version of Alibi on standard output and exits with 0, without checking any alibi file.
 
 ## Exit Status

@@ -75,7 +75,11 @@ class ExecutableTest < Minitest::Test
   end
 
   def test_exits_2_on_an_error
-    assert_equal(["", "alibi: invalid option: --bogus\n", 2], alibi("--bogus"))
+    assert_equal(["", "alibi: Invalid flag `--bogus`: no such flag\n", 2], alibi("--bogus"))
+  end
+
+  def test_prints_the_help_from_the_usage_spec_that_comes_with_it_whatever_the_folder_it_runs_in
+    assert_equal([Alibi::UsageSpec.new.help, "", 0], alibi("--help", chdir: NOT_GIT))
   end
 
   private def write(path, text)

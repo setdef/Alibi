@@ -24,18 +24,6 @@ class CommandLineTest < Minitest::Test
     FileUtils.remove_entry(@folder)
   end
 
-  def test_version_prints_the_version_and_passes
-    assert_equal(0, run_with("--version"))
-    assert_equal("#{Alibi::VERSION}\n", @out.string)
-    assert_empty(@err.string)
-  end
-
-  def test_an_unknown_option_is_an_error
-    assert_equal(2, run_with("--bogus"))
-    assert_equal("alibi: invalid option: --bogus\n", @err.string)
-    assert_empty(@out.string)
-  end
-
   def test_an_alibi_file_whose_pattern_matches_nothing_passes_and_says_what_it_checked
     write(["todos.kdl", TODOS])
 

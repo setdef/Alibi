@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `alibi --help` prints the help that usage renders from Alibi's usage spec, `alibi.usage.kdl`, in plain text: what
+  Alibi is for, its usage, the `list` command, the alibi files it takes, its flags, and examples. It replaces the two
+  usage lines.
+- A command line that Alibi can't use gets a message from usage, still on one line on standard error, starting with
+  `alibi:`, with exit status 2. `alibi --bogus` prints ``alibi: Invalid flag `--bogus`: no such flag`` where it
+  printed `alibi: invalid option: --bogus`, and `alibi --help todos.kdl` prints
+  ``alibi: Invalid flag `FILE`: conflicts with --help`` where it printed
+  `alibi: --version and --help take no command or alibi file`.
+- `--help=VALUE` and `--version=VALUE` are no longer errors: usage reads each as the flag and drops the value.
+
 ## [0.4.2] - 2026-12-04
 
 ### Added

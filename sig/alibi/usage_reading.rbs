@@ -1,0 +1,30 @@
+module Alibi
+  # Reads what usage-lib made of a command line into a ParsedCommandLine: the command,
+  # the flags, and the alibi files, with those before a `--` told apart from those after
+  # it.
+  #
+  # === Examples
+  #
+  #   output = Ferro::UsageLib::Parser.new(spec).parse(["alibi", "list", "todos.kdl"])
+  #   Alibi::UsageReading.new(output).read.alibi_files
+  #   # => ["todos.kdl"]
+  class UsageReading
+    @command: String?
+    @flags: Array[String]
+    @words: Array[UsageWord]
+
+    # A reading of +output+, which Ferro::UsageLib::Parser#parse answered.
+    def initialize: (Ferro::UsageLib::Parse::ParseOutput output) -> void
+
+    # The command line the output holds. The command is `list` only when usage read it
+    # as the first word; usage also reads it after a flag, and there it is one of the words
+    # that name alibi files, in its place, for a Request to refuse.
+    def read: () -> ParsedCommandLine
+
+    private def before: () -> Array[String]
+
+    private def after: () -> Array[String]
+
+    private def separator_at: () -> Integer
+  end
+end

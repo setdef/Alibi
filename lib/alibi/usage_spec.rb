@@ -1,0 +1,35 @@
+# frozen_string_literal: true
+
+require "ferro/usage_lib"
+
+module Alibi
+  class UsageSpec
+    PATH = File.expand_path("../../alibi.usage.kdl", File.dirname(__FILE__))
+    private_constant(:PATH)
+
+    PROGRAM = "alibi"
+    private_constant(:PROGRAM)
+
+    def initialize(path: PATH, parser: Ferro::UsageLib::Parser)
+      @spec = Ferro::UsageLib::Spec.parse_file(path)
+      @parser = parser
+      freeze
+    end
+
+    def read(arguments)
+      UsageReading.new(parse(arguments)).read
+    end
+
+    def help
+      Ferro::UsageLib::Docs::Cli.render_help(@spec, @spec.cmd, false)
+    end
+
+    private def parse(arguments)
+      @parser.new(@spec).parse([PROGRAM, *arguments])
+    rescue Ferro::UsageLib::Miette::Error => e
+      raise(UsageError, e.message)
+    rescue Ferro::UsageLib::Error => e
+      raise(Error, "ferro-usage_lib failed to read the command line: #{e}")
+    end
+  end
+end

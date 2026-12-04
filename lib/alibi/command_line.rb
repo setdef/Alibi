@@ -15,8 +15,9 @@ module Alibi
     end
 
     def run(arguments)
-      request = Request.new(OptionReading.new(arguments).read)
-      answer(request.answers) || perform(request)
+      usage_spec = UsageSpec.new
+      request = Request.new(usage_spec.read(arguments))
+      answer(request.answers(usage_spec)) || perform(request)
     rescue UsageError, Error => e
       fail_with(e.message)
     end

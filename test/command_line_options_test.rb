@@ -1,0 +1,74 @@
+# frozen_string_literal: true
+
+require "memory_project"
+require "stringio"
+require "test_helper"
+
+# What the command line says that isn't an alibi file to check: `--version`, `--help`, and the lines Alibi refuses.
+class CommandLineOptionsTest < Minitest::Test
+  def setup
+    @out = StringIO.new
+    @err = StringIO.new
+  end
+
+  def test_version_prints_the_version_and_passes
+    assert_equal(0, run_with("--version"))
+    assert_equal("#{Alibi::VERSION}\n", @out.string)
+    assert_empty(@err.string)
+  end
+
+  def test_help_prints_the_help_that_the_usage_spec_renders_and_passes
+    assert_equal(0, run_with("--help"))
+    assert_equal(Alibi::UsageSpec.new.help, @out.string)
+    assert_empty(@err.string)
+  end
+
+  def test_help_and_version_print_the_version_before_the_help
+    assert_equal(0, run_with("--help", "--version"))
+    assert_equal("#{Alibi::VERSION}\n#{Alibi::UsageSpec.new.help}", @out.string)
+  end
+
+  def test_version_after_list_is_an_error
+    assert_equal(2, run_with("list", "--version"))
+    assert_equal("alibi: Invalid flag `--version`: no such flag\n", @err.string)
+    assert_empty(@out.string)
+  end
+
+  def test_an_unknown_option_is_an_error
+    assert_equal(2, run_with("--bogus"))
+    assert_equal("alibi: Invalid flag `--bogus`: no such flag\n", @err.string)
+    assert_empty(@out.string)
+  end
+
+  def test_an_error_message_shows_a_control_character_from_the_command_line_as_an_escape
+    assert_equal(2, run_with("--\e[2Jx"))
+    assert_equal("alibi: Invalid flag `--\\x1B[2Jx`: no such flag\n", @err.string)
+  end
+
+  def test_an_option_beside_an_alibi_file_is_an_error_on_one_line
+    assert_equal(2, run_with("--help", "todos.kdl"))
+    assert_equal("alibi: Invalid flag `FILE`: conflicts with --help\n", @err.string)
+    assert_empty(@out.string)
+  end
+
+  def test_several_faults_of_usage_are_one_line_with_each_line_break_shown_as_an_escape
+    assert_equal(2, run_with("todos.kdl", "--help", "--version"))
+    assert_equal(
+      "alibi: Invalid flag `FILE`: conflicts with --version\\x0AInvalid flag `FILE`: conflicts with --help\n",
+      @err.string
+    )
+  end
+
+  def test_list_after_an_option_is_an_error_that_says_it_is_a_command_only_as_the_first_argument
+    assert_equal(2, run_with("--help", "list"))
+    assert_equal(
+      "alibi: list is a command only as the first argument: to check a file of that name, write ./list\n",
+      @err.string
+    )
+    assert_empty(@out.string)
+  end
+
+  private def run_with(*arguments)
+    Alibi::CommandLine.new(out: @out, err: @err, projects: MemoryProject.new).run(arguments)
+  end
+end

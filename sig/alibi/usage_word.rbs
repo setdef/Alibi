@@ -1,0 +1,35 @@
+module Alibi
+  # One word of a command line, with what usage-lib made of it: the command, the
+  # separator `--`, or an alibi file. Reads only the public API of ferro-usage_lib.
+  #
+  # === Examples
+  #
+  #   output = Ferro::UsageLib::Parser.new(spec).parse(["alibi", "list", "todos.kdl"])
+  #   words = output.tokens.map { |token| Alibi::UsageWord.new(token) }
+  #   words.map(&:command?)
+  #   # => [false, true, false]
+  #   words.last.file_names
+  #   # => ["todos.kdl"]
+  class UsageWord
+    ROLE: singleton(Ferro::UsageLib::Parse::TokenRole)
+
+    @token: Ferro::UsageLib::Parse::TokenBinding
+
+    # The word that +token+ stands for, one of the +tokens+ of a parse's output.
+    def initialize: (Ferro::UsageLib::Parse::TokenBinding token) -> void
+
+    # Whether usage-lib read the word as a command.
+    def command?: () -> bool
+
+    # Whether usage-lib read the word as the separator `--`.
+    def separator?: () -> bool
+
+    # The names of alibi files that the word gives: its word for a file, and for a command,
+    # since a command that isn't the first word is a name like any other. A flag, and the
+    # separator, give none.
+    def file_names: () -> Array[String]
+
+    # The word as it was written.
+    def to_s: () -> String
+  end
+end
