@@ -46,7 +46,7 @@ module Alibi
     #
     # Raises UsageError, with the message of usage-lib, for a command line the spec
     # refuses: an option it doesn't have or that is only part of a name, an alibi file or
-    # `list` beside `--help` or `--version`, or an option after `list`. Raises Error for a
+    # `list` beside `--help` or `--version`, or an option after `list` other than `--help`. Raises Error for a
     # failure inside usage-lib itself, with its message.
     #
     # usage reads `--help=1` as `--help`, and drops the value.
@@ -54,8 +54,11 @@ module Alibi
 
     # The page `--help` prints: the short one that usage writes in plain text, with no
     # color. It starts with what Alibi is for, then its usage, command, arguments, flags,
-    # and examples, as the spec holds them. It ends with a line break.
-    def help: () -> String
+    # and examples, as the spec holds them. It ends with a line break. For +command+, such
+    # as `list`, it is the page of that command, which `alibi list --help` prints.
+    def help: (?String? command) -> String
+
+    private def page_of: (String? command) -> Ferro::UsageLib::SpecCommand
 
     # What usage-lib made of +arguments+. Raises UsageError, with usage-lib's message, for a
     # command line the spec refuses, and Error for a failure inside usage-lib.

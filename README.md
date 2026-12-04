@@ -259,7 +259,7 @@ The alibis come in the order the alibi file lists them, with a blank line betwee
 
 When you name several alibi files, or `.config/alibi/` holds several, the name of each alibi file is a line before its first alibi, and a blank line sets one file's alibis apart from the next. For one alibi file, there is no name line.
 
-`alibi list` reads only the alibi files. It doesn't look at the project, so it runs without `git`, and an alibi file whose glob matches no file is listed, though a check refuses it. It takes no option. An alibi file that is missing, unreadable, or isn't valid is an error on standard error, as in a check, and `alibi list` still lists the others and exits with 2; otherwise it exits with 0.
+`alibi list` reads only the alibi files. It doesn't look at the project, so it runs without `git`, and an alibi file whose glob matches no file is listed, though a check refuses it. Its one option is `--help`, which prints how to use `alibi list` and takes no alibi file beside it. An alibi file that is missing, unreadable, or isn't valid is an error on standard error, as in a check, and `alibi list` still lists the others and exits with 2; otherwise it exits with 0.
 
 ### Reviewing what a change did to the alibis
 

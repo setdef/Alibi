@@ -23,8 +23,8 @@ module Alibi
   class Request
     # What writes the help for `--help`: UsageSpec.
     interface _Help
-      # The page that `--help` prints.
-      def help: () -> String
+      # The help of the command called +command+, or of Alibi when it is +nil+.
+      def help: (String? command) -> String
     end
 
     @parsed: ParsedCommandLine
@@ -37,7 +37,7 @@ module Alibi
     def initialize: (ParsedCommandLine parsed) -> void
 
     # What the command line asks Alibi to print: the version for `--version`, then the help
-    # of +usage_spec+ for `--help`. Empty when it uses neither flag, as a request to check
+    # of +usage_spec+ for `--help`, which is the help of the command when there is one. Empty when it uses neither flag, as a request to check
     # or list alibi files does.
     def answers: (_Help usage_spec) -> Array[String]
 

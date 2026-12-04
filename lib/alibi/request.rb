@@ -8,7 +8,7 @@ module Alibi
     end
 
     def answers(usage_spec)
-      [(VERSION if @parsed.flag?("version")), (usage_spec.help if @parsed.flag?("help"))].compact
+      [(VERSION if @parsed.flag?("version")), (@parsed.help(usage_spec) if @parsed.flag?("help"))].compact
     end
 
     def list?

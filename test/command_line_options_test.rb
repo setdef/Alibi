@@ -28,6 +28,21 @@ class CommandLineOptionsTest < Minitest::Test
     assert_equal("#{Alibi::VERSION}\n#{Alibi::UsageSpec.new.help}", @out.string)
   end
 
+  def test_help_after_list_prints_the_help_of_list_and_passes
+    assert_equal(0, run_with("list", "--help"))
+    assert_equal(Alibi::UsageSpec.new.help("list"), @out.string)
+    assert_empty(@err.string)
+  end
+
+  def test_help_after_list_beside_an_alibi_file_is_an_error
+    assert_equal(2, run_with("list", "todos.kdl", "--help"))
+    assert_equal(
+      "alibi: Invalid flag `FILE`: conflicts with --help\\x0AInvalid flag `FILE`: conflicts with --help\n",
+      @err.string
+    )
+    assert_empty(@out.string)
+  end
+
   def test_version_after_list_is_an_error
     assert_equal(2, run_with("list", "--version"))
     assert_equal("alibi: Invalid flag `--version`: no such flag\n", @err.string)

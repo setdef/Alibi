@@ -5,7 +5,9 @@ require "test_helper"
 class RequestTest < Minitest::Test
   BARE = "unsafe isn't an Alibi command: to check a file of that name, write ./unsafe"
   LIST_FIRST = "list is a command only as the first argument: to check a file of that name, write ./list"
-  USAGE_SPEC = Struct.new(:help).new("the help\n")
+  USAGE_SPEC = Object.new.tap do |spec|
+    spec.define_singleton_method(:help) { |command = nil| "help of #{command.inspect}\n" }
+  end
   private_constant(:BARE, :LIST_FIRST, :USAGE_SPEC)
 
   def test_the_version_flag_asks_for_the_version
@@ -13,11 +15,17 @@ class RequestTest < Minitest::Test
   end
 
   def test_the_help_flag_asks_for_the_help_of_the_usage_spec
-    assert_equal(["the help\n"], request(flags: ["help"]).answers(USAGE_SPEC))
+    assert_equal(["help of nil\n"], request(flags: ["help"]).answers(USAGE_SPEC))
+  end
+
+  def test_the_help_flag_of_the_command_list_asks_for_the_help_of_that_command
+    request = request(command: "list", flags: ["help"])
+
+    assert_equal(["help of \"list\"\n"], request.answers(USAGE_SPEC))
   end
 
   def test_both_flags_ask_for_the_version_before_the_help_whatever_their_order
-    assert_equal([Alibi::VERSION, "the help\n"], request(flags: %w[help version]).answers(USAGE_SPEC))
+    assert_equal([Alibi::VERSION, "help of nil\n"], request(flags: %w[help version]).answers(USAGE_SPEC))
   end
 
   def test_alibi_files_ask_for_no_answer

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `alibi list --help` prints how to use `alibi list` and exits with 0. It was an error. `alibi list a.kdl --help`,
+  `alibi list --version`, and `alibi list -h` are still errors.
+
 ### Changed
 
 - `alibi --help` prints the help that usage renders from Alibi's usage spec, `alibi.usage.kdl`, in plain text: what

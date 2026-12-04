@@ -29,6 +29,19 @@ class UsageSpecHelpTest < Minitest::Test
     assert_empty(EXAMPLES.reject { |example| SPEC.help.include?("$ #{example.code}") })
   end
 
+  def test_the_help_of_list_starts_with_what_the_command_is_for_and_has_its_usage_and_flag
+    help = SPEC.help("list")
+
+    assert_equal("Print every alibi in the alibi files, with its ID", help.lines.first.chomp)
+    assert_includes(help, "Usage: alibi list [--help] [FILE]")
+    assert_includes(help, "--help  Print how to use alibi list, and exit")
+  end
+
+  def test_the_help_of_list_is_not_the_help_of_alibi
+    refute_equal(SPEC.help, SPEC.help("list"))
+    refute_includes(SPEC.help("list"), "--version")
+  end
+
   def test_the_help_has_no_color
     refute_includes(SPEC.help, "\e[")
   end

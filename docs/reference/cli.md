@@ -78,17 +78,20 @@ alibi --version
 
 ## `alibi list`
 
-- **Usage:** `alibi list [FILE]…`
+- **Usage:** `alibi list [--help] [FILE]…`
 
 Prints each alibi in the alibi files it is given, or in every *.kdl file directly in .config/alibi/ when it is given none: a line with the alibi's ID and path, then its snippet and its reason, indented. It reads only the alibi files, and exits with 2 when any one can't be read. It works as the textconv driver of a version-control diff, so that a diff shows each alibi's ID.
 
 ### Arguments
 - **`[FILE]…`** — An alibi file to list, such as `.config/alibi/rubocop-disable-never.kdl`. A word with a `.` or a `/` in it is an alibi file, and so is every word after `--`, which ends the options.
 
+### Flags
+- **`--help`** — Prints how to use alibi list on standard output, and exits with 0, without reading any alibi file.
+
 ### Exit Status
 
 | Code | Meaning |
 | ---- | ------- |
-| `0` | Every alibi file was read and listed. |
+| `0` | Every alibi file was read and listed, or the command line was list --help. |
 | `1` | Not used: a list checks no alibi file. |
-| `2` | An error: a command line Alibi can't use, such as an option or a word with no `.` or `/` in it; an alibi file that is missing, unreadable, or isn't valid; or no `*.kdl` file in `.config/alibi/`. The alibi files that could be read are still listed. |
+| `2` | An error: a command line Alibi can't use, such as an option other than --help or a word with no `.` or `/` in it; an alibi file that is missing, unreadable, or isn't valid; or no `*.kdl` file in `.config/alibi/`. The alibi files that could be read are still listed. |

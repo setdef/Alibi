@@ -20,8 +20,13 @@ module Alibi
       UsageReading.new(parse(arguments)).read
     end
 
-    def help
-      Ferro::UsageLib::Docs::Cli.render_help(@spec, @spec.cmd, false)
+    def help(command = nil)
+      Ferro::UsageLib::Docs::Cli.render_help(@spec, page_of(command), false)
+    end
+
+    private def page_of(command)
+      program = @spec.cmd
+      program.subcommands.values_at(*[command].compact).first || program
     end
 
     private def parse(arguments)

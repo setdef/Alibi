@@ -18,6 +18,12 @@ module Alibi
     # The one command Alibi has.
     COMMAND: String
 
+    # What writes the help of a command: UsageSpec.
+    interface _Help
+      # The help of the command called +command+, or of Alibi when it is +nil+.
+      def help: (String? command) -> String
+    end
+
     @command: String?
     @flags: Array[String]
     @files_before_separator: Array[String]
@@ -30,6 +36,9 @@ module Alibi
 
     # Whether the command is `list`.
     def list?: () -> bool
+
+    # The help that +usage_spec+ writes for the command, or for Alibi when there is none.
+    def help: (_Help usage_spec) -> String
 
     # Whether the command line uses the flag called +name+, such as `help`.
     def flag?: (String name) -> bool

@@ -56,12 +56,19 @@ arg "[FILE]..." help="An alibi file to check; without one, every *.kdl file in .
 // check, so the root command keeps `FILE` and the flags above.
 cmd "list" help="Print every alibi in the alibi files, with its ID" {
   long_help "Prints each alibi in the alibi files it is given, or in every *.kdl file directly in .config/alibi/ when it is given none: a line with the alibi's ID and path, then its snippet and its reason, indented. It reads only the alibi files, and exits with 2 when any one can't be read. It works as the textconv driver of a version-control diff, so that a diff shows each alibi's ID."
+  // https://usage.jdx.dev/spec/reference/flag: `alibi list --help` prints the help of this command. `--version` is the
+  // root command's alone.
+  flag "--help" help="Print how to use alibi list, and exit" {
+    long_help "Prints how to use alibi list on standard output, and exits with 0, without reading any alibi file."
+  }
+  // https://usage.jdx.dev/spec/reference/arg: a positional's `conflicts` names flags with dashes.
   arg "[FILE]..." help="An alibi file to list; without one, every *.kdl file in .config/alibi/" {
     long_help "An alibi file to list, such as `.config/alibi/rubocop-disable-never.kdl`. A word with a `.` or a `/` in it is an alibi file, and so is every word after `--`, which ends the options."
+    conflicts "--help"
   }
-  exit_code 0 "Every alibi file was read and listed."
+  exit_code 0 "Every alibi file was read and listed, or the command line was list --help."
   exit_code 1 "Not used: a list checks no alibi file."
-  exit_code 2 "An error: a command line Alibi can't use, such as an option or a word with no `.` or `/` in it; an alibi file that is missing, unreadable, or isn't valid; or no `*.kdl` file in `.config/alibi/`. The alibi files that could be read are still listed."
+  exit_code 2 "An error: a command line Alibi can't use, such as an option other than --help or a word with no `.` or `/` in it; an alibi file that is missing, unreadable, or isn't valid; or no `*.kdl` file in `.config/alibi/`. The alibi files that could be read are still listed."
 }
 
 // https://usage.jdx.dev/spec/reference/output: the statuses Alibi exits with.

@@ -17,6 +17,10 @@ module Alibi
       @command == COMMAND
     end
 
+    def help(usage_spec)
+      usage_spec.help(@command)
+    end
+
     def flag?(name)
       @flags.include?(name)
     end

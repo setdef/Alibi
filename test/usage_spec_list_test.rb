@@ -43,16 +43,30 @@ class UsageSpecListTest < Minitest::Test
     assert_equal(["list"], parsed.alibi_files)
   end
 
-  def test_the_help_flag_after_list_is_an_error
-    error = assert_raises(Alibi::UsageError) { read("list", "--help") }
+  def test_the_help_flag_after_list_is_the_help_of_the_command
+    parsed = read("list", "--help")
 
-    assert_equal("Invalid flag `--help`: no such flag", error.message)
+    assert_predicate(parsed, :list?)
+    assert(parsed.flag?("help"))
+    assert_empty(parsed.alibi_files)
+  end
+
+  def test_the_help_flag_after_list_beside_an_alibi_file_is_an_error
+    [["list", "a.kdl", "--help"], ["list", "--help", "a.kdl"]].each do |arguments|
+      error = assert_raises(Alibi::UsageError) { read(*arguments) }
+
+      assert_includes(error.message, "Invalid flag `FILE`: conflicts with --help", arguments.inspect)
+    end
   end
 
   def test_the_version_flag_after_list_is_an_error
     error = assert_raises(Alibi::UsageError) { read("list", "--version") }
 
     assert_equal("Invalid flag `--version`: no such flag", error.message)
+  end
+
+  def test_the_short_help_flag_after_list_is_an_error
+    assert_raises(Alibi::UsageError) { read("list", "-h") }
   end
 
   private def read(*arguments)
