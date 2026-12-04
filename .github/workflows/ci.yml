@@ -1,23 +1,26 @@
 # The gate (`bundle exec rake`) on Linux, macOS, and Windows, for every push to
-# trunk and every pushed v0.X.Y tag.
+# trunk and every pushed version tag.
 #
-# A tag's run also builds Alibi with Fledge for every platform Fledge
-# supports, on a runner of each, with the tag's version stamped into the
-# build, and runs each archive with no Ruby on PATH. Its last job releases
-# what the run built, by calling setdef/Cutter's release workflow
+# A run first asks setdef/Cutter's version workflow which version the run
+# would release. When the changelog lists something new, the run also builds
+# Alibi with Fledge for every platform Fledge supports, on a runner of each,
+# with that version stamped into the build, and runs each archive with no Ruby
+# on PATH. Its `release` job then calls Cutter's release workflow
 # (https://github.com/setdef/Cutter/blob/trunk/docs/reference/release.md),
-# and a job after that installs the release through mise and runs it. A trunk
-# run builds and releases nothing.
+# which tags the commit and publishes what the run built once every other job
+# has passed, and a job after that installs the release through mise and runs
+# it. A run whose changelog lists nothing new builds and releases nothing.
 name: CI
 
 on:
   push:
     branches: [trunk]
-    tags: ["v0.*.*"]
+    tags: ["v*"]
   # Cutter's release workflow starts this workflow on the commit that records
   # a release in trunk's changelog, since GitHub starts none for a push made
   # with a run's token, and Cutter's record step fails when this workflow has
-  # no such trigger.
+  # no such trigger. Cutter's build cop starts it after a revert and on its
+  # bisect branches.
   workflow_dispatch:
 
 permissions:
@@ -50,6 +53,16 @@ env:
   MISE_FETCH_REMOTE_VERSIONS_TIMEOUT: 120s
 
 jobs:
+  # Names the version this run would release, from the changelog and the tags,
+  # or nothing when the run would release nothing. The jobs that build read
+  # it, and the release job needs it. Both Cutter jobs pin one commit of
+  # Cutter.
+  version:
+    name: Version
+    permissions:
+      contents: read
+    uses: setdef/Cutter/.github/workflows/version.yml@6905641092ca3250a8869f21e5fbdef6894a94e7 # v0.4.8
+
   gate:
     name: Gate on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
@@ -94,15 +107,16 @@ jobs:
       - name: Run the gate
         run: bundle exec rake
 
-  # A tag's run builds each platform Fledge supports on a runner of that
-  # platform, since Fledge builds only for the computer it runs on. The
-  # musl platforms build in Alpine's Ruby image with `docker run`, since
-  # GitHub's JavaScript actions can't run in an Alpine job container on an
-  # ARM runner. The Linux archives are built on Ubuntu 24.04, whose glibc
-  # 2.39 is the oldest Fledge runs on.
+  # A run that would release builds each platform Fledge supports on a runner
+  # of that platform, since Fledge builds only for the computer it runs on,
+  # with the version the version job names. The musl platforms build in
+  # Alpine's Ruby image with `docker run`, since GitHub's JavaScript actions
+  # can't run in an Alpine job container on an ARM runner. The Linux archives
+  # are built on Ubuntu 24.04, whose glibc 2.39 is the oldest Fledge runs on.
   build:
     name: Build (${{ matrix.platform }})
-    if: github.ref_type == 'tag'
+    needs: version
+    if: needs.version.outputs.version != ''
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     permissions:
@@ -166,17 +180,19 @@ jobs:
 
       - name: Build the archive
         if: ${{ !matrix.musl }}
-        run: .github/scripts/build-archive.sh "$PLATFORM" "$(.github/scripts/check-release-tag.sh "$GITHUB_REF_NAME")" archives
+        run: .github/scripts/build-archive.sh "$PLATFORM" "$VERSION" archives
         env:
           PLATFORM: ${{ matrix.platform }}
+          VERSION: ${{ needs.version.outputs.version }}
 
       - name: Build the archive in Alpine
         if: matrix.musl
         run: >-
           docker run --rm -v "$GITHUB_WORKSPACE:/work" -w /work -e BUNDLE_PATH=/tmp/alibi-bundle -e BUNDLE_FROZEN
-          "$ALPINE_RUBY" sh .github/scripts/build-archive-alpine.sh "$PLATFORM" "$(.github/scripts/check-release-tag.sh "$GITHUB_REF_NAME")" archives
+          "$ALPINE_RUBY" sh .github/scripts/build-archive-alpine.sh "$PLATFORM" "$VERSION" archives
         env:
           PLATFORM: ${{ matrix.platform }}
+          VERSION: ${{ needs.version.outputs.version }}
           # The Ruby image Fledge builds musl apps in, 4.1.0-preview1, by digest.
           ALPINE_RUBY: ruby:4.1.0-preview1-alpine3.24@sha256:3377ef9d7e5c4c430ccc9c3459d172158c575771e1aac2010702dee54388ace0
 
@@ -201,7 +217,7 @@ jobs:
   # bare images that have no Ruby at all.
   smoke:
     name: Smoke test (${{ matrix.platform }})
-    needs: build
+    needs: [version, build]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 15
     strategy:
@@ -241,9 +257,10 @@ jobs:
       - name: Run alibi from the archive
         if: ${{ !matrix.image }}
         timeout-minutes: 5
-        run: .github/scripts/smoke-archive.sh archives/alibi-"$PLATFORM".* "$(.github/scripts/check-release-tag.sh "$GITHUB_REF_NAME")"
+        run: .github/scripts/smoke-archive.sh archives/alibi-"$PLATFORM".* "$VERSION"
         env:
           PLATFORM: ${{ matrix.platform }}
+          VERSION: ${{ needs.version.outputs.version }}
 
       - name: Run alibi from the archive in a bare image
         if: matrix.image
@@ -251,9 +268,10 @@ jobs:
         run: >-
           docker run --rm -v "$GITHUB_WORKSPACE:/work" -w /work "$IMAGE"
           sh -c 'command -v bash > /dev/null || apk add --no-cache bash > /dev/null; exec bash .github/scripts/smoke-archive.sh archives/alibi-"$0".tar.gz "$1"'
-          "$PLATFORM" "$(.github/scripts/check-release-tag.sh "$GITHUB_REF_NAME")"
+          "$PLATFORM" "$VERSION"
         env:
           PLATFORM: ${{ matrix.platform }}
+          VERSION: ${{ needs.version.outputs.version }}
           IMAGE: ${{ matrix.image }}
 
   # The archives of every platform in one artifact, which the release job
@@ -271,20 +289,26 @@ jobs:
           delete-merged: true
           compression-level: 0
 
-  # Cutter's release workflow publishes the artifact `collect` made as the
-  # GitHub release of the tag, and dates the release in trunk's changelog.
-  # Cutter stops a release unless every other job of this run succeeded, so
-  # each job but `install`, which needs this one, is in `needs:`. No
-  # `record-command`: Alibi's version is stamped into each build from the
-  # tag, so no commit to trunk changes a version file.
+  # Cutter's release workflow shows the version this run would release. When
+  # the changelog lists something new, it tags the commit, publishes the
+  # artifact `collect` made as the GitHub release, and dates the release in
+  # trunk's changelog. Cutter releases only when every other job of this run
+  # succeeded, so each job but `install`, which needs this one, is in
+  # `needs:`. The build jobs are skipped when the version job names no
+  # version, and a skipped job must not skip this one, so it runs unless a job
+  # failed or the run was canceled. No `record-command`: Alibi's version is
+  # stamped into each build, so no commit to trunk changes a version file.
+  # `issues: write` lets Cutter file an issue when a person has to finish
+  # something.
   release:
     name: Release
-    if: github.ref_type == 'tag'
-    needs: [gate, build, smoke, collect]
+    if: ${{ !failure() && !cancelled() }}
+    needs: [version, gate, build, smoke, collect]
     permissions:
       contents: write
       actions: write
-    uses: setdef/Cutter/.github/workflows/release.yml@647ae70dfa73d93ba218f1c4686b9524829b8adf # v0.1.0
+      issues: write
+    uses: setdef/Cutter/.github/workflows/release.yml@6905641092ca3250a8869f21e5fbdef6894a94e7 # v0.4.8
     with:
       artifact: release
       title: Alibi
@@ -295,11 +319,13 @@ jobs:
   # already, so a failure here reports a release to fix. GitHub lists a job
   # that needs the release job only once that job has finished, so Cutter's
   # check of this run's jobs doesn't see this one. It runs after a release
-  # whose record on trunk failed, too, since that release is public.
+  # whose record on trunk failed, too, since that release is public. A run
+  # that held its release back has a version output but published nothing, so
+  # the job reads `published`.
   install:
     name: Install through mise (${{ matrix.platform }})
     needs: release
-    if: ${{ !cancelled() && needs.release.outputs.version != '' }}
+    if: ${{ !cancelled() && needs.release.outputs.published == 'true' }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 15
     strategy:
@@ -332,7 +358,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.ref }}
+          ref: ${{ needs.release.outputs.commit }}
           persist-credentials: false
           sparse-checkout: |
             .github/scripts

@@ -8,7 +8,7 @@
 # PLATFORM is the one Fledge builds for here: arm64-darwin, x86_64-linux,
 # aarch64-linux, x86_64-linux-musl, aarch64-linux-musl, x64-mingw-ucrt, or
 # aarch64-mingw-ucrt. VERSION is 0.X.Y. Run it from a fresh checkout of the
-# tag, with the Ruby that mise.toml pins on PATH: Fledge packs the whole
+# commit, with the Ruby that mise.toml pins on PATH: Fledge packs the whole
 # project folder, so a folder that ran the tests would carry coverage/
 # into the archive. The script refuses to build when
 # `git status --porcelain --ignored` prints anything, and prints it. It

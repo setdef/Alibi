@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Writes VERSION into lib/alibi/version.rb and into Gemfile.lock's two
-# entries for the alibi gem, in the checkout it belongs to. The release
-# workflow runs it on its own checkout of a tag, so the build carries the
-# tag's version and no commit changes it.
+# entries for the alibi gem, in the checkout it belongs to. The build job
+# of the CI workflow runs it on its own checkout of a commit, so the build carries the
+# version Cutter names, and no commit changes it.
 #
 #   stamp-version.sh VERSION
 
