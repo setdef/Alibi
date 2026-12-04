@@ -1,0 +1,22 @@
+module Alibi
+  # One node that a format allows at most once, with one integer, such as an alibi's
+  # `occurrence`.
+  #
+  # === Examples
+  #
+  #   Alibi::FormatNumber.new(:occurrence, "which of the matches in the snippet").pair
+  #   # => [:occurrence, "which of the matches in the snippet"]
+  class FormatNumber
+    @name: Symbol
+    @hint: String
+
+    # The node named +name+, which holds what +hint+ says.
+    def initialize: (Symbol name, String hint) -> void
+
+    # The node's name and hint, as AlibiFile::Nodes#known takes them.
+    def pair: () -> [Symbol, String]
+
+    # Raises Error when +nodes+ has more than one node of this name.
+    def vet: (AlibiFile::Nodes nodes) -> void
+  end
+end

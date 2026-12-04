@@ -1,0 +1,25 @@
+module Alibi
+  # The nodes a format has at one level of an alibi file, in the order Alibi writes them:
+  # at the top, or inside an `alibi` node.
+  class FormatNodes
+    # A node of a format: FormatNode or FormatNumber.
+    interface _Node
+      # The node's name and hint.
+      def pair: () -> [Symbol, String]
+
+      # Raises Error unless the nodes at its level have this node as the format says.
+      def vet: (AlibiFile::Nodes nodes) -> void
+    end
+
+    @nodes: Array[_Node]
+
+    # The nodes +nodes+, in order.
+    def initialize: (Array[_Node] nodes) -> void
+
+    # Raises Error unless +nodes+ have only the format's nodes and +others+, each a name
+    # and its hint, and each of the format's nodes as it says: once, or at most once.
+    # +owner+ says whose nodes they are, as `an alibi file`, for the message, which lists
+    # the names in order.
+    def vet: (AlibiFile::Nodes nodes, String owner, ?Hash[Symbol, String] others) -> void
+  end
+end

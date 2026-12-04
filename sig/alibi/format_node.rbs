@@ -1,0 +1,23 @@
+module Alibi
+  # One node that a format requires once, with one string: its name, and what goes in it.
+  #
+  # === Examples
+  #
+  #   Alibi::FormatNode.new(:files, "the glob of the files to check").pair
+  #   # => [:files, "the glob of the files to check"]
+  class FormatNode
+    @name: Symbol
+    @hint: String
+
+    # The node named +name+, which holds what +hint+ says, as `the glob of the files to
+    # check`.
+    def initialize: (Symbol name, String hint) -> void
+
+    # The node's name and hint, as AlibiFile::Nodes#known takes them.
+    def pair: () -> [Symbol, String]
+
+    # Raises Error unless +nodes+ has exactly one node of this name. The message for a
+    # missing one says to add it, with the hint.
+    def vet: (AlibiFile::Nodes nodes) -> void
+  end
+end

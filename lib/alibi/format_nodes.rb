@@ -1,0 +1,15 @@
+# frozen_string_literal: true
+
+module Alibi
+  class FormatNodes
+    def initialize(nodes)
+      @nodes = nodes
+      freeze
+    end
+
+    def vet(nodes, owner, others = {})
+      nodes.known(@nodes.to_h(&:pair).merge(others), owner)
+      @nodes.each { |node| node.vet(nodes) }
+    end
+  end
+end

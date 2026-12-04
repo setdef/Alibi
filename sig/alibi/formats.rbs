@@ -1,0 +1,9 @@
+module Alibi
+  # The formats Alibi reads alibi files in.
+  module Formats
+    # The format of an alibi file written by hand, with no `format` node: a `files` node
+    # and a `pattern` node, and `alibi` nodes, each with a `snippet` and a `reason`, and
+    # an `occurrence` at most once.
+    def self.by_hand: () -> Format
+  end
+end

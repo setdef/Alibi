@@ -305,11 +305,8 @@ module Alibi
       private def place: (Integer offset) -> String
     end
 
-    # Reads the KDL of an alibi file into an AlibiFile.
+    # Reads the KDL of an alibi file into an AlibiFile, through the Format it is in.
     class Parser
-      NODES: Hash[Symbol, String]
-      ALLOWED: Hash[Symbol, String]
-
       @nodes: Nodes
 
       # The parser of +source+. Raises Error as AlibiFile.parse does when +source+ isn't
@@ -318,8 +315,6 @@ module Alibi
 
       # The alibi file, or Error as AlibiFile.parse raises it.
       def alibi_file: () -> AlibiFile
-
-      private def alibis: () -> Array[Alibi]
     end
 
     # The nodes at one level of an alibi file's KDL: the top of the file, or inside an
@@ -421,17 +416,16 @@ module Alibi
       private def lone: () -> Ferro::Kdl::KdlEntry?
     end
 
-    # One `alibi` node: a path with children, a `snippet` and a `reason`, each once, and
-    # an `occurrence`, at most once. Reads the node into an Alibi.
+    # One `alibi` node: a path with children, which its format names. Reads the node into
+    # an Alibi.
     class AlibiNode
-      REQUIRED: Hash[Symbol, String]
-      OPTIONAL: Hash[Symbol, String]
-
       @node: Node
       @children: Nodes
+      @format: FormatNodes
 
-      # The alibi node +node+.
-      def initialize: (Node node) -> void
+      # The alibi node +node+, whose children are +format+'s: a `snippet` and a `reason`,
+      # each once, and an `occurrence`, at most once, in an alibi file written by hand.
+      def initialize: (Node node, FormatNodes format) -> void
 
       # The alibi the node writes.
       #

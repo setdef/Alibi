@@ -1,0 +1,31 @@
+module Alibi
+  # The nodes an alibi file holds in one format version, which Alibi vets before it reads
+  # them into an AlibiFile, and the alibis it reads. Formats gives each format. An alibi file written by hand, with
+  # no `format` node, holds a `files` node and a `pattern` node, each once, and `alibi`
+  # nodes, each with a `snippet` and a `reason` once, and an `occurrence` at most once.
+  #
+  # === Examples
+  #
+  #   nodes = Alibi::AlibiFile::Nodes.new(kdl_nodes.map { Alibi::AlibiFile::Node.new(it) })
+  #   format = Alibi::Formats.by_hand
+  #   format.vet(nodes)
+  #   format.alibis(nodes)
+  #   # => [an Alibi::AlibiFile::Alibi for each `alibi` node]
+  class Format
+    @top: FormatNodes
+    @alibi: FormatNodes
+
+    # The format whose nodes at the top of the file are +top+, beside its `alibi` nodes,
+    # and whose nodes inside each `alibi` node are +alibi+.
+    def initialize: (FormatNodes top, FormatNodes alibi) -> void
+
+    # Raises Error unless +nodes+, the nodes at the top of an alibi file, are the nodes the
+    # format has there, and `alibi` nodes: each known, and each the format requires there
+    # once.
+    def vet: (AlibiFile::Nodes nodes) -> void
+
+    # The alibi of each `alibi` node among +nodes+, in order. Raises Error as
+    # AlibiFile::AlibiNode#alibi does.
+    def alibis: (AlibiFile::Nodes nodes) -> Array[AlibiFile::Alibi]
+  end
+end

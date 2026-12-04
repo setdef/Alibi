@@ -3,16 +3,10 @@
 module Alibi
   class AlibiFile
     class AlibiNode
-      REQUIRED = {
-        snippet: "lines copied from the file that hold the match",
-        reason: "why the match is necessary there",
-      }.freeze
-      OPTIONAL = { occurrence: "which of the matches in the snippet, counting from 1" }.freeze
-      private_constant(:REQUIRED, :OPTIONAL)
-
-      def initialize(node)
+      def initialize(node, format)
         @node = node
         @children = node.children
+        @format = format
         freeze
       end
 
@@ -25,9 +19,7 @@ module Alibi
       end
 
       private def read
-        @children.known(REQUIRED.merge(OPTIONAL), "an `alibi` node")
-        REQUIRED.each { |name, hint| @children.once(name, hint) }
-        @children.at_most_once(:occurrence)
+        @format.vet(@children, "an `alibi` node")
         [Snippet.new(@children.string(:snippet)), @children.string(:reason), @children.integer(:occurrence)]
       end
 
