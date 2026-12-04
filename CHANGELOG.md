@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-04
+
 ### Changed
 
 - Every line Alibi prints about an alibi shows the alibi's ID, beside its path and the first line of its snippet, such
@@ -110,7 +112,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   file, a pattern it refuses, an alibi file outside a git working tree, a matched file that isn't UTF-8 text, or a
   bare `alibi` with no `*.kdl` file in `.config/alibi/`.
 
-[Unreleased]: https://github.com/setdef/Alibi/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/setdef/Alibi/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/setdef/Alibi/releases/tag/v0.4.0
 [0.3.0]: https://github.com/setdef/Alibi/releases/tag/v0.3.0
 [0.2.1]: https://github.com/setdef/Alibi/releases/tag/v0.2.1
 [0.2.0]: https://github.com/setdef/Alibi/releases/tag/v0.2.0
