@@ -303,16 +303,12 @@ jobs:
         include:
           - platform: arm64-darwin
             runner: macos-15
-            recipe: 1
           - platform: x86_64-linux
             runner: ubuntu-24.04
-            recipe: 1
           - platform: aarch64-linux
             runner: ubuntu-24.04-arm
-            recipe: 1
           - platform: x64-mingw-ucrt
             runner: windows-2025
-            recipe: 1
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -334,9 +330,8 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/install"
           cd "$RUNNER_TEMP/install"
-          "$GITHUB_WORKSPACE/.github/scripts/verify-mise-install.sh" "$VERSION" "$RECIPE"
+          "$GITHUB_WORKSPACE/.github/scripts/verify-mise-install.sh" "$VERSION"
         env:
           VERSION: ${{ needs.release.outputs.version }}
-          RECIPE: ${{ matrix.recipe }}
           GH_TOKEN: ${{ github.token }}
           MISE_GITHUB_TOKEN: ${{ github.token }}
