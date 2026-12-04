@@ -20,4 +20,16 @@
 
   steep_ignore = true
 
+  # ignore_signature "sig/alibi/legacy.rbs"
+
+  target :ignore_signature_list do
+
+  ignore_signature_list = []
+
+  signature "sig/ignore_signature.rbs"
+
+  not_ignore_signature "sig"
+
+  :ignore_signature
+
   configure_code_diagnostics(Steep::Diagnostic::Ruby.all_error)

@@ -29,3 +29,25 @@ target(:lib) { check "lib"; ignore "lib/alibi/legacy.rb" }
   ignore "lib/alibi/legacy.rb" # the old parser
 
   ignore(
+
+  ignore_signature "sig/alibi/legacy.rbs"
+
+ignore_signature "sig/alibi/legacy.rbs"
+
+  ignore_signature("sig/alibi/legacy.rbs")
+
+  ignore_signature 'sig/alibi/legacy.rbs'
+
+  ignore_signature "sig/alibi/legacy.rbs", "sig/alibi/old.rbs"
+
+  ignore_signature %w[sig/alibi/legacy.rbs sig/alibi/old.rbs]
+
+  ignore_signature    "sig/alibi/legacy.rbs"
+
+  target.ignore_signature "sig/alibi/legacy.rbs"
+
+target(:lib) { ignore_signature "sig/alibi/legacy.rbs" }
+
+  ignore_signature "sig/alibi/legacy.rbs" # the old types
+
+  ignore_signature(
