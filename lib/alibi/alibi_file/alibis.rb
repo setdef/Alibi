@@ -21,6 +21,11 @@ module Alibi
       def each(&)
         @alibis.each(&)
       end
+
+      def claim(files, excuses)
+        @alibis.each { |alibi| alibi.claim(files, excuses) }
+        excuses
+      end
     end
   end
 end

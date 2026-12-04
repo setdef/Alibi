@@ -20,9 +20,7 @@ module Alibi
 
     private def hear(files, matches)
       checked = CheckedFiles.new(files, matches, @alibis)
-      excuses = Excuses.new
-      @alibis.each { |alibi| alibi.claim(checked, excuses) }
-      excuses.verdict(paths: files.keys, matches: matches.values.flat_map(&:itself))
+      @alibis.claim(checked, Excuses.new).verdict(paths: files.keys, matches: matches.values.flat_map(&:itself))
     end
 
     private def files_in(project)

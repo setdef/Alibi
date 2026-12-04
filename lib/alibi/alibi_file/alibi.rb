@@ -3,9 +3,8 @@
 module Alibi
   class AlibiFile
     class Alibi
-      STALE = "matches nothing: remove it, or bring its path and snippet up to date"
       BLANK = "has a blank reason: say why its match is necessary here, for a reader who wasn't there"
-      private_constant(:STALE, :BLANK)
+      private_constant(:BLANK)
 
       def initialize(path:, snippet:, reason:, occurrence: nil)
         @path = path
@@ -30,12 +29,7 @@ module Alibi
       end
 
       def claim(files, excuses)
-        file = files.at(@path)
-        lines, again = file.places(@snippet)
-        return excuses.failed("#{@path}: #{self} #{STALE}") unless lines
-
-        # An alibi excuses one place, so it never picks one of several.
-        again ? excuses.failed(ambiguous(lines, again)) : hold(file, lines, excuses)
+        Claim.new(to_s, @path, @occurrence).on(files.at(@path), @snippet, excuses)
       end
 
       def to_s
@@ -48,21 +42,6 @@ module Alibi
         return BLANK if @reason.blank?
 
         "has occurrence #{@occurrence}: count the matches in its snippet from 1" if @occurrence&.<(1)
-      end
-
-      private def hold(file, lines, excuses)
-        matches = SnippetMatches.new(file.matches_within(lines), @occurrence)
-        matches.claim(excuses, "#{self} on #{LineSpan.new(lines)}") { |why| none(lines, why) }
-      end
-
-      private def ambiguous(lines, again)
-        why = "its snippet occurs here and again on line #{again.begin}: copy lines from around its match into the " \
-          "snippet until it occurs once"
-        none(lines, why)
-      end
-
-      private def none(lines, why)
-        "#{@path}:#{lines.begin}: #{self} excuses no match, since #{why}"
       end
     end
   end
