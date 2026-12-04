@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-04
+
 ### Fixed
 
 - An alibi file with a `/*` comment that is never closed is an error at once, with a message such as
@@ -127,7 +129,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   file, a pattern it refuses, an alibi file outside a git working tree, a matched file that isn't UTF-8 text, or a
   bare `alibi` with no `*.kdl` file in `.config/alibi/`.
 
-[Unreleased]: https://github.com/setdef/Alibi/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/setdef/Alibi/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/setdef/Alibi/releases/tag/v0.4.1
 [0.4.0]: https://github.com/setdef/Alibi/releases/tag/v0.4.0
 [0.3.0]: https://github.com/setdef/Alibi/releases/tag/v0.3.0
 [0.2.1]: https://github.com/setdef/Alibi/releases/tag/v0.2.1
