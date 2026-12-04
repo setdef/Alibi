@@ -15,6 +15,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   digits of the SHA-256 digest of the alibi's path, its snippet's lines without their indent, and its occurrence. When
   two alibis in one alibi file share those seven digits, each is shown with as many digits as tell it apart from the
   other. An alibi file doesn't hold the ID, so no alibi file changes.
+
+## [0.3.0] - 2026-12-04
+
+### Changed
+
 - **Breaking:** A space or a comment after the `}` that closes an `alibi` node, on the same line, is an error again,
   with the message of the kdl gem, which ends with the line and column, such as `unexpected NEWLINE "\n" (6:7)`.
   Alibi 0.2.1 read such a file, since it carried a patch to the gem's parser. Alibi now calls only the gem's public
@@ -99,7 +104,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   file, a pattern it refuses, an alibi file outside a git working tree, a matched file that isn't UTF-8 text, or a
   bare `alibi` with no `*.kdl` file in `.config/alibi/`.
 
-[Unreleased]: https://github.com/setdef/Alibi/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/setdef/Alibi/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/setdef/Alibi/releases/tag/v0.3.0
 [0.2.1]: https://github.com/setdef/Alibi/releases/tag/v0.2.1
 [0.2.0]: https://github.com/setdef/Alibi/releases/tag/v0.2.0
 [0.1.0]: https://github.com/setdef/Alibi/releases/tag/v0.1.0
