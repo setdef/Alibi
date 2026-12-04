@@ -46,14 +46,14 @@ module Alibi
     # `--version` writes the version on a line, and `--help` writes the help that
     # UsageSpec renders from `alibi.usage.kdl`, each returning 0. With both, the version
     # comes first. A command line that Alibi can't use, such as an option Alibi doesn't
-    # have, an alibi file or `list` beside an option, a bare word with no `.` or `/` in it such as
-    # `unsafe` (which isn't an Alibi command, and is a file only after a `--` or written
-    # `./unsafe`), or a bare `alibi` with no `.config/alibi/` folder or no `*.kdl` file in
-    # it, writes a line to +err+ that starts with `alibi:` for each fault in it,
-    # then one more line that says what to run for help, `alibi: run alibi --help to see how
-    # to use Alibi`, or `alibi: run alibi list --help to see how to use alibi list` when the
-    # first argument is `list`, and returns 2, with nothing on +out+. An error in an alibi
-    # file has no such line.
+    # have, an alibi file or `list` beside an option, or a bare word with no `.` or `/` in
+    # it such as `unsafe` (which isn't an Alibi command, and is a file only after a `--` or
+    # written `./unsafe`), writes a line to +err+ that starts with `alibi:` for each fault in
+    # it, then one more line that says what to run for help, `alibi: run alibi --help to see
+    # how to use Alibi`, or `alibi: run alibi list --help to see how to use alibi list` when
+    # the first argument is `list`, and returns 2, with nothing on +out+. A bare `alibi` with
+    # no `.config/alibi/` folder or no `*.kdl` file in it writes its one line and returns 2,
+    # as an error in an alibi file does, and neither has the line that says what to run.
     def run: (Array[String] arguments) -> Integer
 
     # Reads +arguments+ by +usage_spec+ and answers as #run does. A command line that

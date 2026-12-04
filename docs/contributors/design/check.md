@@ -142,7 +142,7 @@ Which of the two Alibi is in comes from one question to git, `git rev-parse --sh
 
 **Text is the same on every system.** Each file is read as UTF-8, and each CRLF becomes LF before matching, so a Windows checkout with `core.autocrlf` gets the Linux verdict, and a pattern can end a line with `\n` or `$` either way. A file that isn't valid UTF-8 is an error, with the file's path in its message: a glob that matches binary files is a mistake in the alibi file.
 
-**An error outweighs a failure, and doesn't stop the run.** `CommandLine` reports an error in one alibi file and checks the rest, so one broken file doesn't hide the verdicts of the others. The exit statuses are ordered by how much they need a person: 2 means the check itself couldn't run, and 1 that it ran and found something.
+**An error outweighs a failure, and doesn't stop the run.** `AlibiFiles` reports an error in one alibi file and `Verdicts` checks the rest, so one broken file doesn't hide the verdicts of the others. The exit statuses are ordered by how much they need a person: 2 means the check itself couldn't run, and 1 that it ran and found something.
 
 ## How an alibi finds its match
 
