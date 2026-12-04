@@ -35,13 +35,7 @@ module Alibi
     private def perform(request)
       names = request.alibi_files { AlibiFolder.new(@folder).names }
       files = AlibiFiles.new(names, folder: @folder, err: @err)
-      request.list? ? list_each(files) : Checking.new(files, projects: @projects, out: @out).run
-    end
-
-    private def list_each(files)
-      read = files.read
-      AlibiList.new(read).write(@out)
-      read.complete? ? ExitStatus::PASSED : ExitStatus::ERRORED
+      request.list? ? Listing.new(files, out: @out).run : Checking.new(files, projects: @projects, out: @out).run
     end
 
     private def interrupted

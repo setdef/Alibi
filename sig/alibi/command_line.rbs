@@ -66,8 +66,6 @@ module Alibi
 
     private def perform: (Request request) -> Integer
 
-    private def list_each: (AlibiFiles files) -> Integer
-
     # Writes the one line that says someone interrupted, and answers 130.
     private def interrupted: () -> Integer
 

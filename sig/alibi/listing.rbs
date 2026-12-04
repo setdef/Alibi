@@ -1,0 +1,26 @@
+module Alibi
+  # What `alibi list` does for the alibi files a command line names: reads them, writes the
+  # alibis of each one it could read, and answers the exit status, as Checking does for a
+  # check.
+  #
+  # === Examples
+  #
+  #   files = Alibi::AlibiFiles.new([".config/alibi/todos.kdl"], folder: ".", err: $stderr)
+  #   Alibi::Listing.new(files, out: $stdout).run
+  #   # prints "alibi b819d75 lib/a.rb" and the lines of that alibi
+  #   # => 0
+  class Listing
+    @files: AlibiFiles
+    @out: IO | StringIO
+
+    # The listing of +files+, whose alibis are written to +out+, which takes anything with a
+    # +puts+ method.
+    def initialize: (AlibiFiles files, out: IO | StringIO) -> void
+
+    # Writes the alibis as Alibi::AlibiList has them, with the name of each alibi file before
+    # its alibis when there is more than one, and returns 0 when every alibi file could be
+    # read, and 2 when one couldn't, after the others are listed. AlibiFiles has written the
+    # error line of each alibi file that couldn't be read.
+    def run: () -> Integer
+  end
+end

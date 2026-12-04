@@ -58,6 +58,7 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `GitListing` | Finds the top of a git working tree, and lists its files. | Runs git |
 | `FolderListing` | Lists everything under a folder by walking it. | Walks the file system |
 | `Report` | Writes a verdict for a person or a log. | Writes to the stream it is given |
+| `Listing` | Lists each alibi file a command line names that could be read, with `AlibiList`, and answers the exit status: 2 when one could not be read, as `Checking` does for a check. | Writes to the stream it is given |
 | `AlibiList` | The lines of `alibi list`: each alibi laid out by `ListedAlibi`, escaped, a blank line between alibis, and each alibi file's name when there are several. | Writes to the stream it is given |
 | `ListedAlibi` | One alibi as `alibi list` lays it out: a line with its ID and path, then its snippet and its reason, indented. | No |
 | `Count` | A number with the word for one thing or several, as a report writes it. | No |
