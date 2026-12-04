@@ -109,10 +109,8 @@ jobs:
 
   # A run that would release builds each platform Fledge supports on a runner
   # of that platform, since Fledge builds only for the computer it runs on,
-  # with the version the version job names. The musl platforms build in
-  # Alpine's Ruby image with `docker run`, since GitHub's JavaScript actions
-  # can't run in an Alpine job container on an ARM runner. The Linux archives
-  # are built on Ubuntu 24.04, whose glibc 2.39 is the oldest Fledge runs on.
+  # with the version the version job names. The Linux archives are built on
+  # Ubuntu 24.04, whose glibc 2.39 is the oldest Fledge runs on.
   build:
     name: Build (${{ matrix.platform }})
     needs: version
@@ -133,25 +131,16 @@ jobs:
             runner: ubuntu-24.04
           - platform: aarch64-linux
             runner: ubuntu-24.04-arm
-          - platform: x86_64-linux-musl
-            runner: ubuntu-24.04
-            musl: true
-          - platform: aarch64-linux-musl
-            runner: ubuntu-24.04-arm
-            musl: true
           - platform: x64-mingw-ucrt
             runner: windows-2025
             mise: http:rubyinstaller-head http:msys2-zlib http:msys2-libgcc http:msys2
-          - platform: aarch64-mingw-ucrt
-            runner: windows-11-arm
-            mise: http:rubyinstaller-head http:msys2-zlib http:msys2
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
-        if: runner.os != 'Windows' && !matrix.musl
+        if: runner.os != 'Windows'
         with:
           version: 2026.11.10
           install_args: ruby
@@ -179,22 +168,10 @@ jobs:
         run: echo "BUNDLE_PATH=$RUNNER_TEMP/alibi-bundle" >> "$GITHUB_ENV"
 
       - name: Build the archive
-        if: ${{ !matrix.musl }}
         run: .github/scripts/build-archive.sh "$PLATFORM" "$VERSION" archives
         env:
           PLATFORM: ${{ matrix.platform }}
           VERSION: ${{ needs.version.outputs.version }}
-
-      - name: Build the archive in Alpine
-        if: matrix.musl
-        run: >-
-          docker run --rm -v "$GITHUB_WORKSPACE:/work" -w /work -e BUNDLE_PATH=/tmp/alibi-bundle -e BUNDLE_FROZEN
-          "$ALPINE_RUBY" sh .github/scripts/build-archive-alpine.sh "$PLATFORM" "$VERSION" archives
-        env:
-          PLATFORM: ${{ matrix.platform }}
-          VERSION: ${{ needs.version.outputs.version }}
-          # The Ruby image Fledge builds musl apps in, 4.1.0-preview1, by digest.
-          ALPINE_RUBY: ruby:4.1.0-preview1-alpine3.24@sha256:3377ef9d7e5c4c430ccc9c3459d172158c575771e1aac2010702dee54388ace0
 
       # Signs a build provenance statement for each archive, with the
       # workflow's identity, so that `gh attestation verify` can check a
@@ -232,16 +209,8 @@ jobs:
           - platform: aarch64-linux
             runner: ubuntu-24.04-arm
             image: ubuntu:24.04@sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b
-          - platform: x86_64-linux-musl
-            runner: ubuntu-24.04
-            image: alpine:3.24.3@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a
-          - platform: aarch64-linux-musl
-            runner: ubuntu-24.04-arm
-            image: alpine:3.24.3@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a
           - platform: x64-mingw-ucrt
             runner: windows-2025
-          - platform: aarch64-mingw-ucrt
-            runner: windows-11-arm
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -267,7 +236,7 @@ jobs:
         timeout-minutes: 5
         run: >-
           docker run --rm -v "$GITHUB_WORKSPACE:/work" -w /work "$IMAGE"
-          sh -c 'command -v bash > /dev/null || apk add --no-cache bash > /dev/null; exec bash .github/scripts/smoke-archive.sh archives/alibi-"$0".tar.gz "$1"'
+          sh -c 'exec bash .github/scripts/smoke-archive.sh archives/alibi-"$0".tar.gz "$1"'
           "$PLATFORM" "$VERSION"
         env:
           PLATFORM: ${{ matrix.platform }}
@@ -341,19 +310,8 @@ jobs:
           - platform: aarch64-linux
             runner: ubuntu-24.04-arm
             recipe: 1
-          - platform: x86_64-linux-musl
-            runner: ubuntu-24.04
-            recipe: 2
-            image: alpine:3.24.3@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a
-          - platform: aarch64-linux-musl
-            runner: ubuntu-24.04-arm
-            recipe: 2
-            image: alpine:3.24.3@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a
           - platform: x64-mingw-ucrt
             runner: windows-2025
-            recipe: 1
-          - platform: aarch64-mingw-ucrt
-            runner: windows-11-arm
             recipe: 1
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -366,14 +324,12 @@ jobs:
           sparse-checkout-cone-mode: false
 
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
-        if: ${{ !matrix.image }}
         with:
           version: 2026.10.11
           install: false
           cache: false
 
       - name: Install through mise and run alibi
-        if: ${{ !matrix.image }}
         timeout-minutes: 10
         run: |
           mkdir "$RUNNER_TEMP/install"
@@ -383,17 +339,4 @@ jobs:
           VERSION: ${{ needs.release.outputs.version }}
           RECIPE: ${{ matrix.recipe }}
           GH_TOKEN: ${{ github.token }}
-          MISE_GITHUB_TOKEN: ${{ github.token }}
-
-      - name: Install through mise and run alibi in Alpine
-        if: matrix.image
-        timeout-minutes: 10
-        run: >-
-          docker run --rm -v "$GITHUB_WORKSPACE:/work" -e MISE_GITHUB_TOKEN "$IMAGE"
-          sh -c 'apk add --no-cache bash > /dev/null && bash /work/.github/scripts/install-mise-musl.sh /usr/local/bin && mkdir /tmp/install && cd /tmp/install && exec bash /work/.github/scripts/verify-mise-install.sh "$0" "$1"'
-          "$VERSION" "$RECIPE"
-        env:
-          VERSION: ${{ needs.release.outputs.version }}
-          RECIPE: ${{ matrix.recipe }}
-          IMAGE: ${{ matrix.image }}
           MISE_GITHUB_TOKEN: ${{ github.token }}
