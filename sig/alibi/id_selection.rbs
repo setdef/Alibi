@@ -1,0 +1,33 @@
+module Alibi
+  # The alibis of one alibi file that the IDs written on a command line pick, and what is
+  # wrong with an ID that picks none or several. See IdWord for when an ID picks an alibi.
+  #
+  # === Examples
+  #
+  #   alibi_file = Alibi::AlibiFileReader.new(".config/alibi/todos.kdl").alibi_file
+  #   selection = Alibi::IdSelection.new(alibi_file, ["0a916d4", "0000000"])
+  #   selection.listed.map(&:first)
+  #   # => ["0a916d4"]
+  #   selection.faults(".config/alibi/todos.kdl")
+  #   # => [".config/alibi/todos.kdl: no alibi has an ID that starts with 0000000: run alibi list .config/alibi/todos.kdl to see the ID of each"]
+  class IdSelection
+    @identified: Array[[Id, String, [String, String, Array[String], Array[String]]]]
+    @words: Array[IdWord]
+
+    # The selection of the alibis of +alibi_file+ that +words+, each the start of an ID,
+    # pick.
+    def initialize: (AlibiFile alibi_file, Array[String] words) -> void
+
+    # What a list shows of each alibi that a word picks, in the order the alibi file lists
+    # them, each once however many words pick it, as AlibiFile#listed gives it. A word
+    # that picks none, or that starts several IDs, adds no alibi. Empty when there are no
+    # words.
+    def listed: () -> Array[[String, String, Array[String], Array[String]]]
+
+    # A line for each word, given once however many times it was written, that picks no
+    # alibi, as IdWord#fault says it, in the order the words were written. +name+ is the
+    # name of the alibi file as the command line gave it. Empty when every word picks an
+    # alibi.
+    def faults: (String name) -> Array[String]
+  end
+end

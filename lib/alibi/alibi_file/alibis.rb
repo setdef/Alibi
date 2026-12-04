@@ -27,6 +27,13 @@ module Alibi
         @alibis.map { |alibi| alibi.listed(@ids) }
       end
 
+      def identified
+        @alibis.map do |alibi|
+          id = alibi.id
+          [id, @ids.name(id), alibi.listed(@ids)]
+        end
+      end
+
       def claim(files, excuses)
         @alibis.each { |alibi| alibi.claim(files, excuses, @ids) }
         excuses

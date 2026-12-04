@@ -17,6 +17,10 @@ module Alibi
       @alibis.listed
     end
 
+    def identified
+      @alibis.identified
+    end
+
     def check(project)
       files = files_in(project).to_h { |path| [path, project.file(path)] }
       hear(files, files.transform_values { |file| @pattern.matches(file) })

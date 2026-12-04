@@ -35,6 +35,8 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `AlibiFile::Claim` | What one alibi claims in a file: where its snippet occurs, and the match it excuses there, or the line that says why it excuses none, with the alibi named as a message names it. | No |
 | `Id` | An alibi's ID, worked out from its path, snippet, and occurrence, and the first digits of it. | No |
 | `Ids` | An alibi file's IDs, and how many digits of each a message shows: seven, or as many as tell it apart from the others that start with the same seven. | No |
+| `IdSelection` | The alibis of one alibi file that the IDs written on a command line pick, in the order the file lists them, and a fault for each ID that picks none. Nothing calls it yet. | No |
+| `IdWord` | What someone writes to name an alibi by its ID: the start of it, compared with all 64 digits of each ID in the alibi file. It picks an alibi when it starts the ID of that alibi and of no other, and says what is wrong when it starts none or several. | No |
 | `Reason` | An alibi's reason: whether it is blank, whether another has the same words, whatever the whitespace between them, and its lines as written. | No |
 | `Glob` | Chooses, among a project's paths, the ones the alibi file applies to. | No |
 | `ProjectPath` | Refuses a path or glob that leaves the project root: an absolute one, or one with a `..` segment. | No |

@@ -40,6 +40,22 @@ class AlibiIdTest < Minitest::Test
     assert_nil({ id(SNIPPET) => 1 }[id(SNIPPET, occurrence: 1)])
   end
 
+  def test_starts_with_the_digits_it_begins_with_in_either_case
+    digest = AlibiIds.digest(SNIPPET, path: "lib/invoice.rb")
+
+    assert(id(SNIPPET).start_with?(digest[0, 7]))
+    assert(id(SNIPPET).start_with?(digest[0, 7].upcase))
+    assert(id(SNIPPET).start_with?(digest))
+  end
+
+  def test_starts_with_no_digits_that_differ_from_its_own_or_go_past_them
+    digest = AlibiIds.digest(SNIPPET, path: "lib/invoice.rb")
+    other = digest.start_with?("0") ? "1" : "0"
+
+    refute(id(SNIPPET).start_with?("#{other}#{digest[1, 6]}"))
+    refute(id(SNIPPET).start_with?("#{digest}0"))
+  end
+
   def test_has_sixty_four_digits_to_show_at_most
     assert_equal(64, id(SNIPPET).prefix(100).size)
   end

@@ -17,6 +17,10 @@ module Alibi
       @digest[0, length].to_s
     end
 
+    def start_with?(digits)
+      @digest.start_with?(digits.downcase)
+    end
+
     def eql?(other)
       other.prefix(FULL) == @digest
     end

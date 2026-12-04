@@ -37,4 +37,21 @@ class AlibiFileListedTest < Minitest::Test
   def test_an_alibi_file_with_no_alibi_gives_nothing
     assert_empty(Alibi::AlibiFile.parse(HEAD).listed)
   end
+
+  def test_each_alibi_is_identified_by_its_id_beside_the_digits_that_name_it_and_what_a_list_shows_of_it
+    alibi_file = Alibi::AlibiFile.parse("#{HEAD}#{seven}")
+    ids, shown, listed = alibi_file.identified.transpose
+
+    assert_equal(SEVEN.map { |text| AlibiIds.digest(text) }, ids.map { |id| id.prefix(64) })
+    assert_equal(SEVEN.map { |text| AlibiIds.id(text, length: 8) }, shown)
+    assert_equal(alibi_file.listed, listed)
+  end
+
+  def test_an_alibi_file_with_no_alibi_identifies_nothing
+    assert_empty(Alibi::AlibiFile.parse(HEAD).identified)
+  end
+
+  private def seven
+    SEVEN.sum("") { |text| %(alibi "lib/a.rb" {\n  snippet "#{text}"\n  reason "Why #{text}."\n}\n) }
+  end
 end

@@ -31,6 +31,11 @@ module Alibi
     # The first +length+ digits of the ID's digest, or all 64 when +length+ is more.
     def prefix: (Integer length) -> String
 
+    # Whether the ID starts with +digits+, hexadecimal digits in either case, as the start of
+    # an ID that someone writes to name an alibi. All 64 digits start it, and so does the
+    # empty string.
+    def start_with?: (String digits) -> bool
+
     # Whether +other+ is the ID of an alibi with the same path, snippet lines, and
     # occurrence, which is the same digest. Two such IDs are the same Hash key. Only
     # another ID can be compared, since Hash compares the keys it holds.

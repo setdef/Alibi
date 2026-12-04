@@ -58,6 +58,12 @@ module Alibi
     # lays them out.
     def listed: () -> Array[[String, String, Array[String], Array[String]]]
 
+    # Each alibi in the order the file lists them, as its Id, the digits of it that `alibi
+    # list` shows for it, and what #listed gives for it. Alibi::IdSelection picks the
+    # alibis that an ID written on a command line starts, by their IDs, and the list shows
+    # each as it would show it among all the alibis of the file.
+    def identified: () -> Array[[Id, String, [String, String, Array[String], Array[String]]]]
+
     # The verdict on +project+: the pattern run over each file the glob matches, and
     # over no other file, and each match paired with the alibi that excuses it. It fails
     # for each match without exactly one alibi, and each alibi without exactly one
@@ -181,6 +187,10 @@ module Alibi
       # What a list shows of each alibi, in order, each with the digits of its ID that tell
       # it apart from the others.
       def listed: () -> Array[[String, String, Array[String], Array[String]]]
+
+      # Each alibi in order as its Id, the digits of it that tell it apart from the others,
+      # and what #listed gives for it.
+      def identified: () -> Array[[Id, String, [String, String, Array[String], Array[String]]]]
 
       # Has each alibi tell +excuses+ the match it excuses among +files+, or why it excuses
       # none, in the order the alibis are listed, and returns +excuses+. Each alibi calls
