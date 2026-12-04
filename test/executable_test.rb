@@ -75,7 +75,10 @@ class ExecutableTest < Minitest::Test
   end
 
   def test_exits_2_on_an_error
-    assert_equal(["", "alibi: Invalid flag `--bogus`: no such flag\n", 2], alibi("--bogus"))
+    assert_equal(
+      ["", "alibi: Invalid flag `--bogus`: no such flag\nalibi: run alibi --help to see how to use Alibi\n", 2],
+      alibi("--bogus")
+    )
   end
 
   def test_prints_the_help_from_the_usage_spec_that_comes_with_it_whatever_the_folder_it_runs_in

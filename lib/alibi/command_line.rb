@@ -10,11 +10,17 @@ module Alibi
     end
 
     def run(arguments)
-      usage_spec = UsageSpec.new
+      understand(UsageSpec.new, arguments)
+    rescue Error => e
+      fail_with(e.faults)
+    end
+
+    private def understand(usage_spec, arguments)
       request = Request.new(usage_spec.read(arguments))
       answer(request.answers(usage_spec)) || perform(request)
-    rescue UsageError, Error => e
-      fail_with(e.faults)
+    rescue UsageError => e
+      # Last, since a person looks at the end of the output first.
+      fail_with(e.faults + [usage_spec.hint(arguments)])
     end
 
     private def answer(lines)

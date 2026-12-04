@@ -24,6 +24,14 @@ module Alibi
       Ferro::UsageLib::Docs::Cli.render_help(@spec, page_of(command), false)
     end
 
+    def hint(arguments)
+      command = arguments.first.to_s
+      return "run #{PROGRAM} --help to see how to use #{@spec.name}" unless @spec.cmd.subcommands.key?(command)
+
+      page = "#{PROGRAM} #{command}"
+      "run #{page} --help to see how to use #{page}"
+    end
+
     private def page_of(command)
       program = @spec.cmd
       program.subcommands.values_at(*[command].compact).first || program

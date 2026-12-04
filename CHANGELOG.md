@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A command line with several faults prints a line on standard error for each fault, each starting with `alibi:`, where
   0.4.3 printed them as one line with `\x0A` between them. `alibi list a.kdl --help` prints its one fault once.
   The exit status is still 2.
+- A command line that Alibi can't use ends with a line that says which help to run:
+  `alibi: run alibi --help to see how to use Alibi`, or `alibi: run alibi list --help to see how to use alibi list`
+  when the first argument is `list`. An error in an alibi file has no such line.
 
 ## [0.4.4] - 2026-12-04
 

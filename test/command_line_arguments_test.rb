@@ -20,7 +20,11 @@ class CommandLineArgumentsTest < Minitest::Test
 
   def test_a_bare_word_is_an_error_that_says_how_to_name_a_file_of_that_name
     assert_equal(2, run_with("unsafe"))
-    assert_equal("alibi: unsafe isn't an Alibi command: to check a file of that name, write ./unsafe\n", @err.string)
+    assert_equal(
+      "alibi: unsafe isn't an Alibi command: to check a file of that name, write ./unsafe\n" \
+        "alibi: run alibi --help to see how to use Alibi\n",
+      @err.string
+    )
     assert_empty(@out.string)
   end
 
