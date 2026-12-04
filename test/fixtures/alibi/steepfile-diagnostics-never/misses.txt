@@ -1,0 +1,21 @@
+  configure_code_diagnostics(Steep::Diagnostic::Ruby.all_error)
+
+configure_code_diagnostics(Steep::Diagnostic::Ruby.all_error)
+
+  configure_code_diagnostics Steep::Diagnostic::Ruby.all_error
+
+  configure_code_diagnostics(::Steep::Diagnostic::Ruby.all_error)
+
+  configure_code_diagnostics ::Steep::Diagnostic::Ruby.all_error
+
+  configure_code_diagnostics(Steep::Diagnostic::Ruby.all_error) # every diagnostic is an error
+
+  # configure_code_diagnostics(Steep::Diagnostic::Ruby.default)
+
+  code = "configure_code_diagnostics_later"
+
+  configure_code_diagnostics_later(Steep::Diagnostic::Ruby.lenient)
+
+  check "lib"
+
+  library "set"

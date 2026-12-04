@@ -1,0 +1,47 @@
+  configure_code_diagnostics(Steep::Diagnostic::Ruby.default)
+
+  configure_code_diagnostics(Steep::Diagnostic::Ruby.strict)
+
+  configure_code_diagnostics(Steep::Diagnostic::Ruby.lenient)
+
+  configure_code_diagnostics(Steep::Diagnostic::Ruby.silent)
+
+configure_code_diagnostics(Steep::Diagnostic::Ruby.silent)
+
+  configure_code_diagnostics Steep::Diagnostic::Ruby.lenient
+
+  configure_code_diagnostics(Steep::Diagnostic::Ruby.default) # the default level
+
+  configure_code_diagnostics do |config|
+
+  configure_code_diagnostics { |config| config[Steep::Diagnostic::Ruby::NoMethod] = :information }
+
+  configure_code_diagnostics({ Steep::Diagnostic::Ruby::NoMethod => :hint })
+
+  configure_code_diagnostics(Steep::Diagnostic::Ruby::NoMethod => nil)
+
+  configure_code_diagnostics(Steep::Diagnostic::Ruby.all_error.merge(levels))
+
+  configure_code_diagnostics(Steep::Diagnostic::Ruby.all_error) do |config|
+
+  configure_code_diagnostics(Steep::Diagnostic::Ruby.all_errors)
+
+  configure_code_diagnostics(Steep::Diagnostic::Ruby.all_error.tap { |config| config.clear })
+
+  configure_code_diagnostics
+
+  configure_code_diagnostics(levels)
+
+  target.configure_code_diagnostics(Steep::Diagnostic::Ruby.default)
+
+  group.configure_code_diagnostics(Steep::Diagnostic::Ruby.lenient)
+
+  configure_code_diagnostics(Diagnostic::Ruby.all_error)
+
+  configure_code_diagnostics(
+    Steep::Diagnostic::Ruby.all_error
+  )
+
+target(:lib) { configure_code_diagnostics(Steep::Diagnostic::Ruby.lenient) }
+
+  configure_code_diagnostics(Steep::Diagnostic::Ruby.all_error); configure_code_diagnostics(levels)
