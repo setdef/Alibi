@@ -1,0 +1,28 @@
+// A cop reports a violation so that someone fixes the code. With
+// DisabledByDefault set in AllCops, RuboCop runs only the cops that the
+// configuration enables by name and leaves every other cop off, including each
+// cop that a RuboCop update adds, and a reviewer reading the change sees one
+// setting, not a set of checks that no longer holds. A project bans it so that
+// the cops that stay off have a reason on the record, where whoever answers for
+// the code can read it. This project turns every cop on with EnabledByDefault,
+// the opposite setting, which this ban leaves alone.
+//
+// This bans every value of DisabledByDefault except the ones that Psych reads
+// as false (false, no, off, in any case), which is RuboCop's own default. RuboCop
+// reads any other value but a null as on, a string such as "false" included, so
+// this finds a value that is true, yes, on, a number, or a string
+// (RuboCop 1.93.0, ConfigLoaderResolver#resolve_default_overrides and
+// Config#enable_cop?). It also finds a null or empty value, which RuboCop
+// ignores and which is a setting nobody needs, and which may have its value on
+// the next line. It finds the key in a block mapping and in a flow
+// mapping ({ DisabledByDefault: true }), plain or in quotes, with any spaces
+// around the colon. A comment, and a setting with another name, such as
+// EnabledByDefault, are left alone.
+//
+// The glob covers the files RuboCop looks for (.rubocop.yml in any folder,
+// .config/.rubocop.yml, and .config/rubocop/config.yml, per ConfigFinder in
+// RuboCop 1.93.0), and every other file whose name starts with .rubocop and
+// ends with .yml, such as .rubocop_todo.yml. RuboCop's --disable-all-cops
+// option sets the same thing on a command line, which this ban can't read.
+files "{**/.rubocop*.yml,.config/rubocop/config.yml}"
+pattern #"^[ \t]*+(?!#)[^#\n]*?(?<![\w/.-])(?:DisabledByDefault|"DisabledByDefault"|'DisabledByDefault')[ \t]*:[ \t]*+(?!(?i:false|no|off)(?![^\s,}\]#]))"#

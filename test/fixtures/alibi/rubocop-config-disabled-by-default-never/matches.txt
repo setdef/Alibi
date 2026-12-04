@@ -1,0 +1,51 @@
+  DisabledByDefault: true
+
+DisabledByDefault: true
+
+  DisabledByDefault: True
+
+  DisabledByDefault: TRUE
+
+  DisabledByDefault: yes
+
+  DisabledByDefault: Yes
+
+  DisabledByDefault: on
+
+  DisabledByDefault: ON
+
+  DisabledByDefault: "true"
+
+  DisabledByDefault: 'true'
+
+  DisabledByDefault: "false"
+
+  DisabledByDefault: falsey
+
+  DisabledByDefault: no_thanks
+
+  DisabledByDefault: 1
+
+  DisabledByDefault: ~
+
+  DisabledByDefault: null
+
+  DisabledByDefault:
+
+  DisabledByDefault :	true
+
+  DisabledByDefault:true
+
+  DisabledByDefault: true # only the cops listed below
+
+  "DisabledByDefault": true
+
+  'DisabledByDefault': true
+
+  - DisabledByDefault: true
+
+AllCops: { DisabledByDefault: true }
+
+AllCops: {NewCops: enable, DisabledByDefault: true}
+
+AllCops: {"DisabledByDefault": true}

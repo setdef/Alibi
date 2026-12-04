@@ -1,0 +1,51 @@
+  DisabledByDefault: false
+
+  DisabledByDefault: False
+
+  DisabledByDefault: FALSE
+
+  DisabledByDefault: no
+
+  DisabledByDefault: No
+
+  DisabledByDefault: NO
+
+  DisabledByDefault: off
+
+  DisabledByDefault: Off
+
+  DisabledByDefault: OFF
+
+  DisabledByDefault: false # RuboCop's default
+
+  DisabledByDefault : false
+
+  "DisabledByDefault": false
+
+  'DisabledByDefault': false
+
+AllCops: { DisabledByDefault: false }
+
+AllCops: {NewCops: enable, DisabledByDefault: false}
+
+AllCops: { DisabledByDefault: false, NewCops: enable }
+
+  # DisabledByDefault: true
+
+  EnabledByDefault: true
+
+  NotDisabledByDefault: true
+
+  MyDisabledByDefault: true
+
+  DisabledByDefaults: true
+
+  DisabledByDefaultCops: 3
+
+  Include:
+    - lib/DisabledByDefault: true.rb
+
+  Include:
+    - lib/disabled_by_default: true.rb
+
+  rubocop --disable-all-cops
