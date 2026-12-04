@@ -6,8 +6,10 @@ module Alibi
       @text = text
       position = 0
       starts = text.each_line.map { |line| position.tap { position += line.bytesize } }
+      # A text that ends with a line break, or has no text, has an empty line after it.
+      starts << position if text.empty? || text.end_with?("\n")
       # The starts are sorted, so a search finds a match's line in log time.
-      @starts = [*starts, position]
+      @starts = starts
       freeze
     end
 

@@ -29,6 +29,13 @@ class LinesTest < Minitest::Test
     assert_equal("", lines.at(4))
   end
 
+  def test_an_offset_at_the_end_of_a_text_that_ends_without_a_line_break_is_on_its_last_line
+    lines = Alibi::Lines.new("one\ntwo")
+
+    assert_equal(2, lines.number(7))
+    assert_equal("two", lines.at(7))
+  end
+
   def test_an_empty_text_has_one_empty_line
     lines = Alibi::Lines.new("")
 
