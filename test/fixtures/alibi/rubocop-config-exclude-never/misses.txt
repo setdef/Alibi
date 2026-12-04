@@ -1,0 +1,32 @@
+  # Exclude: ["lib/**/*.rb"]
+
+Style/Documentation:
+  Enabled: true
+
+  ExcludeLimit: 3
+
+  AutoGenEnforcesExclude: true
+
+  Excluded: ["lib/**/*.rb"]
+
+  AllowExclude: true
+
+  Include:
+    - lib/Exclude: x.rb
+
+  Include:
+    - lib/exclude: x.rb
+
+  inherit_mode:
+    merge:
+      - Exclude
+
+  inherit_mode:
+    override:
+      - Exclude
+
+  Exclusions: 2
+
+  "No Exclude here": true
+
+  Mixed: 2

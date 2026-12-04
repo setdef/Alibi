@@ -1,0 +1,36 @@
+  Exclude:
+    - "lib/**/*.rb"
+
+Exclude:
+
+  Exclude: []
+
+  Exclude : ["lib/**/*.rb"]
+
+  Exclude:	["lib/**/*.rb"]
+
+  Exclude:["lib/**/*.rb"]
+
+  Exclude: # the generated files
+
+  "Exclude":
+    - "lib/**/*.rb"
+
+  'Exclude':
+    - "lib/**/*.rb"
+
+  - Exclude:
+
+Style/Documentation: { Exclude: ["lib/**/*.rb"] }
+
+Style/Documentation: {Exclude: ["lib/**/*.rb"]}
+
+Style/Documentation: {Enabled: true, Exclude: ["lib/**/*.rb"]}
+
+Style/Documentation: {"Exclude": ["lib/**/*.rb"]}
+
+Style/Documentation: { 'Exclude': ["lib/**/*.rb"] }
+
+AllCops: { Exclude: ["tmp/**/*"] }
+
+  Exclude: ["tmp/**/*"] # scratch files
