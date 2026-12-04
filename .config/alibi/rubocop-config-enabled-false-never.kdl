@@ -1,0 +1,72 @@
+// A cop reports a violation so that someone fixes the code. Enabled: false in
+// RuboCop's configuration ends the report for every file the configuration
+// covers, and a reviewer reading the change sees one setting, not a check that
+// no longer holds. A project bans it so that each cop that stays off has a
+// reason on the record, where whoever answers for the code can read it.
+//
+// This bans every value of Enabled except true, pending, preview, and
+// override_department, the values that leave a cop on or let RuboCop decide.
+// That covers false in each spelling YAML reads as false (false, no, off, in
+// any case), 0, which RuboCop also reads as off, and a null or empty value,
+// which it ignores and which is a setting nobody needs. It finds the key in a
+// block mapping and in a flow mapping ({ Enabled: false }), plain or in quotes,
+// with any spaces around the colon. A comment, and a setting with another name,
+// such as EnabledByDefault, are left alone.
+//
+// The glob covers the files RuboCop looks for (.rubocop.yml in any folder,
+// .config/.rubocop.yml, and .config/rubocop/config.yml, per ConfigFinder in
+// RuboCop 1.93.0), and every other file whose name starts with .rubocop and
+// ends with .yml, such as .rubocop_todo.yml. RuboCop reads them with Psych, so
+// a bare no or off is false, as Psych's ScalarScanner has it.
+files "{**/.rubocop*.yml,.config/rubocop/config.yml}"
+pattern #"^[ \t]*+(?!#)[^#\n]*?(?<![\w/.-])(?:Enabled|"Enabled"|'Enabled')[ \t]*:[ \t]*+(?!(?:true|True|TRUE|yes|Yes|YES|on|On|ON|["']?(?:pending|preview|override_department)["']?)(?![^\s,}\]#]))"#
+
+alibi ".rubocop.yml" {
+    snippet #"""
+        Style/Copyright:
+          # No file carries a header, because REUSE.toml declares their licenses.
+          Enabled: false
+        """#
+    reason "No file in this project carries a copyright header, because REUSE.toml declares each file's license, so Style/Copyright would report every file."
+}
+
+alibi ".rubocop.yml" {
+    snippet #"""
+        Lint/ConstantResolution:
+          # RuboCop's docs say enabling this disables Style/RedundantConstantBase.
+          Enabled: false
+        """#
+    reason "RuboCop's documentation says that enabling Lint/ConstantResolution disables Style/RedundantConstantBase, and this project keeps every other cop on."
+}
+
+alibi ".rubocop.yml" {
+    snippet #"""
+        Style/MissingElse:
+          # RuboCop's docs say this conflicts with Style/EmptyElse's default style.
+          Enabled: false
+        """#
+    reason "RuboCop's documentation says that Style/MissingElse conflicts with the default style of Style/EmptyElse, so both can't be on."
+}
+
+alibi ".rubocop.yml" {
+    snippet #"""
+        Markdown/Syntax:
+          # Kramdown doesn't know GitHub's alert syntax, so it reports each
+          # "> [!warning]" line as an undefined link.
+          Enabled: false
+        """#
+    reason "Kramdown, which rubocop-md uses to read Markdown, doesn't know GitHub's alert syntax, so Markdown/Syntax reports each \"> [!warning]\" line as an undefined link."
+}
+
+alibi ".rubocop.yml" {
+    snippet #"""
+        Style/DataInheritance:
+          # The form this cop wants, Foo = Data.define(...) do ... end, is a constant to
+          # RDoc: it never sees the methods in the block, so the coverage check doesn't
+          # count them. The class form costs one unnamed superclass.
+          Enabled: false
+        """#
+    reason """
+        The form that Style/DataInheritance asks for, Foo = Data.define(...) do ... end, is a constant to RDoc. RDoc never sees the methods in its block, so the RDoc coverage check doesn't count them. The class form costs one unnamed superclass.
+        """
+}

@@ -1,0 +1,43 @@
+  Enabled: false
+
+Enabled: false
+
+  Enabled: False
+
+  Enabled: FALSE
+
+  Enabled: no
+
+  Enabled: No
+
+  Enabled: off
+
+  Enabled: OFF
+
+  Enabled : false
+
+  Enabled:   false
+
+  Enabled:	false
+
+  "Enabled": false
+
+  'Enabled': false
+
+  Enabled: false # the cop is slow
+
+  Enabled: ~
+
+  Enabled: null
+
+  Enabled: 0
+
+  Enabled:
+
+Lint/Void: { Enabled: false }
+
+Lint/Void: {Max: 3, Enabled: false}
+
+Lint/Void: {"Enabled": false}
+
+  - Enabled: false

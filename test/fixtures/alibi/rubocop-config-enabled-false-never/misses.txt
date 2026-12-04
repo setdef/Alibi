@@ -1,0 +1,43 @@
+  Enabled: true
+
+  Enabled: True
+
+  Enabled: yes
+
+  Enabled: on
+
+  Enabled: pending
+
+  Enabled: 'pending'
+
+  Enabled: preview
+
+  Enabled: override_department
+
+  Enabled: true # the cop holds
+
+  # Enabled: false
+
+  Lint/Void: { Enabled: true }
+
+AllCops:
+  EnabledByDefault: true
+
+AllCops:
+  DisabledByDefault: true
+
+  Disabled: false
+
+  EnabledFor: false
+
+  Include:
+    - lib/enabled: false.rb
+
+  Include:
+    - lib/Enabled: false.rb
+
+  Safe: false
+
+  inherit_mode:
+    merge:
+      - Enabled
