@@ -1,0 +1,39 @@
+module Alibi
+  # The answer to a question, from the bytes of a file or of standard input: UTF-8 text with
+  # each CRLF read as LF and the whitespace that ends the whole text trimmed. Each line keeps
+  # its own spacing, leading whitespace included.
+  #
+  # === Examples
+  #
+  #   Alibi::Answer.new("Tried A.\r\n  Then B.  \r\n\r\n", source: "standard input").to_s
+  #   # => "Tried A.\n  Then B."
+  #   Alibi::Answer.new("\n# Why?\n", source: "the editor's file").without_comments("#").empty?
+  #   # => true
+  class Answer
+    # What ends a text: whitespace, as Unicode counts it.
+    TRAILING: Regexp
+
+    @bytes: String
+    @source: String
+
+    # The answer written as +bytes+, which came from +source+, a phrase that an error uses
+    # to say where, such as `standard input` or a file's path.
+    def initialize: (String bytes, source: String) -> void
+
+    # The answer's text, in UTF-8. It is empty when the bytes are, or hold only whitespace.
+    # Raises Error, naming the source, when the bytes aren't valid UTF-8.
+    def to_s: () -> String
+
+    # Whether the answer's text is empty. Raises Error when the bytes aren't valid UTF-8.
+    def empty?: () -> bool
+
+    # The answer without each line that starts with +marker+, such as `#`, as git leaves
+    # them out of a commit message. A line that has whitespace before the marker stays. It
+    # is for the file an editor leaves, where the template added the comment lines; a file
+    # named by a flag is the answer as written. Raises Error when the bytes aren't valid
+    # UTF-8.
+    def without_comments: (String marker) -> Answer
+
+    private def lines: () -> Array[String]
+  end
+end

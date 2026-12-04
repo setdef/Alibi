@@ -1,0 +1,13 @@
+module Alibi
+  # What stops a command that asks questions before it has written anything: a question
+  # that has no answer, or an editor that failed. Its message says that nothing was written.
+  # It is an Error, so a caller that only prints its line and answers 2 needs no more, and
+  # a command that stops for a reason of its own can rescue it first.
+  #
+  # === Examples
+  #
+  #   Alibi::Stopped.new("nothing was written").faults
+  #   # => ["nothing was written"]
+  class Stopped < Error
+  end
+end

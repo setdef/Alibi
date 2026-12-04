@@ -1,0 +1,47 @@
+module Alibi
+  # A question that a command asks before it writes an alibi: a name, the text a person
+  # reads, and a way to stop. The name gives the question's flag, so `reason` is answered
+  # with `--reason-file PATH`. A question knows its words, and not where its answer comes
+  # from: Answers does.
+  #
+  # === Examples
+  #
+  #   question = Alibi::Question.new("reason", "Why is the match necessary here?")
+  #   question.flag
+  #   # => "--reason-file"
+  #   question.stopped.message
+  #   # => "nothing was written, since `reason` has no answer: fix the code instead"
+  class Question
+    # What starts each comment line of the template.
+    COMMENT: String
+
+    # The lines at the end of the template that say how to answer and how to stop.
+    HOW_TO_ANSWER: Array[String]
+
+    @name: String
+    @text: String
+
+    # The question named +name+, such as `reason`, that asks +text+, one or more lines. The
+    # name is lowercase letters and hyphens, since it makes a flag.
+    def initialize: (String name, String text) -> void
+
+    # The name.
+    def to_s: () -> String
+
+    # The flag that names a file to take the answer from: `--NAME-file`.
+    def flag: () -> String
+
+    # The text of the file an editor opens: an empty first line for the answer, then the
+    # question's text as comment lines, then how to answer and how to stop. Every line after
+    # the first starts with the comment marker, `#`, so that all of it is dropped.
+    def template: () -> String
+
+    # The Stopped error for a question whose answer has nothing in it: it says that nothing
+    # was written and to fix the code instead.
+    def stopped: () -> Stopped
+
+    # The Error for a question that has no answer to take, because of +cause+, a phrase that
+    # says why, such as `there is no terminal to ask on`. It names the flag to pass.
+    def missing: (String cause) -> Error
+  end
+end

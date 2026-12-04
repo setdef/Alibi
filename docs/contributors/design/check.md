@@ -1,6 +1,6 @@
 # The check
 
-How Alibi reaches a verdict on an alibi file, and why it is built this way, for the people who change it. The words are the [glossary](../../glossary.md)'s: alibi file, glob, pattern, project root, project file, match, verdict, alibi, snippet, occurrence, ID, reason, unexcused match, stale alibi, ambiguous alibi, canonical form, seal, command, list, usage spec, hint, and interruption.
+How Alibi reaches a verdict on an alibi file, and why it is built this way, for the people who change it. The words are the [glossary](../../glossary.md)'s: alibi file, glob, pattern, project root, project file, match, verdict, alibi, snippet, occurrence, ID, reason, unexcused match, stale alibi, ambiguous alibi, canonical form, seal, command, list, usage spec, hint, interruption, question, and answer.
 
 ## What the check does
 
@@ -67,6 +67,9 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `CanonicalForm::Hashes`, `CanonicalForm::Escaping`, `CanonicalForm::Unicode` | The `#` fence of a raw string, the escapes of a string, and the refusal of text that isn't UTF-8. | No |
 | `Seal` | The seal of the text above an alibi file's seal line: its digest, and its node. Nothing calls it yet. | No |
 | `SealedFile` | Says whether an alibi file's seal matches, doesn't match, isn't the last line, or is missing. Nothing calls it yet. | No |
+| `Question` | A question a command asks before it writes an alibi: its name, which gives its flag, its text, the template of the file an editor opens, and the words of each way it stops. Nothing calls it yet. | No |
+| `Answer` | The answer to a question, from the bytes of a file: UTF-8, each CRLF read as LF, the whitespace that ends the whole text trimmed, and, for an editor's file, the comment lines left out. Nothing calls it yet. | No |
+| `Stopped` | What stops a command that asks questions before it has written anything, with a message that says nothing was written. An `Error`. Nothing calls it yet. | No |
 
 `AlibiFile#check` takes any object with `paths` and `file(path)`, the `_Project` interface in `sig/alibi/alibi_file.rbs`, and `CommandLine` takes any object with `containing(folder)`. `Project` and `Projects` are the real ones. The choice between git and a walk is made once, in `Projects`, and each of the two listings hands `Project` plain paths, so nothing in the core knows which one it has. The tests pass `MemoryProject` (in `test/memory_project.rb`), which holds its files in memory, so everything but the project, the two listings, and the executable is tested without a subprocess. Only `ProjectTest`, which builds one working tree for all its tests, and `ExecutableTest`, one run of `exe/alibi` for each exit status and one outside a working tree, start git or Ruby. `FolderListingTest` walks real folders, since a walk is I/O. Every test of what Alibi does outside a working tree uses a folder from `test/outside_git.rb`, which is under the system's temporary folder and raises when git finds a working tree there, so the result never depends on where the checkout is.
 
@@ -255,6 +258,20 @@ The options weighed:
 - **Printing the alibi files with `cat`** lost because it shows no IDs, which every message about an alibi uses, and a reader would need them to match a failure line with an alibi.
 - **`--json`** lost because an alibi file is KDL, which programs read already. A second format would be a second contract to keep, and the issue accepted none.
 - **Always writing the name of the alibi file** lost because git's temporary file for each side of a diff has a folder name of its own, so the name would make every textconv diff differ on its first line.
+
+## Taking answers
+
+[#62](https://github.com/setdef/Alibi/issues/62) decided how the commands that ask questions, `alibi init` ([#58](https://github.com/setdef/Alibi/issues/58)) and `alibi add` ([#57](https://github.com/setdef/Alibi/issues/57)), take each answer, so that none requires a prompt. Nothing reaches the classes below yet. Only their tests call them, so that those commands can use them once they exist, and users see no change. The words are the glossary's question and answer.
+
+**A question knows its words, and an answer knows its text.** `Question` holds a name, such as `reason`, and the text a person reads. It gives the flag the name makes, `--reason-file`, the template of the file an editor opens, and the words of each way it ends without an answer, so a command doesn't write those lines. #57 asks each question to offer an easy way to stop, admit the alibi wasn't needed, and fix the code instead, so an answer with nothing in it stops the command, and the message says that nothing was written and to fix the code instead. The command's own words come later, with the command. The options weighed for holding a question:
+
+- **A hash from name to text** lost because a question also has a flag, a template, and the lines for its ends, and a hash would leave each command to write them.
+- **`Data.define` or a `Struct`** lost for the reason that no class here has an attribute reader: under Steep with every diagnostic an error, a generated reader needs a `# @dynamic` annotation, which switches off Steep's check that the method exists.
+- **A class that answers for its words** won, and `Question` is it.
+
+**`Answer` reads one text once, whatever its source.** An answer is UTF-8, with each CRLF read as LF and the whitespace that ends the whole text trimmed, as the issue decided. Each line keeps its own spacing, leading whitespace included, since a reason may hold indented code. Bytes that aren't UTF-8 are an `Error` that says where they came from, so that an alibi file never gets a text its writer refuses (`CanonicalForm` raises `Error` for a string that isn't UTF-8). A lone CR stays, since only CRLF is read as LF, as for a project file. Normalizing in each source, which is three places, or in each command, lost because the rule is the same for every answer and one class holds it once. Only an editor's file has comment lines to drop, as git drops them from a commit message: a file named by a flag is the answer as written, since an answer may begin with `#`, as a Markdown heading does.
+
+**`Stopped` is an `Error`.** `CommandLine#run` already rescues `Error`, writes its message as an `ErrorLine`, and answers 2, so a command that stops needs no new handling to say so. A command that wants its own status for a stop on purpose, which #57 doesn't ask for, rescues `Stopped` first. A separate class that isn't an `Error` lost because every command would then rescue it too.
 
 ## The writer and the seal
 
