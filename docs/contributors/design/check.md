@@ -59,7 +59,7 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `Count` | A number with the word for one thing or several, as a report writes it. | No |
 | `Series`, `LineSpan` | Items as a list in a sentence, and a range of line numbers as `line 3` or `lines 2 to 3`, as a failure line writes them. | No |
 | `ErrorLine` | Writes an error as `alibi: ` and a message, safe to print. | Writes to the stream it is given |
-| `ErrorLines` | Writes an error with several faults as an `ErrorLine` for each, none twice. | Writes to the stream it is given |
+| `ErrorLines` | Writes an error with several faults as an `ErrorLine` for each. | Writes to the stream it is given |
 | `Escaped` | Shows a text from the project, such as a path, a line, or an error message that quotes one, so it is safe to print. | No |
 | `CanonicalForm`, `CanonicalForm::Block`, `CanonicalForm::Comment`, `CanonicalForm::Node`, `CanonicalForm::Number`, `CanonicalForm::Quoted`, `CanonicalForm::Raw`, `CanonicalForm::Text` | Write comments and nodes as an alibi file's KDL in the canonical form, and read the text back with the reader of alibi files before returning it. Nothing calls them yet. | No |
 | `CanonicalForm::Hashes`, `CanonicalForm::Escaping`, `CanonicalForm::Unicode` | The `#` fence of a raw string, the escapes of a string, and the refusal of text that isn't UTF-8. | No |
@@ -94,7 +94,7 @@ A command line that usage refuses is a line on standard error for each fault, `a
 - **Printing the help page after the fault** lost because the page runs to dozens of lines and would push the fault off the screen, and clig.dev asks for the page only when the program needs arguments and gets none.
 - **The hint inside each fault line** lost because a command line with several faults would repeat it.
 
-`ErrorLines` prints a fault once, however many times it occurs. The spec says each conflict once: the `list` command's `FILE` has no `conflicts "--help"`, since the root's `FILE` already refuses `alibi list a.kdl --help`, and with both usage-lib reported that one fault twice. `test/usage_spec_list_test.rb` records the one fault. The wording is usage-lib's: it calls `FILE` a flag in "Invalid flag `FILE`: conflicts with --help", and Alibi leaves that to usage-lib.
+The spec says each conflict once, so no fault is written twice: the `list` command's `FILE` has no `conflicts "--help"`, since the root's `FILE` already refuses `alibi list a.kdl --help`, and with both usage-lib reported that one fault twice. `test/usage_spec_list_test.rb` records the one fault. The wording is usage-lib's: it calls `FILE` a flag in "Invalid flag `FILE`: conflicts with --help", and Alibi leaves that to usage-lib.
 
 `UsageSpec` reads the command line with `Parser#explain`, which keeps each fault apart, as a `UsageErr` with its message, and `UsageError#faults` hands them on apart. The options weighed:
 

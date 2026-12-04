@@ -3,7 +3,7 @@
 module Alibi
   class ErrorLines
     def initialize(faults)
-      @faults = faults.uniq
+      @faults = faults
       freeze
     end
 

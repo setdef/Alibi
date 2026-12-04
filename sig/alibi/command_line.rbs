@@ -49,7 +49,7 @@ module Alibi
     # have, an alibi file or `list` beside an option, a bare word with no `.` or `/` in it such as
     # `unsafe` (which isn't an Alibi command, and is a file only after a `--` or written
     # `./unsafe`), or a bare `alibi` with no `.config/alibi/` folder or no `*.kdl` file in
-    # it, writes a line to +err+ that starts with `alibi:` for each fault in it, none twice,
+    # it, writes a line to +err+ that starts with `alibi:` for each fault in it,
     # then one more line that says what to run for help, `alibi: run alibi --help to see how
     # to use Alibi`, or `alibi: run alibi list --help to see how to use alibi list` when the
     # first argument is `list`, and returns 2, with nothing on +out+. An error in an alibi

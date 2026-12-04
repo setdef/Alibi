@@ -12,14 +12,6 @@ class ErrorLinesTest < Minitest::Test
     assert_equal("alibi: first\nalibi: second\n", err.string)
   end
 
-  def test_writes_a_fault_that_occurs_more_than_once_once_at_the_place_of_its_first
-    err = StringIO.new
-
-    Alibi::ErrorLines.new(%w[a b a c b]).write(err)
-
-    assert_equal("alibi: a\nalibi: b\nalibi: c\n", err.string)
-  end
-
   def test_shows_a_line_break_and_a_control_character_in_a_fault_as_an_escape
     err = StringIO.new
 
