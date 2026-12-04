@@ -1,0 +1,45 @@
+# RDoc reads this file.
+
+sh("bundle", "exec", "rdoc", "--visibility=nodoc")
+
+nodoc = true
+
+# The :nodoc: directive hides a method.
+
+# \:nodoc:
+
+# :nodoc
+
+# :nodocs:
+
+# nodoc:
+
+# :doc:
+
+:nodocument
+
+# :startdoc:
+
+# The :stopdoc: directive hides the code below it.
+
+# The :enddoc: directive hides the rest of the file.
+
+# \:stopdoc:
+
+# \:enddoc:
+
+# stopdoc:
+
+# enddoc:
+
+# :stopdoc
+
+# :enddoc
+
+# :stopdocs:
+
+# :enddocs:
+
+stopdoc = true
+
+end_doc = true

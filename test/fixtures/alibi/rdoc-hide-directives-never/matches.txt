@@ -33,3 +33,37 @@ CONSTANT = 1 # :nodoc:
   :nodoc: all
 
 :nodoc:
+
+# :stopdoc:
+
+#:stopdoc:
+
+  # :stopdoc:
+
+## :stopdoc:
+
+#  :stopdoc:
+
+#	:stopdoc:
+
+# :STOPDOC:
+
+# :StopDoc:
+
+class Sample # :stopdoc:
+
+  :stopdoc:
+
+# :enddoc:
+
+#:enddoc:
+
+  # :enddoc:
+
+## :enddoc:
+
+# :ENDDOC:
+
+module Sample # :enddoc:
+
+  :enddoc:
