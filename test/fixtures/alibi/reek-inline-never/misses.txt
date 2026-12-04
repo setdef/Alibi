@@ -1,0 +1,13 @@
+# Reek checks this file.
+
+sh("bundle", "exec", "reek")
+
+# reek:UncommunicativeVariableName
+
+# :reek: names a detector
+
+reek = :reek
+
+# :reek
+
+# The :reek: marker takes a detector's name.

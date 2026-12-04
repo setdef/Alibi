@@ -1,0 +1,19 @@
+# :reek:UncommunicativeVariableName
+
+  # :reek:TooManyStatements { max_statements: 6 }
+
+#:reek:FeatureEnvy
+
+# @quality :reek:ControlParameter
+
+# :reek:DuplicateMethodCall { enabled: false }
+
+def call(a, b, c) # :reek:LongParameterList
+
+# some words :reek:NilCheck
+
+#   :reek:DataClump { exclude: [ total ] }
+
+# :reek:UtilityFunction:
+
+x = "# :reek:IrresponsibleModule"
