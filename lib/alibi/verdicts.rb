@@ -2,23 +2,20 @@
 
 module Alibi
   class Verdicts
-    def initialize(files, projects:, out:)
+    include Enumerable
+
+    def initialize(files, projects:)
       @files = files
       @projects = projects
-      @out = out
       freeze
     end
 
-    def write
-      statuses = @files.map(ExitStatus::ERRORED) { |name, path, file| report_on(name, path, file) }
-      # The highest status wins, so an error in any alibi file outweighs a failure.
-      statuses.max
-    end
-
-    private def report_on(name, path, file)
-      verdict = file.check(@projects.containing(File.dirname(path)))
-      Report.new(name, verdict).write(@out)
-      verdict.passed? ? ExitStatus::PASSED : ExitStatus::FAILED
+    def each
+      # A file that can't be read has had its error line written, and has no verdict.
+      @files.map(nil) do |name, path, file|
+        yield([name, file.check(@projects.containing(File.dirname(path)))])
+      end
+      self
     end
   end
 end

@@ -22,6 +22,9 @@ module Alibi
     # +err+.
     def initialize: (Array[String] names, folder: String, err: IO | StringIO) -> void
 
+    # How many alibi files it was given, whether or not each can be read.
+    def size: () -> Integer
+
     # Yields each alibi file with its name as given, its path in +folder+, and the
     # AlibiFile, and returns what the block returns for each, in order. For a file that
     # can't be read, or isn't valid, or for which the block raises Error or

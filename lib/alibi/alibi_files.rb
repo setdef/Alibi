@@ -13,6 +13,10 @@ module Alibi
       freeze
     end
 
+    def size
+      @names.size
+    end
+
     def map(failure, &)
       @names.map { |name| attempt(name, failure, &) }
     end

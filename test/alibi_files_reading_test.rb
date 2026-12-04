@@ -75,6 +75,10 @@ class AlibiFilesReadingTest < Minitest::Test
     refute_predicate(files("bad.kdl").read, :complete?)
   end
 
+  def test_counts_the_names_it_was_given_whether_or_not_each_can_be_read
+    assert_equal(3, files("a.kdl", "missing.kdl", "bad.kdl").size)
+  end
+
   private def refuse
     raise(Alibi::Error, "the glob matches nothing")
   end

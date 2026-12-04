@@ -19,7 +19,8 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | Object | Its one job | Does I/O |
 | --- | --- | --- |
 | `CommandLine` | Reads a command line through `UsageSpec`, turns it into alibi files to check or to list, and answers its exit status. It prints `--version` and `--help` too, and the lines for a command line it refuses. | Writes to the two streams |
-| `Verdicts` | Checks each alibi file a command line names against its project, has `Report` write each verdict, and picks the exit status of them all: the highest wins. `ExitStatus` names the three statuses. | Writes to the stream it is given |
+| `Checking` | Checks each alibi file a command line names, with `Verdicts`, has `Report` write each verdict as it comes, and answers the exit status of them all: the highest wins. `ExitStatus` names the three statuses and says which outweighs which. | Writes to the stream it is given |
+| `Verdicts` | The verdicts on the alibi files a command line names, one for each that could be read, each checked against its project when it is asked for. | Through `AlibiFiles` and the project |
 | `AlibiFiles` | Reads the alibi files a command line names, one by one, and says why on standard error when it can't. | Reads alibi files |
 | `ReadAlibiFiles` | The alibi files a command line named that could be read, each with its name, and whether that is every file it named. | No |
 | `AlibiFolder` | Names the alibi files in a folder's `.config/alibi/`, for a bare `alibi`. | Lists the folder |
@@ -143,6 +144,13 @@ Which of the two Alibi is in comes from one question to git, `git rev-parse --sh
 **Text is the same on every system.** Each file is read as UTF-8, and each CRLF becomes LF before matching, so a Windows checkout with `core.autocrlf` gets the Linux verdict, and a pattern can end a line with `\n` or `$` either way. A file that isn't valid UTF-8 is an error, with the file's path in its message: a glob that matches binary files is a mistake in the alibi file.
 
 **An error outweighs a failure, and doesn't stop the run.** `AlibiFiles` reports an error in one alibi file and `Verdicts` checks the rest, so one broken file doesn't hide the verdicts of the others. The exit statuses are ordered by how much they need a person: 2 means the check itself couldn't run, and 1 that it ran and found something.
+
+**`Verdicts` only answers, and `Checking` writes and decides the status.** The first version's `Verdicts#write` checked each alibi file, wrote its report, and returned the highest status, so one method did a command's work and a query's, and a plural name for what was no collection of verdicts. `Verdicts` is now the collection its name says: it gives each alibi file's name and verdict, in order, and checks a file only when it reaches it, so `Checking` writes each report as it comes, as before, and an interrupted run has written the reports of the files it finished. `Checking` writes a report with `Report` and asks `ExitStatus.of` for the status, from whether each verdict passed and how many alibi files the command line named, as `list` takes its from `ReadAlibiFiles#complete?`. The options weighed:
+
+- **Checking every alibi file first and writing afterwards,** with a `Verdicts#write` and a `Verdicts#exit_status` that both read the checked verdicts, lost because it holds every verdict at once where one at a time was enough, writes nothing until the last file is checked, and would put the verdicts after every error line instead of among them.
+- **Reading the files first, with `AlibiFiles#read`,** as `list` does, lost because the check would write the error line of a file it can't read before the verdict of the file before it, which changes what a person sees.
+- **A `Verdicts#exit_status` that checks again** lost because it would check each file twice.
+- **Making `ExitStatus` a value** with a comparison and a `max` lost because no caller needs one: `CommandLine` hands the integer that `exit` takes to the program's caller, so a value would only be unwrapped at once, and the one comparison, that an error outweighs a failure, is a few lines in `ExitStatus.of`, next to the constants it orders. `Checking` has no state that the comparison reads, so Reek rightly refused it there. The module of constants, and that one function, stay. A value would serve a caller that combines statuses or compares them in several places, such as the commands that write alibi files ([#14](https://github.com/setdef/Alibi/issues/14)), and the change is cheap when one does.
 
 ## How an alibi finds its match
 

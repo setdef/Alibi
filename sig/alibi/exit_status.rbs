@@ -15,5 +15,11 @@ module Alibi
     # An error: a command line Alibi can't use, or an alibi file that can't be read or
     # checked. It outweighs a failure.
     ERRORED: Integer
+
+    # The status of a command line that named +named+ alibi files, of which +passes+ were
+    # checked: whether each verdict passed. 2 when fewer were checked than named, since a
+    # file couldn't be read, then 1 when a verdict failed, then 0. An error outweighs a
+    # failure, so one broken alibi file never hides the verdicts of the others.
+    def self.of: (Array[bool] passes, named: Integer) -> Integer
   end
 end
