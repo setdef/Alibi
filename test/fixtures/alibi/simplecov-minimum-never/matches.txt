@@ -1,0 +1,59 @@
+  minimum_coverage 90
+
+minimum_coverage 90
+
+  minimum_coverage(90)
+
+  minimum_coverage(line: 90, branch: 100)
+
+  minimum_coverage line: 100, branch: 99
+
+  minimum_coverage(line: 100, branch: 99.5)
+
+  minimum_coverage(line: 100, branch: 1000)
+
+  minimum_coverage(line: 100, branch: 100.5)
+
+  minimum_coverage(line: 100, branch: THRESHOLD)
+
+  minimum_coverage(line: percent)
+
+  minimum_coverage(
+
+  minimum_coverage line: 100,
+
+  minimum_coverage_by_file 90
+
+  minimum_coverage_by_file(line: 100, branch: 80)
+
+  minimum_coverage_by_file(
+
+  minimum_coverage_by_group("lib" => 90)
+
+  SimpleCov.minimum_coverage 90
+
+  SimpleCov.minimum_coverage_by_file(line: 80)
+
+  SimpleCov.start { minimum_coverage 90 }
+
+  coverage(:line) { minimum(90, per: :file) }
+
+  coverage(:line) { minimum 99.9 }
+
+  coverage(:line) { minimum(90) }
+
+  coverage(:line, minimum: 90)
+
+  coverage(:line, minimum: threshold)
+
+  coverage(:line, minimum_per_file: 90)
+
+  coverage(:branch) { minimum_per_file(80) }
+
+  coverage(:branch) { minimum_per_group(80, only: "lib") }
+
+  coverage(:branch) { minimum(100, per: "lib/alibi/legacy.rb") }
+
+  coverage(:branch) { minimum(100, per: :file); minimum(90) }
+
+  minimum_coverage 90 # the floor
