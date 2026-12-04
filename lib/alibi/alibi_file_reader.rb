@@ -14,8 +14,7 @@ module Alibi
     def bytes
       File.binread(@path)
     rescue SystemCallError => e
-      # Ruby follows the system's reason with " @ rb_sysopen - PATH", which means nothing to someone who ran alibi.
-      raise(Error, "can't read the alibi file: #{e.message.partition(' @ ').first.downcase}")
+      raise(Error, "can't read the alibi file: #{SystemReason.new(e)}")
     end
   end
 end

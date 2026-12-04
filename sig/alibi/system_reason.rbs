@@ -1,0 +1,23 @@
+module Alibi
+  # What the system says went wrong with a file, from the error Ruby raised, in words for
+  # someone who ran Alibi: `no such file or directory`, without the Ruby call and path that
+  # follow it in the error's message.
+  #
+  # === Examples
+  #
+  #   begin
+  #     File.binread("missing.txt")
+  #   rescue SystemCallError => e
+  #     Alibi::SystemReason.new(e).to_s
+  #   end
+  #   # => "no such file or directory"
+  class SystemReason
+    @error: SystemCallError
+
+    # The reason in +error+, which Ruby raised for a call that failed.
+    def initialize: (SystemCallError error) -> void
+
+    # The system's reason, in lowercase.
+    def to_s: () -> String
+  end
+end

@@ -62,6 +62,7 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `Interruption` | Ends the process by SIGINT after Ctrl-C, on a system that has the signal, once `CommandLine` has written its line and answered 130. | Flushes standard output and signals the process |
 | `ErrorLine` | Writes an error as `alibi: ` and a message, safe to print. | Writes to the stream it is given |
 | `ErrorLines` | Writes an error with several faults as an `ErrorLine` for each. | Writes to the stream it is given |
+| `SystemReason` | What the system says went wrong with a file, from Ruby's error, in lowercase and without the call and path that Ruby adds. | No |
 | `Escaped` | Shows a text from the project, such as a path, a line, or an error message that quotes one, so it is safe to print. | No |
 | `CanonicalForm`, `CanonicalForm::Block`, `CanonicalForm::Comment`, `CanonicalForm::Node`, `CanonicalForm::Number`, `CanonicalForm::Quoted`, `CanonicalForm::Raw`, `CanonicalForm::Text` | Write comments and nodes as an alibi file's KDL in the canonical form, and read the text back with the reader of alibi files before returning it. Nothing calls them yet. | No |
 | `CanonicalForm::Hashes`, `CanonicalForm::Escaping`, `CanonicalForm::Unicode` | The `#` fence of a raw string, the escapes of a string, and the refusal of text that isn't UTF-8. | No |
