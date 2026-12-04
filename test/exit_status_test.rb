@@ -24,6 +24,14 @@ class ExitStatusTest < Minitest::Test
   end
 
   def test_the_statuses_are_the_numbers_a_script_reads
-    assert_equal([0, 1, 2], [Alibi::ExitStatus::PASSED, Alibi::ExitStatus::FAILED, Alibi::ExitStatus::ERRORED])
+    assert_equal(
+      [0, 1, 2, 130],
+      [
+        Alibi::ExitStatus::PASSED,
+        Alibi::ExitStatus::FAILED,
+        Alibi::ExitStatus::ERRORED,
+        Alibi::ExitStatus::INTERRUPTED,
+      ]
+    )
   end
 end

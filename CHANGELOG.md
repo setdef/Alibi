@@ -18,6 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `alibi --help` and `alibi list --help` end with where to report a problem (the issues page), where the documentation
   is on the web (the README, and for `alibi list --help` its section on listing), and where the source is.
   `alibi --help` also lists its exit statuses, 0, 1, and 2, after its examples.
+- Ctrl-C ends Alibi with one line on standard error, `alibi: interrupted`, and exit status 130, where it printed Ruby's
+  backtrace for the interrupt. Alibi only reads, so it leaves nothing to clean up. `alibi --help` lists 130 with the
+  other statuses.
 
 ## [0.4.4] - 2026-12-04
 

@@ -27,7 +27,7 @@ class UsageSpecHelpTest < Minitest::Test
     statuses = PARSED.exit_codes.map(&:code)
     help = SPEC.help.split("\n\n#{support("Documentation: #{README}")}").first
 
-    assert_equal([0, 1, 2], statuses)
+    assert_equal([0, 1, 2, 130], statuses)
     assert_empty(statuses.reject { |status| help.match?(/^Exit statuses:\n(?:  - .*\n)*  - #{status}: \S/) })
   end
 

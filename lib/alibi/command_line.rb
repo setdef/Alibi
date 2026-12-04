@@ -13,6 +13,8 @@ module Alibi
       understand(UsageSpec.new, arguments)
     rescue Error => e
       fail_with(e.faults)
+    rescue Interrupt
+      interrupted
     end
 
     private def understand(usage_spec, arguments)
@@ -40,6 +42,11 @@ module Alibi
       read = files.read
       AlibiList.new(read).write(@out)
       read.complete? ? ExitStatus::PASSED : ExitStatus::ERRORED
+    end
+
+    private def interrupted
+      ErrorLine.new("interrupted").write(@err)
+      ExitStatus::INTERRUPTED
     end
 
     private def fail_with(faults)

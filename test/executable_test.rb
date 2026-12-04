@@ -12,7 +12,8 @@ class ExecutableTest < Minitest::Test
   EXECUTABLE = File.expand_path("../exe/alibi", __dir__)
   LIB = File.expand_path("../lib", __dir__)
   REMEDY = ": fix the code, or write an alibi for each match with no alibi"
-  private_constant(:EXECUTABLE, :LIB, :REMEDY)
+  INTERRUPTING = File.expand_path("interrupting_projects.rb", __dir__)
+  private_constant(:EXECUTABLE, :LIB, :REMEDY, :INTERRUPTING)
 
   NOT_GIT = OutsideGit.folder("alibi-executable-not-git-")
   private_constant(:NOT_GIT)
@@ -81,6 +82,10 @@ class ExecutableTest < Minitest::Test
     )
   end
 
+  def test_exits_130_with_one_line_and_no_backtrace_when_interrupted
+    assert_equal(["", "alibi: interrupted\n", 130], alibi("todos.kdl", before: ["-r#{INTERRUPTING}"]))
+  end
+
   def test_prints_the_help_from_the_usage_spec_that_comes_with_it_whatever_the_folder_it_runs_in
     assert_equal([Alibi::UsageSpec.new.help, "", 0], alibi("--help", chdir: NOT_GIT))
   end
@@ -90,8 +95,8 @@ class ExecutableTest < Minitest::Test
     File.binwrite(File.join(@root, path), text)
   end
 
-  private def alibi(*, chdir: @root, env: {})
-    out, err, status = Open3.capture3(env, RbConfig.ruby, "-I#{LIB}", EXECUTABLE, *, chdir:)
+  private def alibi(*, chdir: @root, env: {}, before: [])
+    out, err, status = Open3.capture3(env, RbConfig.ruby, "-I#{LIB}", *before, EXECUTABLE, *, chdir:)
     [out, err, status.exitstatus]
   end
 end

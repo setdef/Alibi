@@ -16,6 +16,10 @@ module Alibi
     # checked. It outweighs a failure.
     ERRORED: Integer
 
+    # Someone interrupted the command with Ctrl-C. A shell reports a program that SIGINT
+    # ended as 128 and the signal's number, 2, so 130 is what a script already expects.
+    INTERRUPTED: Integer
+
     # The status of a command line that named +named+ alibi files, of which +passes+ were
     # checked: whether each verdict passed. 2 when fewer were checked than named, since a
     # file couldn't be read, then 1 when a verdict failed, then 0. An error outweighs a
