@@ -1,7 +1,7 @@
-// A smell detector reports a smell so that someone fixes the code. A :reek:
-// comment tells Reek to leave a smell alone, or to loosen a detector, for one
-// class, module, or method, with the reason, if there is one, only in a commit
-// message. A project bans it so that each smell that stays has a reason on the
+// A smell detector reports a smell so that someone fixes the code. Reek leaves
+// a smell alone, or loosens a detector, for one class, module, or method that
+// has a :reek: comment above it, with the reason, if there is one, only in a
+// commit message. A project bans it so that each smell that stays has a reason on the
 // record, where whoever answers for the code can read it.
 //
 // This bans the marker itself, :reek: and the first character of a detector's
