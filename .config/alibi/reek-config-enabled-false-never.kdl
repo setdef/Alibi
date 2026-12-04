@@ -1,7 +1,7 @@
-// A smell detector reports a smell so that someone fixes the code. enabled:
-// false in Reek's configuration ends the report for every file the
-// configuration covers, and a reviewer reading the change sees one setting, not
-// a check that no longer holds. A project bans it so that each detector that
+// A smell detector reports a smell so that someone fixes the code. With
+// enabled: false in its configuration, Reek stops running a detector on every
+// file the configuration covers, and a reviewer reading the change sees one
+// setting, not a check that no longer holds. A project bans it so that each detector that
 // stays off has a reason on the record, where whoever answers for the code can
 // read it.
 //
