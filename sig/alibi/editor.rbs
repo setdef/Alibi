@@ -1,0 +1,50 @@
+module Alibi
+  # Answers a question in the editor that `$VISUAL`, or else `$EDITOR`, names: the question's
+  # template goes in a file, the editor opens it, and what the editor leaves, without the
+  # comment lines, is the answer. The file is in a folder that only its user can enter, under
+  # the system's temporary folder, and it is removed once the answer is read: after an
+  # answer, an editor's failure, or Ctrl-C.
+  #
+  # The editor has to wait until the person is done: `code --wait`, not `code`. An editor
+  # that returns at once leaves the template as it was, which is an empty answer.
+  #
+  # === Examples
+  #
+  #   editor = Alibi::Editor.new(env: ENV, launch: Alibi::Launch.new, tmpdir: Dir.tmpdir)
+  #   editor.answer(Alibi::Question.new("reason", "Why is the match necessary here?")).to_s
+  #   # => "The worksheet's order is the auditor's order."
+  class Editor
+    # What the editor's command comes from: ENV is one.
+    interface _Env
+      # The value of the variable +name+, or nil when it isn't set.
+      def []: (String name) -> String?
+    end
+
+    # What starts the editor: Launch is one.
+    interface _Launch
+      # Starts +program+ with +arguments+, waits, and returns its exit status.
+      def run: (String program, Array[String] arguments) -> Integer
+    end
+
+    @env: _Env
+    @launch: _Launch
+    @tmpdir: String
+
+    # The editor of +env+, started with +launch+, with files under +tmpdir+, which is
+    # Dir.tmpdir for a program. A test passes a stand-in for the environment, a stand-in
+    # launch, and a folder of its own.
+    def initialize: (env: _Env, launch: _Launch, tmpdir: String) -> void
+
+    # The Answer to +question+ from the editor, as EditorCommand starts it: the template is
+    # written to a file, the editor is started with the file as its last word, and what it
+    # leaves is read, with the template's comment lines dropped.
+    #
+    # Raises Stopped, saying nothing was written, when the editor ends with a status other
+    # than 0. Raises Error, as Question#missing words it, when neither variable is set, when
+    # the command has an unmatched quote, and when the editor can't be started. Each says to
+    # pass the question's flag instead.
+    def answer: (Question question) -> Answer
+
+    private def edit: (EditorCommand command, Question question, String folder) -> Answer
+  end
+end

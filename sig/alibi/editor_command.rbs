@@ -1,0 +1,40 @@
+module Alibi
+  # The command that opens an editor for a question: the words of `$VISUAL`, or else `$EDITOR`.
+  # The value is split into words as a shell splits it, so `code --wait` and
+  # `"C:/Program Files/Editor/ed.exe" -w` work, but no shell reads it: `$VAR`, a pipe, and
+  # `;` are plain text. A backslash escapes the character after it, so on Windows a path is
+  # written with `/`.
+  #
+  # === Examples
+  #
+  #   command = Alibi::EditorCommand.new(env: { "VISUAL" => "code --wait" }, question: question)
+  #   command.run(Alibi::Launch.new, "/tmp/alibi-1/reason.txt")
+  #   # starts `code --wait /tmp/alibi-1/reason.txt` and waits for it
+  class EditorCommand
+    # The cause of an Error for a command that neither variable gives, and its remedy.
+    NONE: Array[String]
+
+    @question: Question
+    @program: String
+    @arguments: Array[String]
+
+    # The command from +env+, anything with a `[]` that gives the value of a variable, for
+    # +question+, whose words the errors use. `VISUAL` comes before `EDITOR`, and a blank
+    # one is as good as none. Raises Error, as Question#missing words it, when neither is
+    # set, and when the value has an unmatched quote.
+    def initialize: (env: Editor::_Env, question: Question) -> void
+
+    # Starts the editor with +launch+, with the file at +path+ as its last word, and waits.
+    # Raises Stopped, saying nothing was written, when the editor ends with a status other
+    # than 0. Raises Error, as Question#missing words it, when the editor can't be started.
+    def run: (Editor::_Launch launch, String path) -> void
+
+    private def named_in: (Editor::_Env env) -> String
+
+    private def stopped_by: (Integer status) -> Stopped
+
+    private def cant_start: (SystemCallError error) -> Error
+
+    private def split: (String command) -> Array[String]
+  end
+end

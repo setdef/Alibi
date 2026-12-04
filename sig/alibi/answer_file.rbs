@@ -1,0 +1,24 @@
+module Alibi
+  # The file in which a person writes the answer to a question: it holds the question's
+  # template until something lets the person edit it, and then the answer is read from what
+  # the person left. It writes and reads the bytes as they are, so a line break stays as
+  # the editor wrote it, and Answer reads each CRLF as LF.
+  #
+  # === Examples
+  #
+  #   file = Alibi::AnswerFile.new("/tmp/alibi-1/reason.txt", Alibi::Template.new("Why?"))
+  #   file.edit { |path| system("vim", path) }.to_s
+  #   # => "Because."
+  class AnswerFile
+    @path: String
+    @template: Template
+
+    # The file at +path+, which a template of +template+ goes in.
+    def initialize: (String path, Template template) -> void
+
+    # Writes the template to the file, yields the file's path so that the person can edit
+    # it, and returns the Answer in what the file holds afterwards, without the template's
+    # comment lines. Raises Error when the file isn't valid UTF-8 text once edited.
+    def edit: () { (String path) -> void } -> Answer
+  end
+end

@@ -1,0 +1,35 @@
+module Alibi
+  # Starts a program and waits for it: the way a command starts an editor. It starts the
+  # program itself, from the words it is given, and never gives a shell a string to parse, so
+  # a word that holds a space, a quote, or `;` reaches the program as it is. The program
+  # shares the terminal of the one that starts it. A test passes another object with +run+ in
+  # its place, so that a test starts no program.
+  #
+  # === Examples
+  #
+  #   Alibi::Launch.new.run("ruby", ["-e", "exit(3)"])
+  #   # => 3
+  class Launch
+    # What starts a program and waits for it. Process is one.
+    interface _Process
+      # Starts a program from +command+, given as `[path, name]`, with +arguments+, and
+      # returns its process identifier.
+      def spawn: ([ String, String ] command, *String arguments) -> Integer
+
+      # Waits for the process +pid+ to end, and returns its identifier and its status.
+      def wait2: (Integer pid) -> [ Integer, Process::Status ]
+    end
+
+    @process: _Process
+
+    # A launch that starts programs with +process+, which is Process, and which a test
+    # replaces.
+    def initialize: (?process: _Process) -> void
+
+    # Starts +program+ with +arguments+, waits until it ends, and returns its exit status, as
+    # ShellStatus has it. Raises SystemCallError, such as Errno::ENOENT, when the program
+    # can't be started. On Windows, a `.cmd` or `.bat` file on the PATH starts as it does in
+    # a shell, so `code` finds `code.cmd`.
+    def run: (String program, Array[String] arguments) -> Integer
+  end
+end

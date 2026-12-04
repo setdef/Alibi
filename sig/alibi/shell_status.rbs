@@ -1,0 +1,23 @@
+module Alibi
+  # The status of a program that has ended, as a shell shows it: the exit status, or, for a
+  # program that a signal ended, 128 and the signal's number, so `kill -KILL` gives 137.
+  # Windows has no signal to end a program by, and Ruby's kill ends one there with status 0.
+  #
+  # === Examples
+  #
+  #   _, status = Process.wait2(Process.spawn("ruby", "-e", "exit(3)"))
+  #   Alibi::ShellStatus.new(status).code
+  #   # => 3
+  class ShellStatus
+    # What a shell adds to a signal's number.
+    OF_SIGNAL: Integer
+
+    @status: Process::Status
+
+    # The status of +status+, a Process::Status of a program that has ended.
+    def initialize: (Process::Status status) -> void
+
+    # The exit status, or 128 and the signal's number.
+    def code: () -> Integer
+  end
+end

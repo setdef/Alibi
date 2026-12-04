@@ -1,0 +1,11 @@
+# Ruby's module for the processes of the system. This file declares one form of its
+# Process.spawn, which Ruby's own signatures leave out.
+module Process
+  # Starts a program the way Kernel#spawn does, from a +command+ given as `[path, name]`:
+  # Ruby finds the program at +path+ and starts it itself with +name+ as its first word,
+  # and never gives a shell a string to parse, however many words the command has. Ruby's
+  # own signatures for Kernel#spawn give a command as a String only, and Process.spawn
+  # none, so this declares the form that Alibi::Launch uses. Returns the identifier of the
+  # new process, and raises SystemCallError when the program can't be started.
+  def self.spawn: ([ String, String ] command, *String arguments) -> Integer
+end
