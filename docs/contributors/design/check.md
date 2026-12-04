@@ -18,7 +18,8 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 
 | Object | Its one job | Does I/O |
 | --- | --- | --- |
-| `CommandLine` | Reads a command line through `UsageSpec`, turns it into alibi files to check or to list, does that for each, and picks the exit status. It prints `--version` and `--help` too. | Writes to the two streams |
+| `CommandLine` | Reads a command line through `UsageSpec`, turns it into alibi files to check or to list, and answers its exit status. It prints `--version` and `--help` too, and the lines for a command line it refuses. | Writes to the two streams |
+| `Verdicts` | Checks each alibi file a command line names against its project, has `Report` write each verdict, and picks the exit status of them all: the highest wins. `ExitStatus` names the three statuses. | Writes to the stream it is given |
 | `AlibiFiles` | Reads the alibi files a command line names, one by one, and says why on standard error when it can't. | Reads alibi files |
 | `ReadAlibiFiles` | The alibi files a command line named that could be read, each with its name, and whether that is every file it named. | No |
 | `AlibiFolder` | Names the alibi files in a folder's `.config/alibi/`, for a bare `alibi`. | Lists the folder |

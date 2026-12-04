@@ -1,0 +1,28 @@
+module Alibi
+  # The verdicts on the alibi files of a command line: each file is checked against the
+  # project that holds it, and its verdict is written as a Report.
+  #
+  # === Examples
+  #
+  #   files = Alibi::AlibiFiles.new([".config/alibi/todos.kdl"], folder: ".", err: $stderr)
+  #   Alibi::Verdicts.new(files, projects: Alibi::Projects.new("."), out: $stdout).write
+  #   # prints ".config/alibi/todos.kdl: passed: no matches in 14 files"
+  #   # => 0
+  class Verdicts
+    @files: AlibiFiles
+    @projects: _Projects
+    @out: IO | StringIO
+
+    # The verdicts on +files+, each checked against the project that +projects+ finds for
+    # its folder, written to +out+, which takes anything with a +puts+ method.
+    def initialize: (AlibiFiles files, projects: _Projects, out: IO | StringIO) -> void
+
+    # Checks each alibi file in order and writes its verdict, and returns the exit status
+    # for all of them: 0 when each passed, 1 when one failed, and 2 when any one couldn't
+    # be read or checked, even if another failed. A file that can't be read is an error
+    # line on the +err+ of its AlibiFiles, and the others are still checked.
+    def write: () -> Integer
+
+    private def report_on: (String name, String path, AlibiFile file) -> Integer
+  end
+end

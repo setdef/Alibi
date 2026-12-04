@@ -2,11 +2,6 @@
 
 module Alibi
   class CommandLine
-    PASSED = 0
-    FAILED = 1
-    ERRORED = 2
-    private_constant(:PASSED, :FAILED, :ERRORED)
-
     def initialize(out:, err:, folder: Dir.pwd, projects: Projects.new(folder))
       @out = out
       @err = err
@@ -26,36 +21,24 @@ module Alibi
       return if lines.empty?
 
       @out.puts(lines)
-      PASSED
+      ExitStatus::PASSED
     end
 
     private def perform(request)
       names = request.alibi_files { AlibiFolder.new(@folder).names }
       files = AlibiFiles.new(names, folder: @folder, err: @err)
-      request.list? ? list_each(files) : check_each(files)
-    end
-
-    private def check_each(files)
-      statuses = files.map(ERRORED) { |name, path, file| report_on(name, path, file) }
-      # The highest status wins, so an error in any alibi file outweighs a failure.
-      statuses.max
+      request.list? ? list_each(files) : Verdicts.new(files, projects: @projects, out: @out).write
     end
 
     private def list_each(files)
       read = files.read
       AlibiList.new(read).write(@out)
-      read.complete? ? PASSED : ERRORED
-    end
-
-    private def report_on(name, path, file)
-      verdict = file.check(@projects.containing(File.dirname(path)))
-      Report.new(name, verdict).write(@out)
-      verdict.passed? ? PASSED : FAILED
+      read.complete? ? ExitStatus::PASSED : ExitStatus::ERRORED
     end
 
     private def fail_with(faults)
       ErrorLines.new(faults).write(@err)
-      ERRORED
+      ExitStatus::ERRORED
     end
   end
 end

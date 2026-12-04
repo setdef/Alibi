@@ -13,10 +13,6 @@ module Alibi
   #   # prints ".config/alibi/todos.kdl: passed: no matches in 14 files"
   #   # => 0
   class CommandLine
-    PASSED: Integer
-    FAILED: Integer
-    ERRORED: Integer
-
     @out: IO | StringIO
     @err: IO | StringIO
     @folder: String
@@ -61,11 +57,7 @@ module Alibi
 
     private def perform: (Request request) -> Integer
 
-    private def check_each: (AlibiFiles files) -> Integer
-
     private def list_each: (AlibiFiles files) -> Integer
-
-    private def report_on: (String name, String path, AlibiFile file) -> Integer
 
     private def fail_with: (Array[String] faults) -> Integer
   end

@@ -1,0 +1,19 @@
+module Alibi
+  # The exit statuses of the `alibi` command.
+  #
+  # === Examples
+  #
+  #   Alibi::ExitStatus::FAILED
+  #   # => 1
+  module ExitStatus
+    # Every alibi file passed, or the command line asked only for the version or the help.
+    PASSED: Integer
+
+    # An alibi file failed, and none had an error.
+    FAILED: Integer
+
+    # An error: a command line Alibi can't use, or an alibi file that can't be read or
+    # checked. It outweighs a failure.
+    ERRORED: Integer
+  end
+end
