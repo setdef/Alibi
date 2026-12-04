@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.5] - 2026-12-04
+
 ### Changed
 
 - A command line with several faults prints a line on standard error for each fault, each starting with `alibi:`, where
@@ -179,7 +181,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   file, a pattern it refuses, an alibi file outside a git working tree, a matched file that isn't UTF-8 text, or a
   bare `alibi` with no `*.kdl` file in `.config/alibi/`.
 
-[Unreleased]: https://github.com/setdef/Alibi/compare/v0.4.4...HEAD
+[Unreleased]: https://github.com/setdef/Alibi/compare/v0.4.5...HEAD
+[0.4.5]: https://github.com/setdef/Alibi/releases/tag/v0.4.5
 [0.4.4]: https://github.com/setdef/Alibi/releases/tag/v0.4.4
 [0.4.3]: https://github.com/setdef/Alibi/releases/tag/v0.4.3
 [0.4.2]: https://github.com/setdef/Alibi/releases/tag/v0.4.2
