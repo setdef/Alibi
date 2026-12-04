@@ -5,28 +5,9 @@ module KDL
   class Error < StandardError
   end
 
-  # The gem's tokenizer, which reads the text of a KDL 2 document as tokens.
-  class Tokenizer
-    # A token the tokenizer read.
-    class Token
-    end
-  end
-
-  # The gem's KDL 2 parser.
-  class Parser
-    # A parser that keeps type annotations as written when +parse_types+ is false.
-    def initialize: (?parse_types: bool) -> void
-
-    # The document that +input+ holds. Raises Error when +input+ isn't KDL 2.
-    def parse: (::String input) -> Document
-
-    # The next token of the text as a pair of its type and the token.
-    private def next_token: () -> token
-  end
-
-  # A token of the text, with its type, its value, and where it starts. The type of the
-  # last one is false.
-  type token = [Symbol | false, Tokenizer::Token]
+  # The document that +input+ holds, read as KDL +version+ with the types of its values
+  # kept as written when +parse_types+ is false. Raises Error when +input+ isn't KDL.
+  def self.parse: (::String input, version: Integer, parse_types: bool) -> Document
 
   # A KDL document.
   class Document

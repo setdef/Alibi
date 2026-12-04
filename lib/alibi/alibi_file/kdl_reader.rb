@@ -2,7 +2,6 @@
 
 require "kdl"
 require "timeout"
-require_relative("after_brace_parser")
 
 module Alibi
   class AlibiFile
@@ -10,10 +9,9 @@ module Alibi
       LIMIT = 5
       private_constant(:LIMIT)
 
-      def initialize(source, limit: LIMIT, parser: AfterBraceParser.new(parse_types: false))
+      def initialize(source, limit: LIMIT)
         @text = source.dup.force_encoding(Encoding::UTF_8)
         @limit = limit
-        @parser = parser
         freeze
       end
 
@@ -30,7 +28,7 @@ module Alibi
         # wherever it is. It ends a fault of the kdl gem from outside, such as the loop on a block comment with no end,
         # and a fault that nobody has found yet. Timeout stops the thread with an exception that is not a
         # StandardError, so the gem's `rescue => e` doesn't catch it.
-        Timeout.timeout(@limit) { @parser.parse(@text) }
+        Timeout.timeout(@limit) { KDL.parse(@text, version: 2, parse_types: false) }
       end
 
       private def said(error)

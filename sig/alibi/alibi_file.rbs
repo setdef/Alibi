@@ -172,17 +172,10 @@ module Alibi
 
       @text: String
       @limit: Numeric
-      @parser: _Parser
 
       # The reader of +source+, bytes or a string, which it reads as UTF-8. It gives up
-      # after +limit+ seconds of parsing, and a test gives it a +parser+ of its own.
-      def initialize: (String source, ?limit: Numeric, ?parser: _Parser) -> void
-
-      # Something that reads KDL text into a document, as KDL::Parser does.
-      interface _Parser
-        # The document that +text+ holds. Raises KDL::Error when +text+ isn't KDL.
-        def parse: (String text) -> KDL::Document
-      end
+      # after +limit+ seconds of parsing.
+      def initialize: (String source, ?limit: Numeric) -> void
 
       # The nodes at the top of the document. Raises Error, whose message is one line,
       # when the text isn't UTF-8 or isn't KDL 2: the gem's message with its line and
@@ -191,7 +184,7 @@ module Alibi
       # seconds unless a test says otherwise, as a block comment that has no end makes it.
       def nodes: () -> Array[KDL::Node]
 
-      # The document the parser reads from the text, within the limit.
+      # The document that KDL.parse reads from the text, as KDL 2, within the limit.
       private def parse: () -> KDL::Document
 
       # What to tell the person about +error+, which is a KDL::Error, a Timeout::Error, or
@@ -202,25 +195,6 @@ module Alibi
       private def end_line: () -> Integer
 
       private def end_column: () -> Integer
-    end
-
-    # The gem's KDL 2 parser, which reads a space after a block's closing brace as KDL 2
-    # does. Taken from setdef/Proof's lib/proof/kdl_lines/lined_parser.rb.
-    class AfterBraceParser < KDL::Parser
-      ENDS_OF_NODE: Array[Symbol]
-
-      @held: Array[KDL::token]
-      @after_brace: bool
-
-      # A parser that keeps type annotations as written when +parse_types+ is false.
-      def initialize: (parse_types: bool) -> void
-
-      private def next_token: () -> KDL::token
-
-      # The +token+ the parser would read, or the one after it, when +token+ is a space
-      # after a closing brace and the node ends right after the space. The block yields
-      # the next token.
-      private def after_brace_space: (KDL::token token) { () -> KDL::token } -> KDL::token
     end
 
     # Reads the KDL of an alibi file into an AlibiFile.

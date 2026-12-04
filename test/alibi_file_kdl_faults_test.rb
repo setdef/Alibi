@@ -33,16 +33,16 @@ class AlibiFileKdlFaultsTest < Minitest::Test
     assert_equal("the text ends in the middle of a string (2:12)", error.message)
   end
 
-  def test_a_space_or_a_comment_after_a_closing_brace_is_read
+  def test_a_space_or_a_comment_after_a_closing_brace_is_refused_with_the_gems_message
     ["} \n", "}\t\n", "} // done\n", "} /* done */\n", "}  \r\n", "} "].each do |ending|
-      assert_instance_of(Alibi::AlibiFile, Alibi::AlibiFile.parse(alibi_node(ending)), ending)
+      error = assert_raises(Alibi::Error, ending) { Alibi::AlibiFile.parse(alibi_node(ending)) }
+
+      assert_match(/\Aunexpected .*\(\d+:\d+\)\z/, error.message, ending)
     end
   end
 
-  def test_a_word_after_a_closing_brace_is_still_an_error
-    error = assert_raises(Alibi::Error) { Alibi::AlibiFile.parse(alibi_node("} x\n")) }
-
-    assert_match(/\(6:\d+\)\z/, error.message)
+  def test_a_closing_brace_that_ends_its_line_is_read
+    assert_instance_of(Alibi::AlibiFile, Alibi::AlibiFile.parse(alibi_node("}\n")))
   end
 
   private def alibi_node(ending)

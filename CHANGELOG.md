@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Breaking:** A space or a comment after the `}` that closes an `alibi` node, on the same line, is an error again,
+  with the message of the kdl gem, which ends with the line and column, such as `unexpected NEWLINE "\n" (6:7)`.
+  Alibi 0.2.1 read such a file, since it carried a patch to the gem's parser. Alibi now calls only the gem's public
+  `KDL.parse`: end the line at the `}`, and put a comment on the line before or after it.
 - The error for an alibi file with a `/*` comment that is never closed says that reading the alibi file as KDL took
   longer than 5 seconds. It named the line the text ends on in 0.2.1. It is still an error that names the file, and
   never a hang: Alibi no longer patches the kdl gem's tokenizer, and the time limit ends the hang.

@@ -38,18 +38,14 @@ class CommandLineKdlFaultsTest < Minitest::Test
     assert_one_line_error(%(files "lib/**/*.rb"\npattern "TODO\\), "the text ends in the middle of a string (2:15)")
   end
 
-  def test_a_space_or_a_comment_after_a_closing_brace_is_read
-    File.write(
-      File.join(@folder, "todos.kdl"),
-      "#{HEAD}alibi \"lib/a.rb\" {\n  snippet \"x\"\n  reason \"y\"\n} // z\n"
-    )
+  def test_a_comment_after_a_closing_brace_is_a_one_line_error_with_the_gems_message
+    text = "#{HEAD}alibi \"lib/a.rb\" {\n  snippet \"x\"\n  reason \"y\"\n} // z\n"
 
-    assert_equal(1, run_with("todos.kdl"))
-    assert_empty(@err.string)
+    assert_one_line_error(text, "unexpected NEWLINE \"\\n\" (6:7)")
   end
 
   private def assert_one_line_error(text, message)
-    File.write(File.join(@folder, "bad.kdl"), text)
+    File.binwrite(File.join(@folder, "bad.kdl"), text)
 
     assert_equal(2, Timeout.timeout(5) { run_with("bad.kdl") })
     assert_equal("alibi: bad.kdl: #{message}\n", @err.string)

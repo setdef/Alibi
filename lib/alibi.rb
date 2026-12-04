@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require_relative("alibi/alibi_file")
-require_relative("alibi/alibi_file/after_brace_parser")
 require_relative("alibi/alibi_file/alibi")
 require_relative("alibi/alibi_file/alibi_node")
 require_relative("alibi/alibi_file/alibis")
