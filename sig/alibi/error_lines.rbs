@@ -1,0 +1,20 @@
+module Alibi
+  # The lines that tell a person about an error with several faults: an ErrorLine for each
+  # fault, and none twice.
+  #
+  # === Examples
+  #
+  #   Alibi::ErrorLines.new(["Invalid flag `FILE`: conflicts with --version", "Invalid flag `FILE`: conflicts with --help"]).write($stderr)
+  #   # prints "alibi: Invalid flag `FILE`: conflicts with --version"
+  #   # prints "alibi: Invalid flag `FILE`: conflicts with --help"
+  class ErrorLines
+    @faults: Array[String]
+
+    # The lines for +faults+, each a message as ErrorLine takes one. A fault that occurs
+    # more than once is one line, at the place of its first.
+    def initialize: (Array[String] faults) -> void
+
+    # Writes a line for each fault to +err+, which takes anything with a +puts+ method.
+    def write: (IO | StringIO err) -> Array[String]
+  end
+end

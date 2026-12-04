@@ -1,6 +1,23 @@
 module Alibi
-  # A command line Alibi can't use. Its message is one line that says what is wrong,
-  # without the program's name.
+  # A command line Alibi can't use. It holds each fault in the command line apart, as one
+  # line that says what is wrong, without the program's name. Its message has the faults
+  # one to a line.
+  #
+  # === Examples
+  #
+  #   error = Alibi::UsageError.new("Invalid flag `FILE`: conflicts with --version", "Invalid flag `FILE`: conflicts with --help")
+  #   error.faults
+  #   # => ["Invalid flag `FILE`: conflicts with --version", "Invalid flag `FILE`: conflicts with --help"]
   class UsageError < StandardError
+    @faults: Array[String]
+
+    # The error for the command line whose faults are +faults+, each a message that may quote
+    # a word of the command line, and so may hold a line break. +raise+ with a class and one
+    # message makes an error with one fault.
+    def initialize: (*String faults) -> void
+
+    # The faults, in the order usage-lib found them, each as its message. A fault that holds a
+    # line break is still one fault.
+    def faults: () -> Array[String]
   end
 end

@@ -30,7 +30,15 @@ module Alibi
     end
 
     private def parse(arguments)
-      @parser.new(@spec).parse([PROGRAM, *arguments])
+      output = explain(arguments)
+      faults = output.errors.map(&:message)
+      raise(UsageError.new(*faults)) unless faults.empty?
+
+      output
+    end
+
+    private def explain(arguments)
+      @parser.new(@spec).explain([PROGRAM, *arguments])
     rescue Ferro::UsageLib::Miette::Error => e
       raise(UsageError, e.message)
     rescue Ferro::UsageLib::Error => e

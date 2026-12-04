@@ -4,5 +4,7 @@ module Alibi
   # message is one line that says what is wrong, without the program's name or the alibi
   # file's.
   class Error < StandardError
+    # The faults of the error, as UsageError has them: its message, as the one fault.
+    def faults: () -> Array[String]
   end
 end

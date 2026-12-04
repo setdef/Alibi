@@ -19,7 +19,7 @@ module Alibi
       request = Request.new(usage_spec.read(arguments))
       answer(request.answers(usage_spec)) || perform(request)
     rescue UsageError, Error => e
-      fail_with(e.message)
+      fail_with(e.faults)
     end
 
     private def answer(lines)
@@ -53,8 +53,8 @@ module Alibi
       verdict.passed? ? PASSED : FAILED
     end
 
-    private def fail_with(message)
-      ErrorLine.new(message).write(@err)
+    private def fail_with(faults)
+      ErrorLines.new(faults).write(@err)
       ERRORED
     end
   end

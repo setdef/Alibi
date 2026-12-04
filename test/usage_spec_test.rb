@@ -76,6 +76,21 @@ class UsageSpecTest < Minitest::Test
     assert(read("--version=x").flag?("version"))
   end
 
+  def test_several_faults_are_an_error_that_keeps_each_fault_apart
+    error = assert_raises(Alibi::UsageError) { read("a.kdl", "--help", "--version") }
+
+    assert_equal(
+      ["Invalid flag `FILE`: conflicts with --version", "Invalid flag `FILE`: conflicts with --help"],
+      error.faults
+    )
+  end
+
+  def test_a_fault_that_quotes_a_line_break_of_the_command_line_is_one_fault
+    error = assert_raises(Alibi::UsageError) { read("--a\nb") }
+
+    assert_equal(["Invalid flag `--a\nb`: no such flag"], error.faults)
+  end
+
   def test_a_flag_beside_an_alibi_file_is_an_error
     error = assert_raises(Alibi::UsageError) { read("--help", "a.kdl") }
 
@@ -85,7 +100,7 @@ class UsageSpecTest < Minitest::Test
   # No input is known to make usage-lib panic, so the test stands in for the parse.
   def test_a_failure_inside_ferro_usage_lib_is_an_error_with_its_message
     panicking = Struct.new(:spec) do
-      def parse(_words)
+      def explain(_words)
         raise(Ferro::UsageLib::Error, "usage-lib panicked: out of range")
       end
     end

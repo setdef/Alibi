@@ -21,9 +21,10 @@ module Alibi
 
     # What parses a command line by the spec: Ferro::UsageLib::Parser.
     interface _Parser
-      # The command line +words+, with the program's name first, as the spec reads it.
-      # Raises Ferro::UsageLib::Miette::Error for a line the spec refuses.
-      def parse: (Array[String] words) -> Ferro::UsageLib::Parse::ParseOutput
+      # The command line +words+, with the program's name first, as the spec reads it. A
+      # fault that doesn't stop the reading is in the output's +errors+, each apart.
+      # Raises Ferro::UsageLib::Miette::Error for a line the spec refuses at a word.
+      def explain: (Array[String] words) -> Ferro::UsageLib::Parse::ParseOutput
     end
 
     # What makes a parser for a spec: the class Ferro::UsageLib::Parser.
@@ -44,8 +45,8 @@ module Alibi
     # ParsedCommandLine. A command that isn't the first argument, which usage reads after
     # a flag, is a word before the separator, for a Request to refuse.
     #
-    # Raises UsageError, with the message of usage-lib, for a command line the spec
-    # refuses: an option it doesn't have or that is only part of a name, an alibi file or
+    # Raises UsageError, with each fault that usage-lib found as its message, for a command
+    # line the spec refuses: an option it doesn't have or that is only part of a name, an alibi file or
     # `list` beside `--help` or `--version`, or an option after `list` other than `--help`. Raises Error for a
     # failure inside usage-lib itself, with its message.
     #
@@ -60,8 +61,13 @@ module Alibi
 
     private def page_of: (String? command) -> Ferro::UsageLib::SpecCommand
 
-    # What usage-lib made of +arguments+. Raises UsageError, with usage-lib's message, for a
-    # command line the spec refuses, and Error for a failure inside usage-lib.
+    # What usage-lib made of +arguments+. Raises UsageError, with the message of each fault
+    # that usage-lib found, for a command line the spec refuses.
     private def parse: (Array[String] arguments) -> Ferro::UsageLib::Parse::ParseOutput
+
+    # What usage-lib made of +arguments+, with each fault that doesn't stop the reading in its
+    # +errors+, apart. Raises UsageError for a command line that usage-lib refuses at a word,
+    # and Error for a failure inside usage-lib.
+    private def explain: (Array[String] arguments) -> Ferro::UsageLib::Parse::ParseOutput
   end
 end

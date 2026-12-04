@@ -53,8 +53,8 @@ module Alibi
     # have, an alibi file or `list` beside an option, a bare word with no `.` or `/` in it such as
     # `unsafe` (which isn't an Alibi command, and is a file only after a `--` or written
     # `./unsafe`), or a bare `alibi` with no `.config/alibi/` folder or no `*.kdl` file in
-    # it, writes one line to +err+ that starts with `alibi:` and returns 2, with nothing
-    # on +out+.
+    # it, writes a line to +err+ that starts with `alibi:` for each fault in it, none twice,
+    # and returns 2, with nothing on +out+.
     def run: (Array[String] arguments) -> Integer
 
     private def answer: (Array[String] lines) -> Integer?
@@ -67,6 +67,6 @@ module Alibi
 
     private def report_on: (String name, String path, AlibiFile file) -> Integer
 
-    private def fail_with: (String message) -> Integer
+    private def fail_with: (Array[String] faults) -> Integer
   end
 end

@@ -23,7 +23,7 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `ReadAlibiFiles` | The alibi files a command line named that could be read, each with its name, and whether that is every file it named. | No |
 | `AlibiFolder` | Names the alibi files in a folder's `.config/alibi/`, for a bare `alibi`. | Lists the folder |
 | `UsageSpec` | Reads `alibi.usage.kdl`, the file that describes the command line. With it, reads a command line, refusing what the spec refuses, and writes the help that `--help` prints. | Reads the spec |
-| `UsageReading`, `ParsedCommandLine` | Turn what usage-lib made of a command line into the command (`list` or none), the flags, and the alibi files, with the words before a `--` told apart from those after it. A `list` that isn't the first argument is one of those words. | No |
+| `UsageReading`, `ParsedCommandLine` | Turn what usage-lib made of a command line into the command (`list` or none), the flags, and the alibi files, with the words before a `--` told apart from those after it, or refuse the command line with each of its faults apart. A `list` that isn't the first argument is one of those words. | No |
 | `Request` | Takes a `ParsedCommandLine`, refuses a word before a `--` that has no `.` and no `/` and so could be a command, and answers what the command line asks for: the version, the help, a check, or a list. | No |
 | `AlibiFileReader` | Reads an alibi file's bytes and parses them, and says in plain words why it can't. | Reads the file |
 | `AlibiFile` | Holds a glob, a pattern, and alibis, and checks a project against them, refusing a project the glob matches no file in. | No |
@@ -58,6 +58,7 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `Count` | A number with the word for one thing or several, as a report writes it. | No |
 | `Series`, `LineSpan` | Items as a list in a sentence, and a range of line numbers as `line 3` or `lines 2 to 3`, as a failure line writes them. | No |
 | `ErrorLine` | Writes an error as `alibi: ` and a message, safe to print. | Writes to the stream it is given |
+| `ErrorLines` | Writes an error with several faults as an `ErrorLine` for each, none twice. | Writes to the stream it is given |
 | `Escaped` | Shows a text from the project, such as a path, a line, or an error message that quotes one, so it is safe to print. | No |
 | `CanonicalForm`, `CanonicalForm::Block`, `CanonicalForm::Comment`, `CanonicalForm::Node`, `CanonicalForm::Number`, `CanonicalForm::Quoted`, `CanonicalForm::Raw`, `CanonicalForm::Text` | Write comments and nodes as an alibi file's KDL in the canonical form, and read the text back with the reader of alibi files before returning it. Nothing calls them yet. | No |
 | `CanonicalForm::Hashes`, `CanonicalForm::Escaping`, `CanonicalForm::Unicode` | The `#` fence of a raw string, the escapes of a string, and the refusal of text that isn't UTF-8. | No |
@@ -78,7 +79,12 @@ The spec says four things differently from usage's defaults: `unknown_flags "err
 
 The spec can't say two things, so `Request` does. A word with no `.` or `/` before a `--` is an error: usage gives it to `FILE`, and an argument's `validate` sees only the word, not whether a `--` came before it. And `list` is a command only as the first argument, which usage doesn't say either. `test/request_test.rb` has a test for each. Beside them, one thing differs from the `OptionParser` that read the command line before usage-lib did: usage-lib reads `--help=1` as `--help` and drops the value, where `OptionParser` refused it. `test/usage_spec_test.rb` records that answer, so a release of usage-lib that refuses it fails the test.
 
-A command line that usage refuses is one line on standard error, `alibi: ` and usage-lib's message, shown through `Escaped` like any message that may quote the command line, with exit status 2. A command line with several faults has a message of several lines, which that line shows with `\x0A` between them. The wording is usage-lib's: it calls `FILE` a flag in "Invalid flag `FILE`: conflicts with --help", and Alibi leaves that to usage-lib.
+A command line that usage refuses is a line on standard error for each fault, `alibi: ` and usage-lib's message of that fault, shown through `Escaped` like any message that may quote the command line, with exit status 2. A fault that usage-lib reports twice, as it does for `alibi list a.kdl --help`, is printed once. The wording is usage-lib's: it calls `FILE` a flag in "Invalid flag `FILE`: conflicts with --help", and Alibi leaves that to usage-lib.
+
+`UsageSpec` reads the command line with `Parser#explain`, which keeps each fault apart, as a `UsageErr` with its message, and `UsageError#faults` hands them on apart. The options weighed:
+
+- **`Parser#parse` and a split of its message at the line breaks** lost because `parse` joins several faults with line breaks into one message, and a fault can quote a word of the command line that holds a line break, so a split cuts such a fault in two, and the second line shows as a fault of its own.
+- **One line with each line break shown as `\x0A`**, which was the first version, joined faults that a reader takes for several, and put the first fault's `alibi: ` on all of them.
 
 The program finds the spec relative to its own files, `File.dirname(__FILE__)` in `lib/alibi/usage_spec.rb`, never relative to the folder where it runs. The gemspec lists the file, Fledge packs the project folder, and `smoke-archive.sh` runs `alibi --help` from a folder of its own with each release archive. `test/executable_test.rb` does the same from a folder with no spec in it.
 

@@ -5,7 +5,7 @@ module Alibi
   #
   # === Examples
   #
-  #   output = Ferro::UsageLib::Parser.new(spec).parse(["alibi", "list", "todos.kdl"])
+  #   output = Ferro::UsageLib::Parser.new(spec).explain(["alibi", "list", "todos.kdl"])
   #   Alibi::UsageReading.new(output).read.alibi_files
   #   # => ["todos.kdl"]
   class UsageReading
@@ -13,7 +13,7 @@ module Alibi
     @flags: Array[String]
     @words: Array[UsageWord]
 
-    # A reading of +output+, which Ferro::UsageLib::Parser#parse answered.
+    # A reading of +output+, which Ferro::UsageLib::Parser#explain answered.
     def initialize: (Ferro::UsageLib::Parse::ParseOutput output) -> void
 
     # The command line the output holds. The command is `list` only when usage read it

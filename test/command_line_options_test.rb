@@ -34,12 +34,9 @@ class CommandLineOptionsTest < Minitest::Test
     assert_empty(@err.string)
   end
 
-  def test_help_after_list_beside_an_alibi_file_is_an_error
+  def test_help_after_list_beside_an_alibi_file_is_an_error_and_a_fault_that_usage_repeats_is_one_line
     assert_equal(2, run_with("list", "todos.kdl", "--help"))
-    assert_equal(
-      "alibi: Invalid flag `FILE`: conflicts with --help\\x0AInvalid flag `FILE`: conflicts with --help\n",
-      @err.string
-    )
+    assert_equal("alibi: Invalid flag `FILE`: conflicts with --help\n", @err.string)
     assert_empty(@out.string)
   end
 
@@ -66,12 +63,17 @@ class CommandLineOptionsTest < Minitest::Test
     assert_empty(@out.string)
   end
 
-  def test_several_faults_of_usage_are_one_line_with_each_line_break_shown_as_an_escape
+  def test_each_of_several_faults_of_usage_is_a_line_of_its_own
     assert_equal(2, run_with("todos.kdl", "--help", "--version"))
     assert_equal(
-      "alibi: Invalid flag `FILE`: conflicts with --version\\x0AInvalid flag `FILE`: conflicts with --help\n",
+      "alibi: Invalid flag `FILE`: conflicts with --version\nalibi: Invalid flag `FILE`: conflicts with --help\n",
       @err.string
     )
+  end
+
+  def test_a_fault_that_quotes_a_line_break_of_the_command_line_is_one_line_with_the_break_shown_as_an_escape
+    assert_equal(2, run_with("--a\nb"))
+    assert_equal("alibi: Invalid flag `--a\\x0Ab`: no such flag\n", @err.string)
   end
 
   def test_list_after_an_option_is_an_error_that_says_it_is_a_command_only_as_the_first_argument

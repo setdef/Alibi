@@ -4,7 +4,7 @@ module Alibi
   #
   # === Examples
   #
-  #   output = Ferro::UsageLib::Parser.new(spec).parse(["alibi", "list", "todos.kdl"])
+  #   output = Ferro::UsageLib::Parser.new(spec).explain(["alibi", "list", "todos.kdl"])
   #   words = output.tokens.map { |token| Alibi::UsageWord.new(token) }
   #   words.map(&:command?)
   #   # => [false, true, false]

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- A command line with several faults prints a line on standard error for each fault, each starting with `alibi:`, where
+  0.4.3 printed them as one line with `\x0A` between them. A fault that usage reports twice, as it does for
+  `alibi list a.kdl --help`, is printed once. The exit status is still 2.
+
 ## [0.4.4] - 2026-12-04
 
 ### Added
