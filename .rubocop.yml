@@ -255,5 +255,4 @@ Style/InlineComment:
   # Steep reads a type assertion from a trailing comment, `value #: String`,
   # which is the only place it takes one.
   Exclude:
-    - "**/*.md"
     - "lib/**/*.rb"
