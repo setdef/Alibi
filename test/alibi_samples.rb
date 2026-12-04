@@ -50,8 +50,10 @@ class AlibiSamples
     File.binread(File.join(@alibi_folder, "#{@name}.kdl"))
   end
 
+  # The alibi file without its alibis. An alibi excuses a match in one of the project's own files, which a sample's
+  # project doesn't hold, so with its alibis the alibi file would fail each sample as holding stale alibis.
   def alibi_file
-    @alibi_file ||= Alibi::AlibiFile.parse(source)
+    @alibi_file ||= Alibi::AlibiFile.parse(source.split(/^alibi /, 2).first)
   end
 
   def paths
