@@ -3,15 +3,13 @@
 module Alibi
   class AlibiList
     def initialize(files)
-      @files = files.compact
-      @unread = files.count(nil)
-      @headed = @files.size > 1
+      @files = files
+      @headed = files.count > 1
       freeze
     end
 
     def write(out)
       out.puts(lines)
-      @unread
     end
 
     def lines

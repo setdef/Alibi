@@ -5,10 +5,15 @@ module Alibi
   # === Examples
   #
   #   files = Alibi::AlibiFiles.new(["a.kdl", "missing.kdl"], folder: ".", err: $stderr)
-  #   files.map { |name, _path, alibi_file| [name, alibi_file] }
+  #   files.map(:failed) { |name, _path, alibi_file| [name, alibi_file] }
   #   # prints "alibi: missing.kdl: can't read the alibi file: no such file or directory"
-  #   # => [["a.kdl", #<Alibi::AlibiFile ...>], nil]
+  #   # => [["a.kdl", #<Alibi::AlibiFile ...>], :failed]
+  #   files.read.map { |name, _alibi_file| name }
+  #   # prints "alibi: missing.kdl: can't read the alibi file: no such file or directory"
+  #   # => ["a.kdl"]
   class AlibiFiles
+    NONE: Array[[String, AlibiFile]]
+
     @names: Array[String]
     @folder: String
     @err: IO | StringIO
@@ -23,6 +28,12 @@ module Alibi
     # SystemCallError, it writes an ErrorLine that names the file, and returns +failure+
     # in place of the block's value.
     def map: [T, F] (F failure) { (String name, String path, AlibiFile alibi_file) -> T } -> Array[T | F]
+
+    # The alibi files that can be read, each with its name as given, in order, as a
+    # ReadAlibiFiles. For one that can't be read, or isn't valid, it writes an ErrorLine that
+    # names the file, and gives no pair: the others are still given, and ReadAlibiFiles#complete?
+    # says that one was left out.
+    def read: () -> ReadAlibiFiles
 
     private def attempt: [T, F] (String name, F failure) { (String name, String path, AlibiFile alibi_file) -> T } -> (T | F)
   end

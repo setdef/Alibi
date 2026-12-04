@@ -100,19 +100,11 @@ class AlibiListTest < Minitest::Test
     )
   end
 
-  def test_write_puts_the_lines_and_counts_no_unread_file
+  def test_write_puts_the_lines
     out = StringIO.new
-    list = Alibi::AlibiList.new([["one.kdl", Alibi::AlibiFile.parse(HEAD + TOTAL)]])
 
-    assert_equal(0, list.write(out))
-    assert_equal("#{TOTAL_LINES.join("\n")}\n", out.string)
-  end
+    Alibi::AlibiList.new([["one.kdl", Alibi::AlibiFile.parse(HEAD + TOTAL)]]).write(out)
 
-  def test_a_file_that_could_not_be_read_is_nil_and_write_counts_it_and_lists_the_others_with_no_heading
-    out = StringIO.new
-    list = Alibi::AlibiList.new([nil, ["one.kdl", Alibi::AlibiFile.parse(HEAD + TOTAL)]])
-
-    assert_equal(1, list.write(out))
     assert_equal("#{TOTAL_LINES.join("\n")}\n", out.string)
   end
 

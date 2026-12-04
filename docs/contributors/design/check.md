@@ -20,6 +20,7 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | --- | --- | --- |
 | `CommandLine` | Reads a command line through `UsageSpec`, turns it into alibi files to check or to list, does that for each, and picks the exit status. It prints `--version` and `--help` too. | Writes to the two streams |
 | `AlibiFiles` | Reads the alibi files a command line names, one by one, and says why on standard error when it can't. | Reads alibi files |
+| `ReadAlibiFiles` | The alibi files a command line named that could be read, each with its name, and whether that is every file it named. | No |
 | `AlibiFolder` | Names the alibi files in a folder's `.config/alibi/`, for a bare `alibi`. | Lists the folder |
 | `UsageSpec` | Reads `alibi.usage.kdl`, the file that describes the command line. With it, reads a command line, refusing what the spec refuses, and writes the help that `--help` prints. | Reads the spec |
 | `UsageReading`, `ParsedCommandLine` | Turn what usage-lib made of a command line into the command (`list` or none), the flags, and the alibi files, with the words before a `--` told apart from those after it. A `list` that isn't the first argument is one of those words. | No |
@@ -184,6 +185,12 @@ The modulus, `2**31 - 1`, keeps every product under `2**62`, so the arithmetic n
 [#27](https://github.com/setdef/Alibi/issues/27) is for whoever answers for the code, who reads a change or the whole project and needs every alibi, with its reason, without reading the code around it. `alibi list` shows what the alibi files hold now, and git shows what a change did to them.
 
 **`alibi list` reads only the alibi files.** `CommandLine` reads each alibi file as the check does, through `AlibiFiles` and `AlibiFileReader`, and never asks for a project, so it runs no git, matches no glob, and runs no pattern. A glob that matches no file fails the check and doesn't stop a list, and a list works outside a git working tree. An alibi file that can't be read or isn't valid is an error written as the check writes it, the others are still listed, and the exit status is 2. Nothing else fails a list, so the status is 0 or 2.
+
+**A file that can't be read is not in the list.** `AlibiFiles#read` gives `AlibiList` only the alibi files it could read, as `ReadAlibiFiles`, after it has written the error line for each other, so `AlibiList` knows no file that failed and counts none. `CommandLine` takes the exit status from `ReadAlibiFiles#complete?`: 2 when fewer files were read than were named. The options weighed:
+
+- **A `nil` for each file that couldn't be read** was the first version. It spread the failure into every consumer: the list passed `nil` to `AlibiFiles#map` to stand in for a file, `CommandLine` needed a cast to tell Steep that what remained was a file, and `AlibiList` counted its `nil`s.
+- **An object that stands for an unread file**, which lists nothing, lost because the rule for a heading asks whether a file was read, so every consumer would still ask each file, with a message where it asked `nil?` before.
+- **A status for each file**, with the block that lists a file adding it to a collection as a side effect, lost because the list would still be built by the block that has to say which files failed, in a variable that the block and its caller share.
 
 **The layout is plain lines, and a blank line always ends an alibi.** A blank line inside a snippet or a reason is written as the two spaces of its indent, so a reader or a program that splits the list at blank lines gets one alibi in each part. The snippet is shown without the indent of its lines, since that is the text the ID covers. `AlibiList` passes each line through `Escaped`, so an alibi file can't change what a terminal shows. It has no color and no other format.
 

@@ -42,11 +42,9 @@ module Alibi
     end
 
     private def list_each(files)
-      listed = files.map(nil) do |name, _path, file|
-        [name, file] #: [String, AlibiFile]
-      end
-      unread = AlibiList.new(listed).write(@out)
-      unread.zero? ? PASSED : ERRORED
+      read = files.read
+      AlibiList.new(read).write(@out)
+      read.complete? ? PASSED : ERRORED
     end
 
     private def report_on(name, path, file)

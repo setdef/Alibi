@@ -1,0 +1,32 @@
+module Alibi
+  # The alibi files that a command line names, once each has been read: those that could be
+  # read, each with its name, and whether that is every file the command line named.
+  #
+  # === Examples
+  #
+  #   files = Alibi::AlibiFiles.new(["a.kdl", "missing.kdl"], folder: ".", err: $stderr)
+  #   read = files.read
+  #   # prints "alibi: missing.kdl: can't read the alibi file: no such file or directory"
+  #   read.map { |name, _alibi_file| name }
+  #   # => ["a.kdl"]
+  #   read.complete?
+  #   # => false
+  class ReadAlibiFiles
+    include Enumerable[[String, AlibiFile]]
+
+    @files: Array[[String, AlibiFile]]
+    @named: Integer
+
+    # The +files+ that could be read, each as its name and its AlibiFile, in the order the
+    # command line gave them, out of +named+ files that it named.
+    def initialize: (Array[[String, AlibiFile]] files, named: Integer) -> void
+
+    # Yields the name, as the command line gave it, and the AlibiFile of each file that
+    # was read, in order.
+    def each: () { ([String, AlibiFile] file) -> void } -> Array[[String, AlibiFile]]
+
+    # Whether every file that the command line named was read. False when any of them
+    # couldn't be, or wasn't valid.
+    def complete?: () -> bool
+  end
+end
