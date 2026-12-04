@@ -1,17 +1,25 @@
 module Alibi
-  # One node that a format requires once, with one string: its name, and what goes in it.
+  # One node that a format requires once, with one string: its name, how Alibi writes its
+  # string, and what goes in it.
   #
   # === Examples
   #
-  #   Alibi::FormatNode.new(:files, "the glob of the files to check").pair
+  #   files = Alibi::FormatNode.new(:files, Alibi::CanonicalForm::Quoted, "the glob of the files to check")
+  #   files.pair
   #   # => [:files, "the glob of the files to check"]
+  #   files.node(Alibi::Values.new({ files: "**/*.rb" }))
+  #   # => the node `files "**/*.rb"`
   class FormatNode
+    # How Alibi writes a node's string: one of CanonicalForm's kinds of string.
+    type kind = singleton(CanonicalForm::Quoted) | singleton(CanonicalForm::Raw) | singleton(CanonicalForm::Text)
+
     @name: Symbol
+    @kind: kind
     @hint: String
 
-    # The node named +name+, which holds what +hint+ says, as `the glob of the files to
-    # check`.
-    def initialize: (Symbol name, String hint) -> void
+    # The node named +name+, whose string Alibi writes as +kind+, and which holds what
+    # +hint+ says, as `the glob of the files to check`.
+    def initialize: (Symbol name, kind kind, String hint) -> void
 
     # The node's name and hint, as AlibiFile::Nodes#known takes them.
     def pair: () -> [Symbol, String]
@@ -19,5 +27,9 @@ module Alibi
     # Raises Error unless +nodes+ has exactly one node of this name. The message for a
     # missing one says to add it, with the hint.
     def vet: (AlibiFile::Nodes nodes) -> void
+
+    # The node, with the text that +values+ has for its name as its string. Raises Error,
+    # with the hint, when +values+ has none, since the format requires the node.
+    def node: (Values values) -> CanonicalForm::Node
   end
 end

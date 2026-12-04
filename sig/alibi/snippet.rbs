@@ -12,6 +12,7 @@ module Alibi
   #   Alibi::Snippet.new("  x = 1 # TODO").to_s
   #   # => "\"x = 1 # TODO\""
   class Snippet
+    @copied: String
     @lines: Array[String]
 
     # The snippet whose lines are those of +text+, each without its leading whitespace,
@@ -48,6 +49,10 @@ module Alibi
 
     # A hash of the snippet's lines, equal for snippets that are #eql?.
     def hash: () -> Integer
+
+    # The text the snippet was made of, indent and all, as Alibi writes it in an alibi
+    # file, so that a reader sees the code as it is in its file.
+    def as_copied: () -> String
 
     # The snippet's lines, each without its leading whitespace, joined with LF, as an
     # alibi's ID takes them.

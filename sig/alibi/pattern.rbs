@@ -38,6 +38,9 @@ module Alibi
     # timeout.
     def matches: (ProjectFile file) -> Array[Match]
 
+    # The pattern as the alibi file has it, such as `TODO\b`, as Alibi writes it.
+    def source: () -> String
+
     # The pattern as a regexp literal, such as `/TODO/`.
     def to_s: () -> String
 

@@ -15,6 +15,11 @@ module Alibi
       file.matches(@regexp)
     end
 
+    def source
+      # Regexp gives the source of a pattern of ASCII alone as US-ASCII, and an alibi file is UTF-8.
+      @regexp.source.encode(Encoding::UTF_8)
+    end
+
     def to_s
       @regexp.inspect
     end

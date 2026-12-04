@@ -31,7 +31,9 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `AlibiFile` | Holds a glob, a pattern, and alibis, and checks a project against them, refusing a project the glob matches no file in. | No |
 | `AlibiFile::KdlReader`, `AlibiFile::Diagnostic` | Read an alibi file's text as KDL 2 with ferro-kdl, and give the nodes at its top, and say a syntax error by the message of its first fault and where it starts. | No |
 | `AlibiFile::Parser`, `AlibiFile::AlibiNode`, `AlibiFile::Nodes`, `AlibiFile::Node`, `AlibiFile::Argument` | Turn an alibi file's KDL into an `AlibiFile`, refusing anything else in it. `Nodes` holds the checks that apply to the nodes at one level: each is known, and a required one appears once. `Argument` reads a node's one string or integer. | No |
-| `Format`, `FormatNodes`, `FormatNode`, `FormatNumber`, `Formats` | Which nodes an alibi file holds in one format, at its top and in each `alibi` node, each once or at most once, so that the parser refuses any other. `Formats` gives each format Alibi reads. | No |
+| `Format`, `FormatNodes`, `FormatNode`, `FormatNumber`, `Formats` | Which nodes an alibi file holds in one format, at its top and in each `alibi` node, each once or at most once, in order, and how Alibi writes each, so that the parser refuses any other node and the writer writes these. `Formats` gives each format Alibi reads or writes. | No |
+| `SealedFormat` | Writes a whole alibi file in a format Alibi seals: the comment that says Alibi wrote it, the `format` node, its `Format`'s nodes, and the seal. Nothing calls it yet. | No |
+| `Values` | The value of each node Alibi writes at one level, by the node's name, as an `AlibiFile` or an alibi gives them. | No |
 | `AlibiFile::Alibi`, `AlibiFile::Alibis` | One alibi, which asks its claim to say which match it excuses or why it excuses none, and an alibi file's alibis, which refuse two of them with the same reason and give each alibi the ID digits it shows. Each also gives what a list shows of an alibi, with no layout. | No |
 | `AlibiFile::Claim` | What one alibi claims in a file: where its snippet occurs, and the match it excuses there, or the line that says why it excuses none, with the alibi named as a message names it. | No |
 | `Id` | An alibi's ID, worked out from its path, snippet, and occurrence, and the first digits of it. | No |
@@ -68,9 +70,9 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `ErrorLines` | Writes an error with several faults as an `ErrorLine` for each. | Writes to the stream it is given |
 | `SystemReason` | What the system says went wrong with a file, from Ruby's error, in lowercase and without the call and path that Ruby adds. | No |
 | `Escaped` | Shows a text from the project, such as a path, a line, or an error message that quotes one, so it is safe to print. | No |
-| `CanonicalForm`, `CanonicalForm::Block`, `CanonicalForm::Comment`, `CanonicalForm::Node`, `CanonicalForm::Number`, `CanonicalForm::Quoted`, `CanonicalForm::Raw`, `CanonicalForm::Text` | Write comments and nodes as an alibi file's KDL in the canonical form, and read the text back with the reader of alibi files before returning it. Nothing calls them yet. | No |
+| `CanonicalForm`, `CanonicalForm::Block`, `CanonicalForm::Comment`, `CanonicalForm::Node`, `CanonicalForm::Number`, `CanonicalForm::Quoted`, `CanonicalForm::Raw`, `CanonicalForm::Text` | Write comments and nodes as an alibi file's KDL in the canonical form, and read the text back with the reader of alibi files before returning it. | No |
 | `CanonicalForm::Hashes`, `CanonicalForm::Escaping`, `CanonicalForm::Unicode` | The `#` fence of a raw string, the escapes of a string, and the refusal of text that isn't UTF-8. | No |
-| `Seal` | The seal of the text above an alibi file's seal line: its digest, and its node. Nothing calls it yet. | No |
+| `Seal` | The seal of the text above an alibi file's seal line: its digest, and its node. | No |
 | `SealedFile` | Says whether an alibi file's seal matches, doesn't match, isn't the last line, or is missing. Nothing calls it yet. | No |
 | `Question` | A question a command asks before it writes an alibi: its name, which gives its flag, its text, its `Template`, and the words of each way it stops. Nothing calls it yet. | No |
 | `Template` | The text of the file an editor opens for a question, and the reading of the file the editor leaves into an `Answer`, with the comment lines dropped. Nothing calls it yet. | No |
@@ -301,7 +303,22 @@ The options weighed:
 
 ## The writer and the seal
 
-Nothing reaches `CanonicalForm`, `Seal`, or `SealedFile` yet. Only their tests call them, so that the commands that write alibi files ([#14](https://github.com/setdef/Alibi/issues/14)) can use them once those exist, and users see no change. #14 hasn't settled which nodes an alibi file holds, so none of the three refers to a node by name: the caller says which nodes there are, in which order, and how to write each argument.
+`SealedFormat` writes a whole alibi file in format 1 through `CanonicalForm` and `Seal`, from an `AlibiFile`, so that the commands that write alibi files ([#57](https://github.com/setdef/Alibi/issues/57), [#58](https://github.com/setdef/Alibi/issues/58), [#59](https://github.com/setdef/Alibi/issues/59), and [#63](https://github.com/setdef/Alibi/issues/63)) write through it. No command calls it yet, and it writes no file to disk: writing the file, and replacing it whole, are the commands' work. Nothing reaches `SealedFile` yet. None of `CanonicalForm`, `Seal`, and `SealedFile` refers to a node by name: `Format` says which nodes there are, in which order, and how to write each argument.
+
+### Format 1
+
+Alibi writes format 1, in the canonical form, in this order: a one-line comment that says Alibi wrote the file and that an edit by hand breaks its seal, and `format 1`; then a block of `about`, `files`, and `pattern`; then each alibi in a block of its own, with `id`, `snippet`, `occurrence` when it has one, and its four answers, `tried`, `evidence`, `unfixable`, and `reason`, in the order [#57](https://github.com/setdef/Alibi/issues/57) asks its questions; then the seal. `Formats.one` describes it, and `SealedFormat#write` writes it.
+
+**The writer takes an `AlibiFile`, and the alibi file and each alibi give `Values`.** A command reads the alibi file, makes the change, such as an alibi added, and builds a new `AlibiFile` from the parts, so every rule that `AlibiFile.new` and `Alibi.new` enforce, such as reasons that differ, holds before anything is written. `AlibiFile#values` and `Alibi#values` give each node's value by its name, and `Format` turns each into a node of the kind it says, so the names, the order, and the kinds are in one place. The options weighed:
+
+- **`AlibiFile` and `Alibi` building `CanonicalForm` nodes themselves** lost because the names and kinds of the nodes would then be in the classes that hold the alibis, apart from the list that the parser vets a file against, and the two could drift apart.
+- **A hash from each node's name to a value of any type** lost because Steep can't tell a text from an integer in it, and every read would need a cast. `Values` keeps the texts and the numbers apart, and `FormatNode` reads a text and `FormatNumber` a number.
+
+**The writer works out every ID afresh,** with as many digits as tell it apart from the other alibis of the file, as `Ids` gives them, so an ID that grew or shrank when an alibi was added or removed is written as the check shows it.
+
+**A snippet is written as it was copied, indent and all.** `Snippet#as_copied` keeps the text it was made from, so a reviewer reads the code as it is in its file. The ID, and the comparison with the file, still ignore each line's indent, so the indent changes nothing else.
+
+**A value missing for a node the format requires is an `Error`,** such as an alibi file read from a file written by hand, which has no `about`, or an alibi with no `tried`. The commands that write alibi files ask for each before they write.
 
 ### Writing the canonical form
 

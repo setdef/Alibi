@@ -9,7 +9,8 @@ module Alibi
     public_constant(:SHORT, :FULL)
 
     def initialize(path:, snippet:, occurrence:)
-      @digest = Digest::SHA256.hexdigest("#{path}\0#{snippet.text}\0#{occurrence}")
+      # Digest gives US-ASCII, and an ID is text that Alibi writes into an alibi file, which is UTF-8.
+      @digest = Digest::SHA256.hexdigest("#{path}\0#{snippet.text}\0#{occurrence}").encode(Encoding::UTF_8)
       freeze
     end
 

@@ -1,7 +1,7 @@
 module Alibi
   # The seal of an alibi file: a digest of everything above the seal line, written as the
   # file's last node, so that a file that something other than Alibi changed no longer
-  # matches its seal. Nothing reaches it yet.
+  # matches its seal. CanonicalForm#sealed writes it.
   #
   # === Examples
   #

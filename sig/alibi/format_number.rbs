@@ -4,8 +4,11 @@ module Alibi
   #
   # === Examples
   #
-  #   Alibi::FormatNumber.new(:occurrence, "which of the matches in the snippet").pair
+  #   occurrence = Alibi::FormatNumber.new(:occurrence, "which of the matches in the snippet")
+  #   occurrence.pair
   #   # => [:occurrence, "which of the matches in the snippet"]
+  #   occurrence.node(Alibi::Values.new({}, { occurrence: 2 }))
+  #   # => the node `occurrence 2`
   class FormatNumber
     @name: Symbol
     @hint: String
@@ -18,5 +21,8 @@ module Alibi
 
     # Raises Error when +nodes+ has more than one node of this name.
     def vet: (AlibiFile::Nodes nodes) -> void
+
+    # The node, with the number that +values+ has for its name, or nil when it has none.
+    def node: (Values values) -> CanonicalForm::Node?
   end
 end

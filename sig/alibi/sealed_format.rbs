@@ -1,0 +1,28 @@
+module Alibi
+  # A format that Alibi writes whole and seals: a comment that says Alibi wrote the file,
+  # the `format` node with its version, the nodes its Format has, and the seal last, in
+  # the canonical form.
+  #
+  # === Examples
+  #
+  #   Alibi::Formats.one.write(alibi_file)
+  #   # => "// Alibi wrote this file. ...\nformat 1\n\nabout #\"\"\"\n ... seal \"sha256:…\"\n"
+  class SealedFormat
+    # The comment that opens every file Alibi writes.
+    HEADER: String
+
+    @version: Integer
+    @format: Format
+
+    # The format whose version is +version+, and whose nodes are +format+'s.
+    def initialize: (Integer version, Format format) -> void
+
+    # The whole text of +alibi_file+ in this format, sealed, from the values it gives, with
+    # each alibi's ID worked out afresh. It writes no file: the commands that change alibi
+    # files do.
+    #
+    # Raises Error when +alibi_file+ or an alibi lacks a node the format requires, such as
+    # an `about` or an answer, and as CanonicalForm#sealed does.
+    def write: (AlibiFile alibi_file) -> String
+  end
+end

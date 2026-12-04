@@ -2,8 +2,9 @@
 
 module Alibi
   class FormatNode
-    def initialize(name, hint)
+    def initialize(name, kind, hint)
       @name = name
+      @kind = kind
       @hint = hint
       freeze
     end
@@ -14,6 +15,11 @@ module Alibi
 
     def vet(nodes)
       nodes.once(@name, @hint)
+    end
+
+    def node(values)
+      text = values.text(@name) || raise(Error, "no `#{@name}` to write: it holds #{@hint}")
+      CanonicalForm::Node.new(@name.to_s, [@kind.new(text)])
     end
   end
 end

@@ -15,5 +15,10 @@ module Alibi
     def vet(nodes)
       nodes.at_most_once(@name)
     end
+
+    def node(values)
+      number = values.number(@name)
+      CanonicalForm::Node.new(@name.to_s, [CanonicalForm::Number.new(number)]) if number
+    end
   end
 end

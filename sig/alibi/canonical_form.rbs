@@ -2,8 +2,8 @@ module Alibi
   # An alibi file's KDL in its canonical form, written from nodes: the same bytes for the
   # same nodes, in every run. Alibi writes the KDL itself, since the kdl gem's
   # `Document#to_s` writes each string on one line with escapes, and drops comments, and
-  # ferro-kdl, which reads alibi files, makes and changes no document yet. Nothing reaches
-  # it yet.
+  # ferro-kdl, which reads alibi files, makes and changes no document yet. SealedFormat
+  # writes through it.
   #
   # A document is a list of blocks, and a block is a list of comments and nodes. One blank
   # line separates a block from the next. The form doesn't know which nodes an alibi file

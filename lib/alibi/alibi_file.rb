@@ -6,11 +6,20 @@ module Alibi
       Parser.new(source).alibi_file
     end
 
-    def initialize(glob:, pattern:, alibis: [])
+    def initialize(glob:, pattern:, alibis: [], about: nil)
       @glob = glob
       @pattern = pattern
       @alibis = Alibis.new(alibis)
+      @about = about
       freeze
+    end
+
+    def values
+      Values.new({ about: @about, files: @glob.to_s, pattern: @pattern.source })
+    end
+
+    def alibi_values
+      @alibis.values
     end
 
     def listed

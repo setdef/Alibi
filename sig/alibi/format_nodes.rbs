@@ -9,6 +9,10 @@ module Alibi
 
       # Raises Error unless the nodes at its level have this node as the format says.
       def vet: (AlibiFile::Nodes nodes) -> void
+
+      # The node as Alibi writes it with +values+, or nil when it is optional and +values+
+      # has nothing for it.
+      def node: (Values values) -> CanonicalForm::Node?
     end
 
     @nodes: Array[_Node]
@@ -21,5 +25,9 @@ module Alibi
     # +owner+ says whose nodes they are, as `an alibi file`, for the message, which lists
     # the names in order.
     def vet: (AlibiFile::Nodes nodes, String owner, ?Hash[Symbol, String] others) -> void
+
+    # The nodes as Alibi writes them with +values+, in order, leaving out an optional one
+    # that +values+ has nothing for. Raises Error as FormatNode#node does.
+    def nodes: (Values values) -> Array[CanonicalForm::Node]
   end
 end

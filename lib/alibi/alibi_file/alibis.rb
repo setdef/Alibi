@@ -23,6 +23,10 @@ module Alibi
         @alibis.each(&)
       end
 
+      def values
+        @alibis.map { |alibi| alibi.values(@ids) }
+      end
+
       def listed
         @alibis.map { |alibi| alibi.listed(@ids) }
       end

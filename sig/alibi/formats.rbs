@@ -5,5 +5,24 @@ module Alibi
     # and a `pattern` node, and `alibi` nodes, each with a `snippet` and a `reason`, and
     # an `occurrence` at most once.
     def self.by_hand: () -> Format
+
+    # Format 1, which Alibi writes: at the top an `about`, `files`, and `pattern`, and in
+    # each `alibi` node its `id`, `snippet`, `occurrence` at most once, and its four
+    # answers, `tried`, `evidence`, `unfixable`, and `reason`, in that order.
+    def self.one: () -> SealedFormat
+
+    def self.about: () -> FormatNode
+
+    def self.answered: () -> Array[FormatNode | FormatNumber]
+
+    def self.files: () -> FormatNode
+
+    def self.pattern: () -> FormatNode
+
+    def self.snippet: () -> FormatNode
+
+    def self.reason: () -> FormatNode
+
+    def self.occurrence: () -> FormatNumber
   end
 end

@@ -31,12 +31,22 @@ module Alibi
     @glob: Glob
     @pattern: Pattern
     @alibis: Alibis
+    @about: String?
 
-    # The alibi file whose glob is +glob+, whose pattern is +pattern+, and whose alibis
-    # are +alibis+, in the order the file lists them.
+    # The alibi file whose glob is +glob+, whose pattern is +pattern+, whose alibis are
+    # +alibis+, in the order the file lists them, and whose about is +about+: what it bans
+    # and why the project bans it, which an alibi file written by hand doesn't have.
     #
     # Raises Error when two of the alibis have the same reason, as Alibis.new does.
-    def initialize: (glob: Glob, pattern: Pattern, ?alibis: Array[Alibi]) -> void
+    def initialize: (glob: Glob, pattern: Pattern, ?alibis: Array[Alibi], ?about: String?) -> void
+
+    # What SealedFormat writes in the nodes at the top of the file, by their names:
+    # `about`, when the alibi file has one, `files`, and `pattern`.
+    def values: () -> Values
+
+    # What SealedFormat writes for each alibi, in order: its path, and the values of its
+    # nodes, as Alibi#values gives them.
+    def alibi_values: () -> Array[[String, Values]]
 
     # The alibi file whose KDL is +source+, as bytes or as a string.
     #
@@ -133,6 +143,12 @@ module Alibi
       # ID has the digits +ids+ gives it among the alibis of its alibi file.
       def located: (Ids ids) -> String
 
+      # What SealedFormat writes for the alibi: its path, and the values of its nodes by
+      # their names: `id`, its ID with the digits +ids+ gives it among the alibis of its
+      # alibi file, `snippet`, as it was copied, `occurrence`, when it has one, and each
+      # answer by the name of its question.
+      def values: (Ids ids) -> [String, Values]
+
       # What a list shows of the alibi: its ID as +ids+ gives it among the alibis of its
       # alibi file, its path, the lines of its snippet without their indent, and each
       # answer, in order, as the name of its question and its lines as written.
@@ -187,6 +203,10 @@ module Alibi
 
       # Yields each alibi, in order.
       def each: () { (Alibi alibi) -> void } -> Array[Alibi]
+
+      # What SealedFormat writes for each alibi, in order, as Alibi#values gives it, with
+      # the digits of its ID that tell it apart from the others.
+      def values: () -> Array[[String, Values]]
 
       # What a list shows of each alibi, in order, each with the digits of its ID that tell
       # it apart from the others.

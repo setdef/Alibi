@@ -11,5 +11,9 @@ module Alibi
       nodes.known(@nodes.to_h(&:pair).merge(others), owner)
       @nodes.each { |node| node.vet(nodes) }
     end
+
+    def nodes(values)
+      @nodes.filter_map { |node| node.node(values) }
+    end
   end
 end

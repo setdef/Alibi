@@ -3,6 +3,7 @@
 module Alibi
   class Snippet
     def initialize(text)
+      @copied = text
       @lines = text.each_line(chomp: true).map(&:lstrip).freeze
       raise(Error, "an empty snippet: copy into it the lines that hold the alibi's match") if @lines.empty?
 
@@ -32,6 +33,10 @@ module Alibi
 
     def hash
       @lines.hash
+    end
+
+    def as_copied
+      @copied
     end
 
     def text

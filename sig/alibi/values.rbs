@@ -1,0 +1,27 @@
+module Alibi
+  # The value of each node that Alibi writes at one level of an alibi file, by the node's
+  # name: a text, or a number. An alibi file or an alibi gives them, and a format writes
+  # them.
+  #
+  # === Examples
+  #
+  #   values = Alibi::Values.new({ files: "**/*.rb" }, { occurrence: 2 })
+  #   values.text(:files)
+  #   # => "**/*.rb"
+  #   values.number(:occurrence)
+  #   # => 2
+  class Values
+    @texts: Hash[Symbol, String?]
+    @numbers: Hash[Symbol, Integer?]
+
+    # The values whose texts are +texts+ and whose numbers are +numbers+, by the names of
+    # their nodes. A nil value is one the alibi file or the alibi doesn't have.
+    def initialize: (Hash[Symbol, String?] texts, ?Hash[Symbol, Integer?] numbers) -> void
+
+    # The text of the node named +name+, or nil when there is none.
+    def text: (Symbol name) -> String?
+
+    # The number of the node named +name+, or nil when there is none.
+    def number: (Symbol name) -> Integer?
+  end
+end

@@ -27,5 +27,12 @@ module Alibi
     # The alibi of each `alibi` node among +nodes+, in order. Raises Error as
     # AlibiFile::AlibiNode#alibi does.
     def alibis: (AlibiFile::Nodes nodes) -> Array[AlibiFile::Alibi]
+
+    # The blocks of nodes that SealedFormat writes for +alibi_file+ after its header: the
+    # nodes at the top, then each alibi in a block of its own, in order. Raises Error as
+    # FormatNodes#nodes does.
+    def blocks: (AlibiFile alibi_file) -> Array[Array[CanonicalForm::Node]]
+
+    private def alibi: (String path, Values values) -> CanonicalForm::Node
   end
 end

@@ -28,6 +28,11 @@ module Alibi
         Id.new(path: @path, snippet: @snippet, occurrence: @occurrence)
       end
 
+      def values(ids)
+        texts = { id: ids.name(id), snippet: @snippet.as_copied, **@answers }
+        [@path, Values.new(texts, { occurrence: @occurrence })]
+      end
+
       def listed(ids)
         [
           ids.name(id),
