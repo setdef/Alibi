@@ -9,7 +9,14 @@ require "alibi"
 
 # Makes Alibi::Projects interrupt the run that asks it for a project.
 module InterruptingProjects
-  def containing(_folder)
+  # The environment variable ALIBI_PROJECTS_BEFORE_INTERRUPT says how many projects to give before the interrupt.
+  GIVEN = Queue.new
+  private_constant(:GIVEN)
+
+  def containing(folder)
+    GIVEN << folder
+    return super if GIVEN.size <= Integer(ENV.fetch("ALIBI_PROJECTS_BEFORE_INTERRUPT", "0"))
+
     Process.kill(:INT, Process.pid)
     sleep
   end

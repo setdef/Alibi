@@ -20,7 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `alibi --help` also lists its exit statuses, 0, 1, and 2, after its examples.
 - Ctrl-C ends Alibi with one line on standard error, `alibi: interrupted`, and exit status 130, where it printed Ruby's
   backtrace for the interrupt. Alibi only reads, so it leaves nothing to clean up. `alibi --help` lists 130 with the
-  other statuses.
+  other statuses. On Linux and macOS, Alibi ends by SIGINT after it writes the line, which a shell shows as status 130
+  and acts on, so a `for` loop or an `&&` chain stops. On Windows, Alibi exits with status 130.
 
 ## [0.4.4] - 2026-12-04
 

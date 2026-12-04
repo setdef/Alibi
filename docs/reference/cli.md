@@ -75,7 +75,7 @@ alibi --version
 | `0` | Every alibi file passed, or the command line was --version or --help. |
 | `1` | An alibi file failed, and none had an error. |
 | `2` | An error: a command line Alibi can't use, such as an unknown option or a word with no `.` or `/` in it; an alibi file that is missing, unreadable, or isn't valid; a glob that matches no file; a pattern Alibi refuses; a matched file that isn't UTF-8 text; no `git` on the `PATH`; or a bare `alibi` with no `*.kdl` file in `.config/alibi/`. |
-| `130` | Someone interrupted Alibi with Ctrl-C. Alibi writes `alibi: interrupted` on standard error, with no backtrace, and stops: it only reads, so it leaves nothing to clean up. |
+| `130` | Someone interrupted Alibi with Ctrl-C. Alibi writes `alibi: interrupted` on standard error, with no backtrace, and stops: it only reads, so it leaves nothing to clean up. On Unix, it ends by SIGINT, which a shell shows as 130; on Windows, it exits with 130. |
 
 ## `alibi list`
 
@@ -96,4 +96,4 @@ Prints each alibi in the alibi files it is given, or in every *.kdl file directl
 | `0` | Every alibi file was read and listed, or the command line was list --help. |
 | `1` | Not used: a list checks no alibi file. |
 | `2` | An error: a command line Alibi can't use, such as an option other than --help or a word with no `.` or `/` in it; an alibi file that is missing, unreadable, or isn't valid; or no `*.kdl` file in `.config/alibi/`. The alibi files that could be read are still listed. |
-| `130` | Someone interrupted Alibi with Ctrl-C. Alibi writes `alibi: interrupted` on standard error, with no backtrace, and stops. |
+| `130` | Someone interrupted Alibi with Ctrl-C. Alibi writes `alibi: interrupted` on standard error, with no backtrace, and stops. On Unix, it ends by SIGINT, which a shell shows as 130; on Windows, it exits with 130. |

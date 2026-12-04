@@ -18,6 +18,8 @@ module Alibi
 
     # Someone interrupted the command with Ctrl-C. A shell reports a program that SIGINT
     # ended as 128 and the signal's number, 2, so 130 is what a script already expects.
+    # CommandLine answers it, and the program exits with it only where the system has no
+    # SIGINT to end the process by, as on Windows.
     INTERRUPTED: Integer
 
     # The status of a command line that named +named+ alibi files, of which +passes+ were

@@ -14,7 +14,10 @@ class ExecutableTest < Minitest::Test
   REMEDY = ": fix the code, or write an alibi for each match with no alibi"
   INTERRUPTING = File.expand_path("interrupting_projects.rb", __dir__)
   INTERRUPTING_GIT = File.expand_path("interrupting_git.rb", __dir__)
-  private_constant(:EXECUTABLE, :LIB, :REMEDY, :INTERRUPTING, :INTERRUPTING_GIT)
+  # How a run that Ctrl-C interrupts ends, as [signal, exit status]: by SIGINT where the system has the signal, and with
+  # status 130 on Windows, which has none.
+  INTERRUPTED_ENDING = (Gem.win_platform? ? [nil, 130] : [Signal.list["INT"], nil]).freeze
+  private_constant(:EXECUTABLE, :LIB, :REMEDY, :INTERRUPTING, :INTERRUPTING_GIT, :INTERRUPTED_ENDING)
 
   NOT_GIT = OutsideGit.folder("alibi-executable-not-git-")
   private_constant(:NOT_GIT)
@@ -83,12 +86,28 @@ class ExecutableTest < Minitest::Test
     )
   end
 
-  def test_exits_130_with_one_line_and_no_backtrace_when_interrupted
-    assert_equal(["", "alibi: interrupted\n", 130], alibi("todos.kdl", before: ["-r#{INTERRUPTING}"]))
+  def test_ends_by_sigint_with_one_line_and_no_backtrace_when_interrupted
+    out, err, status = run_alibi("todos.kdl", before: ["-r#{INTERRUPTING}"])
+
+    assert_equal(["", "alibi: interrupted\n", INTERRUPTED_ENDING], [out, err, ending(status)])
   end
 
-  def test_exits_130_with_one_line_and_no_thread_report_when_interrupted_while_git_runs
-    assert_equal(["", "alibi: interrupted\n", 130], alibi("todos.kdl", before: ["-r#{INTERRUPTING_GIT}"]))
+  def test_ends_by_sigint_with_one_line_and_no_thread_report_when_interrupted_while_git_runs
+    out, err, status = run_alibi("todos.kdl", before: ["-r#{INTERRUPTING_GIT}"])
+
+    assert_equal(["", "alibi: interrupted\n", INTERRUPTED_ENDING], [out, err, ending(status)])
+  end
+
+  def test_writes_the_verdicts_it_has_reached_before_it_ends_by_sigint
+    write("fixmes.kdl", %(files "lib/**/*.rb"\npattern "FIXME"\n))
+    env = { ALIBI_PROJECTS_BEFORE_INTERRUPT: "1" }.transform_keys(&:to_s)
+
+    out, err, status = run_alibi("fixmes.kdl", "todos.kdl", env:, before: ["-r#{INTERRUPTING}"])
+
+    assert_equal(
+      ["fixmes.kdl: passed: no matches in 1 file\n", "alibi: interrupted\n", INTERRUPTED_ENDING],
+      [out, err, ending(status)]
+    )
   end
 
   def test_prints_the_help_from_the_usage_spec_that_comes_with_it_whatever_the_folder_it_runs_in
@@ -100,8 +119,16 @@ class ExecutableTest < Minitest::Test
     File.binwrite(File.join(@root, path), text)
   end
 
-  private def alibi(*, chdir: @root, env: {}, before: [])
-    out, err, status = Open3.capture3(env, RbConfig.ruby, "-I#{LIB}", *before, EXECUTABLE, *, chdir:)
+  private def alibi(*, **)
+    out, err, status = run_alibi(*, **)
     [out, err, status.exitstatus]
+  end
+
+  private def run_alibi(*, chdir: @root, env: {}, before: [])
+    Open3.capture3(env, RbConfig.ruby, "-I#{LIB}", *before, EXECUTABLE, *, chdir:)
+  end
+
+  private def ending(status)
+    [status.termsig, status.exitstatus]
   end
 end

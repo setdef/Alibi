@@ -27,7 +27,8 @@ module Alibi
     # Runs the command line +arguments+ and returns the exit status: 0 when every alibi
     # file passes, 1 when one fails, and 2 when any one has an error, even if another
     # fails; and 130 when someone interrupts it with Ctrl-C, after it writes one line to
-    # +err+, `alibi: interrupted`, with no backtrace.
+    # +err+, `alibi: interrupted`, with no backtrace. The program then gives that 130 to
+    # Interruption, which ends the process by SIGINT where the system has the signal.
     #
     # With alibi files, it checks each one, in order, and writes its verdict to +out+.
     # With none, it checks each `*.kdl` file directly in `.config/alibi/` of +folder+, in

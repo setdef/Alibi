@@ -1,0 +1,62 @@
+module Alibi
+  # Ends the program the way a Ctrl-C should: by the signal that Ctrl-C sends. A shell stops
+  # a loop or an `&&` chain only when the child it waits for was ended by SIGINT, and not
+  # when the child wrote a line and exited with status 130. CommandLine answers 130 after
+  # it writes the line, and this ends the process by SIGINT when the system has the signal.
+  # The program starts it once, with the system's signals and whether it is Windows passed
+  # in, so a test can give either and run on every system.
+  #
+  # === Examples
+  #
+  #   interruption = Alibi::Interruption.new(signals: Signal.list, windows: Gem.win_platform?, out: $stdout)
+  #   interruption.end_with(Alibi::ExitStatus::FAILED)
+  #   # => 1
+  #   interruption.end_with(Alibi::ExitStatus::INTERRUPTED)
+  #   # ends the process by SIGINT on Linux and macOS, and answers 130 on Windows
+  class Interruption
+    # What the interruption sends a signal with: the process it signals, and the signal it
+    # sends. Process is one.
+    interface _Process
+      # The identifier of the running process.
+      def pid: () -> Integer
+
+      # Sends the signal named +name+ to the process +pid+.
+      def kill: (String name, Integer pid) -> Integer
+    end
+
+    # What the interruption puts the signal's handler back with. Signal is one.
+    interface _Signal
+      # Replaces the handler of the signal named +name+ with +handler+.
+      def trap: (String name, String handler) -> void
+    end
+
+    # What the interruption writes its output through before it ends the process. It takes
+    # anything with a +flush+ method, such as +$stdout+.
+    interface _Output
+      # Writes what is held back.
+      def flush: () -> void
+    end
+
+    @by_signal: bool
+    @out: _Output
+    @process: _Process
+    @signal: _Signal
+
+    # The interruption of a program that runs on a system whose signals are +signals+, as
+    # Signal.list gives them, and that is Windows when +windows+ is true. It ends the
+    # process by SIGINT when +signals+ has `"INT"` and +windows+ is false: Windows has no such
+    # signal, though Ruby lists the name there. It flushes +out+ first, since a process that
+    # a signal ends writes nothing more. +process+ and +signal+ are Process and Signal, which
+    # a test replaces.
+    def initialize: (signals: Hash[String, Integer], windows: bool, out: _Output, ?process: _Process, ?signal: _Signal) -> void
+
+    # Returns +status+ and does nothing else, except when +status+ is
+    # ExitStatus::INTERRUPTED and the system has the signal. Then it flushes +out+, puts the
+    # system's handler of SIGINT back, and sends the process SIGINT, so the process ends
+    # by it and never returns. When the signal doesn't end the process, it returns 130.
+    def end_with: (Integer status) -> Integer
+
+    # Flushes +out+, puts the system's handler of SIGINT back, and signals this process.
+    private def signal_self: () -> Integer
+  end
+end
