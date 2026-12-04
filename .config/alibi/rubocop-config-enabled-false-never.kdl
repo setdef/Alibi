@@ -1,7 +1,7 @@
-// A cop reports a violation so that someone fixes the code. Enabled: false in
-// RuboCop's configuration ends the report for every file the configuration
-// covers, and a reviewer reading the change sees one setting, not a check that
-// no longer holds. A project bans it so that each cop that stays off has a
+// A cop reports a violation so that someone fixes the code. With Enabled: false
+// in its configuration, RuboCop stops running a cop on every file the
+// configuration covers, and a reviewer reading the change sees one setting, not
+// a check that no longer holds. A project bans it so that each cop that stays off has a
 // reason on the record, where whoever answers for the code can read it.
 //
 // This bans every value of Enabled except true, pending, preview, and
