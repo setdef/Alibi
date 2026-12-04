@@ -18,6 +18,10 @@ Gem::Specification.new do |spec|
   # Reads an alibi file, which is KDL 2. It isn't on RubyGems.org, so Bundler installs the precompiled gem for the
   # computer's platform from vendor/cache, which holds the gems of setdef/Ferro's release of ferro-kdl 0.1.3.
   spec.add_dependency("ferro-kdl", "= 0.1.3")
+  # Reads Alibi's command line, and writes its --help, from alibi.usage.kdl at run time. Like ferro-kdl, it isn't on
+  # RubyGems.org, so Bundler installs the precompiled gem for the computer's platform from vendor/cache, which holds
+  # the gems of setdef/Ferro's release of ferro-usage_lib 0.10.0.
+  spec.add_dependency("ferro-usage_lib", "= 0.10.0")
 
   spec.metadata["rubygems_mfa_required"] = "true"
   spec.metadata["source_code_uri"] = spec.homepage

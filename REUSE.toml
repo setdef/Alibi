@@ -42,3 +42,30 @@ SPDX-FileCopyrightText = [
   "2021, 2022, 2023 Matthew Sadler",
 ]
 SPDX-License-Identifier = "Apache-2.0 AND MIT"
+
+# ferro-usage_lib's precompiled gems, as setdef/Ferro published them for
+# ferro-usage_lib 0.10.0 and as Bundler installs them from vendor/cache. Each
+# is one archive of ferro-usage_lib's code (MIT), its copy of magnus (MIT), and
+# the compiled code of usage-lib, which holds a trimmed copy of kdl-rs and
+# adapts heck and shell-words (Apache-2.0), and of the crates that its
+# LICENSE-DEPENDENCIES.md lists, under MIT or Apache-2.0, plus the Unicode
+# tables of regex-syntax, which the archive holds with each crate's notices.
+[[annotations]]
+path = ["vendor/cache/ferro-usage_lib-*.gem"]
+SPDX-FileCopyrightText = [
+  "2026 Kerrick Long",
+  "2025 Jeff Dickey",
+  "Kat Marchán and the KDL Community",
+  "2018 Tomasz Miąsko",
+  "2014 The Rust Project Developers",
+  "2015 The Rust Project Developers",
+  "2014-2026 Sean McArthur",
+  "2015 Andrew Gallant",
+  "2016 Amanieu d'Antras",
+  "2015 Google Inc.",
+  "2021-2022 Ian Ker-Seymer",
+  "2021, 2022, 2023 Matthew Sadler",
+  "2025 Vincent Prouillet",
+  "1991-2018 Unicode, Inc.",
+]
+SPDX-License-Identifier = "Apache-2.0 AND MIT AND Unicode-DFS-2016"

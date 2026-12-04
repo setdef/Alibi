@@ -3,6 +3,7 @@ PATH
   specs:
     alibi (0.0.0)
       ferro-kdl (= 0.1.3)
+      ferro-usage_lib (= 0.10.0)
 
 GEM
   remote: https://rubygems.org/
@@ -59,6 +60,10 @@ GEM
     ferro-kdl (0.1.3-arm64-darwin)
     ferro-kdl (0.1.3-x64-mingw-ucrt)
     ferro-kdl (0.1.3-x86_64-linux-gnu)
+    ferro-usage_lib (0.10.0-aarch64-linux-gnu)
+    ferro-usage_lib (0.10.0-arm64-darwin)
+    ferro-usage_lib (0.10.0-x64-mingw-ucrt)
+    ferro-usage_lib (0.10.0-x86_64-linux-gnu)
     ffi (1.17.4)
     fileutils (1.8.1)
     flay (2.13.3)
@@ -269,6 +274,10 @@ CHECKSUMS
   ferro-kdl (0.1.3-arm64-darwin) sha256=329ae3fa8ea874d146ed4db16291d227db94646ba491c90a2d30e5971277c87e
   ferro-kdl (0.1.3-x64-mingw-ucrt) sha256=f1aa526b2b8541c2af0e6f56e8fecd327a7cc9402de3b5d017fb7208563d3a8e
   ferro-kdl (0.1.3-x86_64-linux-gnu) sha256=4eeae79379ce001a493a46ce221db6ebcd013141ff28ddf16254d0e3acab8aad
+  ferro-usage_lib (0.10.0-aarch64-linux-gnu) sha256=929e4c18163ce3a5952bf2e354161793fa7a655b0dec13760bd32735ad22245a
+  ferro-usage_lib (0.10.0-arm64-darwin) sha256=91b47c680daf9fc00373fff1e3f56c4f7b1238e164bc72cc13ec3556755deb7d
+  ferro-usage_lib (0.10.0-x64-mingw-ucrt) sha256=65f704d1303e2a5fbd0a3710a32810db49f52e5242fb77a856a9afebbeb706bb
+  ferro-usage_lib (0.10.0-x86_64-linux-gnu) sha256=228277e2a1b5ee3222c6ebefc35b520a7c62260ffb78fc1dd19781cc2dbaf65f
   ffi (1.17.4) sha256=bcd1642e06f0d16fc9e09ac6d49c3a7298b9789bcb58127302f934e437d60acf
   fileutils (1.8.1) sha256=2d541a1ee34a9ed5c4f054be8fb819a26b5d654488a31dc8806917cf448b9cc3
   flay (2.13.3) sha256=664cea795a61a8bff71b9a3e4d5fca50f70308c99f6be93b522fc75ff25dd289
