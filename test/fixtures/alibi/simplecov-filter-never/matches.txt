@@ -1,0 +1,51 @@
+  add_filter "/test/"
+
+add_filter "/test/"
+
+  add_filter("/test/")
+
+  add_filter '/test/'
+
+  add_filter %r{^/test/}
+
+  add_filter /vendor/
+
+  add_filter ["/test/", "/vendor/"]
+
+  add_filter(%w[/test/ /vendor/])
+
+  add_filter { |source_file| source_file.lines.count < 5 }
+
+  add_filter do |source_file|
+
+  add_filter   "/test/"
+
+  add_filter	"/test/"
+
+  add_filter "/test/" # the tests
+
+  SimpleCov.add_filter "/test/"
+
+  SimpleCov.start { add_filter "/test/" }
+
+  SimpleCov.configure { add_filter "/test/" }
+
+  skip "lib/alibi/legacy.rb"
+
+  skip("lib/alibi/legacy.rb")
+
+  skip %r{^/test/}
+
+  skip(/vendor/)
+
+  skip { |source_file| source_file.lines.count < 5 }
+
+  skip do |source_file|
+
+  skip ["lib/alibi/legacy.rb", "tasks"]
+
+  SimpleCov.skip "lib/alibi/legacy.rb"
+
+  SimpleCov.start { skip "lib/alibi/legacy.rb" }
+
+  skip "lib/alibi/legacy.rb" # the old parser

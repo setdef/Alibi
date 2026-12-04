@@ -1,0 +1,21 @@
+  SimpleCov.start
+
+  cover("lib/**/*.rb")
+
+  # add_filter "/test/"
+
+  # skip "lib/alibi/legacy.rb"
+
+  no_default_skips
+
+  skip_files = true
+
+  skipped = 1
+
+  coverage_dir = "skip"
+
+  puts "add_filter"
+
+  deprecations(:raise)
+
+  minimum_coverage(line: 100, branch: 100)

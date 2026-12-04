@@ -1,0 +1,19 @@
+// Tests cover every line and branch of the files SimpleCov reports on. A filter
+// drops files from that report, so the coverage floor holds for fewer files than
+// the project has, and a reviewer reading the change sees one line, not code
+// that no test is held to. A project bans it so that each file that SimpleCov
+// leaves out has a reason on the record, where whoever answers for the code
+// can read it.
+//
+// This finds SimpleCov's add_filter and the skip that replaces it (SimpleCov
+// 1.3.2, SimpleCov::Configuration#add_filter and #skip): with parentheses or
+// without, with a string, a regular expression, a list, or a block, as a bare
+// call, on SimpleCov, or inside SimpleCov.start's block. A comment, a word
+// that only contains skip, such as skip_files or no_default_skips, and a
+// string that holds one of the words are left alone.
+//
+// The glob covers test/test_helper.rb, where this project configures SimpleCov,
+// and .simplecov, the file SimpleCov reads its configuration from in the
+// project's folder.
+files "{test/test_helper.rb,.simplecov}"
+pattern #"^[ \t]*+(?!#)[^#\n]*?(?<![\w@$:/"'-])(?:add_filter|skip)(?![\w?!:])"#
