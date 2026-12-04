@@ -4,12 +4,13 @@ require "fileutils"
 require "memory_project"
 require "stringio"
 require "test_helper"
-require "timeout"
 require "tmpdir"
 
 # What a person who runs alibi sees for each fault of the kdl gem, 2.2.0, that once hung Alibi, crashed it with a
 # backtrace, or refused KDL 2: a line on standard error that names the alibi file, and exit status 2, for the first two,
 # which ferro-kdl reads as the mistakes they are; and no error for a space or a comment after a closing brace.
+# No time limit wraps a run: ferro-kdl's parse is native code, which Ruby's Timeout can't interrupt, so a parse that
+# hung again would hang the test until the build's own time limit ended it.
 class CommandLineKdlFaultsTest < Minitest::Test
   HEAD = %(files "lib/**/*.rb"\npattern "TODO"\n)
   private_constant(:HEAD)
@@ -43,14 +44,14 @@ class CommandLineKdlFaultsTest < Minitest::Test
     alibi = %(alibi "lib/a.rb" {\n  snippet "TODO"\n  reason "y"\n} // z\n)
     File.binwrite(File.join(@folder, "ok.kdl"), "#{HEAD}#{alibi}")
 
-    assert_equal(0, Timeout.timeout(5) { run_with("ok.kdl") })
+    assert_equal(0, run_with("ok.kdl"))
     assert_equal(["ok.kdl: passed: 1 match in 1 file, each with its alibi\n", ""], [@out.string, @err.string])
   end
 
   private def assert_one_line_error(text, message)
     File.binwrite(File.join(@folder, "bad.kdl"), text)
 
-    assert_equal(2, Timeout.timeout(5) { run_with("bad.kdl") })
+    assert_equal(2, run_with("bad.kdl"))
     assert_equal("alibi: bad.kdl: #{message}\n", @err.string)
   end
 
