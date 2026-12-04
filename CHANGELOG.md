@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The error for an alibi file with a `/*` comment that is never closed says that reading the alibi file as KDL took
+  longer than 5 seconds. It named the line the text ends on in 0.2.1. It is still an error that names the file, and
+  never a hang: Alibi no longer patches the kdl gem's tokenizer, and the time limit ends the hang.
 - The error for a pattern that Ruby can't match in linear time says that Ruby can't, gives back-references, captures
   inside lookarounds, nested quantifiers, absence operators, and conditionals as common causes instead of the only
   ones, and adds a quantifier inside a lookahead that is followed by more of the pattern, as in `^(?!\s*#).*x`.

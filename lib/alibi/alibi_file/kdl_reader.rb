@@ -3,14 +3,10 @@
 require "kdl"
 require "timeout"
 require_relative("after_brace_parser")
-require_relative("end_of_text")
 
 module Alibi
   class AlibiFile
     class KdlReader
-      # The gem makes tokenizers of its own, so the check has to be in the class: see EndOfText.
-      KDL::Tokenizer.prepend(EndOfText)
-
       LIMIT = 5
       private_constant(:LIMIT)
 
@@ -31,8 +27,9 @@ module Alibi
 
       private def parse
         # The parse reads a string in memory and holds no lock, file, or other resource, so the limit can stop it
-        # wherever it is. It is a backstop for a fault of the kdl gem that nobody has found yet. Timeout stops the
-        # thread with an exception that is not a StandardError, so the gem's `rescue => e` doesn't catch it.
+        # wherever it is. It ends a fault of the kdl gem from outside, such as the loop on a block comment with no end,
+        # and a fault that nobody has found yet. Timeout stops the thread with an exception that is not a
+        # StandardError, so the gem's `rescue => e` doesn't catch it.
         Timeout.timeout(@limit) { @parser.parse(@text) }
       end
 

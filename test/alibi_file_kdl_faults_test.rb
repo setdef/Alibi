@@ -1,26 +1,24 @@
 # frozen_string_literal: true
 
 require "test_helper"
-require "timeout"
 
-# Alibi's reading of an alibi file where the kdl gem, 2.2.0, gets KDL 2 wrong: a block comment that never ends makes the
-# gem loop forever, a string that a backslash ends makes it raise a TypeError, and a space or a comment after a
-# closing brace is refused. These tests fail when a workaround breaks, and when a release of the gem fixes a fault they
-# say which workaround to drop.
+# What Alibi's reading of an alibi file says where the kdl gem, 2.2.0, gets KDL 2 wrong. Alibi calls only the gem's
+# public `KDL.parse`, so each of these is the gem's fault, which Alibi wraps from outside: a block comment that never
+# ends makes the gem loop forever, and the time limit ends it; a string that a backslash ends makes the gem raise a
+# TypeError, and the rescue turns it into a one-line error; and a space or a comment after a closing brace is refused
+# with the gem's message. When a release of the gem fixes a fault, the test for it fails and says what changed.
 class AlibiFileKdlFaultsTest < Minitest::Test
   HEAD = %(files "a"\npattern "x"\n)
   private_constant(:HEAD)
 
-  # The timeout turns a reader that hangs into a failing test, and the texts are the ways a comment can be left open: at
-  # the start, after a node, nested, and after the `\` that continues a line, which the gem reads with a tokenizer of
-  # its own.
-  def test_a_block_comment_with_no_end_is_an_error_where_the_gem_would_read_forever
-    [
-      ["/*", 1],
-      [%(files "a" /* b\n), 2],
-      [%(files "a"\n/* b /* c */\n\n), 4],
-      [%(files "a" \\\n  /* b), 2],
-    ].each { |text, line| assert_ends_inside_a_comment(text, line) }
+  # The texts are the ways a comment can be left open: at the start, after a node, nested, and after the `\` that
+  # continues a line.
+  def test_a_block_comment_with_no_end_is_an_error_that_the_time_limit_ends
+    ["/*", %(files "a" /* b\n), %(files "a"\n/* b /* c */\n\n), %(files "a" \\\n  /* b)].each do |text|
+      error = assert_raises(Alibi::Error, text) { Alibi::AlibiFile::KdlReader.new(text, limit: 0.05).nodes }
+
+      assert_equal("reading the alibi file as KDL took longer than 0.05 seconds, so Alibi gave up", error.message, text)
+    end
   end
 
   def test_a_block_comment_with_an_end_is_read
@@ -37,27 +35,17 @@ class AlibiFileKdlFaultsTest < Minitest::Test
 
   def test_a_space_or_a_comment_after_a_closing_brace_is_read
     ["} \n", "}\t\n", "} // done\n", "} /* done */\n", "}  \r\n", "} "].each do |ending|
-      alibi_file = Alibi::AlibiFile.parse(%(#{HEAD}alibi "a" {\n  snippet "s"\n  reason "r"\n#{ending}))
-
-      assert_instance_of(Alibi::AlibiFile, alibi_file, ending)
+      assert_instance_of(Alibi::AlibiFile, Alibi::AlibiFile.parse(alibi_node(ending)), ending)
     end
   end
 
   def test_a_word_after_a_closing_brace_is_still_an_error
-    error = assert_raises(Alibi::Error) do
-      Alibi::AlibiFile.parse(%(#{HEAD}alibi "a" {\n  snippet "s"\n  reason "r"\n} x\n))
-    end
+    error = assert_raises(Alibi::Error) { Alibi::AlibiFile.parse(alibi_node("} x\n")) }
 
     assert_match(/\(6:\d+\)\z/, error.message)
   end
 
-  private def assert_ends_inside_a_comment(text, line)
-    error = Timeout.timeout(5) { assert_raises(Alibi::Error, text) { Alibi::AlibiFile.parse(text) } }
-
-    assert_equal(
-      "the text ends inside a block comment, which has no `*/` (the text ends on line #{line})",
-      error.message,
-      text
-    )
+  private def alibi_node(ending)
+    %(#{HEAD}alibi "a" {\n  snippet "s"\n  reason "r"\n#{ending})
   end
 end

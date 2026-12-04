@@ -23,10 +23,14 @@ class CommandLineKdlFaultsTest < Minitest::Test
     FileUtils.remove_entry(@folder)
   end
 
-  def test_a_block_comment_with_no_end_is_a_one_line_error
-    assert_one_line_error(
-      "#{HEAD}/* x\n",
-      "the text ends inside a block comment, which has no `*/` (the text ends on line 4)"
+  # The reader's time limit is five seconds, so the test gives it a short one. Everything else is the real reader.
+  def test_a_block_comment_with_no_end_is_a_one_line_error_that_names_the_time_limit
+    File.write(File.join(@folder, "bad.kdl"), "#{HEAD}/* x\n")
+
+    assert_equal(2, with_limit(0.05) { run_with("bad.kdl") })
+    assert_equal(
+      "alibi: bad.kdl: reading the alibi file as KDL took longer than 0.05 seconds, so Alibi gave up\n",
+      @err.string
     )
   end
 
@@ -49,6 +53,15 @@ class CommandLineKdlFaultsTest < Minitest::Test
 
     assert_equal(2, Timeout.timeout(5) { run_with("bad.kdl") })
     assert_equal("alibi: bad.kdl: #{message}\n", @err.string)
+  end
+
+  private def with_limit(limit)
+    reader = Alibi::AlibiFile::KdlReader
+    original = reader.method(:new)
+    reader.define_singleton_method(:new) { |source, **| original.call(source, limit:) }
+    yield
+  ensure
+    reader.singleton_class.remove_method(:new)
   end
 
   private def run_with(*arguments)

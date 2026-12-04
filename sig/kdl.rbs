@@ -5,27 +5,11 @@ module KDL
   class Error < StandardError
   end
 
-  # An +input+ that isn't KDL 2, as the tokenizer or the grammar finds it.
-  class ParseError < Error
-    # The error with +message+, to which the gem adds +line+ and +column+ when it has a line.
-    def initialize: (::String message, ?::String? filename, ?Integer? line, ?Integer? column) -> void
-  end
-
   # The gem's tokenizer, which reads the text of a KDL 2 document as tokens.
   class Tokenizer
-    @str: ::String
-    @line: Integer
-    @filename: ::String?
-
-    # The character at +index+ of the text.
-    def []: (Integer index) -> ::String?
-
-    # Raises +error+, a ParseError, or one made from a message with the tokenizer's position.
     # A token the tokenizer read.
     class Token
     end
-
-    private def raise_error: (Error | ::String error) -> bot
   end
 
   # The gem's KDL 2 parser.
