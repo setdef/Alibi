@@ -7,6 +7,10 @@ module Alibi
       freeze
     end
 
+    def alibi_file
+      AlibiFile.parse(bytes)
+    end
+
     def bytes
       File.binread(@path)
     rescue SystemCallError => e

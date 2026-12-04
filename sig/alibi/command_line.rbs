@@ -51,7 +51,7 @@ module Alibi
 
     private def check_each: (Array[String] names) -> Integer
 
-    private def check: (String name) -> Integer
+    private def attempt: (String name) { () -> Integer } -> Integer
 
     private def report_on: (String name) -> Verdict
 

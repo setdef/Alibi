@@ -11,6 +11,11 @@ module Alibi
     # The alibi file at +path+.
     def initialize: (String path) -> void
 
+    # The alibi file that the file holds.
+    #
+    # Raises Error when the file can't be read, as #bytes does, and when it isn't a valid alibi file.
+    def alibi_file: () -> AlibiFile
+
     # The bytes of the file.
     #
     # Raises Error, which says why in plain words, such as "no such file or directory" or

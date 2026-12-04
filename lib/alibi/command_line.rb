@@ -29,20 +29,20 @@ module Alibi
     end
 
     private def check_each(names)
-      statuses = names.map { |name| check(name) }
+      statuses = names.map { |name| attempt(name) { report_on(name).passed? ? PASSED : FAILED } }
       # The highest status wins, so an error in any alibi file outweighs a failure.
       statuses.max
     end
 
-    private def check(name)
-      report_on(name).passed? ? PASSED : FAILED
+    private def attempt(name)
+      yield
     rescue Error, SystemCallError => e
       fail_with("#{name}: #{e.message}")
     end
 
     private def report_on(name)
       path = File.expand_path(name, @folder)
-      verdict = AlibiFile.parse(AlibiFileReader.new(path).bytes).check(@projects.containing(File.dirname(path)))
+      verdict = AlibiFileReader.new(path).alibi_file.check(@projects.containing(File.dirname(path)))
       Report.new(name, verdict).write(@out)
       verdict
     end
