@@ -1,0 +1,55 @@
+# :nocov:
+
+  # :nocov:
+
+SimpleCov.nocov_token("skip")
+
+nocov_token "skip"
+
+SimpleCov.skip_token("skip")
+
+skip_token "skip"
+
+# simplecov:disable
+
+# simplecov:disable branch
+
+# simplecov:disable line
+
+# simplecov:disable method
+
+# simplecov:disable line, branch
+
+# simplecov:disable branch, method
+
+# simplecov:disable the guard can't be reached
+
+  # simplecov:disable
+
+#simplecov:disable
+
+#   simplecov:disable
+
+#	simplecov:disable
+
+# simplecov : disable
+
+# simplecov:  disable
+
+## simplecov:disable
+
+# note # simplecov:disable
+
+value = compute # simplecov:disable
+
+value = compute # simplecov:disable branch
+
+value = compute #simplecov:disable line
+
+<%# simplecov:disable %>
+
+<%# simplecov:disable branch %>
+
+-# simplecov:disable
+
+/ simplecov:disable

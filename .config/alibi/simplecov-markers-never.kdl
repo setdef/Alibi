@@ -1,0 +1,33 @@
+// Tests cover every line and branch of Alibi, with no exception: test the
+// code, or delete it, instead of hiding it from SimpleCov. SimpleCov leaves
+// code out of its report when a comment says so, and a reviewer reading the
+// change sees a comment, not code that no test is held to. A project bans each
+// such comment so that each place SimpleCov doesn't measure has a reason on the
+// record, where whoever answers for the code can read it.
+//
+// This finds each form that SimpleCov 1.3.2 reads (SimpleCov::Directive and
+// SimpleCov::LinesClassifier.no_cov_line):
+//
+// - the # simplecov:disable directive, alone on a line, which opens a region,
+//   or after code, which hides that line, with or without the categories line,
+//   branch, and method after it and with any reason after those. SimpleCov
+//   allows any spaces or tabs around the # and the colon, and reads the
+//   directive after any other text in the same comment, so the pattern does
+//   too. A directive in a string or a heredoc, which SimpleCov doesn't read,
+//   is found too, so that a copy of the comment can't hide there. SimpleCov
+//   reads the words in lower case only. In a template, SimpleCov turns an ERB
+//   comment tag, a Haml -# comment, and a Slim / comment into a Ruby comment,
+//   so the pattern finds a / in place of the # too;
+// - the :nocov: markers around code, which SimpleCov deprecates in favor of the
+//   directive, and nocov_token, with skip_token, its alias, which renames the
+//   marker.
+//
+// # simplecov:enable ends a region and hides nothing, so it is left alone, as
+// are a disabled with a letter after the directive, a comment that has no #
+// right before simplecov, and prose that mentions the words.
+//
+// The glob covers the files SimpleCov reads the directive in: Ruby, Rake tasks,
+// gemspecs, Gemfile, Rakefile, the executable, and the .erb, .haml, and .slim
+// templates (SimpleCov::Directive::Template::EXTRACTORS).
+files "{**/*.{rb,rake,gemspec,erb,haml,slim},**/Gemfile,Rakefile,exe/*}"
+pattern #"nocov|skip_token|[#/][^\S\n]*simplecov[^\S\n]*:[^\S\n]*disable\b"#

@@ -1,0 +1,4 @@
+test/test_helper.rb
+app/views/show.html.erb
+app/views/show.html.haml
+app/views/show.html.slim

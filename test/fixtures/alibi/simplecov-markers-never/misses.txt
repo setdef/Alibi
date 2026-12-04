@@ -1,0 +1,30 @@
+require "simplecov"
+
+SimpleCov.start
+
+minimum_coverage(line: 100, branch: 100)
+
+# simplecov:enable
+
+# simplecov:enable branch
+
+# simplecov:disabled
+
+# simplecov disable
+
+# SimpleCov:disable
+
+# Use simplecov:disable sparingly.
+
+simplecov:disable
+
+#
+simplecov:disable
+
+enable_coverage(:branch)
+
+<%# simplecov:enable %>
+
+-# simplecov:enable
+
+/ simplecov:enable
