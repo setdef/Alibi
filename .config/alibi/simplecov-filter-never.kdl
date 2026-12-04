@@ -1,6 +1,6 @@
-// Tests cover every line and branch of the files SimpleCov reports on. A filter
-// drops files from that report, so the coverage floor holds for fewer files than
-// the project has, and a reviewer reading the change sees one line, not code
+// Tests cover every line and branch of the files SimpleCov reports on. SimpleCov
+// leaves a file that a filter matches out of that report, so the coverage floor
+// holds for fewer files than the project has, and a reviewer reading the change sees one line, not code
 // that no test is held to. A project bans it so that each file that SimpleCov
 // leaves out has a reason on the record, where whoever answers for the code
 // can read it.
