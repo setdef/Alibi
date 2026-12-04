@@ -1,0 +1,18 @@
+module Alibi
+  # A line that tells a person about an error, as `alibi: ` and a message, with a
+  # message's control characters shown as escapes, since the message may quote a file.
+  #
+  # === Examples
+  #
+  #   Alibi::ErrorLine.new("todos.kdl: no `pattern` node: add one, with a regexp").write($stderr)
+  #   # prints "alibi: todos.kdl: no `pattern` node: add one, with a regexp"
+  class ErrorLine
+    @message: String
+
+    # The line for +message+.
+    def initialize: (String message) -> void
+
+    # Writes the line to +err+, which takes anything with a +puts+ method.
+    def write: (IO | StringIO err) -> nil
+  end
+end

@@ -18,7 +18,8 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 
 | Object | Its one job | Does I/O |
 | --- | --- | --- |
-| `CommandLine` | Turns a command line into alibi files to check, checks each, and picks the exit status. | Reads alibi files; writes to the two streams |
+| `CommandLine` | Turns a command line into alibi files to check, checks each, and picks the exit status. | Writes to the two streams |
+| `AlibiFiles` | Reads the alibi files a command line names, one by one, and says why on standard error when it can't. | Reads alibi files |
 | `AlibiFolder` | Names the alibi files in a folder's `.config/alibi/`, for a bare `alibi`. | Lists the folder |
 | `Request` | Reads the options and the names of the alibi files from the arguments, refusing a word that could be a command. | No |
 | `AlibiFileReader` | Reads an alibi file's bytes, and says in plain words why it can't. | Reads the file |
@@ -51,6 +52,7 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `Report` | Writes a verdict for a person or a log. | Writes to the stream it is given |
 | `Count` | A number with the word for one thing or several, as a report writes it. | No |
 | `Series`, `LineSpan` | Items as a list in a sentence, and a range of line numbers as `line 3` or `lines 2 to 3`, as a failure line writes them. | No |
+| `ErrorLine` | Writes an error as `alibi: ` and a message, safe to print. | Writes to the stream it is given |
 | `Escaped` | Shows a text from the project, such as a path, a line, or an error message that quotes one, so it is safe to print. | No |
 | `CanonicalForm`, `CanonicalForm::Block`, `CanonicalForm::Comment`, `CanonicalForm::Node`, `CanonicalForm::Number`, `CanonicalForm::Quoted`, `CanonicalForm::Raw`, `CanonicalForm::Text` | Write comments and nodes as an alibi file's KDL in the canonical form, and read the text back with the reader of alibi files before returning it. Nothing calls them yet. | No |
 | `CanonicalForm::Hashes`, `CanonicalForm::Escaping`, `CanonicalForm::Unicode` | The `#` fence of a raw string, the escapes of a string, and the refusal of text that isn't UTF-8. | No |

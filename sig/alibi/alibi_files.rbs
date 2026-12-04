@@ -1,0 +1,29 @@
+module Alibi
+  # The alibi files that a command line names, read one by one: each name is from the
+  # folder where Alibi runs, and one that can't be read is an error line and no more.
+  #
+  # === Examples
+  #
+  #   files = Alibi::AlibiFiles.new(["a.kdl", "missing.kdl"], folder: ".", err: $stderr)
+  #   files.map { |name, _path, alibi_file| [name, alibi_file] }
+  #   # prints "alibi: missing.kdl: can't read the alibi file: no such file or directory"
+  #   # => [["a.kdl", #<Alibi::AlibiFile ...>], nil]
+  class AlibiFiles
+    @names: Array[String]
+    @folder: String
+    @err: IO | StringIO
+
+    # The alibi files at +names+, each relative to +folder+, whose errors are written to
+    # +err+.
+    def initialize: (Array[String] names, folder: String, err: IO | StringIO) -> void
+
+    # Yields each alibi file with its name as given, its path in +folder+, and the
+    # AlibiFile, and returns what the block returns for each, in order. For a file that
+    # can't be read, or isn't valid, or for which the block raises Error or
+    # SystemCallError, it writes an ErrorLine that names the file, and returns +failure+
+    # in place of the block's value.
+    def map: [T, F] (F failure) { (String name, String path, AlibiFile alibi_file) -> T } -> Array[T | F]
+
+    private def attempt: [T, F] (String name, F failure) { (String name, String path, AlibiFile alibi_file) -> T } -> (T | F)
+  end
+end

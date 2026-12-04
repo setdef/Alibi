@@ -49,11 +49,11 @@ module Alibi
 
     private def answer: (Array[String] lines) -> Integer?
 
-    private def check_each: (Array[String] names) -> Integer
+    private def alibi_files: (Request request) -> AlibiFiles
 
-    private def attempt: (String name) { () -> Integer } -> Integer
+    private def check_each: (AlibiFiles files) -> Integer
 
-    private def report_on: (String name) -> Verdict
+    private def report_on: (String name, String path, AlibiFile file) -> Integer
 
     private def fail_with: (String message) -> Integer
   end
