@@ -16,8 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `alibi: run alibi --help to see how to use Alibi`, or `alibi: run alibi list --help to see how to use alibi list`
   when the first argument is `list`. An error in an alibi file has no such line.
 - `alibi --help` and `alibi list --help` end with where to report a problem (the issues page), where the documentation
-  is on the web (the README), and where the source is. `alibi --help` also lists its exit statuses, 0, 1, and 2, after
-  its examples.
+  is on the web (the README, and for `alibi list --help` its section on listing), and where the source is.
+  `alibi --help` also lists its exit statuses, 0, 1, and 2, after its examples.
 
 ## [0.4.4] - 2026-12-04
 

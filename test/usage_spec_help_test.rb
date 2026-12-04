@@ -7,20 +7,25 @@ class UsageSpecHelpTest < Minitest::Test
   SPEC = Alibi::UsageSpec.new
   PARSED = Ferro::UsageLib::Spec.parse_file(File.expand_path("../alibi.usage.kdl", __dir__))
   EXAMPLES = PARSED.examples
-  SUPPORT = [
-    "Report a problem: #{PARSED.repository}/issues",
-    "Documentation: #{PARSED.repository}/blob/trunk/README.md",
-    "Source: #{PARSED.repository}",
-  ].join("\n")
-  private_constant(:SPEC, :PARSED, :EXAMPLES, :SUPPORT)
+  README = "#{PARSED.repository}/blob/trunk/README.md".freeze
+  private_constant(:SPEC, :PARSED, :EXAMPLES, :README)
 
-  def test_each_help_page_ends_with_where_to_report_a_problem_where_the_documentation_is_and_where_the_source_is
-    [SPEC.help, SPEC.help("list")].each { |help| assert_operator(help, :end_with?, "\n\n#{SUPPORT}\n") }
+  def test_the_help_of_alibi_ends_with_where_to_report_a_problem_where_the_documentation_is_and_where_the_source_is
+    assert_operator(SPEC.help, :end_with?, "\n\n#{support("Documentation: #{README}")}\n")
+  end
+
+  def test_the_help_of_list_ends_with_the_support_lines_and_the_part_of_the_documentation_that_is_about_list
+    # usage-lib breaks the line after the label, since the link is longer than the 80 columns of the page.
+    assert_operator(SPEC.help("list"), :end_with?, "\n\n#{support("Documentation:\n#{README}#listing-the-alibis")}\n")
+  end
+
+  def test_the_anchor_that_the_help_of_list_links_to_is_a_heading_of_the_readme
+    assert_includes(File.read(File.expand_path("../README.md", __dir__)), "\n### Listing the alibis\n")
   end
 
   def test_the_help_of_alibi_lists_each_exit_status_of_the_spec_before_the_support_lines
     statuses = PARSED.exit_codes.map(&:code)
-    help = SPEC.help.split("\n\n#{SUPPORT}").first
+    help = SPEC.help.split("\n\n#{support("Documentation: #{README}")}").first
 
     assert_equal([0, 1, 2], statuses)
     assert_empty(statuses.reject { |status| help.match?(/^Exit statuses:\n(?:  - .*\n)*  - #{status}: \S/) })
@@ -76,6 +81,10 @@ class UsageSpecHelpTest < Minitest::Test
     refused = EXAMPLES.reject { |example| accepted?(Shellwords.split(example.code).drop(1)) }
 
     assert_empty(refused.map(&:code))
+  end
+
+  private def support(documentation)
+    ["Report a problem: #{PARSED.repository}/issues", documentation, "Source: #{PARSED.repository}"].join("\n")
   end
 
   private def accepted?(words)

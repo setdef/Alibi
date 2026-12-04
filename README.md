@@ -123,7 +123,7 @@ For a command line that starts with `list`, that line is `alibi: run alibi list 
 | 1 | An alibi file failed, and none had an error. |
 | 2 | An error: a command line Alibi can't use, such as an unknown option or a word with no `.` or `/` in it; an alibi file that is missing, unreadable, or isn't valid; a glob that matches no file; a pattern Alibi refuses; a matched file that isn't UTF-8 text; no `git` on the `PATH`; or a bare `alibi` with no `*.kdl` file in `.config/alibi/`. |
 
-`alibi --help` prints how to use Alibi on standard output: what it is for, its usage, the `list` command, the alibi files it takes, its options, examples, the exit statuses above, and where to report a problem and read the documentation. `alibi list --help` prints how to use `alibi list`, and ends with the same support lines. [`docs/reference/cli.md`](docs/reference/cli.md) has the same facts for reading on the web. Alibi has no `-h`, and `alibi help` is an error, as any word with no `.` or `/` is.
+`alibi --help` prints how to use Alibi on standard output: what it is for, its usage, the `list` command, the alibi files it takes, its options, examples, the exit statuses above, and where to report a problem and read the documentation. `alibi list --help` prints how to use `alibi list`, and ends with the same support lines, with its documentation link to [Listing the alibis](#listing-the-alibis). [`docs/reference/cli.md`](docs/reference/cli.md) has the same facts for reading on the web. Alibi has no `-h`, and `alibi help` is an error, as any word with no `.` or `/` is.
 
 ### Writing an alibi file
 

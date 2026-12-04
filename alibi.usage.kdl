@@ -68,7 +68,7 @@ cmd "list" help="Print every alibi in the alibi files, with its ID" {
   }
   after_help #"""
 Report a problem: https://github.com/setdef/Alibi/issues
-Documentation: https://github.com/setdef/Alibi/blob/trunk/README.md
+Documentation: https://github.com/setdef/Alibi/blob/trunk/README.md#listing-the-alibis
 Source: https://github.com/setdef/Alibi
 """#
   after_help_md ""
@@ -79,8 +79,9 @@ Source: https://github.com/setdef/Alibi
 
 // https://usage.jdx.dev/spec/reference/#help-variants: usage renders `after_help` as the last part of a help page, after
 // the examples, and renders no `exit_code`, so the help page has the statuses here, in fewer words than the nodes below,
-// with the support path and the documentation that clig.dev asks every help page for. `alibi list --help` has its own
-// `after_help`, since usage gives a command's page that command's alone. `usage generate markdown` leaves the root's
+// with the support path and the documentation that clig.dev asks of help text. `alibi list --help` has its own
+// `after_help`, since usage gives a command's page that command's alone, and links to the part of the README about
+// `list`, as clig.dev asks of a command's page. `usage generate markdown` leaves the root's
 // `after_help` out of docs/reference/cli.md, which has the statuses in a table and the repository in its header, and
 // writes a command's as one run-on paragraph, so `list` has an empty `after_help_md`.
 // test/usage_spec_help_test.rb checks that the page has each status the nodes below have, and the repository's URLs.
