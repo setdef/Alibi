@@ -1,7 +1,12 @@
 /.bundle/
 /coverage/
 /tmp/
-/vendor/
+# Bundler's install path, and the gems it copies into vendor/cache, except the
+# ferro-kdl gems that the project carries.
+/vendor/*
+!/vendor/cache/
+/vendor/cache/*
+!/vendor/cache/ferro-kdl-*.gem
 /doc/
 /pkg/
 /build/dist/

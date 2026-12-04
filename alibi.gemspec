@@ -15,6 +15,9 @@ Gem::Specification.new do |spec|
 
   spec.required_ruby_version = ">= 4.1.0.a"
 
+  # Reads an alibi file, which is KDL 2. It isn't on RubyGems.org, so Bundler installs the precompiled gem for the
+  # computer's platform from vendor/cache, which holds the gems of setdef/Ferro's release of ferro-kdl 0.1.3.
+  spec.add_dependency("ferro-kdl", "= 0.1.3")
   # Reads an alibi file, which is KDL 2.
   spec.add_dependency("kdl", "~> 2.2")
 

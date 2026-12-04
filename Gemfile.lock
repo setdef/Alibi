@@ -2,6 +2,7 @@ PATH
   remote: .
   specs:
     alibi (0.0.0)
+      ferro-kdl (= 0.1.3)
       kdl (~> 2.2)
 
 GEM
@@ -56,6 +57,10 @@ GEM
       zeitwerk (~> 2.6)
     erb (6.0.7)
     erubi (1.13.1)
+    ferro-kdl (0.1.3-aarch64-linux-gnu)
+    ferro-kdl (0.1.3-arm64-darwin)
+    ferro-kdl (0.1.3-x64-mingw-ucrt)
+    ferro-kdl (0.1.3-x86_64-linux-gnu)
     ffi (1.17.4)
     fileutils (1.8.1)
     flay (2.13.3)
@@ -221,9 +226,8 @@ GEM
     zeitwerk (2.8.3)
 
 PLATFORMS
+  aarch64-linux
   arm64-darwin
-  arm64-darwin-27
-  ruby
   x64-mingw-ucrt
   x86_64-linux
 
@@ -270,6 +274,10 @@ CHECKSUMS
   dry-types (1.9.2) sha256=c52d3d6bdb0269fc299c44a7d9d5fcd736a63b393e2459b38728d9736b7df164
   erb (6.0.7) sha256=c5ca6dc25b0ef974a44dc8f59fe847577122483b1968a38dec305c60bf91ee92
   erubi (1.13.1) sha256=a082103b0885dbc5ecf1172fede897f9ebdb745a4b97a5e8dc63953db1ee4ad9
+  ferro-kdl (0.1.3-aarch64-linux-gnu) sha256=e2ac73be58ae873da8fc2741f423bb37222a8e665fd8e815b0fd0d5b892b9623
+  ferro-kdl (0.1.3-arm64-darwin) sha256=329ae3fa8ea874d146ed4db16291d227db94646ba491c90a2d30e5971277c87e
+  ferro-kdl (0.1.3-x64-mingw-ucrt) sha256=f1aa526b2b8541c2af0e6f56e8fecd327a7cc9402de3b5d017fb7208563d3a8e
+  ferro-kdl (0.1.3-x86_64-linux-gnu) sha256=4eeae79379ce001a493a46ce221db6ebcd013141ff28ddf16254d0e3acab8aad
   ffi (1.17.4) sha256=bcd1642e06f0d16fc9e09ac6d49c3a7298b9789bcb58127302f934e437d60acf
   fileutils (1.8.1) sha256=2d541a1ee34a9ed5c4f054be8fb819a26b5d654488a31dc8806917cf448b9cc3
   flay (2.13.3) sha256=664cea795a61a8bff71b9a3e4d5fca50f70308c99f6be93b522fc75ff25dd289
