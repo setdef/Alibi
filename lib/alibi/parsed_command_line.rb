@@ -1,0 +1,32 @@
+# frozen_string_literal: true
+
+module Alibi
+  class ParsedCommandLine
+    COMMAND = "list"
+    public_constant(:COMMAND)
+
+    def initialize(command: nil, flags: [], files_before_separator: [], files_after_separator: [])
+      @command = command
+      @flags = flags
+      @files_before_separator = files_before_separator
+      @files_after_separator = files_after_separator
+      freeze
+    end
+
+    def list?
+      @command == COMMAND
+    end
+
+    def flag?(name)
+      @flags.include?(name)
+    end
+
+    def alibi_files
+      @files_before_separator + @files_after_separator
+    end
+
+    def unseparated_files
+      @files_before_separator.dup
+    end
+  end
+end

@@ -1,0 +1,28 @@
+module Alibi
+  # Reads a command line's arguments by hand, with the options Alibi has, into a
+  # ParsedCommandLine.
+  #
+  # === Examples
+  #
+  #   Alibi::OptionReading.new(["list", "todos.kdl"]).read.list?
+  #   # => true
+  class OptionReading
+    # The options Alibi has, which every reading shares.
+    PARSER: OptionParser
+
+    @arguments: Array[String]
+
+    # A reading of +arguments+, the words after `alibi`.
+    def initialize: (Array[String] arguments) -> void
+
+    # The command line the arguments make. Raises UsageError when they name an option
+    # Alibi doesn't have, or abbreviate one.
+    def read: () -> ParsedCommandLine
+
+    private def order: () -> [Array[String], Array[String], Array[String]]
+
+    private def list?: () -> bool
+
+    private def words: () -> Array[String]
+  end
+end

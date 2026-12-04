@@ -1,0 +1,31 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+class ParsedCommandLineTest < Minitest::Test
+  def test_a_command_line_with_nothing_in_it_has_no_command_flag_or_alibi_file
+    parsed = Alibi::ParsedCommandLine.new
+
+    refute_predicate(parsed, :list?)
+    refute(parsed.flag?("help"))
+    assert_empty(parsed.alibi_files + parsed.unseparated_files)
+  end
+
+  def test_list_is_the_command_it_names
+    assert_predicate(Alibi::ParsedCommandLine.new(command: "list"), :list?)
+  end
+
+  def test_a_flag_is_one_that_the_command_line_names
+    parsed = Alibi::ParsedCommandLine.new(flags: ["version"])
+
+    assert(parsed.flag?("version"))
+    refute(parsed.flag?("help"))
+  end
+
+  def test_the_alibi_files_are_those_before_the_separator_and_then_those_after_it
+    parsed = Alibi::ParsedCommandLine.new(files_before_separator: ["a.kdl"], files_after_separator: ["unsafe"])
+
+    assert_equal(["a.kdl", "unsafe"], parsed.alibi_files)
+    assert_equal(["a.kdl"], parsed.unseparated_files)
+  end
+end

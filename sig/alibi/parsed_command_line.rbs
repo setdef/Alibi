@@ -1,0 +1,44 @@
+module Alibi
+  # What a command line says once it is read: its command, its flags, and its alibi
+  # files, with the words that came before a `--` told apart from those after it.
+  #
+  # The command is `list` only when it is the first argument. A `list` anywhere else is
+  # a word like any other, which the reading gives as one of the alibi files.
+  #
+  # === Examples
+  #
+  #   parsed = Alibi::ParsedCommandLine.new(command: "list", files_before_separator: ["a.kdl"])
+  #   parsed.list?
+  #   # => true
+  #   parsed.alibi_files
+  #   # => ["a.kdl"]
+  #   Alibi::ParsedCommandLine.new(flags: ["help"]).flag?("help")
+  #   # => true
+  class ParsedCommandLine
+    # The one command Alibi has.
+    COMMAND: String
+
+    @command: String?
+    @flags: Array[String]
+    @files_before_separator: Array[String]
+    @files_after_separator: Array[String]
+
+    # A command line that names the command +command+, or none when it is +nil+.
+    # +flags+ are the names of the flags it uses, without their dashes, and the files
+    # are the words that name an alibi file, those before the `--` and those after it.
+    def initialize: (?command: String?, ?flags: Array[String], ?files_before_separator: Array[String], ?files_after_separator: Array[String]) -> void
+
+    # Whether the command is `list`.
+    def list?: () -> bool
+
+    # Whether the command line uses the flag called +name+, such as `help`.
+    def flag?: (String name) -> bool
+
+    # Every word that names an alibi file, those before the `--` first.
+    def alibi_files: () -> Array[String]
+
+    # The words that name an alibi file, and come before a `--` or have none: the ones
+    # that Alibi refuses when they have no `.` and no `/`.
+    def unseparated_files: () -> Array[String]
+  end
+end

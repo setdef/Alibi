@@ -2,55 +2,46 @@ module Alibi
   # What a command line asks Alibi to do: print the version or the usage, check alibi
   # files, or, with the command `list`, list them.
   #
+  # A request holds two refusals that the command line's parser doesn't make. An argument
+  # before a `--` that holds a `.` or a `/` is an alibi file, and any other argument, such
+  # as `unsafe`, is an error, so that a command added later can't change what an existing
+  # command line does. The word `list` is a command only as the first argument.
+  #
   # === Examples
   #
-  #   Alibi::Request.new(["--version"]).answers
+  #   parsed = Alibi::ParsedCommandLine.new(flags: ["version"])
+  #   Alibi::Request.new(parsed).answers
   #   # => ["0.0.0"]
-  #   Alibi::Request.new(["todos.kdl"]).alibi_files { [".config/alibi/todos.kdl"] }
+  #   parsed = Alibi::ParsedCommandLine.new(files_before_separator: ["todos.kdl"])
+  #   Alibi::Request.new(parsed).alibi_files { [".config/alibi/todos.kdl"] }
   #   # => ["todos.kdl"]
-  #   Alibi::Request.new([]).alibi_files { [".config/alibi/todos.kdl"] }
+  #   Alibi::Request.new(Alibi::ParsedCommandLine.new).alibi_files { [".config/alibi/todos.kdl"] }
   #   # => [".config/alibi/todos.kdl"]
-  #   Alibi::Request.new(["--", "unsafe"]).alibi_files { [] }
-  #   # => ["unsafe"]
-  #   Alibi::Request.new(["list", "todos.kdl"]).list?
+  #   Alibi::Request.new(Alibi::ParsedCommandLine.new(command: "list")).list?
   #   # => true
-  #
-  # An argument that holds a `.` or a `/` is an alibi file, and `--` ends the options, so
-  # every argument after it is one too. The word `list` as the first argument is a
-  # command, and the arguments after it are read the same way. Any other argument, such as
-  # `unsafe`, is an error, so that a command added later can't change what an existing
-  # command line does.
   class Request
     USAGE: String
 
-    COMMAND: String
-
     ALONE: String
 
-    # The options Alibi has, which every request reads its arguments with.
-    PARSER: OptionParser
+    @parsed: ParsedCommandLine
 
-    @options: Hash[Symbol, bool]
-    @alibi_files: Array[String]
-    @list: bool
+    # A request for the command line +parsed+. Raises UsageError when an alibi file
+    # before the `--` is neither an alibi file nor a command: it holds no `.` and no `/`.
+    # The message says that the word isn't an Alibi command, and that a file of that name
+    # is written `./NAME`. Raises UsageError too for `list` anywhere but first, and says
+    # that it is a command only as the first argument.
+    def initialize: (ParsedCommandLine parsed) -> void
 
-    # A request read from the command line +arguments+. Raises UsageError when +arguments+
-    # name an option Alibi doesn't have, or abbreviate one, or when an argument before a
-    # `--` is neither an option nor an alibi file: it holds no `.` and no `/`. The message
-    # says that the word isn't an Alibi command, and that a file of that name is written
-    # `./NAME`. Raises UsageError too for `list` anywhere but first, and says that it is a
-    # command only as the first argument.
-    def initialize: (Array[String] arguments) -> void
-
-    # The lines to print, `--version` before `--help`, for the options that the arguments
-    # name: empty when they name neither, as a request to check alibi files does.
+    # The lines to print, `--version` before `--help`, for the flags that the command
+    # line uses: empty when it uses neither, as a request to check alibi files does.
     #
-    # Raises UsageError when the arguments name an option and an alibi file or the command
-    # `list`.
+    # Raises UsageError when the command line uses a flag and names an alibi file or the
+    # command `list`.
     def answers: () -> Array[String]
 
-    # Whether the first argument is `list`, which asks Alibi to print the alibis in the
-    # alibi files instead of checking them.
+    # Whether the command is `list`, which asks Alibi to print the alibis in the alibi
+    # files instead of checking them.
     def list?: () -> bool
 
     # The names of the alibi files to check, or to list for the command `list`, as the
@@ -58,7 +49,9 @@ module Alibi
     # are what the block returns.
     def alibi_files: () { () -> Array[String] } -> Array[String]
 
-    private def file_named: (String argument) -> String
+    private def flags?: () -> bool
+
+    private def file_named: (String argument) -> void
 
     private def only_first: (String command) -> String
   end

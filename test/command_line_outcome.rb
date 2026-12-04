@@ -42,7 +42,7 @@ module CommandLineOutcome
   class Parsed
     # The outcome of +argv+, the words after `alibi`.
     def outcome(argv)
-      request = Alibi::Request.new(argv)
+      request = Alibi::Request.new(Alibi::OptionReading.new(argv).read)
       answers = request.answers
       Outcome.new(refused: false, flags: flags(answers), files: request.alibi_files { [] })
     rescue Alibi::UsageError
