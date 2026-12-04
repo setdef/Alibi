@@ -1,7 +1,8 @@
 # Cutter's build cop reads CI's runs on trunk and runs the failed jobs of a
-# red run again. With `revert: true` it also finds the commit that broke trunk
-# and reverts it. With `revert: false`, as here, it only says in each run's
-# summary what it would do, and changes nothing. Its reference:
+# red run again. When the jobs fail again, it finds the commit that broke trunk
+# and reverts it, which `revert: true` turns on. With `revert: false` it would
+# only say in each run's summary what it would do, and change nothing. Its
+# reference:
 # https://github.com/setdef/Cutter/blob/trunk/docs/reference/build-cop.md
 name: Build cop
 
@@ -17,12 +18,22 @@ permissions: {}
 
 jobs:
   build-cop:
+    # Pushing a revert needs contents: write, running failed jobs again and
+    # starting CI needs actions: write, and filing the issue for a branch it
+    # leaves red for a person needs issues: write.
     permissions:
-      contents: read
-      actions: read
+      contents: write
+      actions: write
+      issues: write
     uses: setdef/Cutter/.github/workflows/build-cop.yml@6905641092ca3250a8869f21e5fbdef6894a94e7 # v0.4.8
     with:
-      revert: false
+      revert: true
+      # GitHub sends no workflow_run event when a CI run that the build cop
+      # or Cutter's release workflow started with workflow_dispatch ends.
+      # CI's runs batch commits, so a red run is bisected one CI run per step.
+      # With watch, each step starts within minutes of the last run ending,
+      # where the schedule alone takes up to half an hour a step.
+      watch: true
       # Alibi has no release branches before 1.0.0, so the build cop guards
       # trunk alone.
       branches: trunk
