@@ -184,14 +184,34 @@ An alibi file passes when every match has exactly one alibi and every alibi excu
 
 When two alibis excuse one match, because their snippets overlap, Alibi prints a line for that match that lists each of them, and one has to go.
 
-**The ID** is how Alibi refers to an alibi in every line it prints about it, beside the first line of the snippet, so two alibis whose snippets begin with the same line can be told apart. These two alibis for `lib/invoice.rb` begin with the same line, and neither snippet occurs in the file any more:
+**The ID** is how Alibi refers to an alibi in every line it prints about it, beside the first line of the snippet, so two alibis whose snippets begin with the same line can be told apart. These two alibis for `lib/invoice.rb` have snippets that begin with the same line:
+
+```kdl
+alibi "lib/invoice.rb" {
+  snippet """
+    def total(lines) # rubocop:disable Metrics/AbcSize
+      lines.sum * RATE
+    """
+  reason "`total` mirrors the tax authority's worksheet, which an auditor reads."
+}
+
+alibi "lib/invoice.rb" {
+  snippet """
+    def total(lines) # rubocop:disable Metrics/AbcSize
+      lines.sum
+    """
+  reason "`total` is the only method that an auditor reads line by line."
+}
+```
+
+After someone changes the line to `def total(lines, rate) # rubocop:disable Metrics/AbcSize`, neither snippet occurs in the file, and each line about an alibi names it by its ID:
 
 ```console
 $ alibi
 .config/alibi/rubocop-disable-never.kdl: failed: 1 match and 2 alibis in 1 file: fix the code, or write an alibi for each match with no alibi
 lib/invoice.rb:2:   def total(lines) # rubocop:disable Metrics/AbcSize
+lib/invoice.rb: the alibi 44fea2a for "def total(lines) # rubocop:disable Metrics/AbcSize" matches nothing: remove it, or bring its path and snippet up to date
 lib/invoice.rb: the alibi 75901f5 for "def total(lines) # rubocop:disable Metrics/AbcSize" matches nothing: remove it, or bring its path and snippet up to date
-lib/invoice.rb: the alibi d3faa18 for "def total(lines) # rubocop:disable Metrics/AbcSize" matches nothing: remove it, or bring its path and snippet up to date
 ```
 
 The ID is the first seven lowercase hexadecimal digits of the SHA-256 digest of the alibi's path, a NUL byte, its snippet's lines without their indent joined with LF, a NUL byte, and its occurrence as a decimal number, which is empty when the alibi has none. An alibi file doesn't hold it: Alibi works it out each time, so it changes when the path, the snippet, or the occurrence does. When two alibis in one alibi file share their first seven digits, Alibi shows each with as many digits as tell it apart from the other, as Git lengthens a short commit hash.
