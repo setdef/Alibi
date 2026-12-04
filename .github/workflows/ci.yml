@@ -26,14 +26,17 @@ on:
 permissions:
   contents: read
 
-# Every push to trunk gets a run of its own, and nothing cancels it. A group
-# shared by all of trunk's runs leaves one run going and one waiting, and a
-# newer push cancels the waiting run even with cancel-in-progress off, so
-# under frequent pushes almost no run finished. Here a run's group is its ref
-# and commit, so runs go side by side and every commit's run finishes, and a
-# tag's run doesn't wait for the run of the commit it tags.
+# A push to trunk waits behind the run in progress for trunk, and a newer push
+# replaces a push that is still waiting, so one run tests every commit pushed
+# meanwhile and the runners are never asked for more runs than they can serve.
+# A run is never canceled while it runs. A tag has a group of its own, so its
+# run never waits for trunk's. A rerun of a run's failed jobs and a run
+# started by workflow_dispatch each get a group of their own too, so that no
+# push replaces them while they wait. This is the group in Cutter's
+# getting-started guide:
+# https://github.com/setdef/Cutter/blob/6905641092ca3250a8869f21e5fbdef6894a94e7/docs/getting-started.md
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.sha }}
+  group: ci-${{ github.ref }}${{ (github.event_name == 'workflow_dispatch' || github.run_attempt != '1') && format('-{0}-{1}', github.run_id, github.run_attempt) || '' }}
   cancel-in-progress: false
 
 defaults:
