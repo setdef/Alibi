@@ -97,6 +97,11 @@ class AlibiFileTest < Minitest::Test
     assert_error("give the `pattern` node one string argument and nothing else", %(files "a"\npattern "x" flags="i"\n))
   end
 
+  def test_a_property_in_place_of_the_argument_is_an_error
+    assert_error("give the `files` node one string argument and nothing else", %(files glob="a"\npattern "x"\n))
+    assert_error("give the `pattern` node one string argument and nothing else", %(files "a"\npattern regexp="x"\n))
+  end
+
   def test_a_child_node_is_an_error
     assert_error("give the `pattern` node one string argument and nothing else", %(files "a"\npattern "x" {\n  i\n}\n))
   end

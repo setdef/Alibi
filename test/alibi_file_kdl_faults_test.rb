@@ -26,6 +26,13 @@ class AlibiFileKdlFaultsTest < Minitest::Test
     end
   end
 
+  # ferro-kdl spans the text from its start to the property, so the place is `(1:1)` wherever the property is.
+  def test_a_property_with_no_value_is_an_error_at_the_start_of_the_text_wherever_it_is
+    error = assert_raises(Alibi::Error) { Alibi::AlibiFile.parse(%(files "a"\npattern "x" y=\n)) }
+
+    assert_equal("Expected property value (1:1)", error.message)
+  end
+
   def test_a_block_comment_with_an_end_is_read
     alibi_file = Alibi::AlibiFile.parse(%(/* a /* b */ c */ files "a" /* d */\npattern "x" /* e */))
 

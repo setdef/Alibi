@@ -9,9 +9,12 @@ class AlibiNodeValuesTest < Minitest::Test
   include AlibiSource
 
   BODY = %(snippet "x"\n  reason "r"\n)
-  BAD_STRINGS = [%(X "a" "b"), "X 1", "X", %(X "a" k="v"), %(X "a" {\n    b\n  }), %((t)X "a"), %(X (t)"a")].freeze
+  BAD_STRINGS = [
+    %(X "a" "b"), "X 1", "X", %(X "a" k="v"), %(X k="v"), %(X "a" {\n    b\n  }), %((t)X "a"), %(X (t)"a")
+  ].freeze
   BAD_INTEGERS = [
     "occurrence",
+    "occurrence n=1",
     %(occurrence "1"),
     "occurrence 1.5",
     "occurrence 1 2",

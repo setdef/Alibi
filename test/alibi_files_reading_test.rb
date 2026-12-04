@@ -44,8 +44,20 @@ class AlibiFilesReadingTest < Minitest::Test
     assert_equal("alibi: a.kdl: the glob matches nothing\n", @err.string)
   end
 
+  # A folder or a file of the project that the check can't read raises the system's error, not Alibi's.
+  def test_gives_nil_and_an_error_line_when_the_block_cannot_read_a_file_of_the_project
+    result = files("a.kdl").map(:failed) { |*| deny }
+
+    assert_equal([:failed], result)
+    assert_equal("alibi: a.kdl: Permission denied - lib/a.rb\n", @err.string)
+  end
+
   private def refuse
     raise(Alibi::Error, "the glob matches nothing")
+  end
+
+  private def deny
+    raise(Errno::EACCES, "lib/a.rb")
   end
 
   private def files(*names)

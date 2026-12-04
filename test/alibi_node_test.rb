@@ -13,7 +13,14 @@ class AlibiNodeTest < Minitest::Test
   NO_SNIPPET = 'alibi "a": no `snippet` node: add one, with lines copied from the file that hold the match'
   NO_REASON = 'alibi "a": no `reason` node: add one, with why the match is necessary there'
   BADLY_PATHED = [
-    "alibi", %(alibi "a" "b"), "alibi 1", "alibi #true", %(alibi "a" key="v"), %((path)alibi "a"), %(alibi (path)"a")
+    "alibi",
+    %(alibi "a" "b"),
+    "alibi 1",
+    "alibi #true",
+    %(alibi "a" key="v"),
+    %(alibi key="v"),
+    %((path)alibi "a"),
+    %(alibi (path)"a"),
   ].freeze
   private_constant(:BODY, :PATH, :NO_SNIPPET, :NO_REASON, :BADLY_PATHED)
 

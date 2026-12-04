@@ -52,6 +52,12 @@ class AlibiListTest < Minitest::Test
     assert_equal(TAX_LINES, lines(TAX))
   end
 
+  def test_a_blank_last_line_of_a_snippet_is_a_line_of_the_list_since_the_id_covers_it
+    alibi = %(alibi "lib/a.rb" {\n  snippet "x\\n\\n"\n  reason "Why."\n}\n)
+
+    assert_equal(["alibi #{AlibiIds.id("x\n\n")} lib/a.rb", "  x", "  ", "  reason:", "  Why."], lines(alibi))
+  end
+
   def test_a_blank_line_separates_one_alibi_from_the_next_in_the_order_the_alibi_file_lists_them
     assert_equal([*TAX_LINES, "", *TOTAL_LINES], lines(TAX + TOTAL))
   end

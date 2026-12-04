@@ -76,7 +76,7 @@ class CommandLineListTest < Minitest::Test
   end
 
   def test_an_alibi_file_with_a_glob_that_matches_nothing_is_listed_since_listing_reads_no_project
-    write(["a.kdl", TOTAL.sub("lib/**/*.rb", "nowhere/**")])
+    write(["a.kdl", TOTAL.sub("src/**/*.c", "nowhere/**")])
 
     assert_equal(0, run_with("list", "a.kdl"))
     assert_equal(TOTAL_LINES, @out.string)
