@@ -1,0 +1,34 @@
+// A smell detector reports a smell so that someone fixes the code. enabled:
+// false in Reek's configuration ends the report for every file the
+// configuration covers, and a reviewer reading the change sees one setting, not
+// a check that no longer holds. A project bans it so that each detector that
+// stays off has a reason on the record, where whoever answers for the code can
+// read it.
+//
+// This finds enabled with a value that Psych reads as false (false, no, off,
+// in any case), as the key of a detector's setting under detectors: or under a
+// folder in directories:, in a block mapping and in a flow mapping
+// ({ enabled: false }), plain or in quotes, with any spaces around the colon.
+// Reek loads its configuration with YAML.load_file and accepts only a boolean
+// for enabled, so no other value switches a detector off (Reek 6.5.0,
+// Reek::Configuration::ConfigurationFileFinder and its schema). A comment, a
+// setting with another name, and a value such as falsey are left alone.
+//
+// The glob covers .reek.yml in any folder, the only file name Reek looks for
+// by itself. Reek also takes any file named with -c, which this ban can't
+// list.
+files "**/.reek.yml"
+pattern #"^[ \t]*+(?!#)[^#\n]*?(?<![\w/.-])(?:enabled|"enabled"|'enabled')[ \t]*:[ \t]*+(?i:false|no|off)(?![^\s,}\]#])"#
+
+alibi ".reek.yml" {
+    snippet #"""
+        IrresponsibleModule:
+          # Reek wants a comment above each class and module in lib/. The
+          # documentation of lib/ lives in sig/**/*.rbs, and a comment above a
+          # definition in a .rb file fails the docs:placement check.
+          enabled: false
+        """#
+    reason """
+        IrresponsibleModule reports each class and module in lib/ that has no comment above it. The documentation of lib/ lives in sig/**/*.rbs, and a comment above a definition in a .rb file fails the docs:placement check.
+        """
+}

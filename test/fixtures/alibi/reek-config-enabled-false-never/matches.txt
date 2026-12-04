@@ -1,0 +1,41 @@
+    enabled: false
+
+enabled: false
+
+    enabled: False
+
+    enabled: FALSE
+
+    enabled: no
+
+    enabled: No
+
+    enabled: NO
+
+    enabled: off
+
+    enabled: OFF
+
+    enabled : false
+
+    enabled:   false
+
+    enabled:	false
+
+    "enabled": false
+
+    'enabled': false
+
+    enabled: false # the detector is noisy
+
+    - enabled: false
+
+IrresponsibleModule: { enabled: false }
+
+IrresponsibleModule: {max_methods: 30, enabled: false}
+
+IrresponsibleModule: {"enabled": false}
+
+IrresponsibleModule: {enabled: false, exclude: []}
+
+IrresponsibleModule: {enabled: no}

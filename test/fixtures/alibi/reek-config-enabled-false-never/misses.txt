@@ -1,0 +1,38 @@
+    enabled: true
+
+    enabled: True
+
+    enabled: yes
+
+    enabled: on
+
+    enabled: true # the detector holds
+
+    # enabled: false
+
+    IrresponsibleModule: { enabled: true }
+
+    Enabled: false
+
+    enabledByDefault: false
+
+    enabled_for: false
+
+    enabled: falsey
+
+    enabled: nothing
+
+    enabled: offline
+
+    enabled: no-op
+
+    enabled: none
+
+    exclude:
+      - lib/enabled: false.rb
+
+    exclude:
+      - lib/enabled/false.rb
+
+    accept:
+      - enabled
