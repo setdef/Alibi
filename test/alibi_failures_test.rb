@@ -1,26 +1,27 @@
 # frozen_string_literal: true
 
 require "alibi_check"
+require "alibi_ids"
 require "test_helper"
 
 # Each way an alibi can fail to excuse exactly one match, with the line that says what to do about it.
 class AlibiFailuresTest < Minitest::Test
   include AlibiCheck
 
-  AMBIGUOUS = 'lib/a.rb:1: the alibi for "x # TODO" excuses no match, since its snippet occurs here and again on ' \
-    "line 2: copy lines from around its match into the snippet until it occurs once"
-  NONE = 'lib/a.rb:3: the alibi for "end" excuses no match, since its snippet holds none: remove it, or bring its ' \
-    "snippet up to date"
-  SEVERAL = 'lib/a.rb:7: the alibi for "y # TODO # TODO" excuses no match, since its snippet holds 2: cut the ' \
-    "snippet down to the lines around one, or give the alibi an occurrence when they share a line"
-  BEYOND = 'lib/a.rb:7: the alibi for "y # TODO # TODO" excuses no match, since its occurrence is 3 and its snippet ' \
-    "holds 2: lower its occurrence"
+  AMBIGUOUS = "lib/a.rb:1: #{AlibiIds.called('x # TODO')} excuses no match, since its snippet occurs here and " \
+    "again on line 2: copy lines from around its match into the snippet until it occurs once".freeze
+  NONE = "lib/a.rb:3: #{AlibiIds.called("end\n\ndef b")} excuses no match, since its snippet holds none: remove it, " \
+    "or bring its snippet up to date".freeze
+  SEVERAL = "lib/a.rb:7: #{AlibiIds.called('y # TODO # TODO')} excuses no match, since its snippet holds 2: cut " \
+    "the snippet down to the lines around one, or give the alibi an occurrence when they share a line".freeze
+  BEYOND = "lib/a.rb:7: #{AlibiIds.called('y # TODO # TODO', occurrence: 3)} excuses no match, since its " \
+    "occurrence is 3 and its snippet holds 2: lower its occurrence".freeze
   private_constant(:AMBIGUOUS, :NONE, :SEVERAL, :BEYOND)
 
   def test_an_alibi_whose_snippet_occurs_nowhere_fails
     verdict = check(alibi("z # TODO"), file: "")
 
-    assert_equal(["lib/a.rb: the alibi for \"z # TODO\" #{STALE}"], verdict.map(&:to_s))
+    assert_equal(["lib/a.rb: #{AlibiIds.called('z # TODO')} #{STALE}"], verdict.map(&:to_s))
     assert_equal([0, 1], [verdict.matches_failed, verdict.alibis_failed])
   end
 
@@ -28,7 +29,10 @@ class AlibiFailuresTest < Minitest::Test
     verdict = check(alibi("x # TODO", path: "test/a.rb"), alibi("x # TODO", path: "lib/gone.rb"), file: "")
 
     assert_equal(
-      ["test/a.rb: the alibi for \"x # TODO\" #{STALE}", "lib/gone.rb: the alibi for \"x # TODO\" #{STALE}"],
+      [
+        "test/a.rb: #{AlibiIds.called('x # TODO', path: 'test/a.rb')} #{STALE}",
+        "lib/gone.rb: #{AlibiIds.called('x # TODO', path: 'lib/gone.rb')} #{STALE}",
+      ],
       verdict.map(&:to_s)
     )
   end
@@ -46,10 +50,7 @@ class AlibiFailuresTest < Minitest::Test
   def test_an_ambiguous_alibi_says_the_line_where_its_snippet_occurs_again_starts
     verdict = check(alibi("x # TODO\nend"), file: "x # TODO\nend\nx # TODO\nend\n")
 
-    assert_equal(
-      ["lib/a.rb:1: x # TODO", "lib/a.rb:3: x # TODO", AMBIGUOUS.sub("line 2", "line 3")],
-      verdict.map(&:to_s)
-    )
+    assert_equal(["lib/a.rb:1: x # TODO", "lib/a.rb:3: x # TODO", ambiguous_pair], verdict.map(&:to_s))
   end
 
   def test_an_alibi_whose_snippet_holds_no_match_fails
@@ -74,6 +75,14 @@ class AlibiFailuresTest < Minitest::Test
     )
     verdict = alibi_file.check(MemoryProject.new(["lib/a.rb", "x # TODO\nend\n"]))
 
-    assert_equal(["lib/a.rb:1: x # TODO", NONE.sub(":3", ":1").sub('"end"', '"x # TODO"')], verdict.map(&:to_s))
+    none = "lib/a.rb:1: #{AlibiIds.called('x # TODO')} excuses no match, since its snippet holds none: remove it, or " \
+      "bring its snippet up to date"
+
+    assert_equal(["lib/a.rb:1: x # TODO", none], verdict.map(&:to_s))
+  end
+
+  private def ambiguous_pair
+    "lib/a.rb:1: #{AlibiIds.called("x # TODO\nend")} excuses no match, since its snippet occurs here and again on " \
+      "line 3: copy lines from around its match into the snippet until it occurs once"
   end
 end

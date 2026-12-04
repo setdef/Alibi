@@ -23,7 +23,9 @@ module Alibi
     # and what to do. The first line ends with what to do about an unexcused match, once
     # for them all, as `todos.kdl: failed: 3 matches in 14 files: fix the code, or write
     # an alibi for each match with no alibi`, so no match line repeats it and each stays
-    # a line that editors and `grep` can follow.
+    # a line that editors and `grep` can follow. Every other line names its alibi by its
+    # ID and the first line of its snippet, as `the alibi b819d75 for "x # TODO"`, so
+    # that two alibis whose snippets begin with the same line can be told apart.
     #
     # A control character from a file's path or text, or from the alibi file's name or
     # text, other than a tab, shows as an escape such as `\x1B`, as Escaped does.

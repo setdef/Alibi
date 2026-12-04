@@ -90,7 +90,7 @@ module Alibi
     #
     #   snippet = Alibi::Snippet.new("x # TODO")
     #   Alibi::AlibiFile::Alibi.new(path: "lib/a.rb", snippet:, reason: "Waits on #12.").to_s
-    #   # => "the alibi for \"x # TODO\""
+    #   # => "the alibi b819d75 for \"x # TODO\""
     class Alibi
       BLANK: String
 
@@ -108,9 +108,15 @@ module Alibi
       # counts it; and when +occurrence+ is less than 1.
       def initialize: (path: String, snippet: Snippet, reason: String, ?occurrence: Integer?) -> void
 
-      # The alibi, as a reader finds it in an alibi file: `the alibi for "x # TODO" in
-      # lib/a.rb`, so that a message about several alibis tells them apart.
-      def located: () -> String
+      # The alibi's ID, derived from its path, snippet, and occurrence each time it is
+      # asked for, so that AlibiFile::Alibis can tell which of its alibis share the digits
+      # a message shows.
+      def id: () -> Id
+
+      # The alibi, as a reader finds it in an alibi file: `the alibi b819d75 for "x #
+      # TODO" in lib/a.rb`, so that a message about several alibis tells them apart. Its
+      # ID has the digits +ids+ gives it among the alibis of its alibi file.
+      def located: (Ids ids) -> String
 
       # The alibi's reason and the alibi, so that AlibiFile::Alibis finds the alibis that
       # share a reason.
@@ -122,14 +128,20 @@ module Alibi
 
       # Tells +excuses+ the match the alibi excuses among +files+, the files the glob
       # matched by their paths, built with this alibi among their alibis, or, when it
-      # excuses none, a line that says why and what to do. The line starts with the path, and with the first line the snippet covers
-      # when it covers any once, as `lib/a.rb:3: the alibi for "x # TODO" excuses no
-      # match, since its snippet holds none: ...`.
-      def claim: (CheckedFiles files, Excuses excuses) -> Excuses
+      # excuses none, a line that says why and what to do. The line starts with the path,
+      # and with the first line the snippet covers when it covers any once, as
+      # `lib/a.rb:3: the alibi b819d75 for "x # TODO" excuses no match, since its snippet
+      # holds none: ...`. The alibi calls itself by the digits of its ID that +ids+ gives
+      # it among the alibis of its alibi file.
+      def claim: (CheckedFiles files, Excuses excuses, Ids ids) -> Excuses
 
-      # The alibi as a report shows it: `the alibi for` and the first line of its
-      # snippet, quoted, as `the alibi for "x # TODO"`.
+      # The alibi as a report shows it when it has no others to be told apart from: `the
+      # alibi`, the first seven digits of its ID, `for`, and the first line of its
+      # snippet, quoted, as `the alibi b819d75 for "x # TODO"`. An error about one alibi
+      # says it so, since the alibi file's other alibis aren't known yet.
       def to_s: () -> String
+
+      private def called: (Ids ids) -> String
 
       private def refusal: () -> String?
     end
@@ -141,19 +153,22 @@ module Alibi
       SHARED: String
 
       @alibis: Array[Alibi]
+      @ids: Ids
 
       # The alibis +alibis+.
       #
       # Raises Error when two or more of them have the same reason, once whitespace is
       # collapsed, since each reason argues for its own place. The message names each of
-      # the first group that shares one.
+      # the first group that shares one, by the digits of its ID that tell it apart from
+      # the other alibis.
       def initialize: (Array[Alibi] alibis) -> void
 
       # Yields each alibi, in order.
       def each: () { (Alibi alibi) -> void } -> Array[Alibi]
 
       # Has each alibi tell +excuses+ the match it excuses among +files+, or why it excuses
-      # none, in the order the alibis are listed, and returns +excuses+.
+      # none, in the order the alibis are listed, and returns +excuses+. Each alibi calls
+      # itself by enough digits of its ID to tell it apart from the others.
       def claim: (CheckedFiles files, Excuses excuses) -> Excuses
     end
 
@@ -183,8 +198,8 @@ module Alibi
       # (a stale alibi), occurs more than once (an ambiguous alibi), holds no match, or
       # several and no occurrence, or fewer than the occurrence counts to. The line
       # starts with the path, and with the first line the snippet covers when it covers
-      # any once, as `lib/a.rb:3: the alibi for "x # TODO" excuses no match, since its
-      # snippet holds none: ...`. Returns +excuses+.
+      # any once, as `lib/a.rb:3: the alibi b819d75 for "x # TODO" excuses no match,
+      # since its snippet holds none: ...`. Returns +excuses+.
       def on: (CheckedFile file, Snippet snippet, Excuses excuses) -> Excuses
 
       private def hold: (CheckedFile file, Range[Integer] lines, Excuses excuses) -> Excuses

@@ -1,0 +1,27 @@
+module Alibi
+  # The IDs of the alibis in one alibi file, and how many digits of each a message shows:
+  # seven, or, when another alibi's ID in the file starts with the same digits, as many as
+  # tell the two apart, as Git lengthens a short commit hash. Alibis that are for the same
+  # path, snippet, and occurrence have one ID, which no more digits can tell apart, so it
+  # stays at seven.
+  #
+  # === Examples
+  #
+  #   snippet = Alibi::Snippet.new("x # TODO")
+  #   id = Alibi::Id.new(path: "lib/a.rb", snippet:, occurrence: nil)
+  #   Alibi::Ids.new([id]).name(id)
+  #   # => "b819d75"
+  class Ids
+    @lengths: Hash[Id, Integer]
+
+    # The ids of an alibi file's alibis, which may hold the same id twice.
+    def initialize: (Array[Id] ids) -> void
+
+    # The first digits of +id+ that a message shows: its first seven, or more when
+    # another of the ids starts with the same seven, enough to tell it apart from every
+    # other. An id that isn't among them gets seven.
+    def name: (Id id) -> String
+
+    private def lengthen: (Array[Id] ids, Integer length) -> void
+  end
+end

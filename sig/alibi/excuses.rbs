@@ -5,7 +5,7 @@ module Alibi
   # === Examples
   #
   #   match = Alibi::Match.new(path: "lib/a.rb", line: 3, text: "x # TODO")
-  #   excuses = Alibi::Excuses.new.excused(match, "the alibi for \"x # TODO\"").failed('lib/b.rb: the alibi for "y" matches nothing')
+  #   excuses = Alibi::Excuses.new.excused(match, "the alibi b819d75 for \"x # TODO\"").failed('lib/b.rb: the alibi 9a0e3c5 for "y" matches nothing')
   #   excuses.verdict(paths: ["lib/a.rb", "lib/b.rb"], matches: [match]).alibis_failed
   #   # => 1
   class Excuses

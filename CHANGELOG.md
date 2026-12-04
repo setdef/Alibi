@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Every line Alibi prints about an alibi shows the alibi's ID, beside its path and the first line of its snippet, such
+  as `lib/invoice.rb: the alibi 0a916d4 for "def total(lines) # rubocop:disable Metrics/AbcSize" matches nothing: ...`,
+  so two alibis whose snippets begin with the same line can be told apart. The ID is the first seven hexadecimal
+  digits of the SHA-256 digest of the alibi's path, its snippet's lines without their indent, and its occurrence. When
+  two alibis in one alibi file share those seven digits, each is shown with as many digits as tell it apart from the
+  other. An alibi file doesn't hold the ID, so no alibi file changes.
 - **Breaking:** A space or a comment after the `}` that closes an `alibi` node, on the same line, is an error again,
   with the message of the kdl gem, which ends with the line and column, such as `unexpected NEWLINE "\n" (6:7)`.
   Alibi 0.2.1 read such a file, since it carried a patch to the gem's parser. Alibi now calls only the gem's public

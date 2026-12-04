@@ -1,0 +1,46 @@
+module Alibi
+  # An alibi's ID, which every message about the alibi names it by: the lowercase
+  # hexadecimal SHA-256 digest of its path, a NUL byte, its snippet's lines without their
+  # indent joined with LF, a NUL byte, and its occurrence as a decimal number, which is
+  # empty when it has none. A message shows the first seven digits, or more when Ids finds
+  # that two alibis in one alibi file share them. Alibi derives an ID each time and stores
+  # it nowhere, so nothing in an alibi file holds it.
+  #
+  # === Examples
+  #
+  #   snippet = Alibi::Snippet.new("  def total(lines)\n    x # TODO")
+  #   id = Alibi::Id.new(path: "lib/invoice.rb", snippet:, occurrence: nil)
+  #   id.to_s
+  #   # => "190cf0f"
+  #   id.prefix(9)
+  #   # => "190cf0fc0"
+  class Id
+    # How many digits of an ID a message shows when no other alibi's ID starts with them.
+    SHORT: Integer
+
+    # How many digits an ID has.
+    FULL: Integer
+
+    @digest: String
+
+    # The ID of the alibi for the file at +path+, from the project root, whose snippet is
+    # +snippet+ and whose occurrence, counting from 1, is +occurrence+, or nil when it has
+    # none.
+    def initialize: (path: String, snippet: Snippet, occurrence: Integer?) -> void
+
+    # The first +length+ digits of the ID's digest, or all 64 when +length+ is more.
+    def prefix: (Integer length) -> String
+
+    # Whether +other+ is the ID of an alibi with the same path, snippet lines, and
+    # occurrence, which is the same digest. Two such IDs are the same Hash key. Only
+    # another ID can be compared, since Hash compares the keys it holds.
+    def eql?: (Id other) -> bool
+
+    # A hash of the digest, equal for IDs that are #eql?.
+    def hash: () -> Integer
+
+    # The first seven digits, which a message shows when no other alibi in the alibi
+    # file shares them.
+    def to_s: () -> String
+  end
+end

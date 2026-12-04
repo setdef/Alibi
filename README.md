@@ -61,10 +61,10 @@ Now someone changes the line to `def total(lines, rate) # rubocop:disable Metric
 $ alibi
 .config/alibi/rubocop-disable-never.kdl: failed: 1 match and 1 alibi in 1 file: fix the code, or write an alibi for each match with no alibi
 lib/invoice.rb:2:   def total(lines, rate) # rubocop:disable Metrics/AbcSize
-lib/invoice.rb: the alibi for "def total(lines) # rubocop:disable Metrics/AbcSize" matches nothing: remove it, or bring its path and snippet up to date
+lib/invoice.rb: the alibi 0a916d4 for "def total(lines) # rubocop:disable Metrics/AbcSize" matches nothing: remove it, or bring its path and snippet up to date
 ```
 
-The first line says what to do about a match that has no alibi: fix the code, or write an alibi for it. Whoever changed the line here brings the snippet up to date, and reads the reason again while doing it.
+The first line says what to do about a match that has no alibi: fix the code, or write an alibi for it. Whoever changed the line here brings the snippet up to date, and reads the reason again while doing it. `0a916d4` is the alibi's ID, which Alibi shows in every line it prints about the alibi.
 
 ## Install
 
@@ -118,7 +118,7 @@ Alibi runs `git` to tell whether a folder is in a git working tree and to list t
 
 An argument with a `.` or a `/` in it is an alibi file, and so is every argument after a `--`, which ends the options. An argument with neither, such as `alibi unsafe`, is an error: it isn't an Alibi command, and a file of that name is written `./unsafe` or `-- unsafe`. Alibi has no commands today, and none added later will have a `.` or a `/` in its name, so a command line that names a file with either keeps its meaning.
 
-For each alibi file, Alibi prints one line on standard output with the alibi file's name, whether it passed, and how many files it checked. A failure that includes a match with no alibi ends that line with what to do about it, once for all such matches: fix the code, or write an alibi for each. After a failure, it prints a line for each match that has no alibi as `PATH:LINE: TEXT`, with the path from the project root and the whole line where the match starts, then a line for each other failure, which says what is wrong and what to do about it: a match that has several alibis, and an alibi that excuses no match. Alibi prints no color. It shows a control character from a file, other than a tab, as an escape such as `\x1B`, and does the same for each character that changes the order of the text around it or breaks the line: a bidirectional override or isolate, and the line and paragraph separators.
+For each alibi file, Alibi prints one line on standard output with the alibi file's name, whether it passed, and how many files it checked. A failure that includes a match with no alibi ends that line with what to do about it, once for all such matches: fix the code, or write an alibi for each. After a failure, it prints a line for each match that has no alibi as `PATH:LINE: TEXT`, with the path from the project root and the whole line where the match starts, then a line for each other failure, which says what is wrong and what to do about it: a match that has several alibis, and an alibi that excuses no match. Each line about an alibi shows its ID, as [Writing an alibi](#writing-an-alibi) says. Alibi prints no color. It shows a control character from a file, other than a tab, as an escape such as `\x1B`, and does the same for each character that changes the order of the text around it or breaks the line: a bidirectional override or isolate, and the line and paragraph separators.
 
 Errors go to standard error, one line each, starting with `alibi:` and the alibi file's name. After an error in one alibi file, Alibi still checks the rest.
 
@@ -196,6 +196,18 @@ An alibi file passes when every match has exactly one alibi and every alibi excu
 - The snippet holds no match, or several and the alibi has no occurrence, or fewer than its occurrence counts to.
 
 When two alibis excuse one match, because their snippets overlap, Alibi prints a line for that match that lists each of them, and one has to go.
+
+**The ID** is how Alibi refers to an alibi in every line it prints about it, beside the first line of the snippet, so two alibis whose snippets begin with the same line can be told apart. These two alibis for `lib/invoice.rb` begin with the same line, and neither snippet occurs in the file any more:
+
+```console
+$ alibi
+.config/alibi/rubocop-disable-never.kdl: failed: 1 match and 2 alibis in 1 file: fix the code, or write an alibi for each match with no alibi
+lib/invoice.rb:2:   def total(lines) # rubocop:disable Metrics/AbcSize
+lib/invoice.rb: the alibi 75901f5 for "def total(lines) # rubocop:disable Metrics/AbcSize" matches nothing: remove it, or bring its path and snippet up to date
+lib/invoice.rb: the alibi d3faa18 for "def total(lines) # rubocop:disable Metrics/AbcSize" matches nothing: remove it, or bring its path and snippet up to date
+```
+
+The ID is the first seven lowercase hexadecimal digits of the SHA-256 digest of the alibi's path, a NUL byte, its snippet's lines without their indent joined with LF, a NUL byte, and its occurrence as a decimal number, which is empty when the alibi has none. An alibi file doesn't hold it: Alibi works it out each time, so it changes when the path, the snippet, or the occurrence does. When two alibis in one alibi file share their first seven digits, Alibi shows each with as many digits as tell it apart from the other, as Git lengthens a short commit hash.
 
 ### Example alibi files
 

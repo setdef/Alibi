@@ -1,6 +1,6 @@
 # The check
 
-How Alibi reaches a verdict on an alibi file, and why it is built this way, for the people who change it. The words are the [glossary](../../glossary.md)'s: alibi file, glob, pattern, project root, project file, match, verdict, alibi, snippet, occurrence, reason, unexcused match, stale alibi, ambiguous alibi, canonical form, and seal.
+How Alibi reaches a verdict on an alibi file, and why it is built this way, for the people who change it. The words are the [glossary](../../glossary.md)'s: alibi file, glob, pattern, project root, project file, match, verdict, alibi, snippet, occurrence, ID, reason, unexcused match, stale alibi, ambiguous alibi, canonical form, and seal.
 
 ## What the check does
 
@@ -25,7 +25,10 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `AlibiFile` | Holds a glob, a pattern, and alibis, and checks a project against them, refusing a project the glob matches no file in. | No |
 | `AlibiFile::KdlReader` | Reads an alibi file's text as KDL 2, and gives the nodes at its top. | No |
 | `AlibiFile::Parser`, `AlibiFile::AlibiNode`, `AlibiFile::Nodes`, `AlibiFile::Node`, `AlibiFile::Argument` | Turn an alibi file's KDL into an `AlibiFile`, refusing anything else in it. `Nodes` holds the checks that apply to the nodes at one level: each is known, and a required one appears once. `Argument` reads a node's one string or integer. | No |
-| `AlibiFile::Alibi`, `AlibiFile::Alibis` | One alibi, which says which match it excuses or why it excuses none, and an alibi file's alibis, which refuse two of them with the same reason. | No |
+| `AlibiFile::Alibi`, `AlibiFile::Alibis` | One alibi, which asks its claim to say which match it excuses or why it excuses none, and an alibi file's alibis, which refuse two of them with the same reason and give each alibi the ID digits it shows. | No |
+| `AlibiFile::Claim` | What one alibi claims in a file: where its snippet occurs, and the match it excuses there, or the line that says why it excuses none, with the alibi named as a message names it. | No |
+| `Id` | An alibi's ID: the SHA-256 digest of its path, its snippet's lines without their indent, and its occurrence, and the first digits of it. | No |
+| `Ids` | An alibi file's IDs, and how many digits of each a message shows: seven, or as many as tell it apart from the others that start with the same seven. | No |
 | `Reason` | An alibi's reason: whether it is blank, and whether another has the same words, whatever the whitespace between them. | No |
 | `Glob` | Chooses, among a project's paths, the ones the alibi file applies to. | No |
 | `ProjectPath` | Refuses a path or glob that leaves the project root: an absolute one, or one with a `..` segment. | No |
@@ -109,7 +112,7 @@ An alibi has a path from the project root, a snippet, a reason, and an optional 
 2. It finds where the snippet occurs in the file, comparing line by line, with each line's leading whitespace ignored on both sides. A snippet that occurs nowhere makes the alibi stale, and one that occurs more than once makes it ambiguous; either way, the alibi excuses nothing.
 3. It takes the matches that start and end within the lines the snippet covers. The alibi excuses the only one, or the one its occurrence counts to, from 1. A snippet that holds no match, or several when the alibi has no occurrence, or fewer than its occurrence counts to, excuses nothing.
 
-The verdict then counts the alibis that excuse each match. A match fails with none, as an unexcused match, and with more than one, in a line that names each of its alibis and the lines its snippet covers, so a reader with overlapping snippets sees which to keep. Each alibi that excuses nothing fails too, on a line that says why and what to do.
+The verdict then counts the alibis that excuse each match. A match fails with none, as an unexcused match, and with more than one, in a line that names each of its alibis and the lines its snippet covers, so a reader with overlapping snippets sees which to keep. Each alibi that excuses nothing fails too, on a line that says why and what to do. Every line about an alibi refers to it by its ID and the first line of its snippet, as `the alibi 0a916d4 for "def total(lines)"`.
 
 **A snippet is lines, compared whole.** Ignoring the indent means reindenting code doesn't make an alibi stale, as #5 decided; anything else on a line counts, trailing whitespace included, because a change there is a change to the code the reason was written about.
 
@@ -142,7 +145,18 @@ The modulus, `2**31 - 1`, keeps every product under `2**62`, so the arithmetic n
 
 **Each reason argues for one place.** `AlibiFile.new` refuses alibis that share a reason, so the rule holds however an alibi file is built, as #11 decided. Reasons are compared as words, since a reason rewrapped across lines, or indented by a multi-line string, is still the same reason. A reason that is blank is refused by `Alibi.new` itself, as an occurrence below 1 is, since neither says anything about the alibi file around it.
 
-**A parse error names the alibi by its path, and any other error by its snippet.** An alibi that Alibi can't read has no snippet yet, and its path is what a reader finds in the file. Once it is read, its snippet tells the alibis of one file apart, so `Alibi#to_s` and every failure line use that.
+**A parse error names the alibi by its path, and any other message by its ID.** An alibi that Alibi can't read has no snippet yet, and no ID, and its path is what a reader finds in the file. Once it is read, its ID tells the alibis of one file apart, so `Alibi#to_s` and every failure line use that, beside the first line of the snippet, which is what a reader looks for in the file.
+
+**An ID is derived each time and stored nowhere.** `Alibi#id` builds an `Id` from the path, the snippet, and the occurrence whenever something asks, so no alibi file holds an ID, the format of an alibi file is the same, and an ID can never disagree with the alibi it names. It changes when the alibi's path, snippet, or occurrence does, as it should: those are what say which match an alibi excuses. The reason is left out, since rewording a reason excuses the same match. The digest covers the snippet's lines without their indent, as the snippet's comparison with the file ignores it, so reindenting the code changes no ID. The weighed options and why each lost:
+
+- **A number the alibi file holds** needs a field the format doesn't have, and a number that stays unique when several people add alibis at once.
+- **The alibi's place in the file, or a line number** changes when someone adds, removes, or reorders alibis, or edits the code above a match, so a message pasted into a review would name another alibi the next day.
+- **The first line of the snippet alone,** which is what a message showed before, can't tell apart two alibis whose snippets begin with the same line, such as `def total(lines) # rubocop:disable Metrics/AbcSize`.
+- **A short checksum such as CRC-32** needs a library or code for nothing: SHA-256 is in Ruby's standard library, and `Seal` already uses it.
+- **A fixed length of seven digits** gives two alibis one name when their digests start alike. That is rare, about one alibi file in 2,000 with 500 alibis, and it would be the very case a name exists for: two alibis the message can't tell apart.
+- **The full 64 digits** is too long for a line that a person reads and pastes.
+
+**Digits are added only where two alibis in one alibi file start alike.** `Ids` groups the file's IDs by their first seven digits and, for each group of more than one, by one more digit at a time until each stands alone, as Git lengthens an abbreviated commit hash. Only the alibis of one alibi file are compared, since that is the set a message is read among. The groups are found with a hash, so the cost grows with the alibis and not their square, and a group descends only as far as its members agree. Alibis for the same path, snippet, and occurrence have one ID, which no more digits tell apart, so it stays at seven. A message about one alibi on its own, before its alibi file is built, such as the refusal of a path, shows seven digits, since it can't know its neighbors.
 
 **A file is indexed only when some alibi is for it.** `CheckedFiles` builds the index of each file that some alibi names, finds all of the file's snippets, and drops the index, so an alibi file with no alibis reads each file as it did before alibis existed.
 
@@ -223,4 +237,5 @@ The check will say what each state means and which exit status it returns. It do
 - **Look further for alibi files.** A bare `alibi` reads only `*.kdl` files directly in `.config/alibi/`, with no folders below it and no search upward.
 - **Take more than one glob or pattern in an alibi file,** or flags for the pattern outside the pattern itself.
 - **Read a file outside the project root,** a file that git ignores, a file inside a submodule, or a file through a symlink.
+- **Take an ID from an alibi file or the command line.** An ID is for naming an alibi in a message, and Alibi works it out from the alibi.
 - **Print color, or any format but lines of text.**

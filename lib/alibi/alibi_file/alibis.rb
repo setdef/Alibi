@@ -10,11 +10,12 @@ module Alibi
 
       def initialize(alibis)
         @alibis = alibis
+        @ids = Ids.new(alibis.map(&:id))
         freeze
         shared = alibis.map(&:reasoned).group_by(&:first).values.find { |group| group.size > 1 }
         return unless shared
 
-        names = Series.new(shared.map { |_reason, alibi| alibi.located })
+        names = Series.new(shared.map { |_reason, alibi| alibi.located(@ids) })
         raise(Error, "#{names} #{SHARED}")
       end
 
@@ -23,7 +24,7 @@ module Alibi
       end
 
       def claim(files, excuses)
-        @alibis.each { |alibi| alibi.claim(files, excuses) }
+        @alibis.each { |alibi| alibi.claim(files, excuses, @ids) }
         excuses
       end
     end

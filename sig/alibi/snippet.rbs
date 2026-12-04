@@ -49,6 +49,10 @@ module Alibi
     # A hash of the snippet's lines, equal for snippets that are #eql?.
     def hash: () -> Integer
 
+    # The snippet's lines, each without its leading whitespace, joined with LF, as an
+    # alibi's ID takes them.
+    def text: () -> String
+
     # The snippet's first line, without its leading whitespace, in double quotes, as a
     # report shows it in a line about the snippet's alibi.
     def to_s: () -> String

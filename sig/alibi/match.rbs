@@ -31,8 +31,8 @@ module Alibi
 
     # What the match fails as when +alibis+, each shown as its +to_s+, excuse it: the match
     # itself, an unexcused match, for none; nothing for one; and for more than one a line
-    # that names each alibi, as `lib/a.rb:3: 2 alibis excuse this match: the alibi for "x"
-    # on line 3 and the alibi for "y" on lines 2 to 3; keep one: x = 1 # TODO`.
+    # that names each alibi, as `lib/a.rb:3: 2 alibis excuse this match: the alibi b819d75
+    # for "x" on line 3 and the alibi 9a0e3c5 for "y" on lines 2 to 3; keep one: x = 1 # TODO`.
     def failure: (Array[_ToS] alibis) -> (Match | String | nil)
   end
 end

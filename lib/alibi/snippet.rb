@@ -34,6 +34,10 @@ module Alibi
       @lines.hash
     end
 
+    def text
+      @lines.join("\n")
+    end
+
     def to_s
       %("#{@lines.first}")
     end

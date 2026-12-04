@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "alibi_ids"
 require "alibi_source"
 require "memory_project"
 require "test_helper"
@@ -67,7 +68,7 @@ class AlibiFileAlibisTest < Minitest::Test
     source = "#{first}alibi \"lib/a.rb\" {\n  snippet \"q\"\n  reason \"B.\"\n}\n"
 
     assert_equal(
-      ["lib/b.rb: the alibi for \"p\" #{STALE}", "lib/a.rb: the alibi for \"q\" #{STALE}"],
+      ["lib/b.rb: #{AlibiIds.called('p', path: 'lib/b.rb')} #{STALE}", "lib/a.rb: #{AlibiIds.called('q')} #{STALE}"],
       check(source).map(&:to_s).last(2)
     )
   end

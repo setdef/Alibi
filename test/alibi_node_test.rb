@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "alibi_ids"
 require "alibi_source"
 require "test_helper"
 
@@ -21,8 +22,10 @@ class AlibiNodeTest < Minitest::Test
   end
 
   def test_a_path_outside_the_project_root_is_an_error
-    absolute = 'the alibi for "x" has the path "/etc/x", which is absolute: write it relative to the project root'
-    outside = 'the alibi for "x" has the path "../x", which has a ".." segment: write it inside the project root'
+    absolute = "#{AlibiIds.called('x', path: '/etc/x')} has the path \"/etc/x\", which is absolute: write it " \
+      "relative to the project root"
+    outside = "#{AlibiIds.called('x', path: '../x')} has the path \"../x\", which has a \"..\" segment: write it " \
+      "inside the project root"
 
     assert_error(absolute, "#{HEAD}alibi \"/etc/x\" {\n  #{BODY}}\n")
     assert_error(outside, "#{HEAD}alibi \"../x\" {\n  #{BODY}}\n")

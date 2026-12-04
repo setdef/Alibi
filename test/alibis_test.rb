@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "alibi_check"
+require "alibi_ids"
 require "linear_steps"
 require "test_helper"
 
@@ -10,14 +11,15 @@ class AlibisTest < Minitest::Test
   include AlibiCheck
   include LinearSteps
 
-  BOTH = 'lib/a.rb:2: 2 alibis excuse this match: the alibi for "def a" on lines 1 to 2 and the alibi for ' \
-    '"x # TODO" on lines 2 to 3; keep one:   x # TODO'
-  THREE = 'lib/a.rb:2: 3 alibis excuse this match: the alibi for "def a" on lines 1 to 2, the alibi for ' \
-    '"x # TODO" on lines 2 to 3, and the alibi for "x # TODO" on line 2; keep one:   x # TODO'
-  BLANK = 'the alibi for "x # TODO" has a blank reason: say why its match is necessary here, for a reader who ' \
-    "wasn't there"
-  SHARED = 'the alibi for "def b" in lib/a.rb and the alibi for "y # TODO" in lib/a.rb share a reason, whitespace ' \
-    "aside: give each its own, since a reason argues for one place"
+  BOTH = "lib/a.rb:2: 2 alibis excuse this match: #{AlibiIds.called("def a\nx # TODO")} on lines 1 to 2 and " \
+    "#{AlibiIds.called("x # TODO\nend")} on lines 2 to 3; keep one:   x # TODO".freeze
+  THREE = "lib/a.rb:2: 3 alibis excuse this match: #{AlibiIds.called("def a\nx # TODO")} on lines 1 to 2, " \
+    "#{AlibiIds.called("x # TODO\nend")} on lines 2 to 3, and #{AlibiIds.called('x # TODO')} on line 2; keep one:   " \
+    "x # TODO".freeze
+  BLANK = "#{AlibiIds.called('x # TODO')} has a blank reason: say why its match is necessary here, for a reader who " \
+    "wasn't there".freeze
+  SHARED = "#{AlibiIds.called('def b')} in lib/a.rb and #{AlibiIds.called('y # TODO')} in lib/a.rb share a reason, " \
+    "whitespace aside: give each its own, since a reason argues for one place".freeze
   private_constant(:BOTH, :THREE, :BLANK, :SHARED)
 
   def test_passes_when_each_match_has_exactly_one_alibi
@@ -68,7 +70,8 @@ class AlibisTest < Minitest::Test
     error = assert_raises(Alibi::Error) { alibi("x # TODO", path: "../a.rb") }
 
     assert_equal(
-      'the alibi for "x # TODO" has the path "../a.rb", which has a ".." segment: write it inside the project root',
+      "#{AlibiIds.called('x # TODO', path: '../a.rb')} has the path \"../a.rb\", which has a \"..\" segment: write " \
+        "it inside the project root",
       error.message
     )
   end
@@ -92,7 +95,10 @@ class AlibisTest < Minitest::Test
     alibis = [alibi("def b", reason: "Why."), alibi("y # TODO", reason: "Why."), alibi("def a", reason: "Why.")]
     error = assert_raises(Alibi::Error) { check(*alibis) }
 
-    assert_includes(error.message, 'the alibi for "y # TODO" in lib/a.rb, and the alibi for "def a" in lib/a.rb share')
+    assert_includes(
+      error.message,
+      "#{AlibiIds.called('y # TODO')} in lib/a.rb, and #{AlibiIds.called('def a')} in lib/a.rb share"
+    )
   end
 
   def test_alibis_with_different_reasons_are_fine
@@ -102,7 +108,10 @@ class AlibisTest < Minitest::Test
   def test_an_occurrence_counts_from_one
     error = assert_raises(Alibi::Error) { alibi("x # TODO", occurrence: 0) }
 
-    assert_equal("the alibi for \"x # TODO\" has occurrence 0: count the matches in its snippet from 1", error.message)
+    assert_equal(
+      "#{AlibiIds.called('x # TODO', occurrence: 0)} has occurrence 0: count the matches in its snippet from 1",
+      error.message
+    )
   end
 
   def test_pairs_each_alibi_with_its_match_in_steps_that_grow_with_the_alibis_and_matches

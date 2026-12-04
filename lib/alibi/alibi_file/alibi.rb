@@ -24,16 +24,24 @@ module Alibi
         [@reason, self]
       end
 
-      def located
-        "#{self} in #{@path}"
+      def id
+        Id.new(path: @path, snippet: @snippet, occurrence: @occurrence)
       end
 
-      def claim(files, excuses)
-        Claim.new(to_s, @path, @occurrence).on(files.at(@path), @snippet, excuses)
+      def located(ids)
+        "#{called(ids)} in #{@path}"
+      end
+
+      def claim(files, excuses, ids)
+        Claim.new(called(ids), @path, @occurrence).on(files.at(@path), @snippet, excuses)
       end
 
       def to_s
-        "the alibi for #{@snippet}"
+        called(Ids.new([id]))
+      end
+
+      private def called(ids)
+        "the alibi #{ids.name(id)} for #{@snippet}"
       end
 
       private def refusal

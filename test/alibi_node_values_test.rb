@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "alibi_ids"
 require "alibi_source"
 require "test_helper"
 
@@ -18,8 +19,8 @@ class AlibiNodeValuesTest < Minitest::Test
     %(occurrence 1 {\n    a\n  }),
   ].freeze
   BLANK = "has a blank reason: say why its match is necessary here, for a reader who wasn't there"
-  SHARED = 'the alibi for "x" in a and the alibi for "y" in b share a reason, whitespace aside: give each its own, ' \
-    "since a reason argues for one place"
+  SHARED = "#{AlibiIds.called('x', path: 'a')} in a and #{AlibiIds.called('y', path: 'b')} in b share a reason, " \
+    "whitespace aside: give each its own, since a reason argues for one place".freeze
   private_constant(:BODY, :BAD_STRINGS, :BAD_INTEGERS, :BLANK, :SHARED)
 
   def test_a_snippet_is_one_string_and_nothing_else
@@ -52,7 +53,8 @@ class AlibiNodeValuesTest < Minitest::Test
 
   def test_an_occurrence_below_one_is_an_error
     [0, -1].each do |number|
-      message = "the alibi for \"x\" has occurrence #{number}: count the matches in its snippet from 1"
+      alibi = AlibiIds.called("x", path: "a", occurrence: number)
+      message = "#{alibi} has occurrence #{number}: count the matches in its snippet from 1"
 
       assert_error(message, alibi("#{BODY}  occurrence #{number}"))
     end
@@ -65,7 +67,7 @@ class AlibiNodeValuesTest < Minitest::Test
   end
 
   def test_a_blank_reason_is_an_error
-    assert_error("the alibi for \"x\" #{BLANK}", alibi(%(snippet "x"\n  reason "  \\n  ")))
+    assert_error("#{AlibiIds.called('x', path: 'a')} #{BLANK}", alibi(%(snippet "x"\n  reason "  \\n  ")))
   end
 
   def test_two_alibis_with_one_reason_are_an_error
