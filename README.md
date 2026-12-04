@@ -64,7 +64,7 @@ lib/invoice.rb:2:   def total(lines, rate) # rubocop:disable Metrics/AbcSize
 lib/invoice.rb: the alibi 0a916d4 for "def total(lines) # rubocop:disable Metrics/AbcSize" matches nothing: remove it, or bring its path and snippet up to date
 ```
 
-The first line says what to do about a match that has no alibi: fix the code, or write an alibi for it. Whoever changed the line here brings the snippet up to date, and reads the reason again while doing it. `0a916d4` is the alibi's ID, which Alibi shows in every line it prints about the alibi.
+The first line says what to do about a match that has no alibi: fix the code, or write an alibi for it. Whoever changed the line here brings the snippet up to date, and reads the reason again while doing it. `0a916d4` is the alibi's ID, which Alibi shows in every line it prints about an alibi it has read.
 
 ## Install
 
@@ -105,7 +105,7 @@ Alibi runs `git` to tell whether a folder is in a git working tree and to list t
 
 An argument with a `.` or a `/` in it is an alibi file, and so is every argument after a `--`, which ends the options. An argument with neither, such as `alibi unsafe`, is an error: it isn't an Alibi command, and a file of that name is written `./unsafe` or `-- unsafe`. `list` is Alibi's one command, and it is a command only as the first argument, as [Listing the alibis](#listing-the-alibis) says. No command has a `.` or a `/` in its name, so a command line that names a file with either keeps its meaning when a command is added.
 
-For each alibi file, Alibi prints one line on standard output with the alibi file's name, whether it passed, and how many files it checked. A failure that includes a match with no alibi ends that line with what to do about it, once for all such matches: fix the code, or write an alibi for each. After a failure, it prints a line for each match that has no alibi as `PATH:LINE: TEXT`, with the path from the project root and the whole line where the match starts, then a line for each other failure, which says what is wrong and what to do about it: a match that has several alibis, and an alibi that excuses no match. Each line about an alibi shows its ID, as [Writing an alibi](#writing-an-alibi) says. Alibi prints no color. It shows a control character from a file, other than a tab, as an escape such as `\x1B`, and does the same for each character that changes the order of the text around it or breaks the line: a bidirectional override or isolate, and the line and paragraph separators.
+For each alibi file, Alibi prints one line on standard output with the alibi file's name, whether it passed, and how many files it checked. A failure that includes a match with no alibi ends that line with what to do about it, once for all such matches: fix the code, or write an alibi for each. After a failure, it prints a line for each match that has no alibi as `PATH:LINE: TEXT`, with the path from the project root and the whole line where the match starts, then a line for each other failure, which says what is wrong and what to do about it: a match that has several alibis, and an alibi that excuses no match. Each line about an alibi shows its ID, as [Writing an alibi](#writing-an-alibi) says, except an error about an alibi that Alibi can't read: it has no snippet to work an ID out from, so Alibi writes its path instead. Alibi prints no color. It shows a control character from a file, other than a tab, as an escape such as `\x1B`, and does the same for each character that changes the order of the text around it or breaks the line: a bidirectional override or isolate, and the line and paragraph separators.
 
 Errors go to standard error, one line each, starting with `alibi:` and the alibi file's name. After an error in one alibi file, Alibi still checks the rest.
 
@@ -184,7 +184,7 @@ An alibi file passes when every match has exactly one alibi and every alibi excu
 
 When two alibis excuse one match, because their snippets overlap, Alibi prints a line for that match that lists each of them, and one has to go.
 
-**The ID** is how Alibi refers to an alibi in every line it prints about it, beside the first line of the snippet, so two alibis whose snippets begin with the same line can be told apart. These two alibis for `lib/invoice.rb` have snippets that begin with the same line:
+**The ID** is how Alibi refers to an alibi it has read in every line it prints about the alibi, beside the first line of the snippet, so two alibis whose snippets begin with the same line can be told apart. These two alibis for `lib/invoice.rb` have snippets that begin with the same line:
 
 ```kdl
 alibi "lib/invoice.rb" {
@@ -293,7 +293,7 @@ That diff shows no IDs, since an alibi file doesn't hold them. To see them, make
 .config/alibi/*.kdl diff=alibi
 ```
 
-Then, in your clone, set the driver's command once. Git takes it from your configuration and never from the repository, so a clone where nobody has set it shows the KDL as above:
+Then, in your clone, set the driver's command once. Git takes it from your configuration and never from the repository, so a clone where nobody has set it shows the KDL, as the diff of the reworded reason and the added alibi did:
 
 ```console
 $ git config diff.alibi.textconv "alibi list"
@@ -320,7 +320,7 @@ index 7945cc7..877c57a 100644
 +  `rounded` rounds `total`, which the worksheet requires, so it shares its length.
 ```
 
-Git hands `alibi list` the path of a temporary file for a version from the history, a path with a `/` in it, so Alibi reads it as an alibi file. When `alibi list` lists one alibi file, it prints no line with the file's name, so the two sides of a diff differ only where the alibis do. A textconv diff is for reading: add `--no-textconv` to get a patch that `git apply` can use. The ID of an alibi that changed its snippet is a new ID, so a reader sees the old alibi go and a new one arrive, and the reason beside each says why.
+Git hands `alibi list` the path of a temporary file for a version from the history, a path with a `/` in it, so Alibi reads it as an alibi file. When `alibi list` lists one alibi file, it prints no line with the file's name, so the two sides of a diff differ only where the alibis do. A textconv diff is for reading: add `--no-textconv` to get a patch that `git apply` can use. When a version in a diff isn't a valid alibi file, `alibi list` writes its error and git stops with `fatal: unable to read files to diff`: add `--no-textconv` there too. The ID of an alibi that changed its snippet is a new ID, so a reader sees the old alibi go and a new one arrive, and the reason beside each says why.
 
 ### Example alibi files
 
