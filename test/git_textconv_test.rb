@@ -8,9 +8,9 @@ require "shellwords"
 require "test_helper"
 require "tmpdir"
 
-# `alibi list` as the textconv driver that makes `git diff` and `git log -p` show each alibi's ID. One working tree for
-# all the tests, with three commits, and a run of exe/alibi for each file a diff reads, so it is one of the few tests that
-# start git and Ruby.
+# `alibi list` as the textconv driver that makes `git diff` and `git log -p` show each alibi's ID. Each test gets a
+# working tree of its own, with three commits, and a run of exe/alibi for each file a diff reads, so it is one of the few
+# tests that start git and Ruby.
 class GitTextconvTest < Minitest::Test
   EXECUTABLE = File.expand_path("../exe/alibi", __dir__)
   LIB = File.expand_path("../lib", __dir__)
@@ -35,35 +35,25 @@ class GitTextconvTest < Minitest::Test
   KDL
   # Git reads no configuration of the person who runs the tests, and words its output in English.
   ENVIRONMENT = [["GIT_CONFIG_GLOBAL", File::NULL], %w[GIT_CONFIG_NOSYSTEM 1], %w[LC_ALL C]].to_h.freeze
-  ROOT = Dir.mktmpdir("alibi-git-textconv-")
   TOTAL_ID = AlibiIds.id("total = sum(lines) // NOLINT", path: "src/invoice.c")
   TAX_ID = AlibiIds.id("tax = rate(lines) // NOLINT", path: "src/invoice.c")
-  private_constant(:TOTAL_ID, :TAX_ID, :EXECUTABLE, :LIB, :PATH, :HEAD, :TOTAL, :TAX, :ENVIRONMENT, :ROOT)
+  private_constant(:TOTAL_ID, :TAX_ID, :EXECUTABLE, :LIB, :PATH, :HEAD, :TOTAL, :TAX, :ENVIRONMENT)
 
-  Minitest.after_run { FileUtils.remove_entry(ROOT) }
-
-  def self.git(*arguments)
-    command = ["git", "-C", ROOT, "-c", "user.name=Test", "-c", "user.email=test@example.com", *arguments]
-    output, status = Open3.capture2e(ENVIRONMENT, *command)
-    raise(IOError, "#{command.join(' ')} failed: #{output}") unless status.success?
-
-    output
+  def setup
+    @root = Dir.mktmpdir("alibi-git-textconv-")
+    FileUtils.mkdir_p(File.join(@root, ".config/alibi"))
+    git("init", "--quiet")
+    File.write(File.join(@root, ".gitattributes"), "*.kdl diff=alibi\n")
+    # What the README tells people to run, with the paths of this checkout, since the tests don't install Alibi.
+    git("config", "diff.alibi.textconv", Shellwords.join([RbConfig.ruby, "-I#{LIB}", EXECUTABLE, "list"]))
+    commit("Excuse total", TOTAL)
+    commit("Excuse tax", TOTAL + TAX)
+    commit("Reword", (TOTAL + TAX).sub("auditor.", "auditor and the tax office."))
   end
 
-  def self.commit(message, alibis)
-    File.write(File.join(ROOT, PATH), "#{HEAD}#{alibis}")
-    git("add", "--all")
-    git("commit", "--quiet", "--message", message)
+  def teardown
+    FileUtils.remove_entry(@root)
   end
-
-  FileUtils.mkdir_p(File.join(ROOT, ".config/alibi"))
-  git("init", "--quiet")
-  File.write(File.join(ROOT, ".gitattributes"), "*.kdl diff=alibi\n")
-  # What the README tells people to run, with the paths of this checkout, since the tests don't install Alibi.
-  git("config", "diff.alibi.textconv", Shellwords.join([RbConfig.ruby, "-I#{LIB}", EXECUTABLE, "list"]))
-  commit("Excuse total", TOTAL)
-  commit("Excuse tax", TOTAL + TAX)
-  commit("Reword", (TOTAL + TAX).sub("auditor.", "auditor and the tax office."))
 
   def test_git_diff_shows_each_alibi_with_its_id
     added = <<~DIFF.gsub(/^\|/, "")
@@ -85,18 +75,16 @@ class GitTextconvTest < Minitest::Test
   end
 
   def test_git_log_shows_each_commit_with_the_alibis_it_changed
-    log = self.class.git("log", "--patch", "--format=%s")
+    log = git("log", "--patch", "--format=%s")
 
     assert_equal(["Reword", "Excuse tax", "Excuse total"], log.scan(/^(?:Reword|Excuse tax|Excuse total)$/))
     assert_includes(log, "+alibi #{TOTAL_ID} src/invoice.c\n")
   end
 
   def test_git_diff_of_the_working_tree_shows_the_alibis_too
-    File.write(File.join(ROOT, PATH), "#{HEAD}#{TOTAL}")
+    File.write(File.join(@root, PATH), "#{HEAD}#{TOTAL}")
 
-    assert_includes(self.class.git("diff"), "-alibi #{TAX_ID} src/invoice.c\n")
-  ensure
-    self.class.git("checkout", "--", PATH)
+    assert_includes(git("diff"), "-alibi #{TAX_ID} src/invoice.c\n")
   end
 
   def test_git_diff_with_function_context_and_no_textconv_shows_each_changed_alibi_whole_with_its_reason
@@ -111,7 +99,21 @@ class GitTextconvTest < Minitest::Test
     DIFF
   end
 
+  private def git(*arguments)
+    command = ["git", "-C", @root, "-c", "user.name=Test", "-c", "user.email=test@example.com", *arguments]
+    output, status = Open3.capture2e(ENVIRONMENT, *command)
+    raise(IOError, "#{command.join(' ')} failed: #{output}") unless status.success?
+
+    output
+  end
+
+  private def commit(message, alibis)
+    File.write(File.join(@root, PATH), "#{HEAD}#{alibis}")
+    git("add", "--all")
+    git("commit", "--quiet", "--message", message)
+  end
+
   private def diff(from, to, *options)
-    self.class.git("diff", *options, from, to, "--", ".config/alibi/")
+    git("diff", *options, from, to, "--", ".config/alibi/")
   end
 end
