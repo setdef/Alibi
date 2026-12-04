@@ -10,7 +10,7 @@ module Alibi
   #   # => ["todos.kdl"]
   class UsageReading
     @command: String?
-    @flags: Array[String]
+    @output: Ferro::UsageLib::Parse::ParseOutput
     @words: Array[UsageWord]
 
     # A reading of +output+, which Ferro::UsageLib::Parser#explain answered.
@@ -20,6 +20,8 @@ module Alibi
     # as the first word; usage also reads it after a flag, and there it is one of the words
     # that name alibi files, in its place, for a Request to refuse.
     def read: () -> ParsedCommandLine
+
+    private def flags: () -> Hash[Symbol, Array[String]]
 
     private def before: () -> Array[String]
 

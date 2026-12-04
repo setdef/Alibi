@@ -9,15 +9,17 @@ module Alibi
       words = tokens.map { |token| UsageWord.new(token) }
       commands = words.first(1).select(&:command?)
       @command = commands.first&.to_s
-      @flags = output.flags.keys.map(&:name)
+      @output = output
       @words = words.drop(commands.size)
       freeze
     end
 
     def read
-      ParsedCommandLine.new(
-        command: @command, flags: @flags, files_before_separator: before, files_after_separator: after
-      )
+      ParsedCommandLine.new(command: @command, flags:, files_before_separator: before, files_after_separator: after)
+    end
+
+    private def flags
+      @output.flags.to_h { |flag, value| [flag.name.to_sym, UsageValue.new(value).to_a] }
     end
 
     private def before

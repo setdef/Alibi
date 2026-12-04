@@ -5,7 +5,7 @@ module Alibi
     COMMAND = "list"
     public_constant(:COMMAND)
 
-    def initialize(command: nil, flags: [], files_before_separator: [], files_after_separator: [])
+    def initialize(command: nil, flags: {}, files_before_separator: [], files_after_separator: [])
       @command = command
       @flags = flags
       @files_before_separator = files_before_separator
@@ -22,7 +22,11 @@ module Alibi
     end
 
     def flag?(name)
-      @flags.include?(name)
+      @flags.key?(name.to_sym)
+    end
+
+    def values(name)
+      @flags.fetch(name.to_sym, []).dup
     end
 
     def alibi_files

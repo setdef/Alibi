@@ -1,0 +1,21 @@
+module Alibi
+  # What usage-lib made of a flag's value, as the strings it was written with: one for a
+  # flag written once with a value, and one for each time a flag that may be repeated was
+  # written. A flag that takes no value has none.
+  #
+  # === Examples
+  #
+  #   Alibi::UsageValue.new(Ferro::UsageLib::Parse::ParseValue::MultiString.new(["0a916d4", "3716f88"])).to_a
+  #   # => ["0a916d4", "3716f88"]
+  #   Alibi::UsageValue.new(Ferro::UsageLib::Parse::ParseValue::Bool.new(true)).to_a
+  #   # => []
+  class UsageValue
+    @value: Ferro::UsageLib::Parse::ParseValue
+
+    # The value usage-lib made of a flag, one of Ferro::UsageLib::Parse::ParseValue's.
+    def initialize: (Ferro::UsageLib::Parse::ParseValue value) -> void
+
+    # The strings the flag was written with, in the order written.
+    def to_a: () -> Array[String]
+  end
+end

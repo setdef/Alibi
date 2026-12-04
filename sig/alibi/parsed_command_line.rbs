@@ -25,14 +25,16 @@ module Alibi
     end
 
     @command: String?
-    @flags: Array[String]
+    @flags: Hash[Symbol, Array[String]]
     @files_before_separator: Array[String]
     @files_after_separator: Array[String]
 
     # A command line that names the command +command+, or none when it is +nil+.
-    # +flags+ are the names of the flags it uses, without their dashes, and the files
-    # are the words that name an alibi file, those before the `--` and those after it.
-    def initialize: (?command: String?, ?flags: Array[String], ?files_before_separator: Array[String], ?files_after_separator: Array[String]) -> void
+    # +flags+ are the flags it uses, each by its name without its dashes, as a symbol, with
+    # the values it was written with in the order written, none for a flag that takes no
+    # value, and the files are the words that name an alibi file, those before the `--` and
+    # those after it.
+    def initialize: (?command: String?, ?flags: Hash[Symbol, Array[String]], ?files_before_separator: Array[String], ?files_after_separator: Array[String]) -> void
 
     # Whether the command is `list`.
     def list?: () -> bool
@@ -42,6 +44,11 @@ module Alibi
 
     # Whether the command line uses the flag called +name+, such as `help`.
     def flag?: (String name) -> bool
+
+    # The values the flag called +name+ was written with, in the order written, one for each
+    # time. Empty for a flag that takes no value, and for a flag that the command line
+    # doesn't use.
+    def values: (String name) -> Array[String]
 
     # Every word that names an alibi file, those before the `--` first.
     def alibi_files: () -> Array[String]

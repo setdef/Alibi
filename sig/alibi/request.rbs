@@ -10,7 +10,7 @@ module Alibi
   #
   # === Examples
   #
-  #   parsed = Alibi::ParsedCommandLine.new(flags: ["version"])
+  #   parsed = Alibi::ParsedCommandLine.new(flags: { version: [] })
   #   Alibi::Request.new(parsed).answers(Alibi::UsageSpec.new)
   #   # => ["0.0.0"]
   #   parsed = Alibi::ParsedCommandLine.new(files_before_separator: ["todos.kdl"])

@@ -11,21 +11,21 @@ class RequestTest < Minitest::Test
   private_constant(:BARE, :LIST_FIRST, :USAGE_SPEC)
 
   def test_the_version_flag_asks_for_the_version
-    assert_equal([Alibi::VERSION], request(flags: ["version"]).answers(USAGE_SPEC))
+    assert_equal([Alibi::VERSION], request(flags: { version: [] }).answers(USAGE_SPEC))
   end
 
   def test_the_help_flag_asks_for_the_help_of_the_usage_spec
-    assert_equal(["help of nil\n"], request(flags: ["help"]).answers(USAGE_SPEC))
+    assert_equal(["help of nil\n"], request(flags: { help: [] }).answers(USAGE_SPEC))
   end
 
   def test_the_help_flag_of_the_command_list_asks_for_the_help_of_that_command
-    request = request(command: "list", flags: ["help"])
+    request = request(command: "list", flags: { help: [] })
 
     assert_equal(["help of \"list\"\n"], request.answers(USAGE_SPEC))
   end
 
   def test_both_flags_ask_for_the_version_before_the_help_whatever_their_order
-    assert_equal([Alibi::VERSION, "help of nil\n"], request(flags: %w[help version]).answers(USAGE_SPEC))
+    assert_equal([Alibi::VERSION, "help of nil\n"], request(flags: { help: [], version: [] }).answers(USAGE_SPEC))
   end
 
   def test_alibi_files_ask_for_no_answer
@@ -97,7 +97,7 @@ class RequestTest < Minitest::Test
   def test_list_before_the_separator_is_a_command_that_isnt_first_and_an_error
     [
       { files_before_separator: ["a.kdl", "list"] },
-      { flags: ["version"], files_before_separator: ["list"] },
+      { flags: { version: [] }, files_before_separator: ["list"] },
       { command: "list", files_before_separator: ["list"] },
     ].each do |words|
       error = assert_raises(Alibi::UsageError) { request(**words) }

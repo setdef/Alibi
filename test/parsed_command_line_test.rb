@@ -16,10 +16,23 @@ class ParsedCommandLineTest < Minitest::Test
   end
 
   def test_a_flag_is_one_that_the_command_line_names
-    parsed = Alibi::ParsedCommandLine.new(flags: ["version"])
+    parsed = Alibi::ParsedCommandLine.new(flags: { version: [] })
 
     assert(parsed.flag?("version"))
     refute(parsed.flag?("help"))
+  end
+
+  def test_a_flag_has_the_values_it_was_written_with_in_that_order
+    parsed = Alibi::ParsedCommandLine.new(flags: { help: [], id: %w[0a916d4 3716f88 0a916d4] })
+
+    assert_equal(%w[0a916d4 3716f88 0a916d4], parsed.values("id"))
+  end
+
+  def test_a_flag_with_no_value_and_a_flag_that_is_not_used_have_no_values
+    parsed = Alibi::ParsedCommandLine.new(flags: { help: [] })
+
+    assert_empty(parsed.values("help"))
+    assert_empty(parsed.values("id"))
   end
 
   def test_the_alibi_files_are_those_before_the_separator_and_then_those_after_it
