@@ -1,5 +1,5 @@
 module Alibi
-  # An alibi's ID, which every message about the alibi names it by: the lowercase
+  # An alibi's ID, which Alibi shows in every message about the alibi: the lowercase
   # hexadecimal SHA-256 digest of its path, a NUL byte, its snippet's lines without their
   # indent joined with LF, a NUL byte, and its occurrence as a decimal number, which is
   # empty when it has none. A message shows the first seven digits, or more when Ids finds
