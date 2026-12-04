@@ -32,6 +32,11 @@ module Alibi
     # needed and how to get it onto the `PATH`.
     def self.toplevel: (String folder, ?environment: Hash[String, String]) -> String?
 
+    # Runs +command+ with +environment+ as Open3.capture3 does and returns its standard output, its standard
+    # error, and its status. When Ctrl-C interrupts the wait, the Interrupt reaches the
+    # caller with no report from Ruby of the threads that read the two streams.
+    def self.capture: (Hash[String, String] environment, *String command) -> [String, String, Process::Status]
+
     # The listing of the git working tree whose top is +root+.
     def initialize: (String root) -> void
 

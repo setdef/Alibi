@@ -13,7 +13,8 @@ class ExecutableTest < Minitest::Test
   LIB = File.expand_path("../lib", __dir__)
   REMEDY = ": fix the code, or write an alibi for each match with no alibi"
   INTERRUPTING = File.expand_path("interrupting_projects.rb", __dir__)
-  private_constant(:EXECUTABLE, :LIB, :REMEDY, :INTERRUPTING)
+  INTERRUPTING_GIT = File.expand_path("interrupting_git.rb", __dir__)
+  private_constant(:EXECUTABLE, :LIB, :REMEDY, :INTERRUPTING, :INTERRUPTING_GIT)
 
   NOT_GIT = OutsideGit.folder("alibi-executable-not-git-")
   private_constant(:NOT_GIT)
@@ -84,6 +85,10 @@ class ExecutableTest < Minitest::Test
 
   def test_exits_130_with_one_line_and_no_backtrace_when_interrupted
     assert_equal(["", "alibi: interrupted\n", 130], alibi("todos.kdl", before: ["-r#{INTERRUPTING}"]))
+  end
+
+  def test_exits_130_with_one_line_and_no_thread_report_when_interrupted_while_git_runs
+    assert_equal(["", "alibi: interrupted\n", 130], alibi("todos.kdl", before: ["-r#{INTERRUPTING_GIT}"]))
   end
 
   def test_prints_the_help_from_the_usage_spec_that_comes_with_it_whatever_the_folder_it_runs_in

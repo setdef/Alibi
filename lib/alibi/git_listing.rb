@@ -19,7 +19,7 @@ module Alibi
 
     def self.toplevel(folder, environment: ENGLISH)
       # Git words its errors in the user's language unless it runs in the C locale.
-      root, errors, status = Open3.capture3(environment, *GIT, "-C", folder, "rev-parse", "--show-toplevel")
+      root, errors, status = capture(environment, *GIT, "-C", folder, "rev-parse", "--show-toplevel")
       return root.chomp if status.success?
       # Any other failure, such as a folder that is gone or a checkout that
       # someone else owns, says nothing about whether a working tree is here.
@@ -32,6 +32,18 @@ module Alibi
       raise(Error, MISSING)
     end
 
+    def self.capture(environment, *command)
+      # Open3 reads each of git's streams in a thread of its own. When Ctrl-C interrupts the wait, Open3
+      # closes the streams under those threads, and Ruby would write a report of each one's IOError.
+      reporting = Thread.report_on_exception
+      begin
+        Thread.report_on_exception = false
+        Open3.capture3(environment, *command)
+      ensure
+        Thread.report_on_exception = reporting
+      end
+    end
+
     def initialize(root)
       @root = root
       freeze
@@ -40,7 +52,7 @@ module Alibi
     def paths
       # Untracked files count, so a new file is checked before anyone stages
       # it, and ignored ones don't, so build output is never read.
-      listing, errors, status = Open3.capture3(*GIT, "-C", @root, *LIST)
+      listing, errors, status = self.class.capture({}, *GIT, "-C", @root, *LIST)
       # A listing that failed is no listing: a check that read no files would pass.
       raise(Error, "git couldn't list the files of #{@root}: #{errors.chomp}") unless status.success?
 
