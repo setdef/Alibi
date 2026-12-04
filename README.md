@@ -261,6 +261,67 @@ When you name several alibi files, or `.config/alibi/` holds several, the name o
 
 `alibi list` reads only the alibi files. It doesn't look at the project, so it runs without `git`, and an alibi file whose glob matches no file is listed, though a check refuses it. It takes no option. An alibi file that is missing, unreadable, or isn't valid is an error on standard error, as in a check, and `alibi list` still lists the others and exits with 2; otherwise it exits with 0.
 
+### Reviewing what a change did to the alibis
+
+A change to an alibi file changes what the project excuses, and whoever answers for the code reads it. Git shows it, and Alibi has no command for it. `git diff -W -- .config/alibi/` shows each `alibi` node that the change added, changed, or removed whole, reason included, and not just the few lines around the edit. Here someone rewords the reason of one alibi and adds another:
+
+```console
+$ git diff -W -- .config/alibi/
+diff --git a/.config/alibi/rubocop-disable-never.kdl b/.config/alibi/rubocop-disable-never.kdl
+index 7945cc7..877c57a 100644
+--- a/.config/alibi/rubocop-disable-never.kdl
++++ b/.config/alibi/rubocop-disable-never.kdl
+@@ -13,5 +13,10 @@ alibi "lib/invoice.rb" {
+ 
+ alibi "lib/invoice.rb" {
+   snippet "def tax(lines) # rubocop:todo Metrics/MethodLength"
+-  reason "The rate table is still being agreed with the auditor."
++  reason "The rate table is still being agreed with the auditor and the tax office."
++}
++
++alibi "lib/invoice.rb" {
++  snippet "def rounded(lines) # rubocop:disable Metrics/AbcSize"
++  reason "`rounded` rounds `total`, which the worksheet requires, so it shares its length."
+ }
+```
+
+`-W` is short for `--function-context`. By default, Git starts a function at each line that begins with a letter, an underscore, or a dollar sign, and each `alibi` node begins with a letter, so Git shows a node from its first line to the line before the next. `git log -p -W -- .config/alibi/` and `git show -W` do the same for commits.
+
+That diff shows no IDs, since an alibi file doesn't hold them. To see them, make `alibi list` git's *textconv driver* for alibi files, which has git run it on each version of an alibi file and compare the two lists. Name the driver for the alibi files in `.gitattributes`, which is committed:
+
+```gitattributes
+.config/alibi/*.kdl diff=alibi
+```
+
+Then, in your clone, set the driver's command once. Git takes it from your configuration and never from the repository, so a clone where nobody has set it shows the KDL as above:
+
+```console
+$ git config diff.alibi.textconv "alibi list"
+```
+
+The same change then shows as alibis, each with its ID, and `git diff -W` still shows each changed alibi whole:
+
+```console
+$ git diff -W -- .config/alibi/
+diff --git a/.config/alibi/rubocop-disable-never.kdl b/.config/alibi/rubocop-disable-never.kdl
+index 7945cc7..877c57a 100644
+--- a/.config/alibi/rubocop-disable-never.kdl
++++ b/.config/alibi/rubocop-disable-never.kdl
+@@ -8,4 +8,9 @@ alibi 0a916d4 lib/invoice.rb
+ alibi 3716f88 lib/invoice.rb
+   def tax(lines) # rubocop:todo Metrics/MethodLength
+   reason:
+-  The rate table is still being agreed with the auditor.
++  The rate table is still being agreed with the auditor and the tax office.
++
++alibi e4f4855 lib/invoice.rb
++  def rounded(lines) # rubocop:disable Metrics/AbcSize
++  reason:
++  `rounded` rounds `total`, which the worksheet requires, so it shares its length.
+```
+
+Git hands `alibi list` the path of a temporary file for a version from the history, a path with a `/` in it, so Alibi reads it as an alibi file. When `alibi list` lists one alibi file, it prints no line with the file's name, so the two sides of a diff differ only where the alibis do. A textconv diff is for reading: add `--no-textconv` to get a patch that `git apply` can use. The ID of an alibi that changed its snippet is a new ID, so a reader sees the old alibi go and a new one arrive, and the reason beside each says why.
+
 ### Example alibi files
 
 [`examples/alibi/`](examples/alibi/) holds alibi files that you can copy into a project's `.config/alibi/`. Each bans one thing, is named for what it bans and to what bar, and opens with a comment that says what it bans and why someone would ban it. They are ordinary alibi files, not part of Alibi: change the `files` glob to fit your folders, and delete the ones for tools you don't use.
