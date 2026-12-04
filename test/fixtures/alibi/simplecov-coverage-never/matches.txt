@@ -1,0 +1,79 @@
+  disable_coverage(:branch)
+
+disable_coverage(:branch)
+
+  disable_coverage :branch
+
+  disable_coverage(:method)
+
+  disable_coverage(:line)
+
+  disable_coverage(:eval)
+
+  SimpleCov.disable_coverage(:branch)
+
+  disable_coverage(:branch) # the report is too noisy
+
+  clear_coverage_criteria
+
+  SimpleCov.clear_coverage_criteria
+
+  coverage_criteria.delete(:branch)
+
+  SimpleCov.coverage_criteria.clear
+
+  ignore_branches(:implicit_else)
+
+  ignore_branches :implicit_else
+
+  SimpleCov.ignore_branches(:implicit_else, :eval_generated)
+
+  ignore_methods(:eval_generated)
+
+  ignore_methods :eval_generated
+
+  SimpleCov.ignore_methods(:eval_generated)
+
+  coverage(:branch) { ignore :implicit_else }
+
+  coverage(:branch) { ignore(:implicit_else) }
+
+  coverage(:branch) { ignore %i[implicit_else eval_generated] }
+
+  coverage(:method) { ignore :eval_generated }
+
+  coverage(:branch) { minimum(100, per: :file); ignore :implicit_else }
+
+  coverage(:branch, ignore: :implicit_else)
+
+  coverage(:branch, ignore: %i[implicit_else])
+
+  coverage(:branch, minimum: 100, ignore: [:implicit_else])
+
+  coverage(:branch, :ignore => :implicit_else)
+
+  coverage(:branch, "ignore": :implicit_else)
+
+  coverage(:branch, enabled: false)
+
+  coverage :branch, enabled: false
+
+  coverage(:method, enabled: false, minimum: 100)
+
+  coverage(:branch, enabled: nil)
+
+  coverage(:branch, enabled: ENV["BRANCH"])
+
+  coverage(:branch, :enabled => false)
+
+  coverage(:branch, "enabled": false)
+
+  coverage(:branch, 'enabled': false)
+
+  coverage(:branch, enabled: true)
+
+  coverage(:branch, enabled:false)
+
+  SimpleCov.coverage(:branch, enabled: false)
+
+  SimpleCov.coverage(:branch) { ignore :implicit_else }
