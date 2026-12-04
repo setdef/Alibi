@@ -1,0 +1,23 @@
+  check "lib"
+
+  # ignore "lib/alibi/legacy.rb"
+
+  signature "sig"
+
+  library "set"
+
+  ignored = []
+
+  # Steep ignores nothing here.
+
+  target :ignore_me do
+
+  check "lib/ignore.rb"
+
+  check "lib/alibi/ignore_list.rb"
+
+  check "lib/not_ignore.rb"
+
+  steep_ignore = true
+
+  configure_code_diagnostics(Steep::Diagnostic::Ruby.all_error)

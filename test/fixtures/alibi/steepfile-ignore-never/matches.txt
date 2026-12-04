@@ -1,0 +1,31 @@
+  ignore "lib/alibi/legacy.rb"
+
+ignore "lib/alibi/legacy.rb"
+
+  ignore("lib/alibi/legacy.rb")
+
+  ignore 'lib/alibi/legacy.rb'
+
+  ignore "lib/alibi/legacy.rb", "lib/alibi/old.rb"
+
+  ignore("lib/alibi/legacy.rb", "lib/alibi/old.rb")
+
+  ignore %w[lib/alibi/legacy.rb lib/alibi/old.rb]
+
+  ignore "lib/alibi/legacy.rb", inline: true
+
+  ignore    "lib/alibi/legacy.rb"
+
+  ignore	"lib/alibi/legacy.rb"
+
+  target.ignore "lib/alibi/legacy.rb"
+
+  t.ignore("lib/alibi/legacy.rb")
+
+target(:lib) { ignore "lib/alibi/legacy.rb" }
+
+target(:lib) { check "lib"; ignore "lib/alibi/legacy.rb" }
+
+  ignore "lib/alibi/legacy.rb" # the old parser
+
+  ignore(
