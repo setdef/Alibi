@@ -42,6 +42,10 @@ class UsageSpecHelpTest < Minitest::Test
     refute_includes(SPEC.help("list"), "--version")
   end
 
+  def test_the_help_offers_no_short_flag_since_alibi_refuses_them_all
+    [SPEC.help, SPEC.help("list")].each { |help| refute_match(/^\s*-[[:alnum:]?]\s/, help) }
+  end
+
   def test_the_help_has_no_color
     refute_includes(SPEC.help, "\e[")
   end

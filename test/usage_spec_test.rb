@@ -58,8 +58,12 @@ class UsageSpecTest < Minitest::Test
     assert_raises(Alibi::UsageError) { read("--vers") }
   end
 
-  def test_the_short_flags_usage_has_by_default_are_errors
-    ["-h", "-V", "-?"].each { |flag| assert_raises(Alibi::UsageError, flag) { read(flag) } }
+  def test_the_short_flags_usage_has_by_default_are_errors_that_say_no_such_flag
+    ["-h", "-V", "-?"].each do |flag|
+      error = assert_raises(Alibi::UsageError, flag) { read(flag) }
+
+      assert_equal(["Invalid flag `#{flag}`: no such flag"], error.faults, flag)
+    end
   end
 
   def test_help_is_no_command
