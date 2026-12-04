@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-04
+
 ### Added
 
 - `alibi list [FILE.kdl ...]` prints every alibi in the alibi files it is given, or in each `*.kdl` file directly in
@@ -140,7 +142,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   file, a pattern it refuses, an alibi file outside a git working tree, a matched file that isn't UTF-8 text, or a
   bare `alibi` with no `*.kdl` file in `.config/alibi/`.
 
-[Unreleased]: https://github.com/setdef/Alibi/compare/v0.4.1...HEAD
+[Unreleased]: https://github.com/setdef/Alibi/compare/v0.4.2...HEAD
+[0.4.2]: https://github.com/setdef/Alibi/releases/tag/v0.4.2
 [0.4.1]: https://github.com/setdef/Alibi/releases/tag/v0.4.1
 [0.4.0]: https://github.com/setdef/Alibi/releases/tag/v0.4.0
 [0.3.0]: https://github.com/setdef/Alibi/releases/tag/v0.3.0
