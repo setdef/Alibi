@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `alibi list --help` prints how to use `alibi list` and exits with 0. It was an error. `alibi list a.kdl --help`,
   `alibi list --version`, and `alibi list -h` are still errors.
 
+## [0.4.3] - 2026-12-04
+
 ### Changed
 
 - `alibi --help` prints the help that usage renders from Alibi's usage spec, `alibi.usage.kdl`, in plain text: what
@@ -159,7 +161,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   file, a pattern it refuses, an alibi file outside a git working tree, a matched file that isn't UTF-8 text, or a
   bare `alibi` with no `*.kdl` file in `.config/alibi/`.
 
-[Unreleased]: https://github.com/setdef/Alibi/compare/v0.4.2...HEAD
+[Unreleased]: https://github.com/setdef/Alibi/compare/v0.4.3...HEAD
+[0.4.3]: https://github.com/setdef/Alibi/releases/tag/v0.4.3
 [0.4.2]: https://github.com/setdef/Alibi/releases/tag/v0.4.2
 [0.4.1]: https://github.com/setdef/Alibi/releases/tag/v0.4.1
 [0.4.0]: https://github.com/setdef/Alibi/releases/tag/v0.4.0
