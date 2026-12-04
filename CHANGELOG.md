@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `alibi list [FILE.kdl ...]` prints every alibi in the alibi files it is given, or in each `*.kdl` file directly in
+  `.config/alibi/` when it is given none: a line `alibi ID PATH`, then the alibi's snippet and its reason, indented.
+  It reads only the alibi files, so it needs no `git` and no project, and it exits with 2 when an alibi file can't be
+  read or isn't valid, after listing the others. `list` is a command only as the first argument.
+
+### Changed
+
+- `alibi --help` prints two lines, with the usage of `alibi list` after the usage of the check.
+
 ## [0.4.1] - 2026-12-04
 
 ### Fixed

@@ -103,7 +103,7 @@ Alibi runs `git` to tell whether a folder is in a git working tree and to list t
 
 `alibi FILE.kdl` checks one alibi file, and `alibi A.kdl B.kdl` checks each in turn. A bare `alibi` checks every `*.kdl` file directly in `.config/alibi/` of the folder you run it in, in order of name, so a new alibi file there runs without anyone adding it to a command line. Keep one alibi file for each thing you ban, named for what it bans and to what bar, such as `rubocop-disable-never.kdl`.
 
-An argument with a `.` or a `/` in it is an alibi file, and so is every argument after a `--`, which ends the options. An argument with neither, such as `alibi unsafe`, is an error: it isn't an Alibi command, and a file of that name is written `./unsafe` or `-- unsafe`. Alibi has no commands today, and none added later will have a `.` or a `/` in its name, so a command line that names a file with either keeps its meaning.
+An argument with a `.` or a `/` in it is an alibi file, and so is every argument after a `--`, which ends the options. An argument with neither, such as `alibi unsafe`, is an error: it isn't an Alibi command, and a file of that name is written `./unsafe` or `-- unsafe`. `list` is Alibi's one command, and it is a command only as the first argument, as [Listing the alibis](#listing-the-alibis) says. No command has a `.` or a `/` in its name, so a command line that names a file with either keeps its meaning when a command is added.
 
 For each alibi file, Alibi prints one line on standard output with the alibi file's name, whether it passed, and how many files it checked. A failure that includes a match with no alibi ends that line with what to do about it, once for all such matches: fix the code, or write an alibi for each. After a failure, it prints a line for each match that has no alibi as `PATH:LINE: TEXT`, with the path from the project root and the whole line where the match starts, then a line for each other failure, which says what is wrong and what to do about it: a match that has several alibis, and an alibi that excuses no match. Each line about an alibi shows its ID, as [Writing an alibi](#writing-an-alibi) says. Alibi prints no color. It shows a control character from a file, other than a tab, as an escape such as `\x1B`, and does the same for each character that changes the order of the text around it or breaks the line: a bidirectional override or isolate, and the line and paragraph separators.
 
@@ -215,6 +215,51 @@ lib/invoice.rb: the alibi 75901f5 for "def total(lines) # rubocop:disable Metric
 ```
 
 The ID is the first seven lowercase hexadecimal digits of the SHA-256 digest of the alibi's path, a NUL byte, its snippet's lines without their indent joined with LF, a NUL byte, and its occurrence as a decimal number, which is empty when the alibi has none. An alibi file doesn't hold it: Alibi works it out each time, so it changes when the path, the snippet, or the occurrence does. When two alibis in one alibi file share their first seven digits, Alibi shows each with as many digits as tell it apart from the other, as Git lengthens a short commit hash.
+
+### Listing the alibis
+
+`alibi list` prints every alibi in the alibi files you name, or in every `*.kdl` file directly in `.config/alibi/` when you name none, so that you can read each alibi and its reason without reading the code around it. For each alibi, it prints a line that starts with `alibi`, then the alibi's ID and its path, then its snippet and its reason, indented by two spaces. This alibi file has two alibis:
+
+```kdl
+// RuboCop's checks hold everywhere in this project: fix the code instead.
+files "**/*.rb"
+pattern #"#\s*rubocop\s*:\s*(disable|todo)\b"#
+
+alibi "lib/invoice.rb" {
+  snippet "def total(lines) # rubocop:disable Metrics/AbcSize"
+  reason """
+    `total` follows the tax authority's worksheet line by line, and an
+    auditor checks it against that worksheet. Splitting it into methods
+    would break the correspondence.
+    """
+}
+
+alibi "lib/invoice.rb" {
+  snippet "def tax(lines) # rubocop:todo Metrics/MethodLength"
+  reason "The rate table is still being agreed with the auditor."
+}
+```
+
+```console
+$ alibi list
+alibi 0a916d4 lib/invoice.rb
+  def total(lines) # rubocop:disable Metrics/AbcSize
+  reason:
+  `total` follows the tax authority's worksheet line by line, and an
+  auditor checks it against that worksheet. Splitting it into methods
+  would break the correspondence.
+
+alibi 3716f88 lib/invoice.rb
+  def tax(lines) # rubocop:todo Metrics/MethodLength
+  reason:
+  The rate table is still being agreed with the auditor.
+```
+
+The alibis come in the order the alibi file lists them, with a blank line between one and the next. The ID is the one [Writing an alibi](#writing-an-alibi) describes, which an alibi file doesn't hold, so this is where you read it before it appears in a failure line. The snippet is shown without the indent of its lines, and a blank line inside a snippet or a reason is written as the two spaces, so a blank line always ends an alibi. Alibi shows a control character as an escape, as it does in a check.
+
+When you name several alibi files, or `.config/alibi/` holds several, the name of each alibi file is a line before its first alibi, and a blank line sets one file's alibis apart from the next. For one alibi file, there is no name line.
+
+`alibi list` reads only the alibi files. It doesn't look at the project, so it runs without `git`, and an alibi file whose glob matches no file is listed, though a check refuses it. It takes no option. An alibi file that is missing, unreadable, or isn't valid is an error on standard error, as in a check, and `alibi list` still lists the others and exits with 2; otherwise it exits with 0.
 
 ### Example alibi files
 

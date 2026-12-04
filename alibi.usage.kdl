@@ -17,7 +17,7 @@ about "Fail your build when a pattern you ban turns up in your project's files"
 long_about #"""
 This page is generated from [`alibi.usage.kdl`](../../alibi.usage.kdl). Regenerate it with `usage generate markdown --file alibi.usage.kdl --out-file docs/reference/cli.md` and never edit it by hand.
 
-Alibi checks each alibi file you name, or each `*.kdl` file directly in `.config/alibi/` when you name none. For each one, it prints whether it passed, and a line for each match that has no alibi. [README.md](../../README.md#running-alibi) says how Alibi reads an alibi file and what it prints.
+Alibi checks each alibi file you name, or each `*.kdl` file directly in `.config/alibi/` when you name none. For each one, it prints whether it passed, and a line for each match that has no alibi. `alibi list` prints the alibis in those files instead. [README.md](../../README.md#running-alibi) says how Alibi reads an alibi file and what it prints.
 """#
 
 // https://usage.jdx.dev/spec/reference/cmd (`unknown_flags`) and
@@ -32,7 +32,7 @@ disable_help #true
 
 // https://usage.jdx.dev/spec/reference/flag
 flag "--help" help="Print how to use Alibi, and exit" {
-  long_help "Prints one line on standard output that says how to use Alibi, and exits with 0, without checking any alibi file. With --version, prints the version first."
+  long_help "Prints two lines on standard output that say how to use Alibi, and exits with 0, without checking any alibi file. With --version, prints the version first."
 }
 flag "--version" help="Print the version of Alibi, and exit" {
   long_help "Prints the version of Alibi on standard output and exits with 0, without checking any alibi file."
@@ -49,6 +49,18 @@ arg "[FILE]..." help="An alibi file to check; without one, every *.kdl file in .
   conflicts "--version" "--help"
 }
 
+// https://usage.jdx.dev/spec/reference/cmd: the one command Alibi has. A bare `alibi` and `alibi FILE.kdl`
+// check, so the root command keeps `FILE` and the flags above.
+cmd "list" help="Print every alibi in the alibi files, with its ID" {
+  long_help "Prints each alibi in the alibi files it is given, or in every *.kdl file directly in .config/alibi/ when it is given none: a line with the alibi's ID and path, then its snippet and its reason, indented. It reads only the alibi files, and exits with 2 when any one can't be read. It works as the textconv driver of a version-control diff, so that a diff shows each alibi's ID."
+  arg "[FILE]..." help="An alibi file to list; without one, every *.kdl file in .config/alibi/" {
+    long_help "An alibi file to list, such as `.config/alibi/rubocop-disable-never.kdl`. A word with a `.` or a `/` in it is an alibi file, and so is every word after `--`, which ends the options."
+  }
+  exit_code 0 "Every alibi file was read and listed."
+  exit_code 1 "Not used: a list checks no alibi file."
+  exit_code 2 "An error: a command line Alibi can't use, such as an option or a word with no `.` or `/` in it; an alibi file that is missing, unreadable, or isn't valid; or no `*.kdl` file in `.config/alibi/`. The alibi files that could be read are still listed."
+}
+
 // https://usage.jdx.dev/spec/reference/output: the statuses Alibi exits with.
 // README.md's exit-status table says the same, in more words.
 exit_code 0 "Every alibi file passed, or the command line was --version or --help."
@@ -61,4 +73,6 @@ example "alibi" lang="sh" header="Check every alibi file in .config/alibi/" help
 example "alibi .config/alibi/rubocop-disable-never.kdl" lang="sh" header="Check one alibi file"
 example "alibi a.kdl b.kdl" lang="sh" header="Check each alibi file in turn"
 example "alibi -- unsafe" lang="sh" header="Check a file whose name has no . or /" help="Every word after -- is an alibi file."
+example "alibi list" lang="sh" header="List every alibi in .config/alibi/" help="Prints each alibi's ID and path, then its snippet and its reason."
+example "alibi list a.kdl b.kdl" lang="sh" header="List the alibis in each alibi file"
 example "alibi --version" lang="sh" header="Print the version"

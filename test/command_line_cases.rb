@@ -8,7 +8,8 @@ class CommandLineCases
 
   # Every command line, as the words after `alibi`.
   def all
-    ([[]] + each_switch + switches_together + files + separated + unknown + abbreviated + @spec.examples).uniq
+    ([[]] + each_switch + switches_together + files + separated + commands + unknown + abbreviated + @spec.examples)
+      .uniq
   end
 
   # Each flag alone, then beside an alibi file on either side of it.
@@ -28,6 +29,12 @@ class CommandLineCases
   private def separated
     [["--"], ["--", "unsafe"], ["a.kdl", "--", "unsafe"], ["--", "--version"], ["a.kdl", "--", "--help", "-x"]] +
       @spec.switches.map { |switch| ["--", switch] }
+  end
+
+  # `list` is a command only as the first word, and takes alibi files and a `--` as the check does, but no flag.
+  private def commands
+    [["list"], ["list", "a.kdl", "b.kdl"], ["list", "./unsafe"], ["list", "--", "unsafe", "--version"]] +
+      @spec.switches.flat_map { |switch| [["list", switch], ["list", "a.kdl", switch]] }
   end
 
   private def unknown

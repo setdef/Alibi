@@ -4,7 +4,7 @@ require "optparse"
 
 module Alibi
   class Request
-    USAGE = "Usage: alibi [FILE.kdl ...] [--version] [--help]"
+    USAGE = "Usage: alibi [FILE.kdl ...] [--version] [--help]\n       alibi list [FILE.kdl ...]"
     private_constant(:USAGE)
 
     PARSER = OptionParser.new do |options|
@@ -17,20 +17,31 @@ module Alibi
     PARSER.freeze
     private_constant(:PARSER)
 
+    COMMAND = "list"
+    ALONE = "--version and --help take no command or alibi file"
+    private_constant(:COMMAND, :ALONE)
+
     def initialize(arguments)
       @options = {} #: Hash[Symbol, bool]
       @alibi_files = [] #: Array[String]
+      @list = arguments.first == COMMAND
       # The block gets each argument before a `--`; order returns the ones after it.
-      after = PARSER.order(arguments, into: @options) { |argument| @alibi_files << file_named(argument) }
+      after = PARSER.order(@list ? arguments.drop(1) : arguments, into: @options) do |argument|
+        @alibi_files << file_named(argument)
+      end
       @alibi_files.concat(after)
     rescue OptionParser::ParseError => e
       raise(UsageError, e.message)
     end
 
     def answers
-      raise(UsageError, "--version and --help take no alibi file") unless @alibi_files.empty? || @options.empty?
+      raise(UsageError, ALONE) if @options.any? && (@list || @alibi_files.any?)
 
       [(VERSION if @options[:version]), (USAGE if @options[:help])].compact
+    end
+
+    def list?
+      @list
     end
 
     def alibi_files
@@ -42,7 +53,13 @@ module Alibi
       # what an existing command line does.
       return argument if argument.match?(%r{[./]})
 
+      raise(UsageError, only_first(argument)) if argument == COMMAND
+
       raise(UsageError, "#{argument} isn't an Alibi command: to check a file of that name, write ./#{argument}")
+    end
+
+    private def only_first(command)
+      "#{command} is a command only as the first argument: to check a file of that name, write ./#{command}"
     end
   end
 end

@@ -3,14 +3,14 @@
 require "test_helper"
 
 class RequestTest < Minitest::Test
-  USAGE = "Usage: alibi [FILE.kdl ...] [--version] [--help]"
+  USAGE = "Usage: alibi [FILE.kdl ...] [--version] [--help]\n       alibi list [FILE.kdl ...]"
   private_constant(:USAGE)
 
   def test_version_answers_with_the_version
     assert_equal([Alibi::VERSION], Alibi::Request.new(["--version"]).answers)
   end
 
-  def test_help_answers_with_one_usage_line
+  def test_help_answers_with_the_usage
     assert_equal([USAGE], Alibi::Request.new(["--help"]).answers)
   end
 
@@ -32,7 +32,7 @@ class RequestTest < Minitest::Test
   def test_an_alibi_file_beside_an_option_is_an_error
     error = assert_raises(Alibi::UsageError) { Alibi::Request.new(["--version", "FILE.kdl"]).answers }
 
-    assert_equal("--version and --help take no alibi file", error.message)
+    assert_equal("--version and --help take no command or alibi file", error.message)
   end
 
   def test_an_abbreviated_option_is_an_error
@@ -72,6 +72,63 @@ class RequestTest < Minitest::Test
   def test_an_option_before_a_double_dash_still_takes_no_alibi_file_after_it
     error = assert_raises(Alibi::UsageError) { Alibi::Request.new(["--help", "--", "FILE.kdl"]).answers }
 
-    assert_equal("--version and --help take no alibi file", error.message)
+    assert_equal("--version and --help take no command or alibi file", error.message)
+  end
+
+  def test_list_as_the_first_argument_is_a_command_and_names_no_alibi_file
+    request = Alibi::Request.new(["list"])
+
+    assert_predicate(request, :list?)
+    assert_empty(request.answers)
+    assert_equal([".config/alibi/todos.kdl"], request.alibi_files { [".config/alibi/todos.kdl"] })
+  end
+
+  def test_the_alibi_files_after_list_are_the_ones_to_list
+    request = Alibi::Request.new(["list", "a.kdl", "dir/b.kdl"])
+
+    assert_predicate(request, :list?)
+    assert_equal(["a.kdl", "dir/b.kdl"], request.alibi_files { [] })
+  end
+
+  def test_every_argument_after_list_and_a_double_dash_is_an_alibi_file
+    request = Alibi::Request.new(["list", "--", "unsafe", "list"])
+
+    assert_equal(%w[unsafe list], request.alibi_files { [] })
+  end
+
+  def test_a_request_with_no_command_is_not_a_list
+    refute_predicate(Alibi::Request.new([]), :list?)
+    refute_predicate(Alibi::Request.new(["a.kdl"]), :list?)
+  end
+
+  def test_list_after_a_double_dash_is_an_alibi_file_and_no_command
+    request = Alibi::Request.new(["--", "list"])
+
+    refute_predicate(request, :list?)
+    assert_equal(["list"], request.alibi_files { [] })
+  end
+
+  def test_list_is_a_command_only_as_the_first_argument
+    message = "list is a command only as the first argument: to check a file of that name, write ./list"
+
+    [%w[a.kdl list], %w[--version list], %w[list list]].each do |arguments|
+      error = assert_raises(Alibi::UsageError) { Alibi::Request.new(arguments) }
+
+      assert_equal(message, error.message, arguments.inspect)
+    end
+  end
+
+  def test_an_option_beside_list_is_an_error
+    [%w[list --help], %w[list --version a.kdl]].each do |arguments|
+      error = assert_raises(Alibi::UsageError) { Alibi::Request.new(arguments).answers }
+
+      assert_equal("--version and --help take no command or alibi file", error.message, arguments.inspect)
+    end
+  end
+
+  def test_a_bare_word_after_list_is_an_error
+    error = assert_raises(Alibi::UsageError) { Alibi::Request.new(%w[list unsafe]) }
+
+    assert_equal("unsafe isn't an Alibi command: to check a file of that name, write ./unsafe", error.message)
   end
 end

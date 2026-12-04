@@ -1,0 +1,38 @@
+module Alibi
+  # What `alibi list` writes: the alibis of some alibi files as plain lines of text, each
+  # alibi's ID and path followed by its snippet and its reason, indented.
+  #
+  # === Examples
+  #
+  #   file = Alibi::AlibiFileReader.new(".config/alibi/rubocop-disable-never.kdl").alibi_file
+  #   Alibi::AlibiList.new([["rubocop-disable-never.kdl", file]]).lines
+  #   # => ["alibi 0a916d4 src/invoice.c",
+  #   #     "  total = sum(lines) // NOLINT",
+  #   #     "  reason:",
+  #   #     "  `total` mirrors the tax authority's worksheet."]
+  class AlibiList
+    @files: Array[[String, AlibiFile]]
+    @unread: Integer
+    @headed: bool
+
+    # The list of +files+, each an alibi file and its name, as the command line gave it,
+    # or nil for one that couldn't be read. When more than one was read, an alibi file's
+    # name is a line before its first alibi, so that a reader can tell the alibi files
+    # apart.
+    def initialize: (Array[[String, AlibiFile]?] files) -> void
+
+    # Writes the lines to +out+, which takes anything with a +puts+ method, and returns
+    # how many of the files couldn't be read.
+    def write: (IO | StringIO out) -> Integer
+
+    # The lines to write: a blank line comes between one alibi and the next, and, with a
+    # heading, between one alibi file and the next. Each line is escaped as Escaped shows
+    # a text, so that a name, a path, a snippet, or a reason from an alibi file can't
+    # change what a terminal shows.
+    def lines: () -> Array[String]
+
+    private def blocks: () -> Array[Array[String]]
+
+    private def headed: (String name, Array[Array[String]] listing) -> Array[Array[String]]
+  end
+end

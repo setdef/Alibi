@@ -45,9 +45,10 @@ class CommandLineContractTest < Minitest::Test
   end
 
   # usage gives a word with no `.` or `/` to the alibi files, so a command line with one is accepted there. Alibi
-  # raises its own error, and so the cases above leave such words out.
+  # raises its own error, and so the cases above leave such words out. It does so for `list` too, unless it is the
+  # first word, and for a flag before `list`, which usage reads as the command.
   def test_alibi_refuses_a_word_that_usage_gives_to_the_alibi_files
-    [%w[unsafe], %w[a.kdl unsafe], %w[unsafe -- a.kdl]].each do |argv|
+    [%w[unsafe], %w[a.kdl unsafe], %w[unsafe -- a.kdl], %w[a.kdl list], %w[--help list], %w[list unsafe]].each do |argv|
       assert_equal(CommandLineOutcome::REFUSED, PARSED.outcome(argv), argv.inspect)
       refute_predicate(USAGE.outcome(argv), :refused, argv.inspect)
     end

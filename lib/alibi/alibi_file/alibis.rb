@@ -23,6 +23,10 @@ module Alibi
         @alibis.each(&)
       end
 
+      def listing
+        @alibis.map { |alibi| alibi.listing(@ids) }
+      end
+
       def claim(files, excuses)
         @alibis.each { |alibi| alibi.claim(files, excuses, @ids) }
         excuses

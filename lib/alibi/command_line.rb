@@ -16,7 +16,7 @@ module Alibi
 
     def run(arguments)
       request = Request.new(arguments)
-      answer(request.answers) || check_each(alibi_files(request))
+      answer(request.answers) || perform(request)
     rescue UsageError, Error => e
       fail_with(e.message)
     end
@@ -28,15 +28,24 @@ module Alibi
       PASSED
     end
 
-    private def alibi_files(request)
+    private def perform(request)
       names = request.alibi_files { AlibiFolder.new(@folder).names }
-      AlibiFiles.new(names, folder: @folder, err: @err)
+      files = AlibiFiles.new(names, folder: @folder, err: @err)
+      request.list? ? list_each(files) : check_each(files)
     end
 
     private def check_each(files)
       statuses = files.map(ERRORED) { |name, path, file| report_on(name, path, file) }
       # The highest status wins, so an error in any alibi file outweighs a failure.
       statuses.max
+    end
+
+    private def list_each(files)
+      listed = files.map(nil) do |name, _path, file|
+        [name, file] #: [String, AlibiFile]
+      end
+      unread = AlibiList.new(listed).write(@out)
+      unread.zero? ? PASSED : ERRORED
     end
 
     private def report_on(name, path, file)

@@ -38,9 +38,18 @@ module Alibi
     # valid, writes one line to +err+ that starts with `alibi:` and the alibi file's
     # name, and the rest are still checked.
     #
-    # `--version` writes the version on a line, and `--help` writes a usage line, each
+    # With `list` as the first argument, it lists the alibis instead: the alibis of each
+    # alibi file it names, or of each `*.kdl` file directly in `.config/alibi/` when it
+    # names none, written to +out+ as Alibi::AlibiList has them, with the name of each
+    # alibi file before its alibis when there is more than one. It reads only the alibi
+    # files, never the project, so a glob that matches no file doesn't stop it. It returns
+    # 0 when it read every alibi file. An alibi file that can't be read, or isn't valid,
+    # writes the same line to +err+ as in a check and makes the status 2, and the others
+    # are still listed.
+    #
+    # `--version` writes the version on a line, and `--help` writes the usage, each
     # returning 0. A command line that Alibi can't use, such as an option Alibi doesn't
-    # have, an alibi file beside an option, a bare word with no `.` or `/` in it such as
+    # have, an alibi file or `list` beside an option, a bare word with no `.` or `/` in it such as
     # `unsafe` (which isn't an Alibi command, and is a file only after a `--` or written
     # `./unsafe`), or a bare `alibi` with no `.config/alibi/` folder or no `*.kdl` file in
     # it, writes one line to +err+ that starts with `alibi:` and returns 2, with nothing
@@ -49,9 +58,11 @@ module Alibi
 
     private def answer: (Array[String] lines) -> Integer?
 
-    private def alibi_files: (Request request) -> AlibiFiles
+    private def perform: (Request request) -> Integer
 
     private def check_each: (AlibiFiles files) -> Integer
+
+    private def list_each: (AlibiFiles files) -> Integer
 
     private def report_on: (String name, String path, AlibiFile file) -> Integer
 

@@ -13,6 +13,10 @@ module Alibi
       freeze
     end
 
+    def listing
+      @alibis.listing
+    end
+
     def check(project)
       files = files_in(project).to_h { |path| [path, project.file(path)] }
       hear(files, files.transform_values { |file| @pattern.matches(file) })
