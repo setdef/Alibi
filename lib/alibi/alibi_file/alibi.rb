@@ -6,10 +6,10 @@ module Alibi
       BLANK = "has a blank reason: say why its match is necessary here, for a reader who wasn't there"
       private_constant(:BLANK)
 
-      def initialize(path:, snippet:, reason:, occurrence: nil)
+      def initialize(path:, snippet:, answers:, occurrence: nil)
         @path = path
         @snippet = snippet
-        @reason = Reason.new(reason)
+        @answers = answers
         @occurrence = occurrence
         freeze
         problem = refusal
@@ -21,7 +21,7 @@ module Alibi
       end
 
       def reasoned
-        [@reason, self]
+        [reason, self]
       end
 
       def id
@@ -29,7 +29,12 @@ module Alibi
       end
 
       def listed(ids)
-        [ids.name(id), @path, @snippet.text.split("\n", -1), @reason.lines]
+        [
+          ids.name(id),
+          @path,
+          @snippet.text.split("\n", -1),
+          @answers.map { |question, text| [question.to_s, text.each_line(chomp: true).to_a] },
+        ]
       end
 
       def located(ids)
@@ -44,6 +49,10 @@ module Alibi
         called(Ids.new([id]))
       end
 
+      private def reason
+        Reason.new(@answers[:reason])
+      end
+
       private def called(ids)
         "the alibi #{ids.name(id)} for #{@snippet}"
       end
@@ -51,7 +60,7 @@ module Alibi
       private def refusal
         path = ProjectPath.new(@path).refusal
         return "has the path #{@path.inspect}, which #{path}" if path
-        return BLANK if @reason.blank?
+        return BLANK if reason.blank?
 
         "has occurrence #{@occurrence}: count the matches in its snippet from 1" if @occurrence&.<(1)
       end

@@ -1,28 +1,35 @@
 module Alibi
   # One alibi as `alibi list` lays it out: a line with `alibi`, its ID, and its path, and
-  # then, indented by two spaces, the lines of its snippet, the line `reason:`, and the
-  # lines of its reason. The lines aren't escaped; Alibi::AlibiList does that.
+  # then, indented by two spaces, the lines of its snippet, and for each answer the name of
+  # its question and a colon, as `reason:`, and the lines of the answer. The lines aren't
+  # escaped; Alibi::AlibiList does that.
   #
   # === Examples
   #
-  #   Alibi::ListedAlibi.new("0a916d4", "lib/invoice.rb", ["def total(lines)"], ["Mirrors the worksheet."]).lines
+  #   answers = [["reason", ["Mirrors the worksheet."]]]
+  #   Alibi::ListedAlibi.new("0a916d4", "lib/invoice.rb", ["def total(lines)"], answers).lines
   #   # => ["alibi 0a916d4 lib/invoice.rb",
   #   #     "  def total(lines)",
   #   #     "  reason:",
   #   #     "  Mirrors the worksheet."]
   class ListedAlibi
+    # What an alibi file gives a list of one alibi: its ID as a message shows it, its path,
+    # the lines of its snippet, and each answer as the name of its question and its lines.
+    type facts = [String, String, Array[String], Array[[String, Array[String]]]]
+
     INDENT: String
 
     @id: String
     @path: String
     @snippet: Array[String]
-    @reason: Array[String]
+    @answers: Array[[String, Array[String]]]
 
     # The alibi whose ID, as a message shows it, is +id+, for the file at +path+, with the
-    # lines of its +snippet+ and of its +reason+.
-    def initialize: (String id, String path, Array[String] snippet, Array[String] reason) -> void
+    # lines of its +snippet+, and its +answers+, each the name of its question and its
+    # lines.
+    def initialize: (String id, String path, Array[String] snippet, Array[[String, Array[String]]] answers) -> void
 
-    # The lines of the alibi. A blank line in the snippet or the reason is only the indent,
+    # The lines of the alibi. A blank line in the snippet or an answer is only the indent,
     # so a blank line never comes inside an alibi.
     def lines: () -> Array[String]
   end

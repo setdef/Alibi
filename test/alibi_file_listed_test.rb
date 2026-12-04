@@ -10,11 +10,11 @@ class AlibiFileListedTest < Minitest::Test
   SEVEN = %w[x46196 x61974].freeze
   private_constant(:HEAD, :SEVEN)
 
-  def test_each_alibi_gives_its_id_its_path_the_lines_of_its_snippet_and_the_lines_of_its_reason
+  def test_each_alibi_gives_its_id_its_path_the_lines_of_its_snippet_and_each_answer_with_its_lines
     alibi = %(alibi "lib/a.rb" {\n  snippet "x\\n\\n  y\\n\\n"\n  reason "Why,\\n\\nand why."\n}\n)
 
     assert_equal(
-      [[AlibiIds.id("x\n\ny\n\n"), "lib/a.rb", ["x", "", "y", ""], ["Why,", "", "and why."]]],
+      [[AlibiIds.id("x\n\ny\n\n"), "lib/a.rb", ["x", "", "y", ""], [["reason", ["Why,", "", "and why."]]]]],
       Alibi::AlibiFile.parse("#{HEAD}#{alibi}").listed
     )
   end

@@ -23,7 +23,7 @@ module AlibiCheck
   def alibi(snippet, path: "lib/a.rb", occurrence: nil, reason: nil)
     @reasons = (@reasons || 0) + 1
     reason ||= "Why #{@reasons}."
-    Alibi::AlibiFile::Alibi.new(path:, snippet: Alibi::Snippet.new(snippet), reason:, occurrence:)
+    Alibi::AlibiFile::Alibi.new(path:, snippet: Alibi::Snippet.new(snippet), answers: { reason: }, occurrence:)
   end
 
   # The alibis that excuse each match in CODE.

@@ -34,13 +34,13 @@ class IdSelectionTest < Minitest::Test
   def test_each_alibi_that_is_picked_is_listed_as_a_list_shows_it
     selection = selection(%w[a b], [id("a")])
 
-    assert_equal([[id("a"), "lib/a.rb", ["a"], ["Why a."]]], selection.listed)
+    assert_equal([[id("a"), "lib/a.rb", ["a"], [["reason", ["Why a."]]]]], selection.listed)
   end
 
   def test_an_id_that_starts_no_alibi_is_a_fault_that_says_which_command_shows_the_ids
     selection = selection(%w[a b], [id("a"), "0000000"])
 
-    assert_equal([[id("a"), "lib/a.rb", ["a"], ["Why a."]]], selection.listed)
+    assert_equal([[id("a"), "lib/a.rb", ["a"], [["reason", ["Why a."]]]]], selection.listed)
     assert_equal(
       ["a.kdl: no alibi has an ID that starts with 0000000: run alibi list a.kdl to see the ID of each"],
       selection.faults("a.kdl")
@@ -72,7 +72,7 @@ class IdSelectionTest < Minitest::Test
     word = AlibiIds.id(SEVEN.last, length: 8)
     selection = selection(SEVEN, [word], path: "lib/a.rb")
 
-    assert_equal([[word, "lib/a.rb", [SEVEN.last], ["Why #{SEVEN.last}."]]], selection.listed)
+    assert_equal([[word, "lib/a.rb", [SEVEN.last], [["reason", ["Why #{SEVEN.last}."]]]]], selection.listed)
     assert_empty(selection.faults("a.kdl"))
   end
 
@@ -80,7 +80,7 @@ class IdSelectionTest < Minitest::Test
     alibis = ["Why one.", "Why two."].map { |why| %(alibi "lib/a.rb" {\n  snippet "x"\n  reason "#{why}"\n}\n) }
     selection = Alibi::IdSelection.new(Alibi::AlibiFile.parse("#{HEAD}#{alibis.join}"), [AlibiIds.id("x")])
 
-    assert_equal([["Why one."], ["Why two."]], selection.listed.map(&:last))
+    assert_equal([[["reason", ["Why one."]]], [["reason", ["Why two."]]]], selection.listed.map(&:last))
     assert_empty(selection.faults("a.kdl"))
   end
 

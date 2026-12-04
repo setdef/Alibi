@@ -52,17 +52,17 @@ module Alibi
     def self.parse: (String source) -> AlibiFile
 
     # What `alibi list` shows of each alibi, in the order the file lists them: for each, its
-    # ID, its path, the lines of its snippet without their indent, and the lines of its
-    # reason as written. An ID has as many digits as tell it apart from the other alibis of
+    # ID, its path, the lines of its snippet without their indent, and each answer with the
+    # name of its question and its lines as written. An ID has as many digits as tell it apart from the other alibis of
     # the alibi file, as in a failure line. These are facts and no layout: Alibi::AlibiList
     # lays them out.
-    def listed: () -> Array[[String, String, Array[String], Array[String]]]
+    def listed: () -> Array[ListedAlibi::facts]
 
     # Each alibi in the order the file lists them, as its Id, the digits of it that `alibi
     # list` shows for it, and what #listed gives for it. Alibi::IdSelection picks the
     # alibis that an ID written on a command line starts, by their IDs, and the list shows
     # each as it would show it among all the alibis of the file.
-    def identified: () -> Array[[Id, String, [String, String, Array[String], Array[String]]]]
+    def identified: () -> Array[[Id, String, ListedAlibi::facts]]
 
     # The verdict on +project+: the pattern run over each file the glob matches, and
     # over no other file, and each match paired with the alibi that excuses it. It fails
@@ -102,24 +102,26 @@ module Alibi
     # === Examples
     #
     #   snippet = Alibi::Snippet.new("x # TODO")
-    #   Alibi::AlibiFile::Alibi.new(path: "lib/a.rb", snippet:, reason: "Waits on #12.").to_s
+    #   Alibi::AlibiFile::Alibi.new(path: "lib/a.rb", snippet:, answers: { reason: "Waits on #12." }).to_s
     #   # => "the alibi b819d75 for \"x # TODO\""
     class Alibi
       BLANK: String
 
       @path: String
       @snippet: Snippet
-      @reason: Reason
+      @answers: Hash[Symbol, String]
       @occurrence: Integer?
 
       # The alibi for the file at +path+, from the project root, whose snippet is
-      # +snippet+ and whose reason is +reason+, which Alibi doesn't check. +occurrence+,
-      # counting from 1, picks one of the matches in the snippet.
+      # +snippet+ and whose +answers+ are each the text of an answer by the name of its
+      # question, in order, with the reason as `:reason`. Alibi checks nothing in an answer
+      # but the reason. +occurrence+, counting from 1, picks one of the matches in the
+      # snippet.
       #
       # Raises Error when +path+ is absolute or has a `..` segment or a null character, as
-      # a glob can't; when +reason+ is blank, which is empty or only whitespace as Unicode
-      # counts it; and when +occurrence+ is less than 1.
-      def initialize: (path: String, snippet: Snippet, reason: String, ?occurrence: Integer?) -> void
+      # a glob can't; when the reason is blank, which is empty or only whitespace as
+      # Unicode counts it; and when +occurrence+ is less than 1.
+      def initialize: (path: String, snippet: Snippet, answers: Hash[Symbol, String], ?occurrence: Integer?) -> void
 
       # The alibi's ID, derived from its path, snippet, and occurrence each time it is
       # asked for, so that AlibiFile::Alibis can tell which of its alibis share the digits
@@ -132,9 +134,9 @@ module Alibi
       def located: (Ids ids) -> String
 
       # What a list shows of the alibi: its ID as +ids+ gives it among the alibis of its
-      # alibi file, its path, the lines of its snippet without their indent, and the lines
-      # of its reason as written.
-      def listed: (Ids ids) -> [String, String, Array[String], Array[String]]
+      # alibi file, its path, the lines of its snippet without their indent, and each
+      # answer, in order, as the name of its question and its lines as written.
+      def listed: (Ids ids) -> ListedAlibi::facts
 
       # The alibi's reason and the alibi, so that AlibiFile::Alibis finds the alibis that
       # share a reason.
@@ -158,6 +160,8 @@ module Alibi
       # snippet, quoted, as `the alibi b819d75 for "x # TODO"`. An error about one alibi
       # says it so, since the alibi file's other alibis aren't known yet.
       def to_s: () -> String
+
+      private def reason: () -> Reason
 
       private def called: (Ids ids) -> String
 
@@ -186,11 +190,11 @@ module Alibi
 
       # What a list shows of each alibi, in order, each with the digits of its ID that tell
       # it apart from the others.
-      def listed: () -> Array[[String, String, Array[String], Array[String]]]
+      def listed: () -> Array[ListedAlibi::facts]
 
       # Each alibi in order as its Id, the digits of it that tell it apart from the others,
       # and what #listed gives for it.
-      def identified: () -> Array[[Id, String, [String, String, Array[String], Array[String]]]]
+      def identified: () -> Array[[Id, String, ListedAlibi::facts]]
 
       # Has each alibi tell +excuses+ the match it excuses among +files+, or why it excuses
       # none, in the order the alibis are listed, and returns +excuses+. Each alibi calls

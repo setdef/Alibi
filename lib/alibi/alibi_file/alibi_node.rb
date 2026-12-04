@@ -21,7 +21,7 @@ module Alibi
         # An error in the node's own parts names the node by its path, since an
         # alibi that Alibi can't read has no snippet to name it by.
         snippet, reason, occurrence = named_by(path) { read }
-        Alibi.new(path:, snippet:, reason:, occurrence:)
+        Alibi.new(path:, snippet:, answers: { reason: }, occurrence:)
       end
 
       private def read

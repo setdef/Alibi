@@ -5,16 +5,17 @@ module Alibi
     INDENT = "  "
     private_constant(:INDENT)
 
-    def initialize(id, path, snippet, reason)
+    def initialize(id, path, snippet, answers)
       @id = id
       @path = path
       @snippet = snippet
-      @reason = reason
+      @answers = answers
       freeze
     end
 
     def lines
-      ["alibi #{@id} #{@path}", *[*@snippet, "reason:", *@reason].map { |line| "#{INDENT}#{line}" }]
+      answered = @answers.flat_map { |question, lines| ["#{question}:", *lines] }
+      ["alibi #{@id} #{@path}", *[*@snippet, *answered].map { |line| "#{INDENT}#{line}" }]
     end
   end
 end

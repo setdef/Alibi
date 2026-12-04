@@ -23,7 +23,7 @@ module Alibi
     @candidates: Hash[Id, String]
 
     # The word +digits+ among the alibis of an alibi file, which AlibiFile#identified gives.
-    def initialize: (String digits, Array[[Id, String, [String, String, Array[String], Array[String]]]] identified) -> void
+    def initialize: (String digits, Array[[Id, String, ListedAlibi::facts]] identified) -> void
 
     # The ID of the alibi it picks, or none when it picks no alibi.
     def picks: () -> Array[Id]

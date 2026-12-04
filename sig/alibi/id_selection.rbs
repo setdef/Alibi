@@ -11,7 +11,7 @@ module Alibi
   #   selection.faults(".config/alibi/todos.kdl")
   #   # => [".config/alibi/todos.kdl: no alibi has an ID that starts with 0000000: run alibi list .config/alibi/todos.kdl to see the ID of each"]
   class IdSelection
-    @identified: Array[[Id, String, [String, String, Array[String], Array[String]]]]
+    @identified: Array[[Id, String, ListedAlibi::facts]]
     @words: Array[IdWord]
 
     # The selection of the alibis of +alibi_file+ that +words+, each the start of an ID,
@@ -22,7 +22,7 @@ module Alibi
     # them, each once however many words pick it, as AlibiFile#listed gives it. A word
     # that picks none, or that starts several IDs, adds no alibi. Empty when there are no
     # words.
-    def listed: () -> Array[[String, String, Array[String], Array[String]]]
+    def listed: () -> Array[ListedAlibi::facts]
 
     # A line for each word, given once however many times it was written, that picks no
     # alibi, as IdWord#fault says it, in the order the words were written. +name+ is the

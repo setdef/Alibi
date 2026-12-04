@@ -22,7 +22,7 @@ module Alibi
     end
 
     private def listing(name, file)
-      alibis = file.listed.map { |id, path, snippet, reason| ListedAlibi.new(id, path, snippet, reason).lines }
+      alibis = file.listed.map { |id, path, snippet, answers| ListedAlibi.new(id, path, snippet, answers).lines }
       @headed ? headed(name, alibis) : alibis
     end
 

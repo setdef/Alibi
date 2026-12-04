@@ -11,14 +11,10 @@ module Alibi
   #   Alibi::Reason.new(" \n").blank?
   #   # => true
   class Reason
-    @text: String
     @words: Array[String]
 
     # The reason whose text is +text+.
     def initialize: (String text) -> void
-
-    # The lines of the reason as written, without their line breaks.
-    def lines: () -> Array[String]
 
     # Whether the reason has no word: it is empty, or only whitespace, as Unicode counts
     # it.
