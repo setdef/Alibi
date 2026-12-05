@@ -17,11 +17,23 @@ module Alibi
     end
 
     def format
-      raise(Error, HandWritten.new(@name).to_s) if @nodes.named(:format).empty?
+      raise(Error, hand_written) if @nodes.named(:format).empty?
 
       vet_version
       vet_seal
       Formats.one
+    end
+
+    private def hand_written
+      HandWritten.new(@name, copied).to_s
+    end
+
+    private def copied
+      # A copy of an example has the example's glob and pattern, whatever its file is called.
+      Examples.new.matching(@nodes.string(:files), @nodes.string(:pattern))
+    rescue Error
+      # A file that is no copy may hold anything in these nodes, and the refusal of it judges none.
+      []
     end
 
     private def vet_version

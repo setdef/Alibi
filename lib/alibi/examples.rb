@@ -14,6 +14,10 @@ module Alibi
       Dir.glob("*.kdl", base: @folder, sort: true).map { |file| File.basename(file, ".kdl") }
     end
 
+    def matching(glob, pattern)
+      names.select { |name| named(name).has?(glob, pattern) }
+    end
+
     def named(name)
       return Example.new(name, File.binread(File.join(@folder, "#{name}.kdl"))) if names.include?(name)
 

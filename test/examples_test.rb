@@ -36,6 +36,21 @@ class ExamplesTest < Minitest::Test
     assert_equal("TODO", example.pattern)
   end
 
+  def test_the_examples_that_match_a_glob_and_a_pattern_are_all_those_that_have_both
+    examples = Alibi::Examples.new(@folder)
+
+    assert_equal(%w[fixme-never todo-never], examples.matching("lib/**/*.rb", "TODO"))
+    assert_empty(examples.matching("src/**/*.rb", "TODO"))
+    assert_empty(examples.matching("lib/**/*.rb", "TODOS"))
+  end
+
+  def test_no_example_matches_a_glob_or_a_pattern_that_is_missing
+    examples = Alibi::Examples.new(@folder)
+
+    assert_empty(examples.matching(nil, "TODO"))
+    assert_empty(examples.matching("lib/**/*.rb", nil))
+  end
+
   def test_an_example_that_is_not_there_is_an_error_that_lists_the_names_there_are
     error = assert_raises(Alibi::Error) { Alibi::Examples.new(@folder).named("todo") }
 

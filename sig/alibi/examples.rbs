@@ -22,6 +22,11 @@ module Alibi
     # in order.
     def names: () -> Array[String]
 
+    # The name of each example whose glob is +glob+ and whose pattern is +pattern+, as the
+    # alibi file of a copy of it has them, in order. None is when either is missing, as it is
+    # for an alibi file with no `files` node or no `pattern` node.
+    def matching: (String? glob, String? pattern) -> Array[String]
+
     # The Example called +name+. Raises Error when none is, saying which names there are. A
     # name that isn't one of those, such as one that leaves the folder, reads no file.
     def named: (String name) -> Example

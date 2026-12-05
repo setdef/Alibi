@@ -22,6 +22,18 @@ class ExampleTest < Minitest::Test
     assert_equal("TODO\\b", example.pattern)
   end
 
+  def test_it_has_a_glob_and_a_pattern_only_when_both_are_its_own
+    example = Alibi::Example.new("todo-never", TEXT)
+
+    assert(example.has?("lib/**/*.rb", "TODO\\b"))
+    refute(example.has?("src/**/*.rb", "TODO\\b"))
+    refute(example.has?("lib/**/*.rb", "TODO"))
+  end
+
+  def test_it_has_no_glob_and_pattern_that_are_missing
+    refute(Alibi::Example.new("todo-never", TEXT).has?(nil, nil))
+  end
+
   def test_its_about_is_its_opening_comment_with_the_markers_off_and_the_lines_kept
     about = Alibi::Example.new("todo-never", TEXT).about
 

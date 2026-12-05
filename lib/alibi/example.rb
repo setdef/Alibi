@@ -23,6 +23,10 @@ module Alibi
       @pattern.source
     end
 
+    def has?(glob, pattern)
+      [glob, pattern] == [self.glob, self.pattern]
+    end
+
     def about
       opening = @text.lines.take_while { |line| line.start_with?("//") }
       comment = opening.map { |line| line.sub(COMMENT, "") }

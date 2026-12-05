@@ -31,6 +31,10 @@ module Alibi
     # The pattern the example bans, as the regexp's source.
     def pattern: () -> String
 
+    # Whether the example's glob is +glob+ and its pattern is +pattern+, as the alibi file of a
+    # copy of it has them. It is false when either is missing.
+    def has?: (String? glob, String? pattern) -> bool
+
     # The lines of the comment that opens the alibi file, up to its first node, each without
     # its `//` and the space after it, as an Answer has them: the whitespace that ends the
     # whole text is trimmed, and each line keeps its own spacing. It is empty when the alibi

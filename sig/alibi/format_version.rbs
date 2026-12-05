@@ -32,6 +32,10 @@ module Alibi
     # Alibi changed it.
     def format: () -> Format
 
+    private def hand_written: () -> String
+
+    private def copied: () -> Array[String]
+
     private def vet_version: () -> void
 
     private def newer: () -> String

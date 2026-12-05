@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- When an alibi file written by hand has the glob and the pattern of an example in `examples/alibi/`, whatever the
+  file is called, the line that refuses it says to run `alibi init FILE.kdl --example NAME`, with that example's name,
+  in place of `alibi init FILE.kdl --files GLOB --pattern REGEX`. 0.5.0 gave the second for a copy of an example too.
+
 ## [0.5.0] - 2026-12-05
 
 ### Added
@@ -47,7 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   of the answer. 0.4.17 showed the question alone.
 - **Breaking:** An alibi file with no `format` node, which someone wrote by hand, is an error with exit status 2 for a
   check, for `alibi list`, and for `alibi add`, `alibi amend`, and `alibi remove`. Its line says the alibi file was
-  written by hand, and Alibi reads only an alibi file that it wrote and sealed, and gives the two command lines that create it anew, with the alibi
+  written by hand, which Alibi no longer reads, and gives the two command lines that create it anew, with the alibi
   file's name as you gave it: `alibi init FILE.kdl --files GLOB --pattern REGEX`, with the glob and the pattern of the
   old file, after you move it aside, and `alibi add FILE.kdl`, which walks each match that has no alibi. 0.4.16 read such
   a file, with no seal and no `id`, and its alibis, which had a `reason` and none of the other three answers. Alibi

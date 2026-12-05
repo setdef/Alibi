@@ -589,7 +589,7 @@ $ alibi list
 alibi: .config/alibi/rubocop-disable-never.kdl: was written by hand, and Alibi reads only an alibi file that it wrote and sealed: move it aside, run alibi init .config/alibi/rubocop-disable-never.kdl --files GLOB --pattern REGEX with its glob and pattern, then run alibi add .config/alibi/rubocop-disable-never.kdl, which walks each match
 ```
 
-The line gives two command lines. `alibi init` never replaces a file, so move the old one aside first. Then run `alibi init` with the glob and the pattern of the old file, and an about, which can be the comment that opens the old file:
+The line gives two command lines. `alibi init` never replaces a file, so move the old one aside first. Then run `alibi init` with the glob and the pattern of the old file, and an about, which can be the comment that opens the old file. When the glob and the pattern are those of an [example alibi file](#example-alibi-files), whatever the file is called, the line says `alibi init FILE.kdl --example NAME` in place of `alibi init FILE.kdl --files GLOB --pattern REGEX`, with the example's name, which takes the glob, the pattern, and the about from the example:
 
 ```console
 $ mv .config/alibi/rubocop-disable-never.kdl ../old-rubocop-disable-never.kdl
