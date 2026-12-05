@@ -58,6 +58,7 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `Excuses` | Collects the match each alibi excuses, and why each other alibi excuses none. Given the name of the alibi file, it has each alibi's failure line end with the command that lists the alibi. | No |
 | `ExcusesFor` | `Excuses` as one alibi tells them: records what the alibi excuses, and ends a failure line with the command that lists the alibi. | No |
 | `ListCommand` | The command that lists an alibi file's alibis, or one alibi by its ID, as a person pastes it into a shell: `alibi list FILE.kdl --id ID`. | No |
+| `FileWord` | The name of an alibi file as a shell reads it in a command someone pastes: escaped, with a `./` before a name that an option or a command could be mistaken for. | No |
 | `Matches` | The matches found, each with the alibis that excuse it, and which fail. | No |
 | `Verdict` | The files checked, the matches in them, and what the alibis excuse; it fails on each match without exactly one alibi and each alibi without one match. | No |
 | `Projects` | Chooses the project for an alibi file's folder: the git working tree that holds it, or else the folder where Alibi runs. | Through `GitListing` |

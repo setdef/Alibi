@@ -1,8 +1,7 @@
 module Alibi
   # What someone runs to list the alibis of an alibi file, or one alibi of it by its ID, as
   # a failure line tells them to: `alibi list FILE.kdl --id ID`. The alibi file is written
-  # as a shell reads it, with a `./` before a name that an option or a command could be
-  # mistaken for: one that starts with a dash, or has no `.` and no `/`.
+  # as FileWord writes it, for a shell to read.
   #
   # === Examples
   #
@@ -20,7 +19,5 @@ module Alibi
 
     # The command, ready to paste into a shell.
     def to_s: () -> String
-
-    private def path: () -> String
   end
 end

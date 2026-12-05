@@ -1,0 +1,23 @@
+module Alibi
+  # The name of an alibi file as a shell reads it in a command someone pastes: escaped,
+  # with a `./` before a name that an option or a command could be mistaken for, which is
+  # one that starts with a dash, or has no `.` and no `/`.
+  #
+  # === Examples
+  #
+  #   Alibi::FileWord.new(".config/alibi/todos.kdl").to_s
+  #   # => ".config/alibi/todos.kdl"
+  #   Alibi::FileWord.new("my todos.kdl").to_s
+  #   # => "my\\ todos.kdl"
+  #   Alibi::FileWord.new("-a.kdl").to_s
+  #   # => "./-a.kdl"
+  class FileWord
+    @name: String
+
+    # The word for the alibi file named +name+, as the command line gave it.
+    def initialize: (String name) -> void
+
+    # The word, ready to paste into a shell.
+    def to_s: () -> String
+  end
+end
