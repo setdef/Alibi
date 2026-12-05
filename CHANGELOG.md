@@ -46,11 +46,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- The first line of a failed check, for an alibi file that `alibi init` wrote, ends with
-  `fix the code, or run alibi add FILE.kdl PATH:LINE for each match with no alibi`, with the alibi file's name as you
-  gave it, when a match has no alibi. 0.4.15 said to write an alibi, which an edit by hand to such a file can't do,
-  since it breaks the seal. For an alibi file written by hand, which `alibi add` refuses, the line still says
-  `fix the code, or write an alibi for each match with no alibi`. The line for each match is still `PATH:LINE: TEXT`.
 - The line of a failed check about a stale alibi, in an alibi file that `alibi init` wrote, says
   `matches nothing: run alibi remove FILE.kdl ID, and, if its match is still there, alibi add FILE.kdl PATH:LINE for it`,
   with the alibi file's name as you gave it and the alibi's ID, where 0.4.16 said
@@ -76,6 +71,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   command and exit with 0, as `alibi list --id ID --help` does, where they said the flag was given 2 times and exited
   with 2. `--help` beside an alibi file is still an error, and a command line with a flag given twice and no `--help`
   is as it was.
+
+## [0.4.17] - 2026-12-05
+
+### Changed
+
+- The first line of a failed check, for an alibi file that `alibi init` wrote, ends with
+  `fix the code, or run alibi add FILE.kdl PATH:LINE for each match with no alibi`, with the alibi file's name as you
+  gave it, when a match has no alibi. 0.4.15 said to write an alibi, which an edit by hand to such a file can't do,
+  since it breaks the seal. For an alibi file written by hand, which `alibi add` refuses, the line still says
+  `fix the code, or write an alibi for each match with no alibi`. The line for each match is still `PATH:LINE: TEXT`.
 
 ## [0.4.16] - 2026-12-05
 
@@ -397,7 +402,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   file, a pattern it refuses, an alibi file outside a git working tree, a matched file that isn't UTF-8 text, or a
   bare `alibi` with no `*.kdl` file in `.config/alibi/`.
 
-[Unreleased]: https://github.com/setdef/Alibi/compare/v0.4.16...HEAD
+[Unreleased]: https://github.com/setdef/Alibi/compare/v0.4.17...HEAD
+[0.4.17]: https://github.com/setdef/Alibi/releases/tag/v0.4.17
 [0.4.16]: https://github.com/setdef/Alibi/releases/tag/v0.4.16
 [0.4.15]: https://github.com/setdef/Alibi/releases/tag/v0.4.15
 [0.4.14]: https://github.com/setdef/Alibi/releases/tag/v0.4.14
