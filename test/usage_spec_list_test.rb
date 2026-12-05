@@ -7,6 +7,14 @@ class UsageSpecListTest < Minitest::Test
   SPEC = Alibi::UsageSpec.new
   private_constant(:SPEC)
 
+  def test_the_reference_says_that_list_prints_the_snippet_and_all_four_answers
+    reference = File.read(File.expand_path("../docs/reference/cli.md", __dir__)).gsub(/\s+/, " ")
+
+    refute_includes(reference, "snippet and its reason")
+    assert_includes(reference, "then its snippet and its four answers, indented")
+    assert_includes(reference, "then its snippet and its four answers.")
+  end
+
   def test_list_alone_is_the_command_with_no_alibi_file
     assert_predicate(read("list"), :list?)
     assert_empty(read("list").alibi_files)

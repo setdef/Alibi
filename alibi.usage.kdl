@@ -206,7 +206,7 @@ Source: https://github.com/setdef/Alibi
 // https://usage.jdx.dev/spec/reference/cmd: the command that lists the alibis. A bare `alibi` and `alibi FILE.kdl`
 // check, so the root command keeps `FILE` and the flags above.
 cmd "list" help="Print every alibi in the alibi files, with its ID" {
-  long_help "Prints each alibi in the alibi files it is given, or in every *.kdl file directly in .config/alibi/ when it is given none: a line with the alibi's ID and path, then its snippet and its reason, indented. With --id, it prints only the alibis whose IDs start with the digits given, from one alibi file. It reads only the alibi files, and exits with 2 when any one can't be read. It works as the textconv driver of a version-control diff, so that a diff shows each alibi's ID."
+  long_help "Prints each alibi in the alibi files it is given, or in every *.kdl file directly in .config/alibi/ when it is given none: a line with the alibi's ID and path, then its snippet and its four answers, indented. With --id, it prints only the alibis whose IDs start with the digits given, from one alibi file. It reads only the alibi files, and exits with 2 when any one can't be read. It works as the textconv driver of a version-control diff, so that a diff shows each alibi's ID."
   // https://usage.jdx.dev/spec/reference/flag: `alibi list --help` prints the help of this command. `--version` is the
   // root command's alone.
   flag "--help" help="Print how to use alibi list, and exit" {
@@ -308,7 +308,7 @@ example "alibi" lang="sh" header="Check every alibi file in .config/alibi/" help
 example "alibi .config/alibi/rubocop-disable-never.kdl" lang="sh" header="Check one alibi file"
 example "alibi a.kdl b.kdl" lang="sh" header="Check each alibi file in turn"
 example "alibi -- unsafe" lang="sh" header="Check a file whose name has no . or /" help="Every word after -- is an alibi file."
-example "alibi list" lang="sh" header="List every alibi in .config/alibi/" help="Prints each alibi's ID and path, then its snippet and its reason."
+example "alibi list" lang="sh" header="List every alibi in .config/alibi/" help="Prints each alibi's ID and path, then its snippet and its four answers."
 example "alibi list a.kdl b.kdl" lang="sh" header="List the alibis in each alibi file"
 example "alibi list .config/alibi/rubocop-disable-never.kdl --id 0a916d4" lang="sh" header="List one alibi by its ID" help="Give --id again for more alibis in the same alibi file."
 example #"alibi init .config/alibi/rubocop-disable-never.kdl --files '**/*.rb' --pattern '#\s*rubocop\s*:\s*disable\b' --about-file why.txt"# lang="sh" header="Write a new alibi file" help="Writes the alibi file whole, or nothing. Without --about-file, an editor opens for the about when standard input is a terminal."
