@@ -29,6 +29,10 @@ module Alibi
     # the break ends.
     def within?: (Range[Integer] lines) -> bool
 
+    # The lines the match starts and ends on, counting from 1, as SnippetChoice grows a
+    # snippet from them.
+    def span: () -> Range[Integer]
+
     # The match address of the match, with its column: `PATH:LINE:COLUMN`, the path from
     # the project root, the line where it starts, and the column where it starts, both
     # counting from 1, as `alibi add` takes it.

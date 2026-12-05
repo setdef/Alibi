@@ -1,0 +1,33 @@
+module Alibi
+  # The text of each line of one file, by its number, counting from 1, as a snippet copies
+  # the lines: each without its line break, and with its indent.
+  #
+  # === Examples
+  #
+  #   texts = Alibi::LineTexts.new(["def a", "", "  x # TODO", "end"])
+  #   texts.text(3..4)
+  #   # => "  x # TODO\nend"
+  #   texts.before(3)
+  #   # => 1
+  class LineTexts
+    @texts: Array[String]
+
+    # The lines whose texts are +texts+, in order, the first being line 1.
+    def initialize: (Array[String] texts) -> void
+
+    # How many lines there are, which is the number of the last.
+    def count: () -> Integer
+
+    # The text of the lines +lines+, joined with LF.
+    def text: (Range[Integer] lines) -> String
+
+    # The first line after +line+ that holds more than whitespace, or the last line when
+    # none does.
+    def after: (Integer line) -> Integer
+
+    # The first line before +line+ that holds more than whitespace, or line 1 when none does.
+    def before: (Integer line) -> Integer
+
+    private def text?: (Integer line) -> bool
+  end
+end

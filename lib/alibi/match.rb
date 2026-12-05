@@ -18,6 +18,10 @@ module Alibi
       lines.cover?(@lines)
     end
 
+    def span
+      @lines
+    end
+
     def address
       "#{on}:#{@column}"
     end

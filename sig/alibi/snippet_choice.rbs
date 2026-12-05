@@ -1,0 +1,43 @@
+module Alibi
+  # The snippet that `alibi add` writes for a match, and its occurrence when it needs one:
+  # the fewest lines around the match that occur once in its file. It starts from the lines
+  # the match spans, and grows by one line at a time, after the match first and then before
+  # it, in turn, until the lines occur once, comparing them as the check does, with each
+  # line's leading whitespace ignored. A blank line tells one place from another no better
+  # than the lines around it, so a step takes in the line of text past it too. At the start
+  # or the end of the file, it grows on the other side. The whole file occurs once, so the
+  # growth always ends.
+  #
+  # The lines keep their indent as they are in the file, so a reviewer reads the code as it
+  # is. When they hold other matches, the occurrence counts to this one among them, as the
+  # check counts the matches in a snippet.
+  #
+  # Each step searches the file once, so a choice costs the file's length times the lines it
+  # grows by: one search for a line that occurs once, and more for code that repeats.
+  #
+  # === Examples
+  #
+  #   file = Alibi::ProjectFile.new("lib/a.rb", "def a\n  x # TODO\nend\ndef b\n  x # TODO\n  y\nend\n")
+  #   matches = file.matches(/TODO/)
+  #   choice = Alibi::SnippetChoice.new(file, matches.first, matches)
+  #   choice.snippet.as_copied
+  #   # => "  x # TODO\nend"
+  #   choice.occurrence
+  #   # => nil
+  class SnippetChoice
+    @match: Match
+    @matches: Array[Match]
+    @chosen: SnippetCandidate
+
+    # The choice for +match+, one of +matches+, which are the matches of the pattern in
+    # +file+, in order.
+    def initialize: (ProjectFile file, Match match, Array[Match] matches) -> void
+
+    # The snippet: the chosen lines of the file, as they are in it, joined with LF.
+    def snippet: () -> Snippet
+
+    # Which of the matches in the snippet is this one, counting from 1, when the snippet
+    # holds more than one, and nil when it holds this one alone.
+    def occurrence: () -> Integer?
+  end
+end

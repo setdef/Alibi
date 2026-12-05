@@ -28,6 +28,10 @@ module Alibi
     # its timeout.
     def matches: (Regexp regexp) -> Array[Match]
 
+    # The text of each line of the file, in order, without its line break, as a snippet
+    # copies it. A text that ends with a line break has no empty line after it.
+    def line_texts: () -> Array[String]
+
     # The file's lines, indexed so that Snippet#places_in can find where an alibi's
     # snippet occurs in them. Each call builds a new index, at the cost of the text's
     # length, so build one for each file that alibis name, ask it for all their snippets

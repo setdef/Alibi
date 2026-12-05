@@ -20,6 +20,10 @@ module Alibi
       raise(Error, "the pattern ran for more than #{regexp.timeout} seconds over #{@path}")
     end
 
+    def line_texts
+      @text.lines(chomp: true)
+    end
+
     def snippet_index
       SnippetIndex.new(@text)
     end

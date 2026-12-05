@@ -60,6 +60,8 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `Asking` | The answers a command takes: from the file a flag names, with `-` for standard input, and otherwise from the editor when standard input is a terminal and `--no-input` wasn't passed. It holds standard input and the editor, so that no command does. | Through `Answers` |
 | `Match` | One match, by the lines it starts and ends on, shown as `PATH:LINE: TEXT`. | No |
 | `Snippet` | An alibi's lines without their indent, and the places they occur in a file. | No |
+| `SnippetChoice` | The snippet that `alibi add` writes for a match: the fewest lines around it that occur once in its file, and the occurrence when they hold other matches. | No |
+| `SnippetCandidate`, `LineTexts` | Lines of a file that may be a snippet, which grow after and before the match in turn, past blank lines; and the text of each line of the file, by its number. | No |
 | `SnippetIndex` | A file's lines, numbered and hashed so that finding a snippet costs the snippet's length. | No |
 | `RollingHash` | The hash of any run of numbers in a sequence, in constant time. | No |
 | `CheckedFiles`, `CheckedFile` | The files the glob matched, each with where each alibi's snippet occurs and its matches, indexed only when an alibi names one. | No |
@@ -424,6 +426,24 @@ Facts checked with Ruby 4.1.0, installed through mise: `File.rename` over a file
 **`init` writes no alibi, and a sealed file can't take one by hand.** An edit by hand breaks the seal, so a file that `alibi init` wrote bans its pattern with no exceptions until a command that adds an alibi exists ([#57](https://github.com/setdef/Alibi/issues/57)). The README says so.
 
 `test/command_line_init_test.rb`, `test/command_line_init_refusals_test.rb`, and `test/command_line_init_check_refusals_test.rb` run the command through `CommandLine` with a folder of its own, a `MemoryProject`, and an editor that a test plays. `test/new_file_temporary_test.rb` gives `NewFile` a link that fails or is interrupted and checks that the folder is empty after, and `test/new_file_link_test.rb` gives it, and so `Linking`, a link that puts a file, a folder, or a symlink at the name first, and a link that fails with each error of a file system with no links, which Windows runs too, since linking and renaming a file and the mode of a new file depend on the system.
+
+## Adding an alibi
+
+[#57](https://github.com/setdef/Alibi/issues/57) decided `alibi add FILE.kdl PATH:LINE[:COLUMN]`, which writes an alibi for one match after four questions. Alibi writes the alibi, so it chooses the snippet.
+
+### Choosing the snippet
+
+`SnippetChoice` takes the fewest lines around the match that occur once in its file, comparing them as the check does, with each line's indent ignored. It starts from the lines the match spans, and `SnippetCandidate` grows them one line at a time, after the match first and then before it, in turn, until they occur once; at the start or the end of the file it grows on the other side. A blank line tells one place from another no better than the lines around it, so a step takes in the line of text past it too. The whole file occurs once, so the growth always ends. `LineTexts` holds the text of each line, and finds the next line of text on either side. The snippet keeps each line's indent as the file has it, so a reviewer reads the code as it is. When the lines hold other matches, the alibi gets the occurrence that counts to this one, as the check counts the matches in a snippet; the check reads the alibi back the same way, so the snippet and the occurrence that `add` writes are ones the check accepts.
+
+The snippet exists so that a change to the code it covers makes the alibi stop excusing the match, and the reason is read again. So the choice weighs what a reviewer reads in the diff, and how often the alibi goes stale:
+
+- **The fewest lines that occur once** won. A reviewer reads one line, most often the line of the match, which is the line the check printed. The alibi goes stale only when those lines change, which is when the reason may no longer hold.
+- **A fixed amount of context, such as three lines on each side,** lost because it makes every alibi stale when someone edits code near the match that the reason says nothing about, and the reviewer reads seven lines to find one. A stale alibi that nothing explains teaches people to bring snippets up to date without reading the reason, which is the habit the snippet is there to stop.
+- **The code that the match switches a check off for, such as the line after a `-next-line` comment or the item under a Rust attribute,** lost because Alibi has no built-in knowledge of any linter, and a pattern may ban anything. Growing after the match first gets that line whenever the line of the match occurs elsewhere, which is the case of a comment that recurs in a file.
+- **Growing before the match first** lost because a suppression applies to what follows it in the forms the examples ban: TypeScript's `@ts-ignore` to the next line, RuboCop's `disable` comment on a line by itself to the lines after it, and a Rust attribute to the item below it.
+- **Leaving out other matches by growing only where none lie** lost because it gives up the fewest lines for an occurrence that the check already counts, and it would choose a longer snippet on one side to avoid a number.
+
+Each step searches the file once, so a choice costs the file's length times the lines it grows by: one search when the match's line occurs once, and more for code that repeats. `SnippetCandidate#unique_in` asks itself one step wider at a time, so its depth is at most the file's lines.
 
 ## The writer and the seal
 
