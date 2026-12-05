@@ -16,6 +16,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - An alibi file whose name starts with a tilde, such as `alibi ~x.kdl`, is a file of that name. Alibi read `~x` as the
   home folder of a user, and ended with a Ruby backtrace when no such user exists. A file of that name that is missing
   is now the usual error for a missing alibi file.
+
+## [0.4.9] - 2026-12-05
+
+### Fixed
+
 - `alibi list --id ID --help` prints how to use `alibi list` and exits with 0. It was an error that said `--id` needs
   an alibi file, though `--help` on the end of a command line shows help.
 - On Windows, the command that a line about an alibi ends with, `alibi list FILE.kdl --id ID`, runs in PowerShell and
@@ -240,7 +245,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   file, a pattern it refuses, an alibi file outside a git working tree, a matched file that isn't UTF-8 text, or a
   bare `alibi` with no `*.kdl` file in `.config/alibi/`.
 
-[Unreleased]: https://github.com/setdef/Alibi/compare/v0.4.8...HEAD
+[Unreleased]: https://github.com/setdef/Alibi/compare/v0.4.9...HEAD
+[0.4.9]: https://github.com/setdef/Alibi/releases/tag/v0.4.9
 [0.4.8]: https://github.com/setdef/Alibi/releases/tag/v0.4.8
 [0.4.7]: https://github.com/setdef/Alibi/releases/tag/v0.4.7
 [0.4.6]: https://github.com/setdef/Alibi/releases/tag/v0.4.6
