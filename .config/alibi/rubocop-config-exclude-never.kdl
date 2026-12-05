@@ -1,67 +1,135 @@
-// A cop reports a violation so that someone fixes the code. With an Exclude
-// list in its configuration, RuboCop skips the files the list matches, for
-// every cop or for one, and a reviewer reading the change sees a list of paths,
-// not code that no cop checks. A project bans it so that each file that stays
-// out of a check has a reason on the record, where whoever answers for the code
-// can read it.
-//
-// This finds Exclude as the key of a setting, under AllCops and under a cop or
-// a department (RuboCop 1.93.0, RuboCop::TargetFinder, RuboCop::Config, and
-// RuboCop::Cop::Base), in a block mapping and in a flow mapping
-// ({ Exclude: ["lib/**/*.rb"] }), plain or in quotes, with any spaces around the
-// colon. A comment, a setting with another name, such as ExcludeLimit, and the
-// word Exclude in a list, such as the one inherit_mode takes, are left alone.
-//
-// The glob covers the files RuboCop looks for (.rubocop.yml in any folder,
-// .config/.rubocop.yml, and .config/rubocop/config.yml, per ConfigFinder in
-// RuboCop 1.93.0), and every other file whose name starts with .rubocop and
-// ends with .yml, such as .rubocop_todo.yml.
+// Alibi wrote this file. Change it only with alibi init, add, amend, or remove: an edit by hand breaks its seal.
+format 1
+
+about #"""
+    A cop reports a violation so that someone fixes the code. With an Exclude
+    list in its configuration, RuboCop skips the files the list matches, for
+    every cop or for one, and a reviewer reading the change sees a list of paths,
+    not code that no cop checks. A project bans it so that each file that stays
+    out of a check has a reason on the record, where whoever answers for the code
+    can read it.
+
+    This finds Exclude as the key of a setting, under AllCops and under a cop or
+    a department (RuboCop 1.93.0, RuboCop::TargetFinder, RuboCop::Config, and
+    RuboCop::Cop::Base), in a block mapping and in a flow mapping
+    ({ Exclude: ["lib/**/*.rb"] }), plain or in quotes, with any spaces around the
+    colon. A comment, a setting with another name, such as ExcludeLimit, and the
+    word Exclude in a list, such as the one inherit_mode takes, are left alone.
+
+    The glob covers the files RuboCop looks for (.rubocop.yml in any folder,
+    .config/.rubocop.yml, and .config/rubocop/config.yml, per ConfigFinder in
+    RuboCop 1.93.0), and every other file whose name starts with .rubocop and
+    ends with .yml, such as .rubocop_todo.yml.
+    """#
 files "{**/.rubocop*.yml,.config/rubocop/config.yml}"
 pattern #"^[ \t]*+(?!#)[^#\n]*?(?<![\w/.-])(?:Exclude|"Exclude"|'Exclude')[ \t]*:"#
 
 alibi ".rubocop.yml" {
+    id "1e6fcc5"
     snippet #"""
-        Exclude:
-          - "build/dist/**/*"
-          - "coverage/**/*"
-          - "tmp/**/*"
-          - "vendor/**/*"
+          Exclude:
+            - "build/dist/**/*"
         """#
-    reason """
+    tried #"""
+        Looked for code to change instead, and found none: build/dist/ holds the build that `rake build` makes with Fledge,
+        coverage/ holds SimpleCov's report, tmp/ holds what the Rake tasks write there (RubyCritic's report and RDoc's
+        output), and vendor/ holds the gems that Bundler installs. Each is the output of a tool, and no file in any of them
+        is one this project writes.
+        """#
+    evidence #"""
+        .gitignore lists each folder (`/build/dist/`, `/coverage/`, `/tmp/`, `/vendor/*`). tasks/build.rake builds into
+        build/dist, tasks/docs.rake and tasks/rubycritic.rake write under tmp/, and SimpleCov writes its report to coverage/,
+        its default folder.
+        """#
+    unfixable #"""
+        RuboCop inspects every Ruby file under the project folder that AllCops: Exclude doesn't list. The tools write these
+        four folders, so no change to this project's code keeps their files out of RuboCop's reach.
+        """#
+    reason #"""
         Each of these folders holds what a tool writes, not code this project writes, and .gitignore lists each one. build/dist/ is the build that Fledge makes (rake build), coverage/ is SimpleCov's report, tmp/ holds what the Rake tasks write there, such as RubyCritic's report and RDoc's output, and vendor/ is the place for the gems that Bundler installs.
-        """
+        """#
 }
 
 alibi ".rubocop.yml" {
+    id "c9dbb60"
     snippet #"""
-          # The documentation of lib/ lives in sig/**/*.rbs, so a class or module in
           # lib/ carries no comment. The docs:placement task fails on one that does.
           Exclude:
             - "lib/**/*.rb"
         """#
-    reason """
+    tried #"""
+        Took the Exclude out and ran `rubocop --only Style/Documentation lib`: it reports 150 classes and modules in 150 files
+        that have no comment above them. A comment above them is the fix it asks for, and `rake docs:placement` fails a
+        comment above a definition in lib/.
+        """#
+    evidence #"""
+        CONTRIBUTING.md, "Writing code": the doc comment of every public class, module, constant, and method goes in the
+        matching .rbs declaration in sig/, and a comment directly above a definition in lib/ is refused. `rake docs:placement`
+        (tasks/docs.rake) enforces it.
+        """#
+    unfixable #"""
+        Style/Documentation checks for a comment above the class or module in the .rb file, and the project's gate refuses a
+        comment there, so no change to lib/ satisfies both. The documentation of each class and module is in the matching
+        file under sig/.
+        """#
+    reason #"""
         The documentation of lib/ lives in sig/**/*.rbs, so a class or module in lib/ carries no comment, and Style/Documentation would report each one. The docs:placement task fails on a class or module in lib/ that does carry one.
-        """
+        """#
 }
 
 alibi ".rubocop.yml" {
+    id "24a5e8d"
     snippet #"""
           # Same reason as Style/Documentation: lib/'s methods are documented in sig/.
           Exclude:
             - "lib/**/*.rb"
         """#
-    reason """
+    tried #"""
+        Took the Exclude out and ran `rubocop --only Style/DocumentationMethod lib`: it reports 398 methods in 148 files that
+        have no comment above them. A comment above them is the fix it asks for, and `rake docs:placement` fails a comment
+        above a definition in lib/.
+        """#
+    evidence #"""
+        CONTRIBUTING.md, "Writing code": the doc comment of every public method goes in the matching .rbs declaration in
+        sig/, and a comment directly above a definition in lib/ is refused. `rake docs:placement` (tasks/docs.rake) enforces
+        it.
+        """#
+    unfixable #"""
+        Style/DocumentationMethod checks for a comment above the method in the .rb file, and the project's gate refuses a
+        comment there, so no change to lib/ satisfies both. The documentation of each method is in the matching file under
+        sig/.
+        """#
+    reason #"""
         The documentation of lib/'s methods lives in sig/**/*.rbs, so a method in lib/ carries no comment, and Style/DocumentationMethod would report each one.
-        """
+        """#
 }
 
 alibi ".rubocop.yml" {
+    id "d63b374"
     snippet #"""
           # which is the only place it takes one.
           Exclude:
             - "lib/**/*.rb"
         """#
-    reason """
+    tried #"""
+        Took the Exclude out and ran `rubocop --only Style/InlineComment lib`: it reports 18 trailing comments in 15 files,
+        each a Steep type assertion, such as `none = [] #: Array[[String, AlibiFile]]`. Moved one to the line above it and
+        ran `steep check` on the file: it fails with Ruby::UnannotatedEmptyCollection, since Steep
+        reads no assertion there.
+        """#
+    evidence #"""
+        The 18 trailing `#:` comments in lib/, which the run above lists, and Steep's output for the same assertion on its own
+        line: `Empty array doesn't have type annotation`, diagnostic Ruby::UnannotatedEmptyCollection. The Steepfile makes every
+        Steep diagnostic an error.
+        """#
+    unfixable #"""
+        Steep reads a type assertion from a comment after the expression it asserts, as the run of `steep check` on the moved
+        comment showed, and Style/InlineComment reports every comment after code. The assertions give Steep the type of an
+        empty collection or of a value it can't infer, so removing the comments loses those types.
+        """#
+    reason #"""
         Steep reads a type assertion from a trailing comment, as in `value #: String`, and from no other place, so the code in lib/ that asserts a type has a trailing comment that Style/InlineComment would report.
-        """
+        """#
 }
+
+seal "sha256:cf6f0c40babd4d6a6a9387a7fbf1d520434f5610d6f5118dd21478641566d694"
