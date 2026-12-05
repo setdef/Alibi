@@ -1,16 +1,17 @@
 module Alibi
-  # What `alibi add` does for one match, for a command that says it in its own way: asks the
-  # four questions through the Interview, and writes the alibi for the match into the alibi
-  # file that an Excusing holds. `Adding` does it for the match of its command line, and
-  # each step of a walk for the next match with no alibi. It prints nothing, and holds no
-  # stream.
+  # What `alibi add` does for one match before it writes, for a command that writes it and
+  # says it in its own way: asks the four questions through the Interview, for the match
+  # that the Excusing picks, and gives the Addition of the alibi for the match, with the
+  # snippet that the Excusing chooses, to the alibi file that the Excusing holds. `Adding` does it for the match of its command line, and
+  # each step of a walk for the next match with no alibi. It writes nothing, prints nothing,
+  # and holds no stream.
   #
   # === Examples
   #
   #   request = Alibi::Request.new(Alibi::UsageSpec.new.read(%w[add todo.kdl lib/a.rb:2 --tried-file t.txt ...])).add
-  #   said, following = Alibi::AddingMatch.new(request, asking:).add(excusing)
-  #   said
-  #   # => "added the alibi 0a916d4 for lib/a.rb:2:5 to todo.kdl"
+  #   addition = Alibi::AddingMatch.new(request, asking:).addition(excusing)
+  #   addition.said
+  #   # => "the alibi 0a916d4 for lib/a.rb:2:5 to todo.kdl"
   class AddingMatch
     @request: AddRequest
     @asking: Asking
@@ -19,17 +20,14 @@ module Alibi
     # which the request's answer flags and `--no-input` shape.
     def initialize: (AddRequest request, asking: Asking) -> void
 
-    # Writes the alibi for the match of the request into the alibi file that +excusing+ holds,
-    # after the match has been picked, which refuses one that no match is at or that an alibi
-    # excuses already, and before the first question, so that no one answers for an alibi that
-    # can't be written. Answers what it says about it, `added the alibi ID for MATCH to FILE`,
-    # and the Excusing of the alibi file as it is written, which holds the check of it, so that
-    # the next match needs none. Raises Error, with nothing written, when PickedMatch refuses
-    # the match; when a question has no answer to take, as its next question; when an answer
-    # has nothing in it, as Stopped; when Addition refuses the new alibi; and when the alibi file
-    # changed since it was read, or can't be written. Raises Interrupt on Ctrl-C, with nothing
-    # written and no temporary file left.
-    def add: (Excusing excusing) -> [String, Excusing]
+    # The Addition of the alibi for the match of the request to the alibi file that +excusing+
+    # holds, as Excusing#addition gives it, with the answers to the four questions. The match
+    # is picked first, which refuses one that no match is at or that an alibi excuses
+    # already, before the first question, so that no one answers for an alibi that can't be
+    # written. Raises Error when PickedMatch refuses the match; when a question has no answer
+    # to take, as its next question; and when an answer has nothing in it, as Stopped. Raises
+    # Interrupt on Ctrl-C.
+    def addition: (Excusing excusing) -> Addition
 
     private def answered: (Match match) -> Hash[Symbol, String]
   end

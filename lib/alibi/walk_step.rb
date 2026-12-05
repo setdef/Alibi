@@ -19,8 +19,9 @@ module Alibi
     end
 
     private def add(excusing)
-      said, following = @adding.add(excusing)
-      say(said)
+      addition = @adding.addition(excusing)
+      following = excusing.write(addition)
+      say("added #{addition.said}")
       [true, following]
     end
 

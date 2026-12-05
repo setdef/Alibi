@@ -36,6 +36,6 @@ module Alibi
     # written. Raises Interrupt on Ctrl-C, with nothing written and no temporary file left.
     def run: () -> Integer
 
-    private def tell: (String said) -> Integer
+    private def tell: (Addition addition) -> Integer
   end
 end

@@ -2,9 +2,9 @@ module Alibi
   # One match of a walk: what `alibi add FILE.kdl` says before it asks about the match, and
   # after. It shows the match as the check prints it, `PATH:LINE: TEXT`, and how many matches
   # are left, itself included, with the match address that tells two matches on one line
-  # apart; has AddingMatch write the alibi; and says what was added. When an answer has nothing in
-  # it, it says that nothing was written for the match and that it is left for a fix of the
-  # code.
+  # apart; writes the Addition that AddingMatch gives; and says what was added. When an
+  # answer has nothing in it, it says that nothing was written for the match and that it is
+  # left for a fix of the code.
   #
   # === Examples
   #
@@ -22,10 +22,11 @@ module Alibi
     # alibi for. It writes its lines to +out+.
     def initialize: (Match match, Integer left, AddingMatch adding, out: IO | StringIO) -> void
 
-    # Shows the match, has +adding+ write its alibi into the alibi file that +excusing+ holds,
-    # and says what was added; answers true and the Excusing of the alibi file as written. For
-    # an answer with nothing in it, writes nothing and says so, and answers false and +excusing+
-    # as it was, since nothing changed. Raises what AddingMatch raises otherwise.
+    # Shows the match, writes the Addition that +adding+ gives into the alibi file that
+    # +excusing+ holds, and says what was added; answers true and the Excusing of the alibi
+    # file as written. For an answer with nothing in it, writes nothing and says so, and
+    # answers false and +excusing+ as it was, since nothing changed. Raises what AddingMatch
+    # and Excusing#write raise otherwise.
     def take: (Excusing excusing) -> [bool, Excusing]
 
     private def add: (Excusing excusing) -> [bool, Excusing]

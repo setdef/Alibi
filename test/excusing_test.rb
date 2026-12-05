@@ -50,14 +50,14 @@ class ExcusingTest < Minitest::Test
 
   def test_gives_none_of_the_matches_that_an_alibi_excuses_in_the_excusing_that_follows_the_alibi
     excusing = excusing()
-    following = excusing.added(alibi("y # TODO"), pick(excusing, "lib/a.rb:2"))
+    following = add(excusing, "y # TODO", "lib/a.rb:2")
 
     assert_equal(["lib/a.rb:1:5"], addresses(following))
   end
 
   def test_checks_the_project_once_for_the_alibi_file_and_once_for_the_alibi_file_with_the_new_alibi_and_no_more
     excusing = excusing()
-    following = excusing.added(alibi("y # TODO"), pick(excusing, "lib/a.rb:2"))
+    following = add(excusing, "y # TODO", "lib/a.rb:2")
     pick(following, "lib/a.rb:1")
 
     assert_equal(2, @project.checks)
@@ -65,32 +65,31 @@ class ExcusingTest < Minitest::Test
 
   def test_writes_the_alibi_file_with_the_alibi_whole_before_it_gives_the_excusing_that_follows
     excusing = excusing()
-    excusing.added(alibi("y # TODO"), pick(excusing, "lib/a.rb:2"))
+    add(excusing, "y # TODO", "lib/a.rb:2")
 
     assert_equal(Alibi::Formats.one.write(alibi_file(alibi("y # TODO"))), on_disk)
   end
 
   def test_gives_the_name_of_the_alibi_as_the_alibi_file_with_it_shows_it
     excusing = excusing()
-    alibi = alibi("y # TODO")
-    following = excusing.added(alibi, pick(excusing, "lib/a.rb:2"))
+    addition = excusing.addition(Alibi::MatchAddress.new("lib/a.rb:2")) { ANSWERS }
 
-    assert_equal(AlibiIds.id("y # TODO"), following.name_of(alibi))
+    assert_equal("the alibi #{AlibiIds.id('y # TODO')} for lib/a.rb:2:5 to todo.kdl", addition.said)
   end
 
   def test_the_excusing_that_follows_writes_the_next_alibi_beside_the_first_when_the_file_is_as_it_was_written
     excusing = excusing()
-    following = excusing.added(alibi("y # TODO"), pick(excusing, "lib/a.rb:2"))
-    following.added(alibi("x # TODO"), pick(following, "lib/a.rb:1"))
+    following = add(excusing, "y # TODO", "lib/a.rb:2")
+    add(following, "x # TODO", "lib/a.rb:1", alibi("y # TODO"))
 
     assert_equal(Alibi::Formats.one.write(alibi_file(alibi("y # TODO"), alibi("x # TODO"))), on_disk)
   end
 
   def test_the_excusing_that_follows_refuses_to_write_when_someone_else_changed_the_file_after_the_write
     excusing = excusing()
-    following = excusing.added(alibi("y # TODO"), pick(excusing, "lib/a.rb:2"))
+    following = add(excusing, "y # TODO", "lib/a.rb:2")
     File.binwrite(File.join(@folder, "todo.kdl"), "someone else's\n")
-    error = assert_raises(Alibi::Error) { following.added(alibi("x # TODO"), pick(following, "lib/a.rb:1")) }
+    error = assert_raises(Alibi::Error) { add(following, "x # TODO", "lib/a.rb:1", alibi("y # TODO")) }
 
     assert_includes(error.message, "todo.kdl changed since Alibi read it, so nothing was written")
   end
@@ -98,7 +97,7 @@ class ExcusingTest < Minitest::Test
   def test_refuses_an_alibi_that_does_not_excuse_the_match_so_that_nothing_is_written
     excusing = excusing()
     before = on_disk
-    error = assert_raises(Alibi::Error) { excusing.added(alibi("x # TODO"), pick(excusing, "lib/a.rb:2")) }
+    error = assert_raises(Alibi::Error) { add(excusing, "x # TODO", "lib/a.rb:2") }
 
     assert_equal(
       "the alibi that alibi add made for lib/a.rb:2:5 doesn't excuse it, so nothing was written: report this at " \
@@ -110,6 +109,12 @@ class ExcusingTest < Minitest::Test
 
   private def excusing
     Alibi::Excusing.new(Alibi::ExistingFile.read("todo.kdl", folder: @folder), @project, "todo.kdl")
+  end
+
+  # Writes the alibi for +snippet+, for the match at +address+, into the alibi file of +excusing+, which holds
+  # +alibis+, and gives the Excusing of the alibi file as written.
+  private def add(excusing, snippet, address, *alibis)
+    excusing.write(Alibi::Addition.new(alibi_file(*alibis), alibi(snippet), pick(excusing, address), "todo.kdl"))
   end
 
   private def pick(excusing, address)

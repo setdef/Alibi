@@ -1,35 +1,51 @@
 module Alibi
-  # What `alibi add` checks before it writes the alibi file with its new alibi: that the
-  # verdict on it, +after+, excuses the match with exactly one alibi, and that every other
-  # alibi gets the verdict it got in the verdict on the alibi file as it was, +before+. An
-  # alibi's claim depends on its own path, snippet, and occurrence alone, so another alibi
-  # gets another verdict only when a match changes how many alibis it has; the counts of
-  # the matches and the alibis that fail show that, whatever digits a message shows for an
-  # ID. A refusal means Alibi chose a snippet that the check reads otherwise, so it says to
+  # One alibi added to an alibi file for one match, and how `alibi add` says which: the
+  # alibi file with the alibi, and the check that the verdict on it has to pass before
+  # anything is written. It reads and writes nothing.
+  #
+  # The check is that the verdict on the alibi file with the alibi excuses the match with
+  # exactly one alibi, and that every other alibi gets the verdict it got before. An alibi's
+  # claim depends on its own path, snippet, and occurrence alone, so another alibi gets
+  # another verdict only when a match changes how many alibis it has; the counts of the
+  # matches and the alibis that fail show that, whatever digits a message shows for an ID.
+  # A refusal means Alibi chose a snippet that the check reads otherwise, so it says to
   # report it.
   #
   # === Examples
   #
-  #   Alibi::Addition.new(before, after).check(match)
+  #   addition = Alibi::Addition.new(alibi_file, alibi, match, "todo.kdl")
+  #   addition.said
+  #   # => "the alibi 0a916d4 for lib/a.rb:2:5 to todo.kdl"
+  #   addition.check(before, addition.alibi_file.check(project, name: "todo.kdl"))
   #   # => nil, or raises Alibi::Error
   class Addition
     # What a refusal says after what went wrong.
     ISSUES: String
 
-    @before: Verdict
-    @after: Verdict
+    @alibi_file: AlibiFile
+    @alibi: AlibiFile::Alibi
+    @match: Match
+    @name: String
 
-    # The check of +after+, the verdict on the alibi file with the new alibi, against
-    # +before+, the verdict on it as it was, in which the match had no alibi.
-    def initialize: (Verdict before, Verdict after) -> void
+    # The addition of +alibi+, for +match+, to +alibi_file+, the alibi file named +name+ on
+    # the command line, as it was read, in which the match has no alibi.
+    def initialize: (AlibiFile alibi_file, AlibiFile::Alibi alibi, Match match, String name) -> void
 
-    # Raises Error, with nothing written, when +match+, one of +before+'s matches, doesn't
-    # have exactly one alibi in +after+, or when the matches or the alibis that fail differ
-    # from those of +before+ by more than that match.
-    def check: (Match match) -> void
+    # The alibi file with the alibi, after the last alibi for its file, as AlibiFile#adding
+    # gives it. Raises Error as AlibiFile.new does, as when another alibi has its reason.
+    def alibi_file: () -> AlibiFile
 
-    private def others_as_they_were?: () -> bool
+    # The alibi as a sentence says what was added: `the alibi 0a916d4 for lib/a.rb:2:5 to
+    # todo.kdl`, with the digits of its ID that tell it apart among the alibis of the alibi
+    # file with it, the match address with its column, and the name of the alibi file.
+    def said: () -> String
 
-    private def refused: (String address, String what) -> String
+    # Raises Error, with nothing written, when +after+, the verdict on the alibi file with the
+    # alibi, doesn't give the match exactly one alibi, or when the matches or the alibis that
+    # fail differ from those of +before+, the verdict on the alibi file as it was, by more
+    # than that match.
+    def check: (Verdict before, Verdict after) -> void
+
+    private def refuse: (String what) -> bot
   end
 end

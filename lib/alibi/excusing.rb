@@ -18,21 +18,22 @@ module Alibi
       PickedMatch.new(address, @name).in(@before)
     end
 
-    def choice(address, match)
-      file = address.file_in(@project)
-      SnippetChoice.new(file, match, @file.alibi_file.matches_in(file))
+    def addition(address)
+      match = match(address)
+      Addition.new(@file.alibi_file, choice(address, match).alibi(yield(match)), match, @name)
     end
 
-    def added(alibi, match)
-      added = @file.alibi_file.adding(alibi)
+    def write(addition)
+      added = addition.alibi_file
       after = added.check(@project, name: @name)
-      Addition.new(@before, after).check(match)
+      addition.check(@before, after)
       # The check with the new alibi is the check that finds the matches that have no alibi after it.
       Excusing.new(@file.write(Formats.one.write(added)), @project, @name, before: after)
     end
 
-    def name_of(alibi)
-      @file.alibi_file.name_of(alibi)
+    private def choice(address, match)
+      file = address.file_in(@project)
+      SnippetChoice.new(file, match, @file.alibi_file.matches_in(file))
     end
   end
 end

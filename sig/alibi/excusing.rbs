@@ -1,20 +1,19 @@
 module Alibi
   # Excusing one match of an alibi file in a project, as `alibi add` does it: the alibi file
   # as read, the verdict on it, the match that a match address picks among its matches, the
-  # snippet chosen for it, and the alibi file with the new alibi, checked against the
-  # verdict before and then written.
+  # snippet chosen for it, the Addition of an alibi for the match, and the write of it, once
+  # the verdict on the alibi file with the alibi passes the check of the Addition.
   #
   # The check that finds the matches of an alibi file after an alibi is added is the check
-  # that Addition makes of the alibi file with the alibi, so the Excusing that #added gives
+  # of the alibi file with the alibi that #write makes, so the Excusing that #write gives
   # holds it, and a walk that goes through many matches checks the project once for each
   # alibi it writes, and not twice.
   #
   # === Examples
   #
   #   excusing = Alibi::Excusing.new(file, project, "todo.kdl")
-  #   match = excusing.match(address)
-  #   alibi = excusing.choice(address, match).alibi(answers)
-  #   excusing.added(alibi, match)
+  #   addition = excusing.addition(address) { |match| { tried: "...", evidence: "...", unfixable: "...", reason: "..." } }
+  #   excusing.write(addition)
   #   # => the Excusing of the alibi file as written with the alibi, or raises Alibi::Error
   class Excusing
     @file: ExistingFile
@@ -34,20 +33,21 @@ module Alibi
     # The match that +address+ picks, as PickedMatch picks it among the verdict's matches.
     def match: (MatchAddress address) -> Match
 
-    # The snippet chosen for +match+, in the file at +address+'s path, among the matches the
-    # alibi file's pattern finds there.
-    def choice: (MatchAddress address, Match match) -> SnippetChoice
+    # The Addition of an alibi for the match that +address+ picks, as #match picks it, to the
+    # alibi file as it was read, named as the command line named it: with the snippet chosen
+    # for the match among the matches that the alibi file's pattern finds in its file, and
+    # the answers that the block gives for the match. The match is picked before the block
+    # is called, so that no one answers for a match that can't be picked. Raises Error as
+    # #match does, and what the block raises.
+    def addition: (MatchAddress address) { (Match match) -> Hash[Symbol, String] } -> Addition
 
-    # Adds +alibi+, for +match+, to the alibi file, once Addition has checked the verdict on
-    # the alibi file with it against the verdict before, and writes the alibi file whole,
-    # through the file, which refuses to write when someone changed it since it was read.
-    # Answers the Excusing of the alibi file as written, which already holds the verdict
-    # that Addition checked. Raises Error as AlibiFile#adding, Addition#check, and
-    # ExistingFile#write do, with nothing written.
-    def added: (AlibiFile::Alibi alibi, Match match) -> Excusing
+    # Checks the project against the alibi file with +addition+, and writes that alibi file
+    # whole, through the file, once Addition#check passes the verdict, and only when no one
+    # changed the file since it was read. Answers the Excusing of the alibi file as written,
+    # which holds the verdict of that check. Raises Error as Addition#alibi_file,
+    # AlibiFile#check, Addition#check, and ExistingFile#write do, with nothing written.
+    def write: (Addition addition) -> Excusing
 
-    # The name of +alibi+ among the alibis of the alibi file, as a message calls it: the
-    # digits of its ID that tell it apart from the others.
-    def name_of: (AlibiFile::Alibi alibi) -> String
+    private def choice: (MatchAddress address, Match match) -> SnippetChoice
   end
 end
