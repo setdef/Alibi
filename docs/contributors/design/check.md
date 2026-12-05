@@ -1,6 +1,6 @@
 # The check
 
-How Alibi reaches a verdict on an alibi file, and why it is built this way, for the people who change it. The words are the [glossary](../../glossary.md)'s: alibi file, glob, pattern, project root, project file, match, verdict, alibi, snippet, occurrence, ID, reason, about, tried, evidence, unfixable, format version, unexcused match, stale alibi, ambiguous alibi, canonical form, seal, command, list, usage spec, hint, interruption, question, answer, template, and editor.
+How Alibi reaches a verdict on an alibi file, and why it is built this way, for the people who change it. The words are the [glossary](../../glossary.md)'s: alibi file, glob, pattern, project root, project file, match, verdict, alibi, snippet, occurrence, ID, reason, about, tried, evidence, unfixable, format, format version, unexcused match, stale alibi, ambiguous alibi, canonical form, seal, command, list, usage spec, hint, interruption, question, answer, template, and editor.
 
 ## What the check does
 
