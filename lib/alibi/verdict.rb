@@ -36,6 +36,14 @@ module Alibi
       @matches.without_alibi
     end
 
+    def starting_on(line)
+      @matches.starting_on(line)
+    end
+
+    def alibis_of(match)
+      @matches.alibis_of(match)
+    end
+
     def passed?
       @unexcused.empty? && @failures.empty?
     end

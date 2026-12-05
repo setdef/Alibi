@@ -1,0 +1,49 @@
+module Alibi
+  # A match address, as `alibi add` takes it: `PATH:LINE`, the path from the project root
+  # and the line where the match starts, as the check's `PATH:LINE: TEXT` line gives them,
+  # or `PATH:LINE:COLUMN` when several matches start on that line. A path may hold a colon,
+  # so the line and the column are the numbers at the end.
+  #
+  # === Examples
+  #
+  #   address = Alibi::MatchAddress.new("lib/invoice.rb:2")
+  #   address.refusal
+  #   # => nil
+  #   address.line
+  #   # => "lib/invoice.rb:2"
+  #   Alibi::MatchAddress.new("lib/invoice.rb").refusal
+  #   # => "lib/invoice.rb isn't a match address: write the path and the line where ..."
+  class MatchAddress
+    # A path, a colon, a line from 1, and a colon and a column from 1 when there is one.
+    FORM: Regexp
+
+    @text: String
+    @line: String?
+    @path: String
+    @column: String?
+
+    # The address written as +text+.
+    def initialize: (String text) -> void
+
+    # What is wrong with the address, or nil when nothing is: it isn't a path, a line, and a
+    # column, each line and column a number from 1, or its path leaves the project root, as
+    # ProjectPath says.
+    def refusal: () -> String?
+
+    # The file of +project+ at the address's path, which the address names a match in.
+    def file_in: (_Project project) -> ProjectFile
+
+    # The address's path and line, without its column: `PATH:LINE`.
+    def line: () -> String
+
+    # Whether the address picks +match+, one of the matches that start on its line: every
+    # one of them when it has no column, and the one that starts at its column when it has
+    # one.
+    def picks?: (Match match) -> bool
+
+    # The address as it was written.
+    def to_s: () -> String
+
+    private def malformed: () -> String
+  end
+end

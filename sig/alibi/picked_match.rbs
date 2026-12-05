@@ -1,0 +1,40 @@
+module Alibi
+  # The match that a match address picks among a verdict's matches, for `alibi add`: the
+  # one that starts on the address's line, or at its column, and that no alibi excuses yet.
+  # Each refusal says what is there instead, and what to run or write.
+  #
+  # === Examples
+  #
+  #   address = Alibi::MatchAddress.new("lib/invoice.rb:2")
+  #   Alibi::PickedMatch.new(address, ".config/alibi/rubocop.kdl").in(verdict).address
+  #   # => "lib/invoice.rb:2:20"
+  class PickedMatch
+    @address: MatchAddress
+    @name: String
+
+    # The match that +address+ picks, in the alibi file that the command line named +name+,
+    # for the command lines that its errors suggest.
+    def initialize: (MatchAddress address, String name) -> void
+
+    # The match of +verdict+ that the address picks.
+    #
+    # Raises Error when no match starts on the address's line, saying to run the check of
+    # the alibi file to see where each starts; when no match starts at its column, giving
+    # the address of each match on the line; when several start on the line and the address
+    # has no column, giving the address of each; and when an alibi excuses the match
+    # already, naming the alibi and how to list it.
+    def in: (Verdict verdict) -> Match
+
+    private def one_of: (Array[Match] starting) -> Match
+
+    private def only: (Array[Match] picked, Array[Match] starting) -> Match
+
+    private def nowhere: () -> String
+
+    private def elsewhere: (Array[Match] starting) -> String
+
+    private def several: (Array[Match] picked) -> String
+
+    private def excused: (Array[_ToS] alibis) -> String
+  end
+end

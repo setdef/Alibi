@@ -25,6 +25,12 @@ module Alibi
     # Match#failure gives it.
     def failures: () -> Array[Match | String]
 
+    # The matches that start on +line+, written as `PATH:LINE`, in order.
+    def starting_on: (String line) -> Array[Match]
+
+    # The alibis that excuse +match+, each shown as its +to_s+, or none.
+    def alibis_of: (Match match) -> Array[_ToS]
+
     # How many matches have no alibi.
     def without_alibi: () -> Integer
   end

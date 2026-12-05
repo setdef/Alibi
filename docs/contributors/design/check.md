@@ -58,7 +58,8 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `Linking` | Gives a file its name by a hard link, which the system refuses when the name is taken, so that a file that appears is never replaced; where the file system has no links, by a rename after one more look. | Links and renames a file |
 | `WholeWrite` | Writes a file whole: the text goes to a temporary file in the file's folder, which is renamed to the file's path, and the temporary file is removed on every path, only when this made it. | Writes and renames a file |
 | `Asking` | The answers a command takes: from the file a flag names, with `-` for standard input, and otherwise from the editor when standard input is a terminal and `--no-input` wasn't passed. It holds standard input and the editor, so that no command does. | Through `Answers` |
-| `Match` | One match, by the lines it starts and ends on, shown as `PATH:LINE: TEXT`. | No |
+| `Match` | One match, by the lines it starts and ends on and the column where it starts, shown as `PATH:LINE: TEXT`, and named by its match address, `PATH:LINE:COLUMN`. | No |
+| `MatchAddress`, `PickedMatch` | A match address as `alibi add` takes it, `PATH:LINE` or `PATH:LINE:COLUMN`, refused when it isn't one; and the match it picks among a verdict's matches, refused, with what is there instead, when it picks none, several, or one that an alibi excuses already. | No |
 | `Snippet` | An alibi's lines without their indent, and the places they occur in a file. | No |
 | `SnippetChoice` | The snippet that `alibi add` writes for a match: the fewest lines around it that occur once in its file, and the occurrence when they hold other matches. | No |
 | `SnippetCandidate`, `LineTexts` | Lines of a file that may be a snippet, which grow after and before the match in turn, past blank lines; and the text of each line of the file, by its number. | No |
@@ -435,6 +436,15 @@ Facts checked with Ruby 4.1.0, installed through mise: `File.rename` over a file
 ## Adding an alibi
 
 [#57](https://github.com/setdef/Alibi/issues/57) decided `alibi add FILE.kdl PATH:LINE[:COLUMN]`, which writes an alibi for one match after four questions. Alibi writes the alibi, so it chooses the snippet.
+
+### Naming the match
+
+The match is named by its match address, `PATH:LINE`, which is the start of the line the check prints for it, `PATH:LINE: TEXT`, so a person or an agent copies it from the output that sent them to `add`. A column follows only when several matches start on that line, as `PATH:LINE:COLUMN`, counting characters from 1 as `Lines#column` counts them for a syntax error. `MatchAddress` reads the words, and refuses a word that isn't one, or a path that leaves the project root, before anything is read; `PickedMatch` picks the match among the verdict's matches, excused or not, so that each refusal can say what is there instead:
+
+- no match starts on the line: run the check, which prints where each match with no alibi starts;
+- several start on it, and the address has no column: the address of each, with its column, to copy;
+- none starts at the column: the address of each match on the line;
+- an alibi excuses the match already: the alibi, as the check names it, with its ID, and the command that lists the alibi file.
 
 ### Choosing the snippet
 

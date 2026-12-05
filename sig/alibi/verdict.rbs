@@ -49,6 +49,13 @@ module Alibi
     # How many alibis excuse no match.
     def alibis_failed: () -> Integer
 
+    # The matches that start on +line+, written as `PATH:LINE`, excused or not, in order.
+    def starting_on: (String line) -> Array[Match]
+
+    # The alibis that excuse +match+, one of the verdict's matches, each shown as its
+    # +to_s+, as the line for a match with several shows them, or none.
+    def alibis_of: (Match match) -> Array[_ToS]
+
     # Whether the alibi file passed: true when every match has exactly one alibi and
     # every alibi excuses a match, as when there are neither matches nor alibis.
     def passed?: () -> bool

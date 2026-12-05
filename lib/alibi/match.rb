@@ -18,6 +18,10 @@ module Alibi
       lines.cover?(@lines)
     end
 
+    def starts_on?(line)
+      on == line
+    end
+
     def span
       @lines
     end
