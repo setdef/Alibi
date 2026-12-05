@@ -81,7 +81,7 @@ Each [release](https://github.com/setdef/Alibi/releases) has a build for each of
 
 Alibi has no build for Linux with [musl](https://musl.libc.org/), such as [Alpine](https://alpinelinux.org/), for Windows on ARM64, or for macOS on Intel.
 
-- **git** has to be on the `PATH` for a check, and for `alibi remove --stale`, which checks too: Alibi runs git to learn whether a folder is in a git working tree, and to list its files. Without git, a check is an error with exit status 2, since walking the folder instead would read build output that git leaves out. `alibi list`, `alibi amend`, and `alibi remove` with IDs read only the alibi file, and need no git.
+- **git** has to be on the `PATH` for each command that reads the project: a check, `alibi init`, `alibi add`, and `alibi remove --stale`, which checks too. Alibi runs git to learn whether a folder is in a git working tree, and to list its files. Without git, such a command is an error with exit status 2, since walking the folder instead would read build output that git leaves out. `alibi list`, `alibi amend`, and `alibi remove` with IDs read only the alibi file, and need no git.
 - **An editor,** named by `$VISUAL` or else `$EDITOR`, is where a person at a terminal answers Alibi's questions. It has to wait until you close the file, as `code --wait` does. Without one, give each answer in a file.
 
 Until Alibi 1.0.0, a minor release (0.X.0) may change what an alibi file may hold, as [Semantic Versioning](https://semver.org/spec/v2.0.0.html) allows for a 0.y.z version. [`CHANGELOG.md`](CHANGELOG.md) marks each such change as breaking, and says what to do.
