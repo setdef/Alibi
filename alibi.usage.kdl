@@ -51,7 +51,7 @@ flag "--version" help="Print the version of Alibi, and exit" {
 // anything and it should show help"). HelpAnywhere (lib/alibi/help_anywhere.rb) turns such a command line into `--help`
 // alone before usage reads it, so a `conflicts` for `--help` would never apply.
 arg "[FILE]..." help="An alibi file to check; without one, every *.kdl file in .config/alibi/" {
-  long_help "An alibi file to check, such as `.config/alibi/rubocop-disable-never.kdl`. A word with a `.` or a `/` in it is an alibi file, and so is every word after `--`, which ends the options. A word with neither is an error: write ./unsafe or -- unsafe for a file of that name. An alibi file with no `format` node was written by hand, which Alibi no longer reads, and is an error that says how to create it anew."
+  long_help "An alibi file to check, such as `.config/alibi/rubocop-disable-never.kdl`. A word with a `.` or a `/` in it is an alibi file, and so is every word after `--`, which ends the options. A word with neither is an error: write ./unsafe or -- unsafe for a file of that name. An alibi file with no `format` node was written by hand, and Alibi reads only an alibi file that it wrote and sealed, so it is an error that says how to create the file anew."
   conflicts "--version"
 }
 
@@ -219,7 +219,7 @@ cmd "list" help="Print every alibi in the alibi files, with its ID" {
     long_help "Lists only the alibi whose ID starts with ID, which is 7 to 64 hexadecimal digits, from the one alibi file given, as alibi list prints it. Give --id again for more alibis: they are listed in the order the alibi file lists them, each once. An ID that starts no alibi's ID, or starts the IDs of several, is an error, and the other alibis are still listed."
   }
   arg "[FILE]..." help="An alibi file to list; without one, every *.kdl file in .config/alibi/" {
-    long_help "An alibi file to list, such as `.config/alibi/rubocop-disable-never.kdl`. A word with a `.` or a `/` in it is an alibi file, and so is every word after `--`, which ends the options. An alibi file with no `format` node was written by hand, which Alibi no longer reads, and is an error that says how to create it anew."
+    long_help "An alibi file to list, such as `.config/alibi/rubocop-disable-never.kdl`. A word with a `.` or a `/` in it is an alibi file, and so is every word after `--`, which ends the options. An alibi file with no `format` node was written by hand, and Alibi reads only an alibi file that it wrote and sealed, so it is an error that says how to create the file anew."
   }
   // https://usage.jdx.dev/spec/reference/#examples: a command's help page shows its own examples, so that `alibi list --help`
   // shows how to give `--id`, as the root's page does.

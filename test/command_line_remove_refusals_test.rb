@@ -73,7 +73,8 @@ class CommandLineRemoveRefusalsTest < Minitest::Test
 
     assert_equal(2, run_with("remove", "hand.kdl", total_id))
     assert_equal(
-      "alibi: hand.kdl: was written by hand, which Alibi no longer reads: move it aside, run alibi init hand.kdl " \
+      "alibi: hand.kdl: was written by hand, and Alibi reads only an alibi file that it wrote and sealed: " \
+        "move it aside, run alibi init hand.kdl " \
         "--files GLOB --pattern REGEX with its glob and pattern, then run alibi add hand.kdl, which walks each match\n",
       @err.string
     )

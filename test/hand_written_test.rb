@@ -11,7 +11,8 @@ class HandWrittenTest < Minitest::Test
     error = assert_raises(Alibi::Error) { Alibi::AlibiFile.parse(TEXT, name: "todos.kdl") }
 
     assert_equal(
-      "was written by hand, which Alibi no longer reads: move it aside, run alibi init todos.kdl --files GLOB " \
+      "was written by hand, and Alibi reads only an alibi file that it wrote and sealed: " \
+        "move it aside, run alibi init todos.kdl --files GLOB " \
         "--pattern REGEX with its glob and pattern, then run alibi add todos.kdl, which walks each match",
       error.message
     )
@@ -42,7 +43,7 @@ class HandWrittenTest < Minitest::Test
   def test_an_alibi_file_that_holds_nothing_is_written_by_hand_too
     error = assert_raises(Alibi::Error) { Alibi::AlibiFile.parse("// Nothing yet.\n") }
 
-    assert_match(/\Awas written by hand, which Alibi no longer reads: /, error.message)
+    assert_match(/\Awas written by hand, and Alibi reads only an alibi file that it wrote and sealed: /, error.message)
   end
 
   def test_a_syntax_error_is_still_the_error_of_the_alibi_file

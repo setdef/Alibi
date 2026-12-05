@@ -71,7 +71,8 @@ class AlibiFilesReadingTest < Minitest::Test
   def test_an_alibi_file_written_by_hand_gets_the_error_line_that_says_how_to_create_it_anew_with_its_name
     assert_equal([:failed], files("hand.kdl").map(:failed) { |*| flunk("read an alibi file written by hand") })
     assert_equal(
-      "alibi: hand.kdl: was written by hand, which Alibi no longer reads: move it aside, run alibi init hand.kdl " \
+      "alibi: hand.kdl: was written by hand, and Alibi reads only an alibi file that it wrote and sealed: " \
+        "move it aside, run alibi init hand.kdl " \
         "--files GLOB --pattern REGEX with its glob and pattern, then run alibi add hand.kdl, which walks each match\n",
       @err.string
     )

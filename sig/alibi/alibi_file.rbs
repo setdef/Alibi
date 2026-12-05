@@ -83,8 +83,8 @@ module Alibi
     #
     # Raises Error when +source+ isn't UTF-8 or isn't KDL 2 (the message ends with the line
     # and column, as `(1:9)`), and when it has no `format` node, since someone wrote it by
-    # hand, which Alibi no longer reads: the message says to create it anew with `alibi
-    # init` and `alibi add`, as HandWritten words it with +name+, written for a shell.
+    # hand, and Alibi reads only an alibi file that it wrote and sealed: the message says to
+    # create it anew with `alibi init` and `alibi add`, as HandWritten words it with +name+, written for a shell.
     #
     # A file in format 1 holds a `format` node, an `about`, a `files` node, a `pattern` node,
     # and a seal, each once with one string argument and nothing else, and `alibi` nodes,

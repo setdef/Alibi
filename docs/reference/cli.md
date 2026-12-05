@@ -126,7 +126,7 @@ alibi --version
 - **Usage:** `alibi [--help] [--version] [FILE]… [SUBCOMMAND]`
 
 ## Arguments
-- **`[FILE]…`** — An alibi file to check, such as `.config/alibi/rubocop-disable-never.kdl`. A word with a `.` or a `/` in it is an alibi file, and so is every word after `--`, which ends the options. A word with neither is an error: write ./unsafe or -- unsafe for a file of that name. An alibi file with no `format` node was written by hand, which Alibi no longer reads, and is an error that says how to create it anew.
+- **`[FILE]…`** — An alibi file to check, such as `.config/alibi/rubocop-disable-never.kdl`. A word with a `.` or a `/` in it is an alibi file, and so is every word after `--`, which ends the options. A word with neither is an error: write ./unsafe or -- unsafe for a file of that name. An alibi file with no `format` node was written by hand, and Alibi reads only an alibi file that it wrote and sealed, so it is an error that says how to create the file anew.
 
 ## Flags
 - **`--help`** — Prints how to use Alibi on standard output, and exits with 0, without checking any alibi file, wherever it stands on the command line and whatever else is there: an alibi file, another flag, or a mistake. With --version, prints the version first. After a command, as in alibi add FILE --help, it prints how to use that command.
@@ -274,7 +274,7 @@ alibi init .config/alibi/rubocop-disable-never.kdl --example rubocop-disable-nev
 Prints each alibi in the alibi files it is given, or in every *.kdl file directly in .config/alibi/ when it is given none: a line with the alibi's ID and path, then its snippet and its four answers, indented. With --id, it prints only the alibis whose IDs start with the digits given, from one alibi file. It reads only the alibi files, and exits with 2 when any one can't be read. It works as the textconv driver of a version-control diff, so that a diff shows each alibi's ID.
 
 ### Arguments
-- **`[FILE]…`** — An alibi file to list, such as `.config/alibi/rubocop-disable-never.kdl`. A word with a `.` or a `/` in it is an alibi file, and so is every word after `--`, which ends the options. An alibi file with no `format` node was written by hand, which Alibi no longer reads, and is an error that says how to create it anew.
+- **`[FILE]…`** — An alibi file to list, such as `.config/alibi/rubocop-disable-never.kdl`. A word with a `.` or a `/` in it is an alibi file, and so is every word after `--`, which ends the options. An alibi file with no `format` node was written by hand, and Alibi reads only an alibi file that it wrote and sealed, so it is an error that says how to create the file anew.
 
 ### Flags
 - **`--help`** — Prints how to use alibi list on standard output, and exits with 0, without reading any alibi file, wherever it stands on the command line and whatever else is there.

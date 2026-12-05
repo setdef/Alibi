@@ -21,7 +21,7 @@ class CommandLineAmendUsageTest < Minitest::Test
     write("hand.kdl", %(files "lib/**/*.rb"\npattern "TODO"\n))
 
     assert_equal(2, run_with("amend", "hand.kdl", total_id))
-    assert_match(/\Aalibi: hand\.kdl: was written by hand, which Alibi no longer reads: /, @err.string)
+    assert_match(/\Aalibi: hand\.kdl: was written by hand, and Alibi reads only /, @err.string)
     assert_equal(%(files "lib/**/*.rb"\npattern "TODO"\n), written("hand.kdl"))
   end
 

@@ -576,7 +576,7 @@ alibi: .config/alibi/rubocop-disable-never.kdl: the seal doesn't match the text 
 
 A seal that isn't the last line, or no seal at all, is the same error. So is an `id` that isn't its alibi's ID, a node of format 1 that is missing, and any node that format 1 doesn't have. The `about` and each of the four answers are required, and one that is blank once whitespace is trimmed is an error that names it, as a blank `reason` is. The seal has no key: Alibi catches an edit made in an editor, and not a seal written to match by someone who has read Alibi's source.
 
-A `format` node with a higher number is an error that says the file is newer than this Alibi reads, and that the Alibi that wrote it reads it. An alibi file with no `format` node was written by hand, which Alibi no longer reads: [Moving an alibi file written by hand to format 1](#moving-an-alibi-file-written-by-hand-to-format-1) says how to create it anew.
+A `format` node with a higher number is an error that says the file is newer than this Alibi reads, and that the Alibi that wrote it reads it. An alibi file with no `format` node was written by hand, and Alibi reads only an alibi file that it wrote and sealed: [Moving an alibi file written by hand to format 1](#moving-an-alibi-file-written-by-hand-to-format-1) says how to create it anew.
 
 ### Moving an alibi file written by hand to format 1
 
@@ -584,9 +584,9 @@ An alibi file with no `format` node was written by hand, and Alibi refuses it. A
 
 ```console
 $ alibi
-alibi: .config/alibi/rubocop-disable-never.kdl: was written by hand, which Alibi no longer reads: move it aside, run alibi init .config/alibi/rubocop-disable-never.kdl --files GLOB --pattern REGEX with its glob and pattern, then run alibi add .config/alibi/rubocop-disable-never.kdl, which walks each match
+alibi: .config/alibi/rubocop-disable-never.kdl: was written by hand, and Alibi reads only an alibi file that it wrote and sealed: move it aside, run alibi init .config/alibi/rubocop-disable-never.kdl --files GLOB --pattern REGEX with its glob and pattern, then run alibi add .config/alibi/rubocop-disable-never.kdl, which walks each match
 $ alibi list
-alibi: .config/alibi/rubocop-disable-never.kdl: was written by hand, which Alibi no longer reads: move it aside, run alibi init .config/alibi/rubocop-disable-never.kdl --files GLOB --pattern REGEX with its glob and pattern, then run alibi add .config/alibi/rubocop-disable-never.kdl, which walks each match
+alibi: .config/alibi/rubocop-disable-never.kdl: was written by hand, and Alibi reads only an alibi file that it wrote and sealed: move it aside, run alibi init .config/alibi/rubocop-disable-never.kdl --files GLOB --pattern REGEX with its glob and pattern, then run alibi add .config/alibi/rubocop-disable-never.kdl, which walks each match
 ```
 
 The line gives two command lines. `alibi init` never replaces a file, so move the old one aside first. Then run `alibi init` with the glob and the pattern of the old file, and an about, which can be the comment that opens the old file:
