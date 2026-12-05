@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Alibi
-  class IdWord
+  class IdStart
     DIGITS = /\A\h{7,64}\z/
     private_constant(:DIGITS)
 
@@ -32,7 +32,7 @@ module Alibi
     end
 
     private def missing(name)
-      "#{name}: no alibi has an ID that starts with #{@digits}: run #{ListCommand.new(name)} to see the ID of each"
+      "#{name}: no alibi has an ID that starts with #{@digits}: run #{ListCommandLine.new(name)} to see the ID of each"
     end
 
     private def several(name)

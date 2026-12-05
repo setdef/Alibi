@@ -60,22 +60,22 @@ class IdSelectionTest < Minitest::Test
   end
 
   def test_an_id_that_starts_the_ids_of_several_alibis_picks_none_and_is_a_fault_that_gives_the_longer_ids
-    word = AlibiIds.id(SEVEN.first)
-    selection = selection(SEVEN, [word], path: "lib/a.rb")
+    start = AlibiIds.id(SEVEN.first)
+    selection = selection(SEVEN, [start], path: "lib/a.rb")
     longer = SEVEN.map { |text| AlibiIds.id(text, length: 8) }
 
     assert_empty(selection.listed)
     assert_equal(
-      ["a.kdl: #{word} starts the IDs of 2 alibis, #{longer.first} and #{longer.last}: write more of the ID you mean"],
+      ["a.kdl: #{start} starts the IDs of 2 alibis, #{longer.first} and #{longer.last}: write more of the ID you mean"],
       selection.faults("a.kdl")
     )
   end
 
   def test_more_digits_of_an_id_than_the_ones_it_shares_pick_one_of_the_alibis
-    word = AlibiIds.id(SEVEN.last, length: 8)
-    selection = selection(SEVEN, [word], path: "lib/a.rb")
+    start = AlibiIds.id(SEVEN.last, length: 8)
+    selection = selection(SEVEN, [start], path: "lib/a.rb")
 
-    assert_equal([[word, "lib/a.rb", [SEVEN.last], [["reason", ["Why #{SEVEN.last}."]]]]], selection.listed)
+    assert_equal([[start, "lib/a.rb", [SEVEN.last], [["reason", ["Why #{SEVEN.last}."]]]]], selection.listed)
     assert_empty(selection.faults("a.kdl"))
   end
 
@@ -87,16 +87,15 @@ class IdSelectionTest < Minitest::Test
     assert_empty(selection.faults("a.kdl"))
   end
 
-  def test_a_word_that_is_not_seven_to_sixty_four_hexadecimal_digits_picks_none_and_is_a_fault_that_says_what_one_is
-    ["0a916d", "0a916dg", "f" * 65, "", "0a916d4 ", "-0a916d4", "0a916d4\n", "\n0a916d4"].each do |word|
-      selection = selection(%w[a], [word])
+  def test_a_value_that_is_not_seven_to_sixty_four_hexadecimal_digits_picks_none_and_is_a_fault_that_says_what_one_is
+    ["0a916d", "0a916dg", "f" * 65, "", "0a916d4 ", "-0a916d4", "0a916d4\n", "\n0a916d4"].each do |value|
+      selection = selection(%w[a], [value])
 
-      assert_empty(selection.listed, word)
-      assert_equal(
-        ["a.kdl: #{word.inspect} isn't the start of an ID: write 7 to 64 hexadecimal digits, as alibi list shows them"],
-        selection.faults("a.kdl"),
-        word
-      )
+      assert_empty(selection.listed, value)
+      fault = "a.kdl: #{value.inspect} isn't the start of an ID: " \
+        "write 7 to 64 hexadecimal digits, as alibi list shows them"
+
+      assert_equal([fault], selection.faults("a.kdl"), value)
     end
   end
 
@@ -119,12 +118,12 @@ class IdSelectionTest < Minitest::Test
     selection.listed.map { |_id, path, _snippet, _reason| path }
   end
 
-  # The selection of the alibis that +words+ pick in an alibi file with an alibi for each of the snippets, whose files
+  # The selection of the alibis that +written+ pick in an alibi file with an alibi for each of the snippets, whose files
   # are named for them unless a path is given.
-  private def selection(snippets, words, path: nil)
+  private def selection(snippets, written, path: nil)
     alibis = snippets.map do |text|
       %(alibi "#{path || "lib/#{text}.rb"}" {\n  snippet "#{text}"\n  reason "Why #{text}."\n}\n)
     end
-    Alibi::IdSelection.new(Alibi::AlibiFile.parse("#{HEAD}#{alibis.join}"), words)
+    Alibi::IdSelection.new(Alibi::AlibiFile.parse("#{HEAD}#{alibis.join}"), written)
   end
 end

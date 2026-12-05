@@ -108,10 +108,10 @@ module Alibi
     # timeout.
     #
     # +name+ is the name of the alibi file as the command line gave it, when the caller
-    # has one. With it, each line about one alibi that fails ends with the command that
+    # has one. With it, each line about one alibi that fails ends with the command line that
     # lists the alibi, such as `; to see it, run alibi list todos.kdl --id b819d75`, which
-    # Alibi::ListCommand writes. Without it, the lines say nothing of a command, since
-    # nothing says which alibi file to name.
+    # Alibi::ListCommandLine writes. Without it, the lines say nothing of a command line,
+    # since nothing says which alibi file to name.
     def check: (_Project project, ?name: String?) -> Verdict
 
     private def hear: (Hash[String, ProjectFile] files, Hash[String, Array[Match]] matches, String? name) -> Verdict

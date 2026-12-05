@@ -1,0 +1,24 @@
+module Alibi
+  # The command line that lists the alibis of an alibi file, or one alibi of it by its ID, as
+  # a failure line tells someone to paste it: `alibi list FILE.kdl --id ID`. The alibi file is
+  # written as FileWord writes it, for a shell to read.
+  #
+  # === Examples
+  #
+  #   Alibi::ListCommandLine.new(".config/alibi/todos.kdl").to_s
+  #   # => "alibi list .config/alibi/todos.kdl"
+  #   Alibi::ListCommandLine.new("my todos.kdl", id: "b819d75").to_s
+  #   # => "alibi list my\\ todos.kdl --id b819d75"
+  class ListCommandLine
+    @name: String
+    @id: String?
+
+    # The command line for the alibi file named +name+, as the command line gave it, which
+    # lists the alibi whose ID starts with +id+ when it has one, and every alibi when it
+    # hasn't.
+    def initialize: (String name, ?id: String?) -> void
+
+    # The command line, ready to paste into a shell.
+    def to_s: () -> String
+  end
+end

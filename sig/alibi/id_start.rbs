@@ -1,0 +1,51 @@
+module Alibi
+  # What someone writes to name an alibi by its ID: an ID start, which is the start of it, seven
+  # to 64 hexadecimal digits in either case, and which alibis of one alibi file it could name.
+  # Alibi::Id#start_with? compares it with all 64 digits of each ID in the alibi file, and
+  # not only with the digits that a message shows, so an ID longer than those still names
+  # its alibi.
+  #
+  # The ID start picks an alibi when it starts the ID of that alibi and of no other. It picks
+  # nothing when it starts no ID, and when it starts the IDs of several alibis, since more
+  # digits would tell them apart. Alibis that share one ID, because they are for the same
+  # path, snippet, and occurrence, have one ID that no digits tell apart, so an ID start that
+  # starts it picks all of them. A value that isn't seven to 64 hexadecimal digits is no ID
+  # start, and picks nothing, however it compares: an empty one would start every ID.
+  #
+  # === Examples
+  #
+  #   alibi_file = Alibi::AlibiFileReader.new(".config/alibi/todos.kdl").alibi_file
+  #   Alibi::IdStart.new("0a916d4", alibi_file).picks.map(&:to_s)
+  #   # => ["0a916d4"]
+  #   Alibi::IdStart.new("0000000", alibi_file).fault("todos.kdl")
+  #   # => "todos.kdl: no alibi has an ID that starts with 0000000: run alibi list todos.kdl to see the ID of each"
+  class IdStart
+    # What an ID start looks like: seven to 64 hexadecimal digits, in either case.
+    DIGITS: Regexp
+
+    @digits: String
+    @candidates: Hash[Id, String]
+
+    # The ID start +digits+ among the alibis of +alibi_file+.
+    def initialize: (String digits, AlibiFile alibi_file) -> void
+
+    # The ID of the alibi it picks, or none when it picks no alibi.
+    def picks: () -> Array[Id]
+
+    # What is wrong with the ID start, or nil when it picks an alibi, as a line that starts
+    # with +name+, the name of the alibi file as the command line gave it. A value that isn't
+    # an ID start says what one is. An ID start that starts no ID says so, and says which
+    # command line shows the ID of each alibi in the file. An ID start that starts several
+    # IDs says how many, and gives each of them with the digits that tell it apart from the
+    # others, which are more than the ID start has.
+    def fault: (String name) -> String?
+
+    private def well_formed?: () -> bool
+
+    private def malformed: (String name) -> String
+
+    private def missing: (String name) -> String
+
+    private def several: (String name) -> String
+  end
+end

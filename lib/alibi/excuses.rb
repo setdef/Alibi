@@ -10,7 +10,7 @@ module Alibi
 
     def for(shown)
       name = @name
-      ExcusesFor.new(self, (ListCommand.new(name, id: shown) if name))
+      ExcusesFor.new(self, (ListCommandLine.new(name, id: shown) if name))
     end
 
     def excused(match, alibi)

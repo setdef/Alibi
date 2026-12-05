@@ -2,9 +2,9 @@
 
 module Alibi
   class ExcusesFor
-    def initialize(excuses, command)
+    def initialize(excuses, command_line)
       @excuses = excuses
-      @command = command
+      @command_line = command_line
       freeze
     end
 
@@ -14,7 +14,7 @@ module Alibi
     end
 
     def failed(failure)
-      @excuses.failed(@command ? "#{failure}; to see it, run #{@command}" : failure)
+      @excuses.failed(@command_line ? "#{failure}; to see it, run #{@command_line}" : failure)
       self
     end
   end

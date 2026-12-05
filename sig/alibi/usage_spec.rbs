@@ -53,7 +53,7 @@ module Alibi
     #
     # usage reads `--help=1` as `--help`, and drops the value. It reads `--id` after `list`,
     # as many times as it is written, and `--id=VALUE` as `--id VALUE`, into the values of the
-    # flag `id`; whether a value is the start of an ID is for IdWord to say.
+    # flag `id`; whether a value is the start of an ID is for IdStart to say.
     def read: (Array[String] arguments) -> ParsedCommandLine
 
     # The page `--help` prints: the short one that usage writes in plain text, with no

@@ -1,6 +1,7 @@
 module Alibi
-  # The alibis of one alibi file that the IDs written on a command line pick, and what is
-  # wrong with an ID that picks none or several. See IdWord for when an ID picks an alibi.
+  # The alibis of one alibi file that the ID starts written on a command line pick, and what
+  # is wrong with an ID start that picks none or several. See IdStart for when an ID start
+  # picks an alibi.
   #
   # === Examples
   #
@@ -12,23 +13,22 @@ module Alibi
   #   # => [".config/alibi/todos.kdl: no alibi has an ID that starts with 0000000: run alibi list .config/alibi/todos.kdl to see the ID of each"]
   class IdSelection
     @alibi_file: AlibiFile
-    @words: Array[IdWord]
+    @starts: Array[IdStart]
     @unrestricted: bool
 
-    # The selection of the alibis of +alibi_file+ that +words+, each the start of an ID,
-    # pick. With no words, every alibi is picked, as a list with no `--id` lists them all.
-    def initialize: (AlibiFile alibi_file, Array[String] words) -> void
+    # The selection of the alibis of +alibi_file+ that +written+, each an ID start, pick.
+    # With none written, every alibi is picked, as a list with no `--id` lists them all.
+    def initialize: (AlibiFile alibi_file, Array[String] written) -> void
 
-    # What a list shows of each alibi that a word picks, in the order the alibi file lists
-    # them, each once however many words pick it, as AlibiFile#listed gives it. A word
-    # that picks none, or that starts several IDs, adds no alibi. Every alibi when there
-    # are no words.
+    # What a list shows of each alibi that an ID start picks, in the order the alibi file
+    # lists them, each once however many ID starts pick it, as AlibiFile#listed gives it. An
+    # ID start that picks none, or that starts several IDs, adds no alibi. Every alibi when
+    # none was written.
     def listed: () -> Array[ListedAlibi::facts]
 
-    # A line for each word, given once however many times it was written, that picks no
-    # alibi, as IdWord#fault says it, in the order the words were written. +name+ is the
-    # name of the alibi file as the command line gave it. Empty when every word picks an
-    # alibi.
+    # A line for each ID start, given once however many times it was written, that picks no
+    # alibi, as IdStart#fault says it, in the order they were written. +name+ is the name of
+    # the alibi file as the command line gave it. Empty when every ID start picks an alibi.
     def faults: (String name) -> Array[String]
   end
 end

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Alibi
-  class ListCommand
+  class ListCommandLine
     def initialize(name, id: nil)
       @name = name
       @id = id

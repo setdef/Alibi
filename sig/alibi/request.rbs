@@ -55,7 +55,7 @@ module Alibi
     def list?: () -> bool
 
     # The values of `--id`, in the order written and as written, each meant as the start of
-    # an alibi's ID, though whether one is is for IdWord to say. Empty when the command line
+    # an alibi's ID, though whether one is is for IdStart to say. Empty when the command line
     # doesn't use the flag, and then `list` lists every alibi.
     def ids: () -> Array[String]
 
