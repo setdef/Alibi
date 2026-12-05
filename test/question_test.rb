@@ -4,7 +4,15 @@ require "test_helper"
 
 class QuestionTest < Minitest::Test
   QUESTION = Alibi::Question.new("reason", "Why is the match necessary here?\nSay what a reader needs to know.")
-  private_constant(:QUESTION)
+  NEXT = [
+    "Question 1, `tried`, has no answer yet, since standard input isn't a terminal:",
+    "  What did you try?",
+    "  Name each change.",
+    "to answer it, write the answer in a file and run alibi add a.kdl b.rb:2 --tried-file PATH, " \
+      "with - for standard input",
+    "to stop instead, and write nothing: fix the code",
+  ].freeze
+  private_constant(:QUESTION, :NEXT)
 
   def test_its_name_is_its_to_s
     assert_equal("reason", QUESTION.to_s)
@@ -43,6 +51,36 @@ class QuestionTest < Minitest::Test
     instead = "set VISUAL, or set EDITOR, or pass --reason-file PATH, with - for standard input"
 
     assert_equal("`reason` has no answer, since no editor is set: #{instead}", error.message)
+  end
+
+  def test_its_missing_answer_is_unanswered_and_says_so_in_one_line
+    error = QUESTION.missing("there is no terminal")
+
+    assert_kind_of(Alibi::Unanswered, error)
+    assert_equal([error.message], error.faults)
+  end
+
+  def test_its_missing_answer_shows_it_as_the_next_question_with_its_text_how_to_answer_and_how_to_stop
+    question = Alibi::Question.new("tried", "What did you try?\nName each change.", instead: "fix the code")
+    lines = question.missing("standard input isn't a terminal").next_question("Question 1", "alibi add a.kdl b.rb:2")
+
+    assert_equal(NEXT, lines.faults)
+    assert_kind_of(Alibi::Error, lines)
+  end
+
+  def test_shows_its_text_indented_with_a_blank_line_left_empty
+    assert_equal(["  First.", "", "  Second."], Alibi::Question.new("a", "First.\n\nSecond.").shown)
+  end
+
+  def test_its_next_question_gives_each_remedy_before_the_command_line
+    question = Alibi::Question.new("tried", "What did you try?", instead: "fix the code")
+    lines = question.missing("no editor is set", "set VISUAL").next_question("Question 1", "alibi add a.kdl b.rb:2")
+
+    assert_equal(
+      "to answer it, set VISUAL, or write the answer in a file and run alibi add a.kdl b.rb:2 --tried-file PATH, " \
+        "with - for standard input",
+      lines.faults[-2]
+    )
   end
 
   def test_its_missing_answer_names_the_flag_and_what_it_takes

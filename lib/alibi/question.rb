@@ -21,13 +21,20 @@ module Alibi
       Template.new(@text)
     end
 
+    def shown
+      @text.lines(chomp: true).map { |line| "  #{line}".rstrip }
+    end
+
     def stopped
       Stopped.new("nothing was written, since `#{@name}` has no answer: #{@instead}")
     end
 
+    def how_to_stop
+      "to stop instead, and write nothing: #{@instead}"
+    end
+
     def missing(cause, *remedies)
-      instead = [*remedies, "pass #{flag} PATH, with - for standard input"].join(", or ")
-      Error.new("`#{@name}` has no answer, since #{cause}: #{instead}")
+      Unanswered.new(self, cause, remedies)
     end
   end
 end

@@ -37,9 +37,18 @@ module Alibi
     # was given other words.
     def stopped: () -> Stopped
 
-    # The Error for a question that has no answer to take, because of +cause+, a phrase that
-    # says why, such as `there is no terminal`. It says to do each of +remedies+, such as `set
-    # VISUAL`, or else to pass the flag, which it names.
-    def missing: (String cause, *String remedies) -> Error
+    # The lines of the question's text, each after two spaces, as the next question shows
+    # them, with a blank line left empty.
+    def shown: () -> Array[String]
+
+    # The line of the next question that says how to stop: `to stop instead, and write
+    # nothing:` and what to do instead, which is to fix the code unless the question was
+    # given other words.
+    def how_to_stop: () -> String
+
+    # The Unanswered error for a question that has no answer to take, because of +cause+, a
+    # phrase that says why, such as `there is no terminal`. It says to do each of
+    # +remedies+, such as `set VISUAL`, or else to pass the flag, which it names.
+    def missing: (String cause, *String remedies) -> Unanswered
   end
 end

@@ -93,6 +93,8 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `Template` | The text of the file an editor opens for a question, and the reading of the file the editor leaves into an `Answer`, with the comment lines dropped. | No |
 | `Answer` | The answer to a question, from the bytes of a file: UTF-8, a leading byte order mark dropped, each CRLF read as LF, the whitespace that ends the whole text trimmed, and, for an editor's file, the comment lines left out. | No |
 | `Stopped` | What stops a command that asks questions before it has written anything, with a message that says nothing was written. An `Error`. | No |
+| `Unanswered` | The `Error` for a question that has no answer to take: no flag named a file, and no editor can ask, with one line that names the flag. It keeps the question, so a command that asks several in turn shows it as its next question. | No |
+| `NextQuestion` | The next question, as an `Error` of several lines: which question it is, its text, how to answer it with its flag, and how to stop. | No |
 | `Answers` | Takes the answer to each question of a command: from the file the question's flag names, with `-` for standard input, and otherwise from what answers when no flag does. | Reads files and standard input |
 | `Interactive` | Answers a question that no flag gave a file for: by the editor when standard input is a terminal and `--no-input` wasn't passed, and otherwise with an error that names the flag. | No |
 | `Editor` | Answers a question in the editor that `$VISUAL`, or else `$EDITOR`, names, in a file under the system's temporary folder that is removed afterwards, Ctrl-C included. | Makes and removes a folder and a file |

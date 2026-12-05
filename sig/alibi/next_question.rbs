@@ -1,0 +1,21 @@
+module Alibi
+  # A question that a command shows, and stops at, when no flag named a file for it and no
+  # one can answer it in an editor: one line for each part, so that someone with no terminal
+  # reads the question, answers it, and runs the command again. It is an Error, so the
+  # command writes each line on standard error, starting with `alibi:`, and exits with 2,
+  # having written nothing. Unanswered#next_question makes one.
+  #
+  # === Examples
+  #
+  #   Alibi::NextQuestion.new("Question 1, `tried`, has no answer yet:", "  What did you try?").faults
+  #   # => ["Question 1, `tried`, has no answer yet:", "  What did you try?"]
+  class NextQuestion < Error
+    @lines: Array[String]
+
+    # The next question, shown as +lines+, in order.
+    def initialize: (*String lines) -> void
+
+    # The lines, each a fault that the command writes on a line of its own.
+    def faults: () -> Array[String]
+  end
+end

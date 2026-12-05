@@ -1,0 +1,38 @@
+module Alibi
+  # The error for a question that has no answer to take: no flag named a file for it, and
+  # no one can answer it in an editor, because standard input isn't a terminal, `--no-input`
+  # was passed, or the editor can't start. Its message is one line that names the question,
+  # says why, and names the flag to pass. A command that asks several questions in turn shows
+  # it as its next question instead, with the question's text.
+  #
+  # === Examples
+  #
+  #   question = Alibi::Question.new("tried", "What did you try?", instead: "fix the code")
+  #   error = question.missing("standard input isn't a terminal")
+  #   error.message
+  #   # => "`tried` has no answer, since standard input isn't a terminal: pass --tried-file PATH, with - for standard input"
+  #   error.next_question("Question 1", "alibi add a.kdl lib/a.rb:2").faults
+  #   # => ["Question 1, `tried`, has no answer yet, since standard input isn't a terminal:", "  What did you try?", ...]
+  class Unanswered < Error
+    # What follows a flag's PATH in each line that names the flag.
+    STANDARD_INPUT: String
+
+    @question: Question
+    @cause: String
+    @remedies: Array[String]
+
+    # The error for +question+, which has no answer because of +cause+, a phrase such as
+    # `standard input isn't a terminal`. +remedies+ are other ways to answer it, such as `set
+    # VISUAL`, which come before the flag.
+    def initialize: (Question question, String cause, Array[String] remedies) -> void
+
+    # The question as a NextQuestion: a line that starts with +heading+, such as `alibi add
+    # asks 4 questions ... Question 1`, and names the question and why it has no answer;
+    # the question's text, indented; a line that says to answer it, by each remedy or by
+    # writing the answer in a file and running +command+, a command line, with the
+    # question's flag after it; and a line that says how to stop instead.
+    def next_question: (String heading, String command) -> NextQuestion
+
+    private def remedied: (String last) -> String
+  end
+end
