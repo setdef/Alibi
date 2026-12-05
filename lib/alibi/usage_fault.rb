@@ -1,20 +1,22 @@
 # frozen_string_literal: true
 
+require "ferro/usage_lib"
+
 module Alibi
   class UsageFault
+    TOO_MANY = Ferro::UsageLib::Error::UsageErr::VarFlagTooMany
+    private_constant(:TOO_MANY)
+
     def initialize(error)
       @error = error
       freeze
     end
 
     def to_s
-      error = @error
-      case error
-      when Ferro::UsageLib::Error::UsageErr::VarFlagTooMany
-        "--#{error.name} was given #{error.got} times: give it once"
-      else
-        error.message
-      end
+      return @error.message unless @error.is_a?(TOO_MANY)
+
+      repeated = @error #: Ferro::UsageLib::Error::UsageErr::VarFlagTooMany
+      "--#{repeated.name} was given #{repeated.got} times: give it once"
     end
   end
 end

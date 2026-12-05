@@ -13,6 +13,8 @@ module Alibi
   #   Alibi::UsageFault.new(error).to_s
   #   # => "--files was given 2 times: give it once"
   class UsageFault
+    TOO_MANY: singleton(Ferro::UsageLib::Error::UsageErr::VarFlagTooMany)
+
     @error: Ferro::UsageLib::Error::UsageErr
 
     # The fault that +error+ is, an error from the +errors+ of a parse's output.
