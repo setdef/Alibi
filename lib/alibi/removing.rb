@@ -20,11 +20,7 @@ module Alibi
     private def removal_in(alibi_file, name)
       return stale_in(alibi_file, name) if @request.stale?
 
-      selection = IdSelection.new(alibi_file, @request.ids)
-      faults = selection.faults(name)
-      # One ID that picks no alibi stops the command, since a person who wrote it didn't mean the others alone.
-      raise(Faults.new(*faults)) unless faults.empty?
-
+      selection = IdSelection.new(alibi_file, @request.ids).refuse(name)
       Removal.new(alibi_file, selection.picked)
     end
 

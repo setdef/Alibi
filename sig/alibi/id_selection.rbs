@@ -32,6 +32,12 @@ module Alibi
     # is what picks an Id.
     def picked: () -> Set[Id]
 
+    # Returns the selection when every ID start picks an alibi. Raises Faults, with a line for
+    # each ID start that picks none or several, as #faults words them, so that a command that
+    # writes stops with all of them before it writes anything. +name+ is the name of the alibi
+    # file as the command line gave it.
+    def refuse: (String name) -> IdSelection
+
     # A line for each ID start, given once however many times it was written, that picks no
     # alibi, as IdStart#fault says it, in the order they were written. +name+ is the name of
     # the alibi file as the command line gave it. Empty when every ID start picks an alibi.
