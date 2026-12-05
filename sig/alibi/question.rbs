@@ -37,7 +37,9 @@ module Alibi
     def given: (String path) -> String
 
     # The Template of the file an editor opens for the question, which has the subject, when
-    # there is one, and the question's text in it as comment lines.
+    # there is one, and the question's text in it as comment lines. Raises Error, saying to give
+    # the answer in a file with the question's flag, when a line of the answer that the file
+    # starts from starts with each character that could mark a comment line.
     def template: () -> Template
 
     # The StoppedAtQuestion error for a question whose answer has nothing in it: it says that nothing

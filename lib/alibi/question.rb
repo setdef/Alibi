@@ -25,6 +25,8 @@ module Alibi
 
     def template
       @start.template(@text)
+    rescue NoCommentCharacter => e
+      raise(Error, "#{e.message}: give the answer to `#{@name}` in a file, with #{flag} PATH, or - for standard input")
     end
 
     def shown

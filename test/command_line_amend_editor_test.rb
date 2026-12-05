@@ -21,6 +21,33 @@ class CommandLineAmendEditorTest < Minitest::Test
     assert_equal([true] * 4, launch.seen.map { |seen| seen.include?("\n# alibi #{total_id} lib/a.rb\n#\n# ") })
   end
 
+  def test_an_editor_that_leaves_an_old_answer_with_a_line_that_starts_with_a_hash_changes_nothing
+    write("todo.kdl", Alibi::Formats.one.write(commented(ANSWERS.merge(tried: "Split total.\n# not a comment\nThen."))))
+    before = written
+
+    assert_equal(2, amend(terminal: true, launch: RecordingLaunch.new))
+    assert_includes(@err.string, "no answer of the alibi #{total_id} changed, so nothing was written")
+    assert_equal(before, written)
+  end
+
+  def test_the_answers_that_an_editor_leaves_alone_keep_each_line_that_starts_with_a_hash
+    tried = "Split total.\n# not a comment\nThen."
+    write("todo.kdl", Alibi::Formats.one.write(commented(ANSWERS.merge(tried:))))
+    launch = RecordingLaunch.new { |path| File.write(path, "Edited.\n") if File.basename(path) == "reason.txt" }
+
+    assert_equal(0, amend(terminal: true, launch:))
+    assert_equal(Alibi::Formats.one.write(commented(ANSWERS.merge(tried:, reason: "Edited."))), written)
+  end
+
+  def test_the_template_says_which_character_marks_its_comment_lines_when_a_hash_starts_a_line_of_the_old_answer
+    write("todo.kdl", Alibi::Formats.one.write(commented(ANSWERS.merge(tried: "# not a comment"))))
+    launch = RecordingLaunch.new
+    amend(terminal: true, launch:)
+
+    assert_includes(launch.seen.first, "\n; Write the answer above these lines. Lines that start with ; are dropped.\n")
+    assert_includes(launch.seen.last, "\n# Write the answer above these lines. Lines that start with # are dropped.\n")
+  end
+
   def test_asks_in_the_order_of_the_questions
     launch = RecordingLaunch.new
     amend(terminal: true, launch:)
@@ -81,6 +108,11 @@ class CommandLineAmendEditorTest < Minitest::Test
       @err.string
     )
     assert_equal(before, written)
+  end
+
+  # The alibi file with the alibi for the first match, and the others, as they are, with +answers+ in the first.
+  private def commented(answers)
+    alibi_file(alibi(SNIPPET, answers:), *alibis.drop(1))
   end
 
   private def amend(*, terminal:, launch:)

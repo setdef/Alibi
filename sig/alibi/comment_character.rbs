@@ -1,0 +1,31 @@
+module Alibi
+  # The character that marks the comment lines of one template: `#`, as git has it, unless a
+  # line of the text that the editor's file starts with already starts with it, and then the
+  # next of `; @ ! $ % ^ & | :` that starts none, as git's `core.commentChar=auto` picks one. The
+  # editor's file drops each line that starts with the character, so a line of the old answer
+  # that starts with it would be lost. Each text is read as an Answer reads one, so a byte
+  # order mark or a CRLF hides no line.
+  #
+  # === Examples
+  #
+  #   Alibi::CommentCharacter.new(["Tried A.", "lib/a.rb:2: x"]).to_s
+  #   # => "#"
+  #   Alibi::CommentCharacter.new(["# not a comment", "lib/a.rb:2: x"]).to_s
+  #   # => ";"
+  class CommentCharacter
+    # The characters it chooses from, in order.
+    CANDIDATES: Array[String]
+
+    @answers: Array[Answer]
+
+    # The character for a template that starts with +texts+, such as the answer and the
+    # subject, whose lines none of the comment lines may be mistaken for.
+    def initialize: (Array[String] texts) -> void
+
+    # The first character of the list that starts no line of any text. Raises
+    # NoCommentCharacter when each starts a line of some text.
+    def to_s: () -> String
+
+    private def free?: (String character) -> bool
+  end
+end

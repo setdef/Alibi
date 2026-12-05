@@ -46,6 +46,18 @@ class QuestionTest < Minitest::Test
     assert_equal(Alibi::Template.new("Why?").to_s, Alibi::Question.new("reason", "Why?").template.to_s)
   end
 
+  def test_its_template_is_refused_for_an_old_answer_that_leaves_no_comment_character_saying_how_to_answer_in_a_file
+    answer = "# line\n; line\n@ line\n! line\n$ line\n% line\n^ line\n& line\n| line\n: line"
+    error = assert_raises(Alibi::Error) { Alibi::Question.new("reason", "Why?", answer:).template }
+
+    assert_equal(
+      "a line of the text that the editor's file starts with starts with each of # ; @ ! $ % ^ & | :, so no " \
+        "character is left to mark a comment line: give the answer to `reason` in a file, with --reason-file PATH, " \
+        "or - for standard input",
+      error.message
+    )
+  end
+
   def test_its_stop_says_nothing_was_written_and_to_fix_the_code_instead
     error = QUESTION.stopped
 

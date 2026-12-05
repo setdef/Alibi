@@ -15,8 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `--unfixable-file`, or `--reason-file`, `-` for standard input, or, at a terminal, from the editor, which starts with
   the old answer. With no terminal, or with `--no-input`, an answer that no flag gives stays as it was. The alibi keeps
   its ID, since its path, snippet, and occurrence stay. The editor's file of each question shows the alibi as
-  `alibi ID PATH`, above the question. It reads no project, so it needs no `git`. It refuses, with
-  exit status 2 and nothing written, an alibi file that is missing, written by hand, or not valid, a command line
+  `alibi ID PATH`, above the question. The editor's file marks its comment lines with `#`, or, when a line of the old
+  answer starts with `#`, with the first of `; @ ! $ % ^ & | :` that starts no line of it, so that no line of an old
+  answer is dropped, as git does with `core.commentChar=auto`. It reads no project, so it needs no `git`. It refuses,
+  with exit status 2 and nothing written, an alibi file that is missing, written by hand, or not valid, a command line
   with no ID, an ID that picks no alibi, or several, or that several alibis share, an answer with nothing in it, answers
   that are all as they were, and a reason that another alibi has.
 - `alibi add FILE.kdl`, with no match address, goes through each match of an alibi file that `alibi init` wrote that has

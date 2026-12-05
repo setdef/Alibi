@@ -1,0 +1,15 @@
+module Alibi
+  # What stops a template that has no character to mark its comment lines with: a line of the
+  # text that the editor's file starts with starts with each character of CommentCharacter's
+  # list, so each would drop a line of the answer. It is an Error, so a command that only
+  # prints its line and answers 2 needs no more.
+  #
+  # === Examples
+  #
+  #   Alibi::NoCommentCharacter.new("# ; @").message
+  #   # => "a line of the text that the editor's file starts with starts with each of # ; @, so no character is left to mark a comment line"
+  class NoCommentCharacter < Error
+    # The error for the +characters+ that each start a line, as text.
+    def initialize: (String characters) -> void
+  end
+end

@@ -297,7 +297,7 @@ worksheet lines, and the auditor's line-by-line check fails.
 # To stop and write nothing, leave the answer empty.
 ```
 
-A line of the old answer that starts with `#` is a comment line to Alibi, so it drops that line from the answer. Anywhere else, such as in a script or for an AI agent, an answer that no flag gives stays as it was, and `--no-input` stops Alibi from opening an editor at a terminal too. So a run that gives one flag changes one answer. No question is shown as the next question, as `alibi add` does for a new alibi, since the alibi has its answers already. `alibi amend --help` lists each flag.
+The comment lines start with `#`. When a line of the old answer starts with `#`, Alibi marks the comment lines of that file with the first of `; @ ! $ % ^ & | :` that starts no line of the old answer, as git does with `core.commentChar=auto`, and the last comment lines of the file say which character it is, so that Alibi drops no line of your old answer. An old answer with a line that starts with each of those ten characters is an error that says to give the answer in a file. Anywhere else, such as in a script or for an AI agent, an answer that no flag gives stays as it was, and `--no-input` stops Alibi from opening an editor at a terminal too. So a run that gives one flag changes one answer. No question is shown as the next question, as `alibi add` does for a new alibi, since the alibi has its answers already. `alibi amend --help` lists each flag.
 
 An answer with nothing in it stops the command, with nothing written, and says to run `alibi amend` again with an answer, or to take the alibi out with `alibi remove`. Answers that are all as they were change nothing, which is an error too, and nothing is written:
 

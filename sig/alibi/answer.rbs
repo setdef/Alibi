@@ -37,6 +37,10 @@ module Alibi
     # UTF-8.
     def without_comments: (String marker) -> Answer
 
+    # Whether some line starts with +marker+, such as `#`, as +without_comments+ would drop it.
+    # Raises Error when the bytes aren't valid UTF-8.
+    def marked_with?: (String marker) -> bool
+
     private def lines: () -> Array[String]
   end
 end

@@ -25,6 +25,10 @@ module Alibi
       Answer.new(kept.join, source: @source)
     end
 
+    def marked_with?(marker)
+      lines.any? { |line| line.start_with?(marker) }
+    end
+
     private def lines
       text = @bytes.dup.force_encoding(Encoding::UTF_8)
       raise(Error, "the answer in #{@source} isn't UTF-8 text") unless text.valid_encoding?

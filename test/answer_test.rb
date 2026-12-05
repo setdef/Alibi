@@ -51,6 +51,17 @@ class AnswerTest < Minitest::Test
     assert_equal("Tried A.\n  # not a comment\nThen B.", text)
   end
 
+  def test_says_a_line_starts_with_a_marker_as_dropping_comments_reads_the_lines
+    assert(answer("Tried A.\n# a comment\n").marked_with?("#"))
+    assert(answer("\uFEFF# a comment").marked_with?("#"))
+    assert(answer("Tried A.\r\n; second").marked_with?(";"))
+  end
+
+  def test_says_no_line_starts_with_a_marker_after_whitespace_inside_a_line_or_in_no_text
+    refute(answer("Tried A.\n  # not a comment\nThen # B.").marked_with?("#"))
+    refute(answer("").marked_with?("#"))
+  end
+
   def test_a_line_that_starts_with_a_hash_is_an_answer_until_comments_are_dropped
     assert_equal("# Heading\ntext", answer("# Heading\ntext\n").to_s)
   end

@@ -98,6 +98,45 @@ class TemplateTest < Minitest::Test
     assert_equal("Tried A.", template.answer(template.to_s).to_s)
   end
 
+  def test_marks_its_comment_lines_with_the_next_character_when_a_line_of_the_old_answer_starts_with_a_hash
+    template = Alibi::Template.new(TEXT, answer: "Tried A.\n# not a comment")
+
+    assert_equal(<<~TEMPLATE, template.to_s)
+      Tried A.
+      # not a comment
+      ; Why is the match necessary here?
+      ; Say what a reader needs to know.
+      ;
+      ; Write the answer above these lines. Lines that start with ; are dropped.
+      ; To stop and write nothing, leave the answer empty.
+    TEMPLATE
+  end
+
+  def test_a_file_left_as_it_was_keeps_each_line_of_the_old_answer_that_starts_with_a_hash
+    template = Alibi::Template.new(TEXT, answer: "# not a comment\nTried A.\n#\n# Also not.", subject: "lib/a.rb:2: x")
+
+    assert_equal("# not a comment\nTried A.\n#\n# Also not.", template.answer(template.to_s).to_s)
+  end
+
+  def test_drops_each_line_that_starts_with_the_character_it_marks_and_keeps_a_hash_when_it_marks_with_another
+    template = Alibi::Template.new(TEXT, answer: "# old")
+    edited = "# old\n; dropped\nNew.\n# kept too\n#{template.to_s.lines.drop(1).join}"
+
+    assert_equal("# old\nNew.\n# kept too", template.answer(edited).to_s)
+  end
+
+  def test_marks_with_another_character_when_the_subject_starts_with_a_hash
+    template = Alibi::Template.new(TEXT, subject: "#tmp/a.rb:2: x")
+
+    assert_equal("\n; #tmp/a.rb:2: x\n;\n; Why is the match necessary here?\n", template.to_s.lines.first(4).join)
+  end
+
+  def test_refuses_an_old_answer_that_has_a_line_for_each_character_it_could_mark_with
+    answer = "# line\n; line\n@ line\n! line\n$ line\n% line\n^ line\n& line\n| line\n: line"
+
+    assert_raises(Alibi::NoCommentCharacter) { Alibi::Template.new(TEXT, answer:) }
+  end
+
   def test_has_no_subject_line_when_it_has_no_subject
     assert_equal(Alibi::Template.new(TEXT).to_s, Alibi::Template.new(TEXT, subject: "").to_s)
   end
