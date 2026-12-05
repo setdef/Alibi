@@ -14,6 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   gave it, when a match has no alibi. 0.4.15 said to write an alibi, which an edit by hand to such a file can't do,
   since it breaks the seal. For an alibi file written by hand, which `alibi add` refuses, the line still says
   `fix the code, or write an alibi for each match with no alibi`. The line for each match is still `PATH:LINE: TEXT`.
+
+## [0.4.16] - 2026-12-05
+
+### Changed
+
 - When the command line of `alibi init` has `--files`, `--pattern`, `--example`, or `--about-file` more than once,
   Alibi writes `alibi: --files was given 2 times: give it once`, which names the flag and says how many times it was
   given, where 0.4.14 wrote `alibi: Variadic flag --files accepts at most 1 value(s), got 2`. The hint, exit status 2,
@@ -330,7 +335,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   file, a pattern it refuses, an alibi file outside a git working tree, a matched file that isn't UTF-8 text, or a
   bare `alibi` with no `*.kdl` file in `.config/alibi/`.
 
-[Unreleased]: https://github.com/setdef/Alibi/compare/v0.4.15...HEAD
+[Unreleased]: https://github.com/setdef/Alibi/compare/v0.4.16...HEAD
+[0.4.16]: https://github.com/setdef/Alibi/releases/tag/v0.4.16
 [0.4.15]: https://github.com/setdef/Alibi/releases/tag/v0.4.15
 [0.4.14]: https://github.com/setdef/Alibi/releases/tag/v0.4.14
 [0.4.13]: https://github.com/setdef/Alibi/releases/tag/v0.4.13
