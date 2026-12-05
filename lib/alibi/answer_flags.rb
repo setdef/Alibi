@@ -10,12 +10,9 @@ module Alibi
     def refusal(name)
       return if flags_given.empty?
 
-      "#{Series.new(flags_given)} #{verb} one match, and this command line names none: name the match, as alibi add " \
-        "#{FileWord.new(name)} PATH:LINE, or leave the flags out to walk each match with no alibi"
-    end
-
-    private def verb
-      flags_given.one? ? "answers" : "answer"
+      "#{Series.new(flags_given)} can't be used with no match, since a file of answers is for one match: name the " \
+        "match, as alibi add #{FileWord.new(name)} PATH:LINE, or give no file of answers to walk each match with no " \
+        "alibi"
     end
 
     private def flags_given

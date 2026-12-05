@@ -32,8 +32,8 @@ class AddRequestTest < Minitest::Test
     end
 
     assert_equal(
-      "--tried-file and --reason-file answer one match, and this command line names none: name the match, as " \
-        "alibi add todo.kdl PATH:LINE, or leave the flags out to walk each match with no alibi",
+      "--tried-file and --reason-file can't be used with no match, since a file of answers is for one match: name " \
+        "the match, as alibi add todo.kdl PATH:LINE, or give no file of answers to walk each match with no alibi",
       error.message
     )
   end
@@ -41,7 +41,7 @@ class AddRequestTest < Minitest::Test
   def test_a_walk_with_one_answer_flag_names_it_alone
     error = assert_raises(Alibi::UsageError) { request("add", "todo.kdl", "--evidence-file", "e.txt") }
 
-    assert_includes(error.message, "--evidence-file answers one match, and this command line names none")
+    assert_includes(error.message, "--evidence-file can't be used with no match, since a file of answers")
   end
 
   def test_a_walk_with_help_and_an_answer_flag_is_not_refused

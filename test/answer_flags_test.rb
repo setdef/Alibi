@@ -10,14 +10,16 @@ class AnswerFlagsTest < Minitest::Test
     refusal = flags("--reason-file", "r.txt", "--tried-file", "t.txt").refusal("todo.kdl")
 
     assert_equal(
-      "--tried-file and --reason-file answer one match, and this command line names none: name the match, as " \
-        "alibi add todo.kdl PATH:LINE, or leave the flags out to walk each match with no alibi",
+      "--tried-file and --reason-file can't be used with no match, since a file of answers is for one match: name " \
+        "the match, as alibi add todo.kdl PATH:LINE, or give no file of answers to walk each match with no alibi",
       refusal
     )
   end
 
-  def test_refuses_one_flag_in_the_singular
-    assert_includes(flags("--evidence-file", "e.txt").refusal("todo.kdl"), "--evidence-file answers one match")
+  def test_refuses_one_flag_alone
+    refusal = flags("--evidence-file", "e.txt").refusal("todo.kdl")
+
+    assert_operator(refusal, :start_with?, "--evidence-file can't be used with no match,")
   end
 
   def test_writes_the_alibi_file_as_a_file_word

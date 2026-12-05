@@ -43,7 +43,7 @@ module Alibi
     # `add`. Raises UsageError when the command is `add` and the command line leaves out the
     # alibi file; when a match address is given and isn't one, as MatchAddress#refusal says;
     # and when no match is named and the command line gives a flag that names a file of
-    # answers, which answers one match and not each of many. `add --help` needs none of them,
+    # answers, which is for one match and not for each of many. `add --help` needs none of them,
     # and a command line for another command has nothing to refuse.
     def refuse_incomplete: () -> void
 

@@ -412,11 +412,11 @@ $ alibi add .config/alibi/rubocop-disable-never.kdl
 alibi: alibi add walks each match with no alibi only at a terminal, and standard input isn't a terminal: .config/alibi/rubocop-disable-never.kdl has 3 matches with no alibi, so add them one at a time, starting with the first: alibi add .config/alibi/rubocop-disable-never.kdl lib/invoice.rb:2:20
 ```
 
-`--tried-file`, `--evidence-file`, `--unfixable-file`, and `--reason-file` answer one match. With no match address they are an error that says to name the match or to leave the flags out, and nothing is written:
+A file given to `--tried-file`, `--evidence-file`, `--unfixable-file`, or `--reason-file` holds the answer to one match. With no match address those flags are an error that says to name the match or to give no file of answers, and nothing is written:
 
 ```console
 $ alibi add .config/alibi/rubocop-disable-never.kdl --tried-file tried.txt
-alibi: --tried-file answers one match, and this command line names none: name the match, as alibi add .config/alibi/rubocop-disable-never.kdl PATH:LINE, or leave the flags out to walk each match with no alibi
+alibi: --tried-file can't be used with no match, since a file of answers is for one match: name the match, as alibi add .config/alibi/rubocop-disable-never.kdl PATH:LINE, or give no file of answers to walk each match with no alibi
 alibi: run alibi add --help to see how to use alibi add
 ```
 

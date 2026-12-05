@@ -8,7 +8,7 @@ module Alibi
   #
   #   parsed = Alibi::UsageSpec.new.read(%w[add todo.kdl --tried-file t.txt])
   #   Alibi::AnswerFlags.new(parsed).refusal("todo.kdl")
-  #   # => "--tried-file answers one match, and this command line names none: name the match, as alibi add todo.kdl PATH:LINE, or leave the flags out to walk each match with no alibi"
+  #   # => "--tried-file can't be used with no match, since a file of answers is for one match: name the match, as alibi add todo.kdl PATH:LINE, or give no file of answers to walk each match with no alibi"
   class AnswerFlags
     @parsed: ParsedCommandLine
 
@@ -16,12 +16,10 @@ module Alibi
     def initialize: (ParsedCommandLine parsed) -> void
 
     # What to tell someone who gave a flag that names a file of answers with no match: each
-    # flag given, in the order the questions are asked, as one that answers one match, and
-    # what to write instead, with the alibi file +name+ written as FileWord writes it. Nil when
+    # flag given, in the order the questions are asked, as one that can't be used with no match,
+    # since a file of answers is for one match, and what to write instead, with the alibi file +name+ written as FileWord writes it. Nil when
     # the command line gives none.
     def refusal: (String name) -> String?
-
-    private def verb: () -> String
 
     private def flags_given: () -> Array[String]
   end

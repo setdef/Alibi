@@ -3,7 +3,7 @@
 require "add_walk_fixtures"
 
 # What `alibi add FILE` refuses to walk, with nothing asked and nothing written: a command line with no terminal, and one
-# that gives a file of answers, which can answer one match and not each of many.
+# that gives a file of answers, which holds the answers to one match and not to each of many.
 class CommandLineAddWalkRefusalsTest < Minitest::Test
   include AddWalkFixtures
 
@@ -72,8 +72,8 @@ class CommandLineAddWalkRefusalsTest < Minitest::Test
 
     assert_includes(
       @err.string,
-      "alibi: --tried-file and --reason-file answer one match, and this command line names none: name the match, " \
-        "as alibi add todo.kdl PATH:LINE, or leave the flags out to walk each match with no alibi\n"
+      "alibi: --tried-file and --reason-file can't be used with no match, since a file of answers is for one match: " \
+        "name the match, as alibi add todo.kdl PATH:LINE, or give no file of answers to walk each match with no alibi\n"
     )
   end
 
