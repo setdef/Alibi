@@ -116,16 +116,34 @@ Writes a new alibi file in format 1, sealed, with no alibis: the files it applie
 - **`--files <GLOB>`** — The glob of the files the alibi file applies to, from the project root, such as '**/*.rb'. Quote it, so that the shell leaves it to Alibi. A glob that is absolute or has a `..` segment is an error, and so is one that matches no file of the project, as in a check.
 - **`--help`** — Prints how to use alibi init on standard output, and exits with 0, without writing anything.
 - **`--no-input`** — Never opens an editor, and never waits for typing: an about that --about-file doesn't give is an error. Use it in a script.
-- **`--pattern <REGEX>`** — The Ruby regular expression that finds what the alibi file bans, in one line, such as '# *rubocop *: *disable'. Quote it, so that the shell leaves it to Alibi. A pattern that can match empty text, or that Ruby can't match in linear time, is an error, as in a check.
+- **`--pattern <REGEX>`** — The Ruby regular expression that finds what the alibi file bans, in one line, such as '# *rubocop *: *disable'. Quote it, so that the shell leaves it to Alibi. A pattern that can match empty text, or that Ruby can't match in linear time, is an error, as in a check.
 
 ### Exit Status
 
 | Code | Meaning |
 | ---- | ------- |
 | `0` | The alibi file was written, or the command line was init --help. |
-| `1` | An alibi file failed, and none had an error. |
+| `1` | Not used: init checks no alibi file. |
 | `2` | An error, and nothing was written: a command line Alibi can't use, such as a missing --files or --pattern, an unknown option, or a word with no `.` or `/` in it; an alibi file that exists; a glob or a pattern that a check would refuse; a glob that matches no file of the project; an example that doesn't exist; an about that has no text, or that can't be taken from a file, standard input, or an editor; or a file or folder that can't be written. |
 | `130` | Someone interrupted Alibi with Ctrl-C. Alibi writes `alibi: interrupted` on standard error, with no backtrace, and stops, with nothing written and no temporary file left behind. On Unix, it ends by SIGINT, which a shell shows as 130; on Windows, it exits with 130. |
+
+### Examples
+
+**Write a new alibi file**
+
+Writes the alibi file whole, or nothing. Without --about-file, an editor opens for the about when standard input is a terminal.
+
+```sh
+alibi init .config/alibi/rubocop-disable-never.kdl --files '**/*.rb' --pattern '#\s*rubocop\s*:\s*disable\b' --about-file why.txt
+```
+
+**Start from an example**
+
+Add --files GLOB to fit the example to your folders.
+
+```sh
+alibi init .config/alibi/rubocop-disable-never.kdl --example rubocop-disable-never
+```
 
 ## `alibi list`
 

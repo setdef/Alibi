@@ -72,6 +72,30 @@ class UsageSpecHelpTest < Minitest::Test
     assert_includes(SPEC.help("list"), "    $ alibi list .config/alibi/rubocop-disable-never.kdl --id 0a916d4\n")
   end
 
+  def test_the_help_of_init_has_an_example_of_each_way_to_start_an_alibi_file
+    help = SPEC.help("init")
+
+    assert_includes(help, "    $ alibi init .config/alibi/rubocop-disable-never.kdl --files '**/*.rb' --pattern ")
+    assert_includes(help, "    $ alibi init .config/alibi/rubocop-disable-never.kdl --example rubocop-disable-never\n")
+  end
+
+  def test_every_example_in_the_help_of_init_is_a_command_line_that_alibi_accepts
+    codes = SPEC.help("init").lines.grep(/^    \$ /).map { |line| line.delete_prefix("    $ ").chomp }
+
+    assert_operator(codes.size, :>=, 2)
+    assert_empty(codes.reject { |code| accepted?(Shellwords.split(code).drop(1)) })
+  end
+
+  def test_the_help_of_init_ends_with_the_support_lines_and_the_part_of_the_documentation_that_is_about_init
+    documentation = support("Documentation:\n#{README}#writing-an-alibi-file")
+
+    assert_operator(SPEC.help("init"), :end_with?, "\n\n#{documentation}\n")
+  end
+
+  def test_the_anchor_that_the_help_of_init_links_to_is_a_heading_of_the_readme
+    assert_includes(File.read(File.expand_path("../README.md", __dir__)), "\n### Writing an alibi file\n")
+  end
+
   def test_the_help_of_list_is_not_the_help_of_alibi
     refute_equal(SPEC.help, SPEC.help("list"))
     refute_includes(SPEC.help("list"), "--version")
