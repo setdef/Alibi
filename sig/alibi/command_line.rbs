@@ -24,7 +24,8 @@ module Alibi
     # +projects+, which is Alibi::Projects for +folder+ when none is given. A command that
     # asks questions, as `init` does, gets its answers from +asking+, which is Alibi::Asking
     # for the program's standard input, environment, and temporary folder when none is given.
-    # `init --example` starts from the examples that come with Alibi.
+    # A relative path that the flag of an answer names is read from +folder+, whatever folder
+    # +asking+ was made with. `init --example` starts from the examples that come with Alibi.
     def initialize: (out: IO | StringIO, err: IO | StringIO, ?folder: String, ?projects: _Projects, ?asking: Asking) -> void
 
     # Runs the command line +arguments+ and returns the exit status: 0 when every alibi

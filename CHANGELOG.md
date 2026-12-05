@@ -24,6 +24,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   removed, by their IDs, and refuses, with exit status 2 and nothing written, an alibi file with no stale alibi, and a
   command line that has both `--stale` and an ID, or neither.
 
+### Changed
+
+- The first line of a failed check, for an alibi file that `alibi init` wrote, ends with
+  `fix the code, or run alibi add FILE.kdl PATH:LINE for each match with no alibi`, with the alibi file's name as you
+  gave it, when a match has no alibi. 0.4.15 said to write an alibi, which an edit by hand to such a file can't do,
+  since it breaks the seal. For an alibi file written by hand, which `alibi add` refuses, the line still says
+  `fix the code, or write an alibi for each match with no alibi`. The line for each match is still `PATH:LINE: TEXT`.
+- When `alibi add` finds its alibi file changed since it read it, it writes
+  `alibi: todo.kdl changed since Alibi read it, so nothing was written: run the command again`, where 0.4.16 said it
+  changed `while the questions were asked`. The exit status, 2, and the refusal to write anything are as in 0.4.16.
+
 ### Fixed
 
 - `alibi add` refuses a match that ends on a blank line that no line of text follows, such as a match of a pattern for
@@ -39,17 +50,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   command and exit with 0, as `alibi list --id ID --help` does, where they said the flag was given 2 times and exited
   with 2. `--help` beside an alibi file is still an error, and a command line with a flag given twice and no `--help`
   is as it was.
-
-### Changed
-
-- The first line of a failed check, for an alibi file that `alibi init` wrote, ends with
-  `fix the code, or run alibi add FILE.kdl PATH:LINE for each match with no alibi`, with the alibi file's name as you
-  gave it, when a match has no alibi. 0.4.15 said to write an alibi, which an edit by hand to such a file can't do,
-  since it breaks the seal. For an alibi file written by hand, which `alibi add` refuses, the line still says
-  `fix the code, or write an alibi for each match with no alibi`. The line for each match is still `PATH:LINE: TEXT`.
-- When `alibi add` finds its alibi file changed since it read it, it writes
-  `alibi: todo.kdl changed since Alibi read it, so nothing was written: run the command again`, where 0.4.16 said it
-  changed `while the questions were asked`. The exit status, 2, and the refusal to write anything are as in 0.4.16.
 
 ## [0.4.16] - 2026-12-05
 

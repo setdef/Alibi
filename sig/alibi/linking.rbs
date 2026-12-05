@@ -4,7 +4,7 @@ module Alibi
   # something is there already, a file, a folder, or a symlink that points nowhere. Only
   # where the file system says it has no hard links does it rename, after one more look at
   # the name, so a file that appears in the instant between that look and the rename is
-  # replaced there. WholeWrite takes it as its rename.
+  # replaced there. WholeWrite takes it as its naming.
   #
   # === Examples
   #
