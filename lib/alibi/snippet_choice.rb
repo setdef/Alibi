@@ -5,7 +5,8 @@ module Alibi
     def initialize(file, match, matches)
       @match = match
       @matches = matches
-      @chosen = SnippetCandidate.new(LineTexts.new(file.line_texts), match.span).unique_in(file.snippet_index)
+      texts = LineTexts.new(file.line_texts)
+      @chosen = SnippetCandidate.new(texts, texts.closed(match.span)).unique_in(file.snippet_index)
       freeze
     end
 

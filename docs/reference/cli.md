@@ -133,7 +133,7 @@ Writes an alibi for the match that MATCH names into FILE, an alibi file that ali
 | ---- | ------- |
 | `0` | The alibi was written, or the command line was add --help. |
 | `1` | Not used: add checks no alibi file. |
-| `2` | An error, and nothing was written: a command line Alibi can't use, such as one with no argument, which prints the help of add on standard error, a missing MATCH, a flag that takes a value given more than once, or an unknown option; an alibi file that is missing, written by hand, or isn't valid; a MATCH that names no match, several, or one that an alibi excuses already; a question with no answer, which shows the question; an answer with nothing in it; or an alibi file that changed while the questions were asked. |
+| `2` | An error, and nothing was written: a command line Alibi can't use, such as one with no argument, which prints the help of add on standard error, a missing MATCH, a flag that takes a value given more than once, or an unknown option; an alibi file that is missing, written by hand, or isn't valid; a MATCH that names no match, several, or one that an alibi excuses already, or one that ends on a blank line that no line of text follows; a question with no answer, which shows the question; an answer with nothing in it; or an alibi file that changed while the questions were asked. |
 | `130` | Someone interrupted Alibi with Ctrl-C. Alibi writes `alibi: interrupted` on standard error, with no backtrace, and stops, with nothing written and no temporary file left behind. On Unix, it ends by SIGINT, which a shell shows as 130; on Windows, it exits with 130. |
 
 ### Examples

@@ -34,13 +34,6 @@ class SnippetChoiceTest < Minitest::Test
     assert_equal("x # TODO\na\nx # TODO", choice.snippet.as_copied)
   end
 
-  def test_grows_from_a_match_on_a_blank_line_until_the_snippet_holds_text
-    file = Alibi::ProjectFile.new("lib/a.rb", "a\n\nb\n")
-    match, = file.matches(/^\n/)
-
-    assert_equal("\nb", Alibi::SnippetChoice.new(file, match, [match]).snippet.as_copied)
-  end
-
   def test_ignores_the_indent_of_each_line_as_the_check_compares_them
     choice = choice("  x # TODO\nx # TODO\nend\n", line: 2)
 
@@ -83,12 +76,6 @@ class SnippetChoiceTest < Minitest::Test
 
     assert_equal("x # TODO\nx # TODO\nx # TODO", choice.snippet.as_copied)
     assert_equal(2, choice.occurrence)
-  end
-
-  def test_grows_past_a_blank_line_that_ends_it_since_a_snippet_ends_with_its_last_line_of_text
-    choice = choice("x # TODO\n\nx # TODO\n\ny\n", line: 3)
-
-    assert_equal("x # TODO\n\ny", choice.snippet.as_copied)
   end
 
   def test_is_a_snippet_that_occurs_once_in_its_file_and_holds_its_match

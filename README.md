@@ -231,6 +231,7 @@ Before the first question, `alibi add` refuses, with exit status 2 and nothing w
 - an alibi file written by hand, since no command seals one as it stands: write a new one with `alibi init`, and add each alibi to it;
 - an alibi file that isn't valid, such as one that something other than Alibi changed, in the check's words;
 - a match address that isn't one, and an `alibi add` with no match address, each with the hint;
+- a match that ends on a blank line that no line of text follows, since a snippet ends on a line of text, so no snippet holds it: fix the code instead;
 - a line where no match starts, a line where several start and the address has no column, which gives the address of each, and a match that an alibi excuses already, with that alibi:
 
 ```console

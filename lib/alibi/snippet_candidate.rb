@@ -23,8 +23,7 @@ module Alibi
     def once?(index)
       return true if @lines == (1..(@texts.count))
 
-      text = @texts.text(@lines)
-      !text.empty? && index.places(Snippet.new(text)).one?
+      index.places(Snippet.new(@texts.text(@lines))).one?
     end
 
     def snippet
@@ -37,7 +36,7 @@ module Alibi
 
     private def after?
       # The lines after a match come first, since they are most often the code that the match applies to.
-      @lines.begin <= 1 || (@turn.even? && @lines.end < @texts.count)
+      @texts.text_after?(@lines.end) && (@lines.begin <= 1 || @turn.even?)
     end
   end
 end

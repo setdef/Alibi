@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `alibi add` refuses a match that ends on a blank line that no line of text follows, such as a match of a pattern for
+  two line breaks at the end of a file, before it asks its first question, and says that no alibi can excuse it. 0.4.16
+  asked all four questions, and then failed with a request to report a fault. A match that ends on a blank line with
+  text after it gets a snippet that runs on to that text, where 0.4.16 failed the same way.
 - `alibi init --help --files a --files b`, and `alibi add --help --tried-file a --tried-file b`, print how to use the
   command and exit with 0, as `alibi list --id ID --help` does, where they said the flag was given 2 times and exited
   with 2. `--help` beside an alibi file is still an error, and a command line with a flag given twice and no `--help`

@@ -10,6 +10,8 @@ module Alibi
   #   texts.before(3)
   #   # => 1
   class LineTexts
+    NO_TEXT_AFTER: String
+
     @texts: Array[String]
 
     # The lines whose texts are +texts+, in order, the first being line 1.
@@ -21,9 +23,17 @@ module Alibi
     # The text of the lines +lines+, joined with LF.
     def text: (Range[Integer] lines) -> String
 
+    # The lines +lines+, taken on to the next line that holds more than whitespace, and the
+    # blank lines on the way, when they end on a blank line, since a snippet drops the blank
+    # lines that end it. It raises an Error when no line of text follows such lines.
+    def closed: (Range[Integer] lines) -> Range[Integer]
+
     # The first line after +line+ that holds more than whitespace, or the last line when
     # none does.
     def after: (Integer line) -> Integer
+
+    # Whether some line after +line+ holds more than whitespace.
+    def text_after?: (Integer line) -> bool
 
     # The first line before +line+ that holds more than whitespace, or line 1 when none does.
     def before: (Integer line) -> Integer

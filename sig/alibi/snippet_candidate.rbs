@@ -1,8 +1,8 @@
 module Alibi
   # Some lines of a file that SnippetChoice may take as an alibi's snippet, and the turn
   # that says on which side the next, wider candidate grows: after the lines on an even
-  # turn, and before them on an odd one, or on the other side at the start or the end of
-  # the file. A step takes in the next line that holds more than whitespace, and the blank
+  # turn, and before them on an odd one, or on the other side at the start of the file or
+  # where no line of text follows. A step takes in the next line that holds more than whitespace, and the blank
   # lines on the way.
   #
   # === Examples
@@ -27,8 +27,7 @@ module Alibi
     def unique_in: (SnippetIndex index) -> SnippetCandidate
 
     # Whether the lines occur once in the file that +index+ holds, comparing them as the
-    # check does. The whole file occurs once, and lines with no text in them are no
-    # snippet.
+    # check does. The whole file occurs once.
     def once?: (SnippetIndex index) -> bool
 
     # The lines as a snippet, as they are in the file, joined with LF.

@@ -61,4 +61,17 @@ class CommandLineAddMatchRefusalsTest < Minitest::Test
     assert_includes(@err.string, "share a reason")
     assert_equal(before, written)
   end
+
+  def test_a_match_that_ends_on_a_blank_line_that_no_text_follows_is_refused_before_anything_is_asked
+    @projects = MemoryProject.new(["lib/a.rb", "x # TODO\n\n"])
+    file = Alibi::AlibiFile.new(
+      glob: Alibi::Glob.new("lib/**/*.rb"), pattern: Alibi::Pattern.new("TODO\\n\\n"), about: ABOUT
+    )
+    write("blank.kdl", Alibi::Formats.one.write(file))
+    launch = RecordingLaunch.new
+
+    assert_equal(2, run_with("add", "blank.kdl", "lib/a.rb:1", terminal: true, launch:))
+    assert_includes(@err.string, "no alibi can excuse the match that ends on a blank line")
+    assert_empty(launch.started)
+  end
 end
