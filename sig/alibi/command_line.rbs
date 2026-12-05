@@ -50,7 +50,8 @@ module Alibi
     # with no line for the alibi file's name. A value that picks no alibi writes a line to
     # +err+ that says why and makes the status 2, and the alibis that the other values pick
     # are still listed. `--id` with no alibi file or several is a command line that Alibi
-    # can't use.
+    # can't use, unless it has `--help`, which prints the help of `list` as it does without
+    # `--id`.
     #
     # `--version` writes the version on a line, and `--help` writes the help that
     # UsageSpec renders from `alibi.usage.kdl`, each returning 0. With both, the version
