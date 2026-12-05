@@ -84,6 +84,7 @@ Each [release](https://github.com/setdef/Alibi/releases) has a build for each of
 Alibi has no build for Windows on ARM64 or for macOS on Intel.
 
 - **git** has to be on the `PATH` for each command that reads the project: a check, `alibi init`, `alibi add`, and `alibi remove --stale`, which checks too. Alibi runs git to learn whether a folder is in a git working tree, and to list its files. Without git, such a command is an error with exit status 2, since walking the folder instead would read build output that git leaves out. `alibi list`, `alibi amend`, and `alibi remove` with IDs read only the alibi file, and need no git.
+- **libgcc,** for the musl builds, which load `libgcc_s.so.1` from the system. On Alpine, `apk add libgcc` installs it.
 - **An editor,** named by `$VISUAL` or else `$EDITOR`, is where a person at a terminal answers Alibi's questions. It has to wait until you close the file, as `code --wait` does. Without one, give each answer in a file.
 - **A glob or a pattern on a command line** is written `--files=GLOB` or `--pattern=REGEX`, with the whole word in double quotes, as the examples here show. On Windows, Ruby expands a wildcard in an argument, whatever the quotes around it, unless the word starts with `--`. `--files GLOB`, with a space, is accepted too, but there Ruby may expand the glob, or a pattern with a wildcard in it, before Alibi reads it.
 
