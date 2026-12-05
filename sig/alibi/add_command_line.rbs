@@ -1,0 +1,29 @@
+module Alibi
+  # The command line that adds an alibi for one match, as a message tells someone to paste it:
+  # `alibi add FILE.kdl PATH:LINE[:COLUMN]`, with the flags that name files of answers after it
+  # when there are some. The alibi file is written as FileWord writes it, and the match address
+  # and each flag as ShellWord writes a word, for a shell to read.
+  #
+  # === Examples
+  #
+  #   Alibi::AddCommandLine.new(".config/alibi/todos.kdl", "lib/a.rb:2:20").to_s
+  #   # => "alibi add .config/alibi/todos.kdl lib/a.rb:2:20"
+  #   Alibi::AddCommandLine.new("todos.kdl", "lib/a.rb:2", given: ["--tried-file PATH"]).to_s
+  #   # => "alibi add todos.kdl lib/a.rb:2 --tried-file PATH"
+  class AddCommandLine
+    @name: String
+    @address: String
+    @given: Array[String]
+    @windows: bool
+
+    # The command line for the alibi file named +name+, as the command line gave it, and the
+    # match address +address+, which ends with +given+, each already written for a shell, as
+    # Question#given writes a flag with its file. +windows+ is whether to write for a Windows
+    # shell, as FileWord takes it: whether the program runs on Windows, unless a test says
+    # otherwise.
+    def initialize: (String name, String address, ?given: Array[String], ?windows: bool) -> void
+
+    # The command line, ready to paste into a shell.
+    def to_s: () -> String
+  end
+end

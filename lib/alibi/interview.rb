@@ -33,7 +33,7 @@ module Alibi
 
     private def command
       given = files.map { |question, path| question.given(path) }
-      ["alibi add", FileWord.new(@request.alibi_file), ShellWord.new(@request.address.to_s), *given].join(" ")
+      AddCommandLine.new(@request.alibi_file, @request.address.to_s, given:).to_s
     end
   end
 end

@@ -85,6 +85,7 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `ExcusesFor` | `Excuses` as one alibi tells them: records what the alibi excuses, and, when it is stale, its Id, and ends a failure line with the command line that lists the alibi. | No |
 | `ListCommandLine` | The command line that lists an alibi file's alibis, or one alibi by its ID, as a person pastes it into a shell: `alibi list FILE.kdl --id ID`. | No |
 | `FileWord` | A file word: the name of an alibi file as someone writes it in a command line, so that a shell reads it as that name: escaped, or in double quotes on Windows, with a `./` before a name that an option or a command could be mistaken for. | No |
+| `AddCommandLine` | The command line that adds an alibi for one match, `alibi add FILE.kdl PATH:LINE`, with the flags that name answer files after it when there are some, as the next question shows it. | No |
 | `ShellWord` | Any word of a command line as someone writes it, so that a shell reads it as that word: escaped for a POSIX shell, or in double quotes on Windows. `FileWord` quotes with it, and so does a command line that holds a word that isn't the name of an alibi file. | No |
 | `Matches` | The matches found, each with the alibis that excuse it, and which fail. | No |
 | `Verdict` | The files checked, the matches in them, and what the alibis excuse; it fails on each match without exactly one alibi and each alibi without one match, and says which alibis are stale. | No |

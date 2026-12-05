@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative("alibi/add_command_line")
 require_relative("alibi/add_request")
 require_relative("alibi/adding")
 require_relative("alibi/addition")
