@@ -48,8 +48,8 @@ flag "--version" help="Print the version of Alibi, and exit" {
 // argument, which usage doesn't say either, so Request refuses it anywhere else.
 // https://usage.jdx.dev/spec/reference/arg: a positional's `conflicts` names flags with dashes. `--version` is the only
 // flag it names: `--help` beside an alibi file is help, as clig.dev asks ("you should be able to add `-h` to the end of
-// anything and it should show help"), and lib/alibi/help_anywhere.rb reads such a command line as `--help` alone before
-// usage sees it, so no `conflicts` could say anything about `--help`.
+// anything and it should show help"). HelpAnywhere (lib/alibi/help_anywhere.rb) turns such a command line into `--help`
+// alone before usage reads it, so a `conflicts` for `--help` would never apply.
 arg "[FILE]..." help="An alibi file to check; without one, every *.kdl file in .config/alibi/" {
   long_help "An alibi file to check, such as `.config/alibi/rubocop-disable-never.kdl`. A word with a `.` or a `/` in it is an alibi file, and so is every word after `--`, which ends the options. A word with neither is an error: write ./unsafe or -- unsafe for a file of that name. An alibi file with no `format` node was written by hand, which Alibi no longer reads, and is an error that says how to create it anew."
   conflicts "--version"

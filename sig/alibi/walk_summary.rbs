@@ -1,12 +1,13 @@
 module Alibi
   # What a walk has done so far, and what it says when it has gone through every match: how
   # many alibis it wrote and how many matches it left for a fix of the code, and the command
-  # that checks the alibi file, written as FileWord writes the alibi file. It starts with no
-  # step, and a step at a time makes another summary.
+  # that checks the alibi file, written as FileWord writes the alibi file. It also holds the
+  # Excusing of the alibi file as the walk has written it, which the next step starts from.
+  # It starts with no step, and a step at a time makes another summary.
   #
   # === Examples
   #
-  #   Alibi::WalkSummary.new("todo.kdl", [true, false, true]).to_s
+  #   Alibi::WalkSummary.new("todo.kdl", excusing, [true, false, true]).to_s
   #   # => "wrote 2 alibis and left 1 match for a fix of the code; to check it, run alibi todo.kdl"
   class WalkSummary
     @name: String
