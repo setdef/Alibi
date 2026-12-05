@@ -39,16 +39,16 @@ class SnippetTest < Minitest::Test
   end
 
   def test_finds_nothing_for_a_snippet_longer_than_the_file
-    assert_empty(Alibi::Snippet.new("a\nb\nc").places_in(Alibi::SnippetIndex.new("a\nb\n")))
+    assert_empty(Alibi::SnippetIndex.new("a\nb\n").places(Alibi::Snippet.new("a\nb\nc")))
   end
 
   def test_finds_the_first_two_places_of_a_snippet_that_occurs_more_than_once
     assert_equal([2..2, 6..6], places("x = 1 # TODO"))
-    assert_equal([1..2, 2..3], Alibi::Snippet.new("a\na").places_in(Alibi::SnippetIndex.new("a\na\na\na\n")))
+    assert_equal([1..2, 2..3], Alibi::SnippetIndex.new("a\na\na\na\n").places(Alibi::Snippet.new("a\na")))
   end
 
   def test_tells_lines_apart_that_differ_only_after_their_first_line
-    assert_equal([3..4], Alibi::Snippet.new("a\nc").places_in(Alibi::SnippetIndex.new("a\nb\na\nc\na\nd\n")))
+    assert_equal([3..4], Alibi::SnippetIndex.new("a\nb\na\nc\na\nd\n").places(Alibi::Snippet.new("a\nc")))
   end
 
   def test_compares_snippets_of_different_lengths_in_one_file
@@ -57,7 +57,7 @@ class SnippetTest < Minitest::Test
     assert_equal(
       [[1..1], [2..3], [6..8]],
       ["def a", "x = 1 # TODO\nend", "x = 1 # TODO\ny = 2\nend"].map do |text|
-        Alibi::Snippet.new(text).places_in(index)
+        index.places(Alibi::Snippet.new(text))
       end
     )
   end
@@ -66,9 +66,7 @@ class SnippetTest < Minitest::Test
     index = Alibi::SnippetIndex.new(numbered_lines(0...3000, *COLLIDING))
 
     assert_equal(*COLLIDING.map { Alibi::RollingHash.new(it).of(0, 3) })
-    assert_equal(
-      [[3001..3003], [3004..3006]], COLLIDING.map { Alibi::Snippet.new(numbered_lines(it)).places_in(index) }
-    )
+    assert_equal([[3001..3003], [3004..3006]], COLLIDING.map { index.places(Alibi::Snippet.new(numbered_lines(it))) })
   end
 
   def test_reads_a_crlf_snippet_as_lf
@@ -97,6 +95,6 @@ class SnippetTest < Minitest::Test
   end
 
   private def places(text)
-    Alibi::Snippet.new(text).places_in(Alibi::SnippetIndex.new(FILE))
+    Alibi::SnippetIndex.new(FILE).places(Alibi::Snippet.new(text))
   end
 end

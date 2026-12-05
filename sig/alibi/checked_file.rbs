@@ -20,7 +20,7 @@ module Alibi
     # start, as ProjectFile#matches gives them.
     def initialize: (Hash[Snippet, Array[Range[Integer]]] places, Array[Match] matches) -> void
 
-    # The lines +snippet+ covers in the file, as Snippet#places_in finds them, for a
+    # The lines +snippet+ covers in the file, as SnippetIndex#places finds them, for a
     # snippet among the +places+ the file was given.
     def places: (Snippet snippet) -> Array[Range[Integer]]
 

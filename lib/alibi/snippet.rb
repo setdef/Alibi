@@ -10,10 +10,6 @@ module Alibi
       freeze
     end
 
-    def places_in(index)
-      index.places(self)
-    end
-
     def covering(firsts)
       firsts.map { |first| first..(first + @lines.size - 1) }
     end

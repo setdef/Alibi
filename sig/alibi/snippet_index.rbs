@@ -1,6 +1,6 @@
 module Alibi
   # The lines of one file's text, each without its leading whitespace, indexed so that
-  # Snippet#places_in finds where a snippet occurs in them. The index costs the length of
+  # #places finds where a snippet occurs in them. The index costs the length of
   # the text to build. Finding the places of snippets costs the number of its lines again
   # for each distinct number of lines among the snippets asked for together, and each
   # snippet costs its length, however many snippets and matches the file has. The index
@@ -24,7 +24,10 @@ module Alibi
     # with a line break has no empty line after it.
     def initialize: (String text) -> void
 
-    # The lines +snippet+ covers in the file, as Snippet#places_in gives them.
+    # The lines +snippet+ covers in the file, as ranges of line numbers counting from 1: none
+    # when it occurs nowhere, one when it occurs once, and the first two in order when it
+    # occurs more than once. Two places may overlap, as `a`, `a` does twice in three lines of
+    # `a`.
     #
     # Costs the text's length for this one snippet: ask for several together with
     # #places_of.

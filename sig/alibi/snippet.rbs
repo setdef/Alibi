@@ -7,7 +7,7 @@ module Alibi
   # === Examples
   #
   #   index = Alibi::SnippetIndex.new("def a\n  x = 1 # TODO\nend\n")
-  #   Alibi::Snippet.new("x = 1 # TODO\nend").places_in(index)
+  #   index.places(Alibi::Snippet.new("x = 1 # TODO\nend"))
   #   # => [2..3]
   #   Alibi::Snippet.new("  x = 1 # TODO").to_s
   #   # => "\"x = 1 # TODO\""
@@ -20,15 +20,6 @@ module Alibi
     #
     # Raises Error when +text+ has no line, as an empty string has none.
     def initialize: (String text) -> void
-
-    # The lines the snippet covers in the file that +index+ holds, as ranges of line
-    # numbers counting from 1: none when it occurs nowhere, one when it occurs once, and
-    # the first two in order when it occurs more than once. Two places may overlap, as
-    # `a`, `a` does twice in three lines of `a`.
-    #
-    # Costs the file's length, since +index+ keeps nothing of an earlier search: an alibi
-    # file's alibis ask SnippetIndex#places_of for all their snippets in a file together.
-    def places_in: (SnippetIndex index) -> Array[Range[Integer]]
 
     # The lines the snippet covers when it starts on each of +firsts+, line numbers
     # counting from 1, as ranges in the same order.
