@@ -28,6 +28,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   command line it can't use: it writes `alibi: --files was given 2 times: give it once`, naming the flag and how many
   times the command line gave it, then the hint, exits with 2, and writes nothing. 0.4.12 kept the last and ignored the
   first without a word.
+
+## [0.4.14] - 2026-12-05
+
+### Changed
+
+- `alibi init` refuses a `--files`, `--pattern`, `--example`, or `--about-file` that the command line gives twice, as a
+  command line it can't use: it writes `alibi: Variadic flag --files accepts at most 1 value(s), got 2`, naming the
+  flag, then the hint, exits with 2, and writes nothing. 0.4.12 kept the last and ignored the first without a word.
 - A bare `alibi init`, with no argument at all, prints the help page of `init` on standard error, as `alibi init --help`
   prints it on standard output, and exits with 2, where 0.4.12 wrote a line for each thing the command line leaves out,
   then the hint. Any other `alibi init` command line that is incomplete still gets those lines and the hint.
@@ -308,7 +316,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   file, a pattern it refuses, an alibi file outside a git working tree, a matched file that isn't UTF-8 text, or a
   bare `alibi` with no `*.kdl` file in `.config/alibi/`.
 
-[Unreleased]: https://github.com/setdef/Alibi/compare/v0.4.13...HEAD
+[Unreleased]: https://github.com/setdef/Alibi/compare/v0.4.14...HEAD
+[0.4.14]: https://github.com/setdef/Alibi/releases/tag/v0.4.14
 [0.4.13]: https://github.com/setdef/Alibi/releases/tag/v0.4.13
 [0.4.12]: https://github.com/setdef/Alibi/releases/tag/v0.4.12
 [0.4.11]: https://github.com/setdef/Alibi/releases/tag/v0.4.11
