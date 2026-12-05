@@ -117,6 +117,14 @@ class WalkSummaryTest < Minitest::Test
     assert_operator(error.message, :end_with?, "; this walk had added no alibi before it")
   end
 
+  def test_any_other_stop_of_a_step_ends_the_walk_as_it_is
+    error = assert_raises(Alibi::Stopped) do
+      Alibi::WalkSummary.new("todo.kdl", EXCUSING).step(MATCH, 1) { raise(Alibi::Stopped, "nothing was written") }
+    end
+
+    assert_equal("nothing was written", error.message)
+  end
+
   def test_any_other_error_of_a_step_ends_the_walk_as_it_is
     error = assert_raises(Alibi::Error) do
       Alibi::WalkSummary.new("todo.kdl", EXCUSING).step(MATCH, 1) { raise(Alibi::Error, "no editor") }
