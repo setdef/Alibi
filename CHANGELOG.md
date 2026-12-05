@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `alibi init` takes a name that starts with a tilde as a file of that name, as a check does. 0.4.11 read `~/x.kdl` as
+  a file in the home folder, where the command it prints to check the file reads `./~/x.kdl`, and ended with a Ruby
+  backtrace for `~x.kdl` when no user has that name.
+- `alibi init` writes an alibi file whose name is 242 to 255 characters long. 0.4.11 gave its temporary file a name
+  that held the file's name, so the system refused it as too long, and the command ended with an error.
+
 ## [0.4.11] - 2026-12-05
 
 ### Added
