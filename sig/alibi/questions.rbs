@@ -1,0 +1,29 @@
+module Alibi
+  # The four questions that an alibi's answers answer, in the order #57 accepted: `tried`,
+  # what was tried to fix the code instead; `evidence`, what shows that the match is
+  # necessary; `unfixable`, why no change to the code can remove it; and `reason`, why the
+  # match is necessary at its place. They are in this order so that the person who answers
+  # the last has thought through the first three. Each says how to stop, in the words of
+  # the command that asks.
+  #
+  # === Examples
+  #
+  #   questions = Alibi::Questions.new(instead: "fix the code so that lib/a.rb:2 no longer matches")
+  #   questions.map(&:to_s)
+  #   # => ["tried", "evidence", "unfixable", "reason"]
+  class Questions
+    include Enumerable[Question]
+
+    # The text of each question, by its name, in order.
+    TEXTS: Hash[Symbol, String]
+
+    @questions: Array[Question]
+
+    # The four questions, each of which, when its answer has nothing in it, says to do
+    # +instead+, as Question#stopped words it.
+    def initialize: (instead: String) -> void
+
+    # Yields each question, in order.
+    def each: () { (Question question) -> void } -> Array[Question]
+  end
+end

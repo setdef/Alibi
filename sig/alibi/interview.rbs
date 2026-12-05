@@ -13,12 +13,8 @@ module Alibi
   #   interview.answers(asking.answers(interview.files, input: request.input?))
   #   # => { tried: "...", evidence: "...", unfixable: "...", reason: "..." }
   class Interview
-    # The text of each question, by its name, in the order #57 asks them, so that the person
-    # who answers the last has thought through the first three.
-    QUESTIONS: Hash[Symbol, String]
-
     @request: AddRequest
-    @questions: Array[Question]
+    @questions: Questions
 
     # The questions of +request+, which names the alibi file, the match, and the files that
     # hold answers.
