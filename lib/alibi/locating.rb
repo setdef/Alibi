@@ -25,8 +25,8 @@ module Alibi
       ExistingFile.read(name, folder: @folder)
     end
 
-    def excusing(name)
-      Excusing.new(existing_file(name), project_of(name), name)
+    def checked_alibi_file(name)
+      CheckedAlibiFile.new(existing_file(name), project_of(name), name)
     end
 
     def project_of(name)

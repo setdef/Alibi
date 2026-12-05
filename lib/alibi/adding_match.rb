@@ -8,8 +8,8 @@ module Alibi
       freeze
     end
 
-    def addition(excusing)
-      excusing.addition(@request.address) { |match| answered(match) }
+    def addition(checked)
+      checked.addition(@request.address) { |match| answered(match) }
     end
 
     private def answered(match)

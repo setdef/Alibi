@@ -12,15 +12,15 @@ module Alibi
 
     def take(walk)
       show
-      walk.adding { |excusing| add(excusing) }
+      walk.adding { |checked| add(checked) }
     rescue StoppedAtQuestion
       say(declined)
       walk.leaving
     end
 
-    private def add(excusing)
-      addition = @adding.addition(excusing)
-      following = excusing.write(addition)
+    private def add(checked)
+      addition = @adding.addition(checked)
+      following = checked.write(addition)
       say("added #{addition.said}")
       following
     end

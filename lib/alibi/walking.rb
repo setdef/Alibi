@@ -11,12 +11,12 @@ module Alibi
     end
 
     def run
-      excusing = @locating.excusing(@request.alibi_file)
-      matches = excusing.unexcused
+      checked = @locating.checked_alibi_file(@request.alibi_file)
+      matches = checked.unexcused
       return nothing_to_add if matches.none?
 
       refuse(matches)
-      finish(go_through(matches, excusing))
+      finish(go_through(matches, checked))
     end
 
     private def refuse(matches)
@@ -24,8 +24,8 @@ module Alibi
       raise(matches.refusal(@request.alibi_file, cause)) if cause
     end
 
-    private def go_through(matches, excusing)
-      Walk.new(@request.alibi_file, excusing).through(matches) { |match, left, walk| step(match, left, walk) }
+    private def go_through(matches, checked)
+      Walk.new(@request.alibi_file, checked).through(matches) { |match, left, walk| step(match, left, walk) }
     end
 
     private def step(match, left, walk)

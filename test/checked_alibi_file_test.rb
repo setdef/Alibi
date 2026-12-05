@@ -9,7 +9,7 @@ require "tmpdir"
 # One alibi file as read, and the project it is checked against, for the one alibi that alibi add is to write: the match
 # an address picks, and the check of the alibi file with the new alibi, which has to excuse that match, and which is
 # the check of the alibi file as it is then.
-class ExcusingTest < Minitest::Test
+class CheckedAlibiFileTest < Minitest::Test
   ANSWERS = { tried: "Tried.", evidence: "Issue #1.", unfixable: "Fixed.", reason: "Because." }.freeze
   private_constant(:ANSWERS)
 
@@ -29,7 +29,7 @@ class ExcusingTest < Minitest::Test
   end
 
   def setup
-    @folder = Dir.mktmpdir("alibi-excusing-")
+    @folder = Dir.mktmpdir("alibi-checked-")
     @project = CountingProject.new(["lib/a.rb", "x # TODO\ny # TODO\n"])
     File.binwrite(File.join(@folder, "todo.kdl"), Alibi::Formats.one.write(alibi_file))
   end
@@ -39,55 +39,55 @@ class ExcusingTest < Minitest::Test
   end
 
   def test_picks_the_match_an_address_names
-    match = excusing.match(Alibi::MatchAddress.new("lib/a.rb:2"))
+    match = checked.match(Alibi::MatchAddress.new("lib/a.rb:2"))
 
     assert_equal("lib/a.rb:2:5", match.address)
   end
 
   def test_gives_the_matches_that_have_no_alibi_in_the_order_of_the_check
-    assert_equal(%w[lib/a.rb:1:5 lib/a.rb:2:5], addresses(excusing))
+    assert_equal(%w[lib/a.rb:1:5 lib/a.rb:2:5], addresses(checked))
   end
 
-  def test_gives_none_of_the_matches_that_an_alibi_excuses_in_the_excusing_that_follows_the_alibi
-    excusing = excusing()
-    following = add(excusing, "y # TODO", "lib/a.rb:2")
+  def test_gives_none_of_the_matches_that_an_alibi_excuses_in_the_checked_alibi_file_that_follows_the_alibi
+    checked = checked()
+    following = add(checked, "y # TODO", "lib/a.rb:2")
 
     assert_equal(["lib/a.rb:1:5"], addresses(following))
   end
 
   def test_checks_the_project_once_for_the_alibi_file_and_once_for_the_alibi_file_with_the_new_alibi_and_no_more
-    excusing = excusing()
-    following = add(excusing, "y # TODO", "lib/a.rb:2")
+    checked = checked()
+    following = add(checked, "y # TODO", "lib/a.rb:2")
     pick(following, "lib/a.rb:1")
 
     assert_equal(2, @project.checks)
   end
 
-  def test_writes_the_alibi_file_with_the_alibi_whole_before_it_gives_the_excusing_that_follows
-    excusing = excusing()
-    add(excusing, "y # TODO", "lib/a.rb:2")
+  def test_writes_the_alibi_file_with_the_alibi_whole_before_it_gives_the_checked_alibi_file_that_follows
+    checked = checked()
+    add(checked, "y # TODO", "lib/a.rb:2")
 
     assert_equal(Alibi::Formats.one.write(alibi_file(alibi("y # TODO"))), on_disk)
   end
 
   def test_gives_the_name_of_the_alibi_as_the_alibi_file_with_it_shows_it
-    excusing = excusing()
-    addition = excusing.addition(Alibi::MatchAddress.new("lib/a.rb:2")) { ANSWERS }
+    checked = checked()
+    addition = checked.addition(Alibi::MatchAddress.new("lib/a.rb:2")) { ANSWERS }
 
     assert_equal("the alibi #{AlibiIds.id('y # TODO')} for lib/a.rb:2:5 to todo.kdl", addition.said)
   end
 
-  def test_the_excusing_that_follows_writes_the_next_alibi_beside_the_first_when_the_file_is_as_it_was_written
-    excusing = excusing()
-    following = add(excusing, "y # TODO", "lib/a.rb:2")
+  def test_the_checked_alibi_file_that_follows_writes_the_next_alibi_beside_the_first_when_the_file_is_as_it_was_written
+    checked = checked()
+    following = add(checked, "y # TODO", "lib/a.rb:2")
     add(following, "x # TODO", "lib/a.rb:1", alibi("y # TODO"))
 
     assert_equal(Alibi::Formats.one.write(alibi_file(alibi("y # TODO"), alibi("x # TODO"))), on_disk)
   end
 
-  def test_the_excusing_that_follows_refuses_to_write_when_someone_else_changed_the_file_after_the_write
-    excusing = excusing()
-    following = add(excusing, "y # TODO", "lib/a.rb:2")
+  def test_the_checked_alibi_file_that_follows_refuses_to_write_when_someone_else_changed_the_file_after_the_write
+    checked = checked()
+    following = add(checked, "y # TODO", "lib/a.rb:2")
     File.binwrite(File.join(@folder, "todo.kdl"), "someone else's\n")
     error = assert_raises(Alibi::Error) { add(following, "x # TODO", "lib/a.rb:1", alibi("y # TODO")) }
 
@@ -95,9 +95,9 @@ class ExcusingTest < Minitest::Test
   end
 
   def test_refuses_an_alibi_that_does_not_excuse_the_match_so_that_nothing_is_written
-    excusing = excusing()
+    checked = checked()
     before = on_disk
-    error = assert_raises(Alibi::Error) { add(excusing, "x # TODO", "lib/a.rb:2") }
+    error = assert_raises(Alibi::Error) { add(checked, "x # TODO", "lib/a.rb:2") }
 
     assert_equal(
       "the alibi that alibi add made for lib/a.rb:2:5 doesn't excuse it, so nothing was written: report this at " \
@@ -107,22 +107,22 @@ class ExcusingTest < Minitest::Test
     assert_equal(before, on_disk)
   end
 
-  private def excusing
-    Alibi::Excusing.new(Alibi::ExistingFile.read("todo.kdl", folder: @folder), @project, "todo.kdl")
+  private def checked
+    Alibi::CheckedAlibiFile.new(Alibi::ExistingFile.read("todo.kdl", folder: @folder), @project, "todo.kdl")
   end
 
-  # Writes the alibi for +snippet+, for the match at +address+, into the alibi file of +excusing+, which holds
-  # +alibis+, and gives the Excusing of the alibi file as written.
-  private def add(excusing, snippet, address, *alibis)
-    excusing.write(Alibi::Addition.new(alibi_file(*alibis), alibi(snippet), pick(excusing, address), "todo.kdl"))
+  # Writes the alibi for +snippet+, for the match at +address+, into the alibi file of +checked+, which holds
+  # +alibis+, and gives the CheckedAlibiFile of the alibi file as written.
+  private def add(checked, snippet, address, *alibis)
+    checked.write(Alibi::Addition.new(alibi_file(*alibis), alibi(snippet), pick(checked, address), "todo.kdl"))
   end
 
-  private def pick(excusing, address)
-    excusing.match(Alibi::MatchAddress.new(address))
+  private def pick(checked, address)
+    checked.match(Alibi::MatchAddress.new(address))
   end
 
-  private def addresses(excusing)
-    excusing.unexcused.to_enum(:each).map { |match, _left| match.address }
+  private def addresses(checked)
+    checked.unexcused.to_enum(:each).map { |match, _left| match.address }
   end
 
   private def on_disk

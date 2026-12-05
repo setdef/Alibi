@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Alibi
-  class Excusing
+  class CheckedAlibiFile
     def initialize(file, project, name, before: file.alibi_file.check(project, name:))
       @file = file
       @project = project
@@ -28,7 +28,7 @@ module Alibi
       after = added.check(@project, name: @name)
       addition.check(@before, after)
       # The check with the new alibi is the check that finds the matches that have no alibi after it.
-      Excusing.new(@file.write(Formats.one.write(added)), @project, @name, before: after)
+      CheckedAlibiFile.new(@file.write(Formats.one.write(added)), @project, @name, before: after)
     end
 
     private def choice(address, match)

@@ -39,17 +39,18 @@ module Alibi
     # Goes through each match, and answers 0 when it has gone through them all, written or
     # left, or when none was without an alibi. Raises Error, with nothing asked or written,
     # when the alibi file is missing, was written by hand, or isn't valid, as Adding does,
-    # and Unwalkable when no editor can ask. Raises what AddingMatch and Excusing#write raise
-    # for a match, other than the stop of an answer with nothing in it, which ends the match
-    # and not the walk, and leaves the alibis already written: a question that no editor can
-    # ask, an alibi file that changed. Raises a Stopped, from EditorStopped#in_walk, for an editor that failed,
+    # and Unwalkable when no editor can ask. Raises what AddingMatch and
+    # CheckedAlibiFile#write raise for a match, other than the stop of an answer with nothing
+    # in it, which ends the match and not the walk, and leaves the alibis already written: a
+    # question that no editor can ask, an alibi file that changed. Raises a Stopped, from
+    # EditorStopped#in_walk, for an editor that failed,
     # which says that nothing was written for that match and how many alibis the walk
     # had added, which stay. Raises Interrupt on Ctrl-C.
     def run: () -> Integer
 
     private def refuse: (UnexcusedMatches matches) -> void
 
-    private def go_through: (UnexcusedMatches matches, Excusing excusing) -> Walk
+    private def go_through: (UnexcusedMatches matches, CheckedAlibiFile checked) -> Walk
 
     private def step: (Match match, Integer left, Walk walk) -> Walk
 

@@ -2,9 +2,9 @@
 
 module Alibi
   class Walk
-    def initialize(name, excusing, steps = [])
+    def initialize(name, checked, steps = [])
       @name = name
-      @excusing = excusing
+      @checked = checked
       @steps = steps
       freeze
     end
@@ -22,11 +22,11 @@ module Alibi
     end
 
     def adding
-      Walk.new(@name, yield(@excusing), [*@steps, true])
+      Walk.new(@name, yield(@checked), [*@steps, true])
     end
 
     def leaving
-      Walk.new(@name, @excusing, [*@steps, false])
+      Walk.new(@name, @checked, [*@steps, false])
     end
 
     def to_s

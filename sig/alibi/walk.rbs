@@ -1,26 +1,27 @@
 module Alibi
-  # A walk as far as it has gone: the Excusing of the alibi file as the walk has written it,
-  # which the next step starts from, and, for each step taken, whether it wrote an alibi or
-  # left its match for a fix of the code. It says what the walk did when it has gone through
-  # every match: how many alibis it wrote and how many matches it left, and the command that
-  # checks the alibi file, written as FileWord writes the alibi file. It starts with no step,
-  # and each step makes another walk; it reads and writes nothing itself.
+  # A walk as far as it has gone: the alibi file as the walk has written it, as a
+  # CheckedAlibiFile, which the next step starts from, and, for each step taken, whether it
+  # wrote an alibi or left its match for a fix of the code. It says what the walk did when it
+  # has gone through every match: how many alibis it wrote and how many matches it left, and
+  # the command that checks the alibi file, written as FileWord writes the alibi file. It
+  # starts with no step, and each step makes another walk; it reads and writes nothing
+  # itself.
   #
   # === Examples
   #
-  #   walk = Alibi::Walk.new("todo.kdl", excusing)
-  #   walk = walk.adding { |excusing| excusing.write(addition) }
+  #   walk = Alibi::Walk.new("todo.kdl", checked)
+  #   walk = walk.adding { |checked| checked.write(addition) }
   #   walk.leaving.to_s
   #   # => "wrote 1 alibi and left 1 match for a fix of the code; to check it, run alibi todo.kdl"
   class Walk
     @name: String
-    @excusing: Excusing
+    @checked: CheckedAlibiFile
     @steps: Array[bool]
 
-    # The walk through the alibi file named +name+, which has come to +excusing+: the alibi
+    # The walk through the alibi file named +name+, which has come to +checked+: the alibi
     # file as written so far, and the check of it. Each of +steps+ is true for a match that
     # got an alibi, and false for one that was left. A walk that has taken no step has none.
-    def initialize: (String name, Excusing excusing, ?Array[bool] steps) -> void
+    def initialize: (String name, CheckedAlibiFile checked, ?Array[bool] steps) -> void
 
     # The walk after a step for each of +matches+, an UnexcusedMatches, in order, each as
     # #step takes it.
@@ -34,13 +35,13 @@ module Alibi
     # file. Any other error is the step's, as it is.
     def step: (Match match, Integer left) { (Match match, Integer left, Walk walk) -> Walk } -> Walk
 
-    # The walk after a step that wrote an alibi: the block gets the Excusing the walk has come
-    # to, writes the alibi through it, and answers the Excusing of the alibi file as written,
-    # which the next step starts from. This walk stays as it was.
-    def adding: () { (Excusing excusing) -> Excusing } -> Walk
+    # The walk after a step that wrote an alibi: the block gets the CheckedAlibiFile the walk
+    # has come to, writes the alibi through it, and answers the CheckedAlibiFile of the alibi
+    # file as written, which the next step starts from. This walk stays as it was.
+    def adding: () { (CheckedAlibiFile checked) -> CheckedAlibiFile } -> Walk
 
-    # The walk after a step that left its match for a fix of the code, with the Excusing this
-    # walk has come to, since nothing was written.
+    # The walk after a step that left its match for a fix of the code, with the
+    # CheckedAlibiFile this walk has come to, since nothing was written.
     def leaving: () -> Walk
 
     # The line, which says `wrote no alibi` when none was written, and nothing about matches

@@ -26,10 +26,10 @@ module Alibi
     # has come to, and says what was added; answers the walk after it, as Walk#adding gives
     # it. For an answer with nothing in it, writes nothing and says so, and answers the walk
     # as Walk#leaving gives it, since nothing changed. Raises what AddingMatch and
-    # Excusing#write raise otherwise.
+    # CheckedAlibiFile#write raise otherwise.
     def take: (Walk walk) -> Walk
 
-    private def add: (Excusing excusing) -> Excusing
+    private def add: (CheckedAlibiFile checked) -> CheckedAlibiFile
 
     private def show: () -> void
 

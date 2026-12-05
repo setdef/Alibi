@@ -1,30 +1,31 @@
 module Alibi
-  # Excusing one match of an alibi file in a project, as `alibi add` does it: the alibi file
-  # as read, the verdict on it, the match that a match address picks among its matches, the
-  # snippet chosen for it, the Addition of an alibi for the match, and the write of it, once
-  # the verdict on the alibi file with the alibi passes the check of the Addition.
+  # An alibi file that `alibi add` writes alibis into, as Alibi read it or last wrote it, and
+  # the verdict of the check of it against its project: the matches that no alibi excuses,
+  # the match that a match address picks among its matches, the Addition of an alibi for a
+  # match, with the snippet chosen for it, and the write of an Addition, once the verdict on
+  # the alibi file with the alibi passes the check of the Addition.
   #
   # The check that finds the matches of an alibi file after an alibi is added is the check
-  # of the alibi file with the alibi that #write makes, so the Excusing that #write gives
-  # holds it, and a walk that goes through many matches checks the project once for each
-  # alibi it writes, and not twice.
+  # of the alibi file with the alibi that #write makes, so the CheckedAlibiFile that #write
+  # gives holds it, and a walk that goes through many matches checks the project once for
+  # each alibi it writes, and not twice.
   #
   # === Examples
   #
-  #   excusing = Alibi::Excusing.new(file, project, "todo.kdl")
-  #   addition = excusing.addition(address) { |match| { tried: "...", evidence: "...", unfixable: "...", reason: "..." } }
-  #   excusing.write(addition)
-  #   # => the Excusing of the alibi file as written with the alibi, or raises Alibi::Error
-  class Excusing
+  #   checked = Alibi::CheckedAlibiFile.new(file, project, "todo.kdl")
+  #   addition = checked.addition(address) { |match| { tried: "...", evidence: "...", unfixable: "...", reason: "..." } }
+  #   checked.write(addition)
+  #   # => the CheckedAlibiFile of the alibi file as written with the alibi, or raises Alibi::Error
+  class CheckedAlibiFile
     @file: ExistingFile
     @project: _Project
     @name: String
     @before: Verdict
 
-    # The excusing of a match of the alibi file that +file+ holds, named +name+ on the
-    # command line, in +project+. It checks the alibi file against the project at once,
-    # unless +before+, the verdict that a check of exactly this alibi file already reached,
-    # is given. Raises Error as ExistingFile#alibi_file and AlibiFile#check do.
+    # The alibi file that +file+ holds, named +name+ on the command line, checked against
+    # +project+ at once, unless +before+, the verdict that a check of exactly this alibi file
+    # already reached, is given. Raises Error as ExistingFile#alibi_file and AlibiFile#check
+    # do.
     def initialize: (ExistingFile file, _Project project, String name, ?before: Verdict) -> void
 
     # The matches that no alibi excuses, in the order of the check, as `alibi add` walks them.
@@ -43,10 +44,10 @@ module Alibi
 
     # Checks the project against the alibi file with +addition+, and writes that alibi file
     # whole, through the file, once Addition#check passes the verdict, and only when no one
-    # changed the file since it was read. Answers the Excusing of the alibi file as written,
-    # which holds the verdict of that check. Raises Error as Addition#alibi_file,
+    # changed the file since it was read. Answers the CheckedAlibiFile of the alibi file as
+    # written, which holds the verdict of that check. Raises Error as Addition#alibi_file,
     # AlibiFile#check, Addition#check, and ExistingFile#write do, with nothing written.
-    def write: (Addition addition) -> Excusing
+    def write: (Addition addition) -> CheckedAlibiFile
 
     private def choice: (MatchAddress address, Match match) -> SnippetChoice
   end
