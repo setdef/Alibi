@@ -12,6 +12,7 @@ module Alibi
   #   Alibi::Ids.new([id]).name(id)
   #   # => "b819d75"
   class Ids
+    @distinct: Array[Id]
     @lengths: Hash[Id, Integer]
 
     # The ids of an alibi file's alibis, which may hold the same id twice.

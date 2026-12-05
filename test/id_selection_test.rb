@@ -9,7 +9,10 @@ class IdSelectionTest < Minitest::Test
   HEAD = %(files "**/*.rb"\npattern "TODO"\n)
   # Snippets whose IDs for the path lib/a.rb share their first seven digits, as test/alibi_id_lengths_test.rb has them.
   SEVEN = %w[x46196 x61974].freeze
-  private_constant(:HEAD, :SEVEN)
+  # Snippets found by searching "s1", "s2", and so on, whose IDs for lib/a.rb share seven digits. The first and the last
+  # share eight, so a message shows them with nine, and shows the middle one with eight.
+  THREE = [["s860474", 9], ["s699418", 8], ["s1075280", 9]].freeze
+  private_constant(:HEAD, :SEVEN, :THREE)
 
   def test_an_id_picks_the_alibi_whose_id_it_starts
     assert_equal(["lib/b.rb"], paths(selection(%w[a b c], [id("b")])))
@@ -67,6 +70,17 @@ class IdSelectionTest < Minitest::Test
     assert_empty(selection.listed)
     assert_equal(
       ["a.kdl: #{start} starts the IDs of 2 alibis, #{longer.first} and #{longer.last}: write more of the ID you mean"],
+      selection.faults("a.kdl")
+    )
+  end
+
+  def test_the_longer_ids_of_a_fault_come_in_the_order_the_alibi_file_lists_them_whatever_digits_tell_them_apart
+    start = AlibiIds.id(THREE.first.first)
+    first, second, third = THREE.map { |text, length| AlibiIds.id(text, length:) }
+    selection = selection(THREE.map(&:first), [start], path: "lib/a.rb")
+
+    assert_equal(
+      ["a.kdl: #{start} starts the IDs of 3 alibis, #{first}, #{second}, and #{third}: write more of the ID you mean"],
       selection.faults("a.kdl")
     )
   end

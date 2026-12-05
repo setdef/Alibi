@@ -3,8 +3,9 @@
 module Alibi
   class Ids
     def initialize(ids)
+      @distinct = ids.uniq
       @lengths = Hash.new(Id::SHORT) #: Hash[Id, Integer]
-      lengthen(ids.uniq, Id::SHORT)
+      lengthen(@distinct, Id::SHORT)
       freeze
     end
 
@@ -13,7 +14,7 @@ module Alibi
     end
 
     def starting(digits)
-      started = @lengths.keys.select { |id| id.start_with?(digits) }
+      started = @distinct.select { |id| id.start_with?(digits) }
       started.to_h { |id| [id, name(id)] }
     end
 
