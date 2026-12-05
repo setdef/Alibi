@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Alibi
-  class Values
+  class NodeValues
     def initialize(texts, numbers = {})
       @texts = texts
       @numbers = numbers

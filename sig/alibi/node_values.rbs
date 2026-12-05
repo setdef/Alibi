@@ -5,12 +5,12 @@ module Alibi
   #
   # === Examples
   #
-  #   values = Alibi::Values.new({ files: "**/*.rb" }, { occurrence: 2 })
+  #   values = Alibi::NodeValues.new({ files: "**/*.rb" }, { occurrence: 2 })
   #   values.text(:files)
   #   # => "**/*.rb"
   #   values.number(:occurrence)
   #   # => 2
-  class Values
+  class NodeValues
     @texts: Hash[Symbol, String?]
     @numbers: Hash[Symbol, Integer?]
 

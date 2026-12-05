@@ -44,15 +44,15 @@ module Alibi
 
     # What SealedFormat writes in the nodes at the top of the file, by their names:
     # `about`, when the alibi file has one, `files`, and `pattern`.
-    def values: () -> Values
+    def values: () -> NodeValues
 
     # What SealedFormat writes for each alibi, in order: its path, and the values of its
     # nodes, as Alibi#values gives them.
-    def alibi_values: () -> Array[[String, Values]]
+    def alibi_values: () -> Array[[String, NodeValues]]
 
     # What SealedFormat writes in the nodes of +alibi+, one of the alibi file's alibis, as
     # Alibi#values gives them, so that AlibiNode#check compares its copies with them.
-    def values_of: (Alibi alibi) -> Values
+    def values_of: (Alibi alibi) -> NodeValues
 
     # The alibi file whose KDL is +source+, as bytes or as a string.
     #
@@ -169,7 +169,7 @@ module Alibi
       # their names: `id`, its ID with the digits +ids+ gives it among the alibis of its
       # alibi file, `snippet`, as it was copied, `occurrence`, when it has one, and each
       # answer by the name of its question.
-      def values: (Ids ids) -> [String, Values]
+      def values: (Ids ids) -> [String, NodeValues]
 
       # What a list shows of the alibi: its ID as +ids+ gives it among the alibis of its
       # alibi file, its path, the lines of its snippet without their indent, and each
@@ -227,11 +227,11 @@ module Alibi
 
       # What SealedFormat writes for each alibi, in order, as Alibi#values gives it, with
       # the digits of its ID that tell it apart from the others.
-      def values: () -> Array[[String, Values]]
+      def values: () -> Array[[String, NodeValues]]
 
       # What SealedFormat writes in the nodes of +alibi+, one of these alibis, with the
       # digits of its ID that tell it apart from the others.
-      def values_of: (Alibi alibi) -> Values
+      def values_of: (Alibi alibi) -> NodeValues
 
       # What a list shows of each alibi, in order, each with the digits of its ID that tell
       # it apart from the others.
@@ -543,7 +543,7 @@ module Alibi
       # Raises Error, naming the alibi by its path, when a child that holds a copy of what
       # Alibi works out, such as its `id`, doesn't hold what +values+, the values Alibi
       # would write for the alibi, has for it.
-      def check: (Values values) -> void
+      def check: (NodeValues values) -> void
 
       private def read: () -> [Snippet, Hash[Symbol, String], Integer?]
 

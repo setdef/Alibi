@@ -27,7 +27,7 @@ module Alibi
 
       def values(ids)
         texts = { id: ids.name(id), snippet: @snippet.as_copied, **@answers }
-        [@path, Values.new(texts, { occurrence: @occurrence })]
+        [@path, NodeValues.new(texts, { occurrence: @occurrence })]
       end
 
       def listed(ids)

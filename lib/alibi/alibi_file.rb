@@ -17,7 +17,7 @@ module Alibi
     end
 
     def values
-      Values.new({ about: @about, files: @glob.to_s, pattern: @pattern.source })
+      NodeValues.new({ about: @about, files: @glob.to_s, pattern: @pattern.source })
     end
 
     def alibi_values
