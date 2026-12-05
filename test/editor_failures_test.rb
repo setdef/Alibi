@@ -94,6 +94,7 @@ class EditorFailuresTest < Minitest::Test
     error = assert_raises(Alibi::Stopped) { editor(Variables.new(visual: "vim"), launch).answer(QUESTION) }
 
     assert_equal("nothing was written, since the editor `vim` ended with status 1", error.message)
+    refute_kind_of(Alibi::StoppedAtQuestion, error)
   end
 
   def test_removes_the_file_after_an_editor_that_ends_with_a_failure

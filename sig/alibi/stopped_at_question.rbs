@@ -1,0 +1,14 @@
+module Alibi
+  # What stops a command that asks questions when a question gets an answer with nothing in
+  # it: the person chose to stop there, and fix the code instead. It is a Stopped, so a
+  # command that only prints its line and answers 2 needs no more, and a command that goes
+  # on to its next task after a question it was asked about one rescues it, where it lets
+  # an editor that failed end the whole command.
+  #
+  # === Examples
+  #
+  #   Alibi::StoppedAtQuestion.new("nothing was written").faults
+  #   # => ["nothing was written"]
+  class StoppedAtQuestion < Stopped
+  end
+end

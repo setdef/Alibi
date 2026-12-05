@@ -114,6 +114,7 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `Template` | The text of the file an editor opens for a question, and the reading of the file the editor leaves into an `Answer`, with the comment lines dropped. | No |
 | `Answer` | The answer to a question, from the bytes of a file: UTF-8, a leading byte order mark dropped, each CRLF read as LF, the whitespace that ends the whole text trimmed, and, for an editor's file, the comment lines left out. | No |
 | `Stopped` | What stops a command that asks questions before it has written anything, with a message that says nothing was written. An `Error`. | No |
+| `StoppedAtQuestion` | The `Stopped` for a question whose answer has nothing in it, so that a command that asks the same questions of several things can tell a person who stopped at this one from an editor that failed, and go on to the next after the first only. | No |
 | `Unanswered` | The `Error` for a question that has no answer to take: no flag named a file, and no editor can ask, with one line that names the flag. It keeps the question, so a command that asks several in turn shows it as its next question. | No |
 | `Faults` | An `Error` of several faults, each a line of its own, so that a command that finds several things wrong stops with all of them and writes nothing. | No |
 | `NextQuestion` | The next question, as `Faults` of several lines: which question it is, its text, how to answer it with its flag, and how to stop. | No |

@@ -31,7 +31,7 @@ module Alibi
     end
 
     def stopped
-      Stopped.new("nothing was written, since `#{@name}` has no answer: #{@instead}")
+      StoppedAtQuestion.new("nothing was written, since `#{@name}` has no answer: #{@instead}")
     end
 
     def how_to_stop

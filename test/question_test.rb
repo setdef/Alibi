@@ -32,7 +32,7 @@ class QuestionTest < Minitest::Test
   def test_its_stop_says_nothing_was_written_and_to_fix_the_code_instead
     error = QUESTION.stopped
 
-    assert_kind_of(Alibi::Stopped, error)
+    assert_instance_of(Alibi::StoppedAtQuestion, error)
     assert_equal("nothing was written, since `reason` has no answer: fix the code instead", error.message)
   end
 

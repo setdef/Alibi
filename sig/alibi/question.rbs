@@ -36,10 +36,10 @@ module Alibi
     # text in it as comment lines.
     def template: () -> Template
 
-    # The Stopped error for a question whose answer has nothing in it: it says that nothing
+    # The StoppedAtQuestion error for a question whose answer has nothing in it: it says that nothing
     # was written, and then what to do instead, which is to fix the code unless the question
     # was given other words.
-    def stopped: () -> Stopped
+    def stopped: () -> StoppedAtQuestion
 
     # The lines of the question's text, each after two spaces, as the next question shows
     # them, with a blank line left empty.
