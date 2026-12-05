@@ -34,10 +34,11 @@ module Alibi
     def alibi_file: () -> AlibiFile
 
     # Replaces the file with +text+, written whole, when its bytes are still those it was
-    # read with. Raises Error, writing nothing, when they aren't, saying to run the command
+    # read with, and answers the file as it is now, which the next write compares with +text+.
+    # Raises Error, writing nothing, when they aren't, saying to run the command
     # again, and when the file can't be read or written, naming it and saying why in the
     # system's words.
-    def write: (String text) -> void
+    def write: (String text) -> ExistingFile
 
     def self.unread: (String name, SystemCallError error) -> String
 

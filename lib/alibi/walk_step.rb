@@ -10,13 +10,18 @@ module Alibi
       freeze
     end
 
-    def take
+    def take(excusing)
       show
-      say(@adding.add)
-      true
+      add(excusing)
     rescue StoppedAtQuestion
       say(declined)
-      false
+      [false, excusing]
+    end
+
+    private def add(excusing)
+      said, following = @adding.add(excusing)
+      say(said)
+      [true, following]
     end
 
     private def show

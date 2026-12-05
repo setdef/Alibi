@@ -11,17 +11,12 @@ module Alibi
     end
 
     def run
-      matches = unexcused
+      excusing = @locating.excusing(@request.alibi_file)
+      matches = excusing.unexcused
       return nothing_to_add if matches.none?
 
       refuse(matches)
-      finish(go_through(matches))
-    end
-
-    private def unexcused
-      name = @request.alibi_file
-      file = @locating.existing_file(name)
-      Excusing.new(file.alibi_file, @locating.project_of(name), name).unexcused
+      finish(go_through(matches, excusing))
     end
 
     private def refuse(matches)
@@ -29,13 +24,15 @@ module Alibi
       raise(matches.refusal(@request.alibi_file, cause)) if cause
     end
 
-    private def go_through(matches)
-      WalkSummary.new(@request.alibi_file).through(matches) { |match, left| step(match, left) }
+    private def go_through(matches, excusing)
+      WalkSummary.new(@request.alibi_file, excusing).through(matches) do |match, left, from|
+        step(match, left, from)
+      end
     end
 
-    private def step(match, left)
+    private def step(match, left, excusing)
       adding = Adding.new(@request.at(match.address), locating: @locating, asking: @asking, out: @out)
-      WalkStep.new(match, left, adding, out: @out).take
+      WalkStep.new(match, left, adding, out: @out).take(excusing)
     end
 
     private def finish(summary)

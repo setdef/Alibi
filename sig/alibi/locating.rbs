@@ -35,6 +35,11 @@ module Alibi
     # read now. Raises Error as ExistingFile.read does.
     def existing_file: (String name) -> ExistingFile
 
+    # The Excusing of the alibi file named +name+, which is relative to the folder: the file
+    # read now, and checked against the project that holds it. Raises Error as
+    # ExistingFile.read and AlibiFile#check do.
+    def excusing: (String name) -> Excusing
+
     # The project that would hold the alibi file named +name+, found from the nearest folder
     # above it that exists, since the folders above a file that isn't written yet may not.
     def project_of: (String name) -> _Project

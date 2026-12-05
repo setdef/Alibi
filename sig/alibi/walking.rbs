@@ -47,13 +47,11 @@ module Alibi
     # had added, which stay. Raises Interrupt on Ctrl-C.
     def run: () -> Integer
 
-    private def unexcused: () -> UnexcusedMatches
-
     private def refuse: (UnexcusedMatches matches) -> void
 
-    private def go_through: (UnexcusedMatches matches) -> WalkSummary
+    private def go_through: (UnexcusedMatches matches, Excusing excusing) -> WalkSummary
 
-    private def step: (Match match, Integer left) -> bool
+    private def step: (Match match, Integer left, Excusing excusing) -> [bool, Excusing]
 
     private def finish: (WalkSummary summary) -> Integer
 

@@ -2,20 +2,22 @@
 
 module Alibi
   class WalkSummary
-    def initialize(name, steps = [])
+    def initialize(name, excusing, steps = [])
       @name = name
+      @excusing = excusing
       @steps = steps
       freeze
     end
 
-    def through(matches)
+    def through(matches, &)
       summary = self #: WalkSummary
-      matches.each { |match, left| summary = summary.step(match) { yield(match, left) } }
+      matches.each { |match, left| summary = summary.step(match, left, &) }
       summary
     end
 
-    def step(match)
-      WalkSummary.new(@name, [*@steps, yield ? true : false])
+    def step(match, left)
+      wrote, following = yield(match, left, @excusing)
+      WalkSummary.new(@name, following, [*@steps, wrote])
     rescue EditorStopped => e
       raise(e.in_walk(match.address, kept))
     end

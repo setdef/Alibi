@@ -11,25 +11,18 @@ module Alibi
     end
 
     def run
-      tell(add)
-    end
-
-    def add
-      name = @request.alibi_file
-      file = @locating.existing_file(name)
       # The match, and everything a check would refuse, comes before the first question, so that no one answers for
       # an alibi that can't be written.
-      added, said = added_to(Excusing.new(file.alibi_file, @locating.project_of(name), name))
-      file.write(Formats.one.write(added))
-      said
+      said, = add(@locating.excusing(@request.alibi_file))
+      tell(said)
     end
 
-    private def added_to(excusing)
+    def add(excusing)
       address = @request.address
       match = excusing.match(address)
       alibi = excusing.choice(address, match).alibi(answered(match))
-      added = excusing.added(alibi, match)
-      [added, "added the alibi #{added.name_of(alibi)} for #{match.address} to #{@request.alibi_file}"]
+      following = excusing.added(alibi, match)
+      ["added the alibi #{following.name_of(alibi)} for #{match.address} to #{@request.alibi_file}", following]
     end
 
     private def answered(match)

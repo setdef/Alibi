@@ -2,11 +2,11 @@
 
 module Alibi
   class Excusing
-    def initialize(alibi_file, project, name)
-      @alibi_file = alibi_file
+    def initialize(file, project, name, before: file.alibi_file.check(project, name:))
+      @file = file
       @project = project
       @name = name
-      @before = alibi_file.check(project, name:)
+      @before = before
       freeze
     end
 
@@ -20,13 +20,19 @@ module Alibi
 
     def choice(address, match)
       file = address.file_in(@project)
-      SnippetChoice.new(file, match, @alibi_file.matches_in(file))
+      SnippetChoice.new(file, match, @file.alibi_file.matches_in(file))
     end
 
     def added(alibi, match)
-      added = @alibi_file.adding(alibi)
-      Addition.new(@before, added.check(@project, name: @name)).check(match)
-      added
+      added = @file.alibi_file.adding(alibi)
+      after = added.check(@project, name: @name)
+      Addition.new(@before, after).check(match)
+      # The check with the new alibi is the check that finds the matches that have no alibi after it.
+      Excusing.new(@file.write(Formats.one.write(added)), @project, @name, before: after)
+    end
+
+    def name_of(alibi)
+      @file.alibi_file.name_of(alibi)
     end
   end
 end

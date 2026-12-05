@@ -29,6 +29,8 @@ module Alibi
       raise(Error, changed) unless File.binread(@path) == @bytes
 
       @whole.write(text)
+      # The file as it is now, which the next write compares with the bytes it wrote.
+      ExistingFile.new(@name, @path, text.b, @whole)
     rescue SystemCallError => e
       raise(Error, "can't write #{@name}: #{SystemReason.new(e)}")
     end

@@ -8,10 +8,10 @@ module Alibi
   #
   # === Examples
   #
-  #   Alibi::WalkStep.new(match, 3, adding, out: $stdout).take
+  #   Alibi::WalkStep.new(match, 3, adding, out: $stdout).take(excusing)
   #   # prints "lib/invoice.rb:2: def total(lines) # TODO", "3 matches left; this one starts at lib/invoice.rb:2:20",
   #   # and "added the alibi 0a916d4 for lib/invoice.rb:2:20 to todo.kdl"
-  #   # => true
+  #   # => [true, following_excusing]
   class WalkStep
     @match: Match
     @left: Integer
@@ -22,10 +22,13 @@ module Alibi
     # alibi for. It writes its lines to +out+.
     def initialize: (Match match, Integer left, Adding adding, out: IO | StringIO) -> void
 
-    # Shows the match, has +adding+ write its alibi, and says what was added; answers true. For
-    # an answer with nothing in it, writes nothing and says so, and answers false. Raises
-    # what Adding raises otherwise.
-    def take: () -> bool
+    # Shows the match, has +adding+ write its alibi into the alibi file that +excusing+ holds,
+    # and says what was added; answers true and the Excusing of the alibi file as written. For
+    # an answer with nothing in it, writes nothing and says so, and answers false and +excusing+
+    # as it was, since nothing changed. Raises what Adding raises otherwise.
+    def take: (Excusing excusing) -> [bool, Excusing]
+
+    private def add: (Excusing excusing) -> [bool, Excusing]
 
     private def show: () -> void
 

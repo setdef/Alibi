@@ -36,12 +36,12 @@ module Alibi
     # written. Raises Interrupt on Ctrl-C, with nothing written and no temporary file left.
     def run: () -> Integer
 
-    # Writes the alibi as +run+ does, and answers what it says about it, `added the alibi ID for
-    # MATCH to FILE`, without printing it or the command that checks it, so that a command that
-    # adds several alibis says them its own way. Raises what +run+ raises.
-    def add: () -> String
-
-    private def added_to: (Excusing excusing) -> [AlibiFile, String]
+    # Writes the alibi for the match of the request into the alibi file that +excusing+ holds,
+    # as +run+ does, and answers what it says about it, `added the alibi ID for MATCH to
+    # FILE`, without printing it or the command that checks it, and the Excusing of the
+    # alibi file as it is written, so that a command that adds several alibis says them its
+    # own way and checks the project once for each. Raises what +run+ raises.
+    def add: (Excusing excusing) -> [String, Excusing]
 
     private def answered: (Match match) -> Hash[Symbol, String]
 

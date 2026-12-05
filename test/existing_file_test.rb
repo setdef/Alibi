@@ -21,6 +21,29 @@ class ExistingFileTest < Minitest::Test
     assert_equal(["new\r\n", ["todos.kdl"]], [File.binread(File.join(@folder, "todos.kdl")), Dir.children(@folder)])
   end
 
+  def test_answers_the_file_as_it_is_now_that_it_is_written_which_it_replaces_again_only_while_it_is_as_written
+    written = read("todos.kdl").write("new\n")
+    written.write("newer\n")
+
+    assert_equal("newer\n", File.binread(File.join(@folder, "todos.kdl")))
+  end
+
+  def test_the_file_as_written_is_refused_when_someone_else_changed_it_after_the_write
+    written = read("todos.kdl").write("new\n")
+    File.binwrite(File.join(@folder, "todos.kdl"), "someone else's\n")
+    error = assert_raises(Alibi::Error) { written.write("newer\n") }
+
+    assert_includes(error.message, "todos.kdl changed since Alibi read it, so nothing was written")
+    assert_equal("someone else's\n", File.binread(File.join(@folder, "todos.kdl")))
+  end
+
+  def test_the_file_as_written_compares_what_it_wrote_to_the_bytes_of_the_file_whatever_the_text_holds
+    written = read("todos.kdl").write("caf\u00E9\r\n")
+    written.write("again\n")
+
+    assert_equal("again\n", File.binread(File.join(@folder, "todos.kdl")))
+  end
+
   def test_writes_the_file_that_a_symlink_links_to_so_that_the_symlink_stays_one
     File.binwrite(File.join(@folder, "real.kdl"), "real\n")
     File.symlink("real.kdl", File.join(@folder, "link.kdl"))
