@@ -15,10 +15,6 @@ module Alibi
       freeze
     end
 
-    def in(folder)
-      Asking.new(stdin: @stdin, editor: @editor, terminal: @terminal, folder:)
-    end
-
     def answers(files, input:)
       Answers.new(files:, stdin: @stdin, folder: @folder, otherwise: interactive(input))
     end

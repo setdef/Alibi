@@ -36,9 +36,9 @@ class AskingTest < Minitest::Test
     assert_equal("It bans X.", answers({ ABOUT => "why.txt" }).ask(ABOUT))
   end
 
-  def test_takes_an_answer_from_the_file_in_the_folder_it_is_moved_to
+  def test_takes_an_answer_from_the_file_in_the_folder_it_is_given_beside_no_editor
     File.write(File.join(@folder, "why.txt"), "It bans Y.\n")
-    asking = Alibi::Asking.new(stdin: StringIO.new, terminal: false).in(@folder)
+    asking = Alibi::Asking.new(stdin: StringIO.new, terminal: false, folder: @folder)
 
     assert_equal("It bans Y.", asking.answers({ ABOUT => "why.txt" }, input: true).ask(ABOUT))
   end

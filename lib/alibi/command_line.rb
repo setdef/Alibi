@@ -2,11 +2,11 @@
 
 module Alibi
   class CommandLine
-    def initialize(out:, err:, folder: Dir.pwd, projects: Projects.new(folder), asking: Asking.new)
+    def initialize(out:, err:, folder: Dir.pwd, projects: Projects.new(folder), asking: Asking.new(folder:))
       @out = out
       @err = err
       @locating = Locating.new(folder:, projects:)
-      @asking = asking.in(folder)
+      @asking = asking
     end
 
     def run(arguments)

@@ -34,9 +34,6 @@ module Alibi
     # program's own unless a test gives it.
     def initialize: (?stdin: _Stdin, ?editor: Interactive::_Editor, ?terminal: bool, ?folder: String) -> void
 
-    # The same Asking for a command that runs in +folder+.
-    def in: (String folder) -> Asking
-
     # The Answers for a command whose questions' flags named +files+, each question to the
     # path its flag was given. A relative path is read from the folder. +input+ is false after
     # `--no-input`, and then no editor is opened.

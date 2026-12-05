@@ -13,6 +13,14 @@ class CommandLineInitTest < Minitest::Test
     assert_equal(WRITTEN, written("todo.kdl"))
   end
 
+  def test_reads_a_relative_file_of_answers_from_its_folder_when_it_is_given_no_asking
+    File.write(File.join(@folder, "why.txt"), "#{ABOUT}\n")
+    command_line = Alibi::CommandLine.new(out: @out, err: @err, folder: @folder, projects: @projects)
+
+    assert_equal(0, command_line.run(["init", "todo.kdl", *FLAGS, "--about-file", "why.txt"]))
+    assert_equal(WRITTEN, written("todo.kdl"))
+  end
+
   def test_takes_the_about_from_standard_input_for_a_dash
     assert_equal(0, init("todo.kdl"))
     assert_equal(WRITTEN, written("todo.kdl"))
