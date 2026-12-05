@@ -76,9 +76,9 @@ module Alibi
 
     # What `alibi list` shows of each alibi, in the order the file lists them: for each, its
     # ID, its path, the lines of its snippet without their indent, and each answer with the
-    # name of its question and its lines as written. An ID has as many digits as tell it apart from the other alibis of
-    # the alibi file, as in a failure line. These are facts and no layout: Alibi::AlibiList
-    # lays them out.
+    # name of its question and its lines as written. An ID has as many digits as tell it
+    # apart from the other alibis of the alibi file, as in a failure line. These are facts
+    # and no layout: Alibi::AlibiList lays them out.
     def listed: () -> Array[ListedAlibi::facts]
 
     # What `alibi list` shows of each alibi whose Id is among +ids+, in the order the file

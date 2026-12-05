@@ -51,8 +51,8 @@ module Alibi
     def initialize: (ParsedCommandLine parsed) -> void
 
     # What the command line asks Alibi to print: the version for `--version`, then the help
-    # of +usage_spec+ for `--help`, which is the help of the command when there is one. Empty when it uses neither flag, as a request to check
-    # or list alibi files does.
+    # of +usage_spec+ for `--help`, which is the help of the command when there is one.
+    # Empty when it uses neither flag, as a request to check or list alibi files does.
     def answers: (_Help usage_spec) -> Array[String]
 
     # Whether the command is `list`, which asks Alibi to print the alibis in the alibi
