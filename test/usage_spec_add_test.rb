@@ -44,6 +44,13 @@ class UsageSpecAddTest < Minitest::Test
     end
   end
 
+  def test_the_help_flag_beside_a_flag_given_twice_is_the_help_of_the_command_and_no_fault
+    parsed = SPEC.read(%w[add --help --tried-file a --tried-file b])
+
+    assert_predicate(parsed, :add?)
+    assert(parsed.flag?("help"))
+  end
+
   def test_the_hint_for_a_command_line_that_starts_with_add_is_the_help_of_add
     assert_equal("run alibi add --help to see how to use alibi add", SPEC.hint(%w[add a.kdl --bogus]))
   end

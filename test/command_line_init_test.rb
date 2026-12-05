@@ -93,4 +93,10 @@ class CommandLineInitTest < Minitest::Test
     assert_includes(@out.string, "Usage: alibi init")
     assert_empty(Dir.children(@folder))
   end
+
+  def test_help_beside_a_flag_given_twice_is_the_help_of_init_since_help_added_to_the_end_of_anything_is_help
+    assert_equal(0, run_with("init", "--help", "--files", "a", "--files", "b"))
+    assert_includes(@out.string, "Usage: alibi init")
+    assert_equal(["", []], [@err.string, Dir.children(@folder)])
+  end
 end

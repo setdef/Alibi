@@ -48,8 +48,13 @@ module Alibi
     # Raises UsageError, with each fault that usage-lib found as its message, worded by
     # UsageFault, for a command line the spec refuses: an option it doesn't have or that is only part of a name, an alibi file or
     # `list` beside `--help` or `--version`, `--id` without a value, an option after `list` other
-    # than `--help` and `--id`, or a flag of `init` that takes a value, given more than once. Raises Error for a
+    # than `--help` and `--id`, or a flag of `init` or `add` that takes a value, given more than once. Raises Error for a
     # failure inside usage-lib itself, with its message.
+    #
+    # `--help` beside a flag given more than once is no fault, since help added to the end of
+    # any command line is help: the command line is read, with the flag's values as written,
+    # and the request answers with the page. It stays a fault when another fault comes
+    # with it, such as an alibi file beside `--help`, and then each fault is a line.
     #
     # usage reads `--help=1` as `--help`, and drops the value. It reads `--id` after `list`,
     # as many times as it is written, and `--id=VALUE` as `--id VALUE`, into the values of the
@@ -73,10 +78,6 @@ module Alibi
     def hint: (Array[String] arguments) -> String
 
     private def page_of: (String? command) -> Ferro::UsageLib::SpecCommand
-
-    # What usage-lib made of +arguments+. Raises UsageError, with each fault that usage-lib
-    # found as UsageFault words it, for a command line the spec refuses.
-    private def parse: (Array[String] arguments) -> Ferro::UsageLib::Parse::ParseOutput
 
     # What usage-lib made of +arguments+, with each fault that doesn't stop the reading in its
     # +errors+, apart. Raises UsageError for a command line that usage-lib refuses at a word,

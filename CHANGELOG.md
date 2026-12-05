@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `alibi init --help --files a --files b`, and `alibi add --help --tried-file a --tried-file b`, print how to use the
+  command and exit with 0, as `alibi list --id ID --help` does, where they said the flag was given 2 times and exited
+  with 2. `--help` beside an alibi file is still an error, and a command line with a flag given twice and no `--help`
+  is as it was.
+
 ### Changed
 
 - The first line of a failed check, for an alibi file that `alibi init` wrote, ends with

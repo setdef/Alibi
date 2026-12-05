@@ -80,6 +80,14 @@ class CommandLineAddTest < Minitest::Test
     assert_equal(before, written)
   end
 
+  def test_help_beside_a_flag_given_twice_is_the_help_of_add_since_help_added_to_the_end_of_anything_is_help
+    before = written
+
+    assert_equal(0, run_with("add", "--help", "--tried-file", "a", "--tried-file", "b"))
+    assert_includes(@out.string, "Usage: alibi add")
+    assert_equal([before, ""], [written, @err.string])
+  end
+
   # The name of each question that the editor was opened for, in order.
   private def edited(launch)
     launch.started.map { |words| File.basename(words.last, ".txt") }

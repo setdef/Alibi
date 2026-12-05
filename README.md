@@ -125,7 +125,7 @@ $ alibi init todo.kdl --files 'src/**/*.ts' --pattern 'x' --about-file why.txt
 alibi: the glob "src/**/*.ts" matches no file in the project: check it for a typo, or delete the alibi file
 ```
 
-A command line with no `--files` or no `--pattern`, and no `--example`, is an error that names the flag, ends with the hint, and writes nothing. So is a command line that has `--files`, `--pattern`, `--example`, or `--about-file` more than once, since Alibi would otherwise keep the last and ignore the first without a word. `alibi init` with no argument at all is the one exception: it prints the help page that `alibi init --help` prints, on standard error, with no line for a fault and no hint, and exits with 2, since you most likely want to know how to use it. It writes nothing.
+A command line with no `--files` or no `--pattern`, and no `--example`, is an error that names the flag, ends with the hint, and writes nothing. So is a command line that has `--files`, `--pattern`, `--example`, or `--about-file` more than once, since Alibi would otherwise keep the last and ignore the first without a word. With `--help` added, it is no error: `alibi init --help --files 'lib/**/*.rb' --files 'src/**/*.rb'` prints the help page of `init` and exits with 0. `alibi init` with no argument at all is the one exception: it prints the help page that `alibi init --help` prints, on standard error, with no line for a fault and no hint, and exits with 2, since you most likely want to know how to use it. It writes nothing.
 
 ```console
 $ alibi init todo.kdl --files 'lib/**/*.rb' --files 'src/**/*.rb' --pattern 'x' --about-file why.txt

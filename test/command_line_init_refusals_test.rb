@@ -55,6 +55,17 @@ class CommandLineInitRefusalsTest < Minitest::Test
     assert_empty(Dir.children(@folder))
   end
 
+  def test_help_beside_an_alibi_file_is_still_a_fault_beside_a_flag_given_twice
+    assert_equal(2, run_with("init", "todo.kdl", "--help", "--files", "a", "--files", "b"))
+    assert_equal(
+      "alibi: Invalid flag `FILE`: conflicts with --help\n" \
+        "alibi: --files was given 2 times: give it once\n" \
+        "alibi: run alibi init --help to see how to use alibi init\n",
+      @err.string
+    )
+    assert_empty(@out.string)
+  end
+
   def test_an_about_with_nothing_in_it_stops_the_command
     assert_equal(2, init("todo.kdl", about: " \n\n"))
     assert_equal(

@@ -63,6 +63,22 @@ class UsageSpecInitTest < Minitest::Test
     end
   end
 
+  def test_the_help_flag_beside_a_flag_given_twice_is_the_help_of_the_command_and_no_fault
+    parsed = read("init", "--help", "--files", "a", "--files", "b")
+
+    assert_predicate(parsed, :init?)
+    assert(parsed.flag?("help"))
+  end
+
+  def test_the_help_flag_beside_an_alibi_file_leaves_the_fault_of_each_flag_given_twice_too
+    error = assert_raises(Alibi::UsageError) { read("init", "a.kdl", "--help", "--files", "a", "--files", "b") }
+
+    assert_equal(
+      ["Invalid flag `FILE`: conflicts with --help", "--files was given 2 times: give it once"],
+      error.faults
+    )
+  end
+
   def test_a_flag_given_twice_is_a_fault_with_an_equals_sign_too
     error = assert_raises(Alibi::UsageError) { read("init", "a.kdl", "--files=x", "--files=y") }
 

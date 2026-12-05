@@ -16,7 +16,11 @@ module Alibi
 
     def read
       flags = UsageValues.new(@output).to_h
-      ParsedCommandLine.new(command: @command, flags:, files_before_separator: before, files_after_separator: after)
+      parsed = ParsedCommandLine.new(
+        command: @command, flags:, files_before_separator: before, files_after_separator: after
+      )
+      UsageFaults.new(@output.errors).refuse(parsed)
+      parsed
     end
 
     private def before

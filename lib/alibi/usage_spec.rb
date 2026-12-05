@@ -17,7 +17,7 @@ module Alibi
     end
 
     def read(arguments)
-      UsageReading.new(parse(arguments)).read
+      UsageReading.new(explain(arguments)).read
     end
 
     def help(command = nil)
@@ -35,14 +35,6 @@ module Alibi
     private def page_of(command)
       program = @spec.cmd
       program.subcommands.values_at(*[command].compact).first || program
-    end
-
-    private def parse(arguments)
-      output = explain(arguments)
-      faults = output.errors.map { |error| UsageFault.new(error).to_s }
-      raise(UsageError.new(*faults)) unless faults.empty?
-
-      output
     end
 
     private def explain(arguments)

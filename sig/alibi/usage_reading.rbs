@@ -17,9 +17,14 @@ module Alibi
     def initialize: (Ferro::UsageLib::Parse::ParseOutput output) -> void
 
     # The command line the output holds, with the values of an argument that names no alibi
-    # file, such as the `MATCH` of `add`, by the argument's name in lowercase, as a flag's. The command is `list` only when usage read it
-    # as the first word; usage also reads it after a flag, and there it is one of the words
-    # that name alibi files, in its place, for a Request to refuse.
+    # file, such as the `MATCH` of `add`, by the argument's name in lowercase, as a flag's.
+    # The command is `list` only when usage read it as the first word; usage also reads it
+    # after a flag, and there it is one of the words that name alibi files, in its place, for
+    # a Request to refuse.
+    #
+    # Raises UsageError, with each fault of the output apart, as UsageFault words it. A flag
+    # given more than once is no fault when the command line has `--help` and no other kind
+    # of fault is in the output, since help added to the end of any command line is help.
     def read: () -> ParsedCommandLine
 
     private def before: () -> Array[String]
