@@ -1,7 +1,7 @@
 module Alibi
   # The answer to a question, from the bytes of a file or of standard input: UTF-8 text with
-  # each CRLF read as LF and the whitespace that ends the whole text trimmed. Each line keeps
-  # its own spacing, leading whitespace included.
+  # a leading byte order mark dropped, each CRLF read as LF, and the whitespace that ends the
+  # whole text trimmed. Each line keeps its own spacing, leading whitespace included.
   #
   # === Examples
   #
@@ -13,6 +13,9 @@ module Alibi
     # What ends a text: whitespace, as Unicode counts it.
     TRAILING: Regexp
 
+    # What some Windows editors write first in a file: U+FEFF, which its author can't see.
+    BYTE_ORDER_MARK: String
+
     @bytes: String
     @source: String
 
@@ -20,7 +23,7 @@ module Alibi
     # to say where, such as `standard input` or a file's path.
     def initialize: (String bytes, source: String) -> void
 
-    # The answer's text, in UTF-8. It is empty when the bytes are, or hold only whitespace.
+    # The answer's text, in UTF-8, without a byte order mark at its start. It is empty when the bytes are, or hold only whitespace.
     # Raises Error, naming the source, when the bytes aren't valid UTF-8.
     def to_s: () -> String
 

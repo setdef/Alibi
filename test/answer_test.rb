@@ -11,6 +11,24 @@ class AnswerTest < Minitest::Test
     assert_equal("a\nb\rc", answer("a\r\nb\rc\r\n").to_s)
   end
 
+  def test_drops_a_byte_order_mark_that_starts_the_text
+    assert_equal("Tried A.", answer("\xEF\xBB\xBFTried A.\r\n".b).to_s)
+  end
+
+  def test_a_byte_order_mark_alone_is_an_empty_answer
+    assert_predicate(answer("\xEF\xBB\xBF\r\n".b), :empty?)
+  end
+
+  def test_drops_only_the_byte_order_mark_that_starts_the_text
+    assert_equal("a\uFEFFb", answer("\uFEFFa\uFEFFb").to_s)
+  end
+
+  def test_a_byte_order_mark_does_not_hide_a_comment_line_from_dropping_comments
+    text = answer("\uFEFF# a comment\nTried A.\n").without_comments("#").to_s
+
+    assert_equal("Tried A.", text)
+  end
+
   def test_keeps_text_that_is_not_ascii
     assert_equal("café — 日本語", answer("café — 日本語\n").to_s)
   end

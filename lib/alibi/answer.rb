@@ -3,7 +3,8 @@
 module Alibi
   class Answer
     TRAILING = /[[:space:]]+\z/
-    private_constant(:TRAILING)
+    BYTE_ORDER_MARK = "\uFEFF"
+    private_constant(:TRAILING, :BYTE_ORDER_MARK)
 
     def initialize(bytes, source:)
       @bytes = bytes
@@ -28,7 +29,7 @@ module Alibi
       text = @bytes.dup.force_encoding(Encoding::UTF_8)
       raise(Error, "the answer in #{@source} isn't UTF-8 text") unless text.valid_encoding?
 
-      text.gsub("\r\n", "\n").lines
+      text.delete_prefix(BYTE_ORDER_MARK).gsub("\r\n", "\n").lines
     end
   end
 end
