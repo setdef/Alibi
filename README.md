@@ -845,7 +845,7 @@ Git hands `alibi list` the path of a temporary file for a version from the histo
 
 ### Example alibi files
 
-[`examples/alibi/`](examples/alibi/) holds alibi files that you can start from with `alibi init --example NAME`. Each bans one thing, is named for what it bans and to what bar, and opens with a comment that says what it bans and why someone would ban it. They are written by hand, with a `files` node, a `pattern` node, and that comment, and Alibi doesn't read one as an alibi file, so a copy in `.config/alibi/` is an error. `alibi init NAME.kdl --example NAME` writes a new alibi file in format 1 from one instead, sealed, with the example's opening comment as its `about` and the example's glob and pattern. Add `--files` to replace the glob with one that fits your folders, and delete the ones for tools you don't use:
+[`examples/alibi/`](examples/alibi/) holds example files that you can start from with `alibi init --example NAME`. Each bans one thing, is named for what it bans and to what bar, and opens with a comment that says what it bans and why someone would ban it. They are written by hand, with a `files` node, a `pattern` node, and that comment, and Alibi doesn't read one as an alibi file, so a copy in `.config/alibi/` is an error. `alibi init NAME.kdl --example NAME` writes a new alibi file in format 1 from one instead, sealed, with the example's opening comment as its `about` and the example's glob and pattern. Add `--files` to replace the glob with one that fits your folders, and delete the ones for tools you don't use:
 
 ```console
 $ alibi init .config/alibi/rubocop-lib.kdl --example rubocop-disable-never --files 'lib/**/*.rb'
@@ -871,7 +871,7 @@ A Rust attribute can span lines, and these patterns find it: a match is shown at
 
 - [`CHANGELOG.md`](CHANGELOG.md) lists what changed in each release.
 - [`docs/reference/cli.md`](docs/reference/cli.md) lists the options, the argument, and the exit statuses of the `alibi` command.
-- [`examples/alibi/`](examples/alibi/) holds alibi files to start from with `alibi init --example`, for RuboCop, Steep, Rust, and TypeScript.
+- [`examples/alibi/`](examples/alibi/) holds example files to start from with `alibi init --example`, for RuboCop, Steep, Rust, and TypeScript.
 - [`docs/glossary.md`](docs/glossary.md) defines the words Alibi uses, such as alibi file, glob, pattern, and match.
 
 ## Reporting problems
