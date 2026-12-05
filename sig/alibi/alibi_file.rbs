@@ -81,11 +81,15 @@ module Alibi
     # lays them out.
     def listed: () -> Array[ListedAlibi::facts]
 
-    # Each alibi in the order the file lists them, as its Id, the digits of it that `alibi
-    # list` shows for it, and what #listed gives for it. Alibi::IdSelection picks the
-    # alibis that an ID written on a command line starts, by their IDs, and the list shows
-    # each as it would show it among all the alibis of the file.
-    def identified: () -> Array[[Id, String, ListedAlibi::facts]]
+    # What `alibi list` shows of each alibi whose Id is among +ids+, in the order the file
+    # lists them, as #listed gives it: the alibi is shown as it is among all the alibis of
+    # the file, with the digits of its ID that tell it apart from the others. Alibi::IdSelection
+    # picks the alibis that the IDs written on a command line start.
+    def listed_among: (Set[Id] ids) -> Array[ListedAlibi::facts]
+
+    # The distinct IDs of the alibis that start with +digits+, as Id#start_with? compares
+    # them, each with the digits that `alibi list` shows for it. Empty when none does.
+    def ids_starting: (String digits) -> Hash[Id, String]
 
     # The verdict on +project+: the pattern run over each file the glob matches, and
     # over no other file, and each match paired with the alibi that excuses it. It fails
@@ -233,14 +237,20 @@ module Alibi
       # it apart from the others.
       def listed: () -> Array[ListedAlibi::facts]
 
-      # Each alibi in order as its Id, the digits of it that tell it apart from the others,
-      # and what #listed gives for it.
-      def identified: () -> Array[[Id, String, ListedAlibi::facts]]
+      # What a list shows of each alibi whose Id is among +ids+, in order, as #listed gives
+      # it, so that it shows each as it shows it among all the alibis.
+      def listed_among: (Set[Id] ids) -> Array[ListedAlibi::facts]
+
+      # The distinct IDs of the alibis that start with +digits+, each with the digits that
+      # tell it apart from the others, as Ids#starting gives them.
+      def ids_starting: (String digits) -> Hash[Id, String]
 
       # Has each alibi tell +excuses+ the match it excuses among +files+, or why it excuses
       # none, in the order the alibis are listed, and returns +excuses+. Each alibi calls
       # itself by enough digits of its ID to tell it apart from the others.
       def claim: (CheckedFiles files, Excuses excuses) -> Excuses
+
+      private def list: (Array[Alibi] alibis) -> Array[ListedAlibi::facts]
     end
 
     # What one alibi claims in a file: the place its snippet occurs, and the match there

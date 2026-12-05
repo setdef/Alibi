@@ -33,19 +33,24 @@ module Alibi
       end
 
       def listed
-        @alibis.map { |alibi| alibi.listed(@ids) }
+        list(@alibis)
       end
 
-      def identified
-        @alibis.map do |alibi|
-          id = alibi.id
-          [id, @ids.name(id), alibi.listed(@ids)]
-        end
+      def listed_among(ids)
+        list(@alibis.select { |alibi| ids.include?(alibi.id) })
+      end
+
+      def ids_starting(digits)
+        @ids.starting(digits)
       end
 
       def claim(files, excuses)
         @alibis.each { |alibi| alibi.claim(files, excuses, @ids) }
         excuses
+      end
+
+      private def list(alibis)
+        alibis.map { |alibi| alibi.listed(@ids) }
       end
     end
   end

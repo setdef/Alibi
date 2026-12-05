@@ -15,9 +15,9 @@ module Alibi
   # === Examples
   #
   #   alibi_file = Alibi::AlibiFileReader.new(".config/alibi/todos.kdl").alibi_file
-  #   Alibi::IdWord.new("0a916d4", alibi_file.identified).picks.map(&:to_s)
+  #   Alibi::IdWord.new("0a916d4", alibi_file).picks.map(&:to_s)
   #   # => ["0a916d4"]
-  #   Alibi::IdWord.new("0000000", alibi_file.identified).fault("todos.kdl")
+  #   Alibi::IdWord.new("0000000", alibi_file).fault("todos.kdl")
   #   # => "todos.kdl: no alibi has an ID that starts with 0000000: run alibi list todos.kdl to see the ID of each"
   class IdWord
     # What the start of an ID looks like: seven to 64 hexadecimal digits, in either case.
@@ -26,8 +26,8 @@ module Alibi
     @digits: String
     @candidates: Hash[Id, String]
 
-    # The word +digits+ among the alibis of an alibi file, which AlibiFile#identified gives.
-    def initialize: (String digits, Array[[Id, String, ListedAlibi::facts]] identified) -> void
+    # The word +digits+ among the alibis of +alibi_file+.
+    def initialize: (String digits, AlibiFile alibi_file) -> void
 
     # The ID of the alibi it picks, or none when it picks no alibi.
     def picks: () -> Array[Id]

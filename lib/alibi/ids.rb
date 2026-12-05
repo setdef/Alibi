@@ -12,6 +12,11 @@ module Alibi
       id.prefix(@lengths[id])
     end
 
+    def starting(digits)
+      started = @lengths.keys.select { |id| id.start_with?(digits) }
+      started.to_h { |id| [id, name(id)] }
+    end
+
     private def lengthen(ids, length)
       # Only the ids that agree on their first digits go on to one more, so an alibi file with many alibis costs
       # little more than one with few.

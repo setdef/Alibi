@@ -5,13 +5,10 @@ module Alibi
     DIGITS = /\A\h{7,64}\z/
     private_constant(:DIGITS)
 
-    def initialize(digits, identified)
+    def initialize(digits, alibi_file)
       @digits = digits
       # The distinct IDs it starts, each with the digits that a list shows for it.
-      @candidates = {} #: Hash[Id, String]
-      if well_formed?
-        identified.each { |id, shown, _listed| @candidates[id] ||= shown if id.start_with?(digits) }
-      end
+      @candidates = well_formed? ? alibi_file.ids_starting(digits) : {} #: Hash[Id, String]
       freeze
     end
 

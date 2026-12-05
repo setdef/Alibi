@@ -11,7 +11,7 @@ module Alibi
   #   selection.faults(".config/alibi/todos.kdl")
   #   # => [".config/alibi/todos.kdl: no alibi has an ID that starts with 0000000: run alibi list .config/alibi/todos.kdl to see the ID of each"]
   class IdSelection
-    @identified: Array[[Id, String, ListedAlibi::facts]]
+    @alibi_file: AlibiFile
     @words: Array[IdWord]
     @unrestricted: bool
 

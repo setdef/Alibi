@@ -22,6 +22,11 @@ module Alibi
     # other. An id that isn't among them gets seven.
     def name: (Id id) -> String
 
+    # The distinct ids that start with +digits+, as Id#start_with? compares them, each with
+    # the digits that +name+ gives it, in the order the ids were given. Empty when none
+    # does.
+    def starting: (String digits) -> Hash[Id, String]
+
     private def lengthen: (Array[Id] ids, Integer length) -> void
   end
 end

@@ -32,8 +32,12 @@ module Alibi
       @alibis.listed
     end
 
-    def identified
-      @alibis.identified
+    def listed_among(ids)
+      @alibis.listed_among(ids)
+    end
+
+    def ids_starting(digits)
+      @alibis.ids_starting(digits)
     end
 
     def check(project, name: nil)

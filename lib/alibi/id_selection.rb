@@ -3,15 +3,16 @@
 module Alibi
   class IdSelection
     def initialize(alibi_file, words)
-      @identified = alibi_file.identified
-      @words = Set.new(words).map { |digits| IdWord.new(digits, @identified) }
+      @alibi_file = alibi_file
+      @words = Set.new(words).map { |digits| IdWord.new(digits, alibi_file) }
       @unrestricted = words.empty?
       freeze
     end
 
     def listed
-      picked = Set.new(@words.flat_map(&:picks))
-      @identified.filter_map { |id, _shown, listed| listed if @unrestricted || picked.include?(id) }
+      return @alibi_file.listed if @unrestricted
+
+      @alibi_file.listed_among(Set.new(@words.flat_map(&:picks)))
     end
 
     def faults(name)
