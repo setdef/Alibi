@@ -69,6 +69,14 @@ Writes the alibi file whole, or nothing. Without --about-file, an editor opens f
 alibi init .config/alibi/rubocop-disable-never.kdl --files '**/*.rb' --pattern '#\s*rubocop\s*:\s*disable\b' --about-file why.txt
 ```
 
+**Start from an example**
+
+Add --files GLOB to fit the example to your folders.
+
+```sh
+alibi init .config/alibi/rubocop-disable-never.kdl --example rubocop-disable-never
+```
+
 **Print the version**
 
 ```sh
@@ -97,13 +105,14 @@ alibi --version
 
 - **Usage:** `alibi init [FLAGS] [FILE]`
 
-Writes a new alibi file in format 1, sealed, with no alibis: the files it applies to, the pattern it bans, and an about that says what it bans and why. It writes only a file that doesn't exist, creating the folders above it, and checks the glob and the pattern as a check would before it writes. Give the glob with --files and the pattern with --pattern. The about is taken from the file --about-file names, with - for standard input, or else written in the editor that VISUAL or EDITOR names when standard input is a terminal.
+Writes a new alibi file in format 1, sealed, with no alibis: the files it applies to, the pattern it bans, and an about that says what it bans and why. It writes only a file that doesn't exist, creating the folders above it, and checks the glob and the pattern as a check would before it writes. Give the glob with --files and the pattern with --pattern, or start from one of the examples with --example. The about is taken from the file --about-file names, with - for standard input, or else written in the editor that VISUAL or EDITOR names when standard input is a terminal.
 
 ### Arguments
 - **`[FILE]`** — The alibi file to write, such as `.config/alibi/rubocop-disable-never.kdl`. A word with a `.` or a `/` in it is an alibi file, and so is every word after `--`. An alibi file that exists is an error: alibi init never replaces one.
 
 ### Flags
-- **`--about-file <PATH>`** — The file that holds what the alibi file bans, and why the project bans it, for a reader who wasn't there when it was written: one or more lines of text. - reads standard input. Without this flag, a person at a terminal writes it in the editor that VISUAL or EDITOR names, and a command line with no terminal, or with --no-input, is an error. An about with nothing in it stops the command, and nothing is written.
+- **`--about-file <PATH>`** — The file that holds what the alibi file bans, and why the project bans it, for a reader who wasn't there when it was written: one or more lines of text. - reads standard input. Without this flag, a person at a terminal writes it in the editor that VISUAL or EDITOR names, and a command line with no terminal, or with --no-input, is an error. An about with nothing in it stops the command, and nothing is written. An example has its own about.
+- **`--example <NAME>`** — The name of an example alibi file, such as rubocop-disable-never, without .kdl. Its glob, its pattern, and an about taken from its opening comment come with it, so no question is asked. --files replaces the example's glob, since the folders of a project differ. An example that doesn't exist is an error that lists the names there are.
 - **`--files <GLOB>`** — The glob of the files the alibi file applies to, from the project root, such as '**/*.rb'. Quote it, so that the shell leaves it to Alibi. A glob that is absolute or has a `..` segment is an error, and so is one that matches no file of the project, as in a check.
 - **`--help`** — Prints how to use alibi init on standard output, and exits with 0, without writing anything.
 - **`--no-input`** — Never opens an editor, and never waits for typing: an about that --about-file doesn't give is an error. Use it in a script.

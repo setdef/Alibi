@@ -1,7 +1,8 @@
 module Alibi
   # What `alibi init FILE.kdl --files GLOB --pattern REGEX` does: writes a new alibi file in
   # format 1, sealed, with no alibis, and says which file it wrote and the command that
-  # checks it. Before it asks the question about the alibi file, it refuses what a check
+  # checks it. The glob, the pattern, and the about come from the flags and the question, or
+  # from an example, whose opening comment is the about, so that no one is asked. Before it asks the question about the alibi file, it refuses what a check
   # would refuse, with the check's own messages, and a file that exists, so that no one
   # answers for an alibi file that can't be written. Nothing is written until every answer
   # is in, and then the file is written whole.
@@ -9,7 +10,9 @@ module Alibi
   # === Examples
   #
   #   request = Alibi::Request.new(Alibi::UsageSpec.new.read(%w[init todo.kdl --files lib/**/*.rb --pattern TODO]))
-  #   surroundings = Alibi::Surroundings.new(folder: Dir.pwd, projects: Alibi::Projects.new(Dir.pwd), asking: Alibi::Asking.new)
+  #   surroundings = Alibi::Surroundings.new(
+  #     folder: Dir.pwd, projects: Alibi::Projects.new(Dir.pwd), asking: Alibi::Asking.new, examples: Alibi::Examples.new
+  #   )
   #   Alibi::Initializing.new(request.init, surroundings:, out: $stdout).run
   #   # prints "wrote todo.kdl; to check it, run alibi todo.kdl"
   #   # => 0
@@ -37,6 +40,6 @@ module Alibi
 
     private def alibi_file: (String name) -> AlibiFile
 
-    private def about: () -> String
+    private def ask: () -> String
   end
 end

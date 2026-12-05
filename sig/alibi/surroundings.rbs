@@ -1,11 +1,13 @@
 module Alibi
   # The system around a command: the folder where Alibi runs, which is where a relative
-  # name is, the project that holds a folder, and the answers of the people at the keyboard.
+  # name is, the project that holds a folder, the examples, and the answers of the people at the keyboard.
   # A command takes each from here, so that it holds one object where it would hold three.
   #
   # === Examples
   #
-  #   surroundings = Alibi::Surroundings.new(folder: Dir.pwd, projects: Alibi::Projects.new(Dir.pwd), asking: Alibi::Asking.new)
+  #   surroundings = Alibi::Surroundings.new(
+  #     folder: Dir.pwd, projects: Alibi::Projects.new(Dir.pwd), asking: Alibi::Asking.new, examples: Alibi::Examples.new
+  #   )
   #   surroundings.containing(Dir.pwd).paths
   #   # => ["lib/a.rb"]
   #   surroundings.new_file(".config/alibi/todo.kdl").refuse_taken
@@ -13,10 +15,13 @@ module Alibi
     @folder: String
     @projects: _Projects
     @asking: Asking
+    @examples: Examples
 
     # The surroundings of a command that runs in +folder+, with +projects+, which finds the
-    # project that holds a folder, and +asking+, which takes the answers.
-    def initialize: (folder: String, projects: _Projects, asking: Asking) -> void
+    # project that holds a folder, +asking+, which takes the answers, and +examples+, which
+    # has the examples that `init` starts from, which are the ones that come with Alibi unless
+    # a test gives others.
+    def initialize: (folder: String, projects: _Projects, asking: Asking, ?examples: Examples) -> void
 
     # The alibi files that +request+ names, as the command line gave their names, or each
     # `*.kdl` file directly in `.config/alibi/` of the folder when it names none, which
@@ -33,6 +38,9 @@ module Alibi
     # The project that would hold the alibi file named +name+, found from the nearest folder
     # above it that exists, since the folders above a file that isn't written yet may not.
     def project_of: (String name) -> _Project
+
+    # The Example called +name+, as Examples has it, which raises Error when there is none.
+    def example: (String name) -> Example
 
     # The Answers for +files+, as Asking has them: each question to the path its flag was
     # given, a relative path read from the folder, and no editor when +input+ is false.

@@ -70,7 +70,8 @@ class CommandLineInitRefusalsTest < Minitest::Test
   def test_a_missing_flag_is_an_error_that_names_it_with_the_hint
     assert_equal(2, run_with("init", "todo.kdl", "--files", "lib/**/*.rb"))
     assert_equal(
-      "alibi: --pattern is missing: write the regular expression that finds what it bans, as --pattern REGEX\n" \
+      "alibi: --pattern is missing: write the regular expression that finds what it bans, as --pattern REGEX, " \
+        "or start from an example with --example NAME\n" \
         "alibi: run alibi init --help to see how to use alibi init\n",
       @err.string
     )

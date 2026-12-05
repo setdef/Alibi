@@ -25,13 +25,14 @@ module Alibi
     end
 
     private def alibi_file(name)
-      glob = Glob.new(@request.flag_value("files"))
-      pattern = Pattern.new(@request.flag_value("pattern"))
+      starting = Starting.new(@request, @surroundings)
+      glob = starting.glob
+      pattern = starting.pattern
       AlibiFile.new(glob:, pattern:).files_in(@surroundings.project_of(name))
-      AlibiFile.new(glob:, pattern:, about:)
+      AlibiFile.new(glob:, pattern:, about: starting.about || ask)
     end
 
-    private def about
+    private def ask
       question = Question.new(
         "about",
         "What does this alibi file ban, and why does the project ban it?\n" \

@@ -77,6 +77,14 @@ case "$printed" in
   *) echo "smoke-archive.sh: alibi --version printed '$printed', expected '$version'" >&2; exit 1 ;;
 esac
 
+# alibi init --example reads examples/alibi/, which comes in the archive too. An example that doesn't exist is an error
+# that lists the names there are, so it shows that they came, and it needs no git, which this run's PATH lacks.
+printed=$(expect 2 init smoke.kdl --example none)
+case "$printed" in
+  *"the examples are "*"rubocop-disable-never"*) echo "alibi init --example: lists its examples" ;;
+  *) echo "smoke-archive.sh: alibi init --example none printed '$printed', expected the names of the examples" >&2; exit 1 ;;
+esac
+
 # alibi reads its help from alibi.usage.kdl, which comes in the archive, and the run starts in a folder that has none.
 printed=$(expect 0 --help)
 case "$printed" in

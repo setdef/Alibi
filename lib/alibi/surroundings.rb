@@ -2,10 +2,11 @@
 
 module Alibi
   class Surroundings
-    def initialize(folder:, projects:, asking:)
+    def initialize(folder:, projects:, asking:, examples: Examples.new)
       @folder = folder
       @projects = projects
       @asking = asking
+      @examples = examples
       freeze
     end
 
@@ -27,6 +28,10 @@ module Alibi
       folder = File.dirname(File.expand_path(name, @folder))
       folder = File.dirname(folder) until Dir.exist?(folder)
       containing(folder)
+    end
+
+    def example(name)
+      @examples.named(name)
     end
 
     def answers(files, input:)

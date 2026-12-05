@@ -1,0 +1,37 @@
+module Alibi
+  # One of the example alibi files that come with Alibi, in `examples/alibi/`, as `alibi
+  # init --example` starts from it: the glob and the pattern of its alibi file, and an about
+  # that is its opening comment, which says what it bans and why. The comment markers come
+  # off and the lines stay as written.
+  #
+  # === Examples
+  #
+  #   example = Alibi::Examples.new.named("ts-ignore-never")
+  #   example.glob
+  #   # => "**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"
+  #   example.about.lines.first
+  #   # => "Bans TypeScript's @ts-ignore comment, in every form the compiler reads: a\n"
+  class Example
+    COMMENT: Regexp
+
+    @name: String
+    @text: String
+    @alibi_file: AlibiFile
+
+    # The example called +name+, whose alibi file is +text+. Raises Error as AlibiFile.parse
+    # does when +text+ isn't an alibi file.
+    def initialize: (String name, String text) -> void
+
+    # The glob of the files the example applies to, as written in the alibi file.
+    def glob: () -> String
+
+    # The pattern the example bans, as the regexp's source.
+    def pattern: () -> String
+
+    # The lines of the comment that opens the alibi file, up to its first node, each without
+    # its `//` and the space after it, as an Answer has them: the whitespace that ends the
+    # whole text is trimmed, and each line keeps its own spacing. It is empty when the alibi
+    # file opens with no comment.
+    def about: () -> String
+  end
+end

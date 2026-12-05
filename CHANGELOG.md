@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   refuses what a check would refuse in the glob and the pattern, and an alibi file that exists, as an error with exit
   status 2 that writes nothing. It makes the folders above the alibi file, and writes the file whole or not at all.
   No command adds an alibi to such a file yet, and an edit by hand breaks its seal.
+- `alibi init FILE.kdl --example NAME` starts from one of the alibi files in `examples/alibi/`, named without `.kdl`:
+  its glob, its pattern, and an `about` taken from its opening comment, with the comment markers off. It asks no
+  question. `--files GLOB` replaces the example's glob. `--example` conflicts with `--pattern` and `--about-file`, and
+  an example that doesn't exist is an error that lists the names there are.
 
 ## [0.4.10] - 2026-12-05
 

@@ -13,4 +13,14 @@ class GemspecTest < Minitest::Test
 
     assert_includes(spec.files, "alibi.usage.kdl")
   end
+
+  # `alibi init --example` reads the examples at run time, from beside lib/, so a build that leaves them out can't run
+  # it.
+  def test_the_gem_carries_each_example_alibi_file_that_init_starts_from
+    spec = Gem::Specification.load(File.join(ROOT, "alibi.gemspec"))
+    examples = Dir.glob("examples/alibi/*.kdl", base: ROOT)
+
+    assert_empty(examples - spec.files)
+    refute_empty(examples)
+  end
 end

@@ -40,11 +40,14 @@ module Alibi
     private def unnamed_file
       return unless @parsed.alibi_files.empty?
 
-      "alibi init needs the alibi file to write: write alibi init FILE.kdl --files GLOB --pattern REGEX"
+      "alibi init needs the alibi file to write: write alibi init FILE.kdl --files GLOB --pattern REGEX, " \
+        "or alibi init FILE.kdl --example NAME"
     end
 
     private def missing(flag, advice)
-      "--#{flag} is missing: #{advice}" unless @parsed.flag?(flag.to_s)
+      return if @parsed.flag?(flag.to_s) || @parsed.flag?("example")
+
+      "--#{flag} is missing: #{advice}, or start from an example with --example NAME"
     end
   end
 end

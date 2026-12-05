@@ -40,6 +40,21 @@ class UsageSpecInitTest < Minitest::Test
     assert(parsed.flag?("help"))
   end
 
+  def test_the_example_flag_conflicts_with_the_pattern_and_the_about_file
+    ["--pattern", "--about-file"].each do |flag|
+      error = assert_raises(Alibi::UsageError) { read("init", "a.kdl", "--example", "e", flag, "x") }
+
+      assert_equal(["Invalid flag `--example`: conflicts with #{flag}"], error.faults)
+    end
+  end
+
+  def test_the_example_flag_goes_with_the_glob
+    parsed = read("init", "a.kdl", "--example", "ts-ignore-never", "--files", "src/**/*.ts")
+
+    assert_equal(["ts-ignore-never"], parsed.values("example"))
+    assert_equal(["src/**/*.ts"], parsed.values("files"))
+  end
+
   def test_a_second_alibi_file_is_a_fault
     error = assert_raises(Alibi::UsageError) { read("init", "a.kdl", "b.kdl") }
 

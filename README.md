@@ -150,7 +150,7 @@ $ alibi init todo.kdl --files 'src/**/*.ts' --pattern 'x' --about-file why.txt
 alibi: the glob "src/**/*.ts" matches no file in the project: check it for a typo, or delete the alibi file
 ```
 
-A command line with no `--files` or no `--pattern` is an error that names the flag, ends with the hint, and writes nothing. The command makes the folders above the alibi file, such as `.config/alibi/`, writes the alibi file whole or not at all, so that Ctrl-C or a crash never leaves half of one, and prints one line that says which alibi file it wrote and the command that checks it. The alibi file it wrote here:
+A command line with no `--files` or no `--pattern`, and no `--example`, is an error that names the flag, ends with the hint, and writes nothing. The command makes the folders above the alibi file, such as `.config/alibi/`, writes the alibi file whole or not at all, so that Ctrl-C or a crash never leaves half of one, and prints one line that says which alibi file it wrote and the command that checks it. The alibi file it wrote here:
 
 ```kdl
 // Alibi wrote this file. Change it only with alibi init, add, amend, or remove: an edit by hand breaks its seal.

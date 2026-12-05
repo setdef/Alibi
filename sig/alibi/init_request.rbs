@@ -23,8 +23,8 @@ module Alibi
     def initialize: (ParsedCommandLine parsed) -> void
 
     # Raises UsageError, with a fault for each that is missing, when the command is `init`
-    # and the command line leaves out the alibi file to write, `--files`, or `--pattern`. Each
-    # fault names what is missing and how to write it. `init --help` needs none of them, and
+    # and the command line leaves out the alibi file to write, or `--files` or `--pattern`,
+    # which `--example` makes unneeded. Each fault names what is missing and how to write it. `init --help` needs none of them, and
     # a command line for another command has nothing to refuse.
     def refuse_incomplete: () -> void
 

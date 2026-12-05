@@ -1,0 +1,29 @@
+module Alibi
+  # The example alibi files that come with Alibi, in `examples/alibi/` beside `lib/`, which
+  # the gem and the build carry. Each is named for what it bans and to what bar, such as
+  # `rubocop-disable-never`, and `alibi init --example NAME` starts from one.
+  #
+  # === Examples
+  #
+  #   Alibi::Examples.new.names
+  #   # => ["cargo-lint-allow-never", "rubocop-cop-enabled-false-never", ...]
+  #   Alibi::Examples.new.named("rubocop-disable-never").glob
+  #   # => "{**/*.{rb,rake,gemspec,ru},**/{Gemfile,Rakefile}}"
+  class Examples
+    PATH: String
+
+    @folder: String
+
+    # The examples in +folder+, which is the one that comes with Alibi unless a test gives
+    # another.
+    def initialize: (?String folder) -> void
+
+    # The name of each example: the name of each `*.kdl` file in the folder, without `.kdl`,
+    # in order.
+    def names: () -> Array[String]
+
+    # The Example called +name+. Raises Error when none is, saying which names there are. A
+    # name that isn't one of those, such as one that leaves the folder, reads no file.
+    def named: (String name) -> Example
+  end
+end

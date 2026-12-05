@@ -1,0 +1,38 @@
+module Alibi
+  # Where the alibi file that `alibi init` writes begins: its glob, its pattern, and, when
+  # the command line names an example, the about that the example says. A glob given with
+  # `--files` replaces the example's, since the folders of a project differ, and nothing
+  # replaces its pattern. Without an example, the flags give the glob and the pattern, and
+  # there is no about yet: the question gets one.
+  #
+  # === Examples
+  #
+  #   parsed = Alibi::UsageSpec.new.read(%w[init todo.kdl --example ts-ignore-never --files src/**/*.ts])
+  #   starting = Alibi::Starting.new(Alibi::Request.new(parsed).init, surroundings)
+  #   starting.glob.to_s
+  #   # => "src/**/*.ts"
+  #   starting.about
+  #   # => "Bans TypeScript's @ts-ignore comment, ..."
+  class Starting
+    @request: InitRequest
+    @example: Example?
+
+    # The beginning that +request+ describes. Raises Error when the request names an example
+    # that +surroundings+ doesn't have, and says which names there are.
+    def initialize: (InitRequest request, Surroundings surroundings) -> void
+
+    # The Glob of the files the alibi file applies to: `--files` when the command line has
+    # it, and otherwise the example's. Raises Error as Glob.new does for a glob that is
+    # absolute or has a `..` segment.
+    def glob: () -> Glob
+
+    # The Pattern the alibi file bans: the example's, or else the `--pattern` flag's. Raises
+    # Error as Pattern.new does for one that can match empty text or can't match in linear
+    # time.
+    def pattern: () -> Pattern
+
+    # The about that the example says, or +nil+ when there is no example and the question
+    # has to ask for one.
+    def about: () -> String?
+  end
+end
