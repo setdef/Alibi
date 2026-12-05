@@ -19,14 +19,23 @@ module Alibi
       def call: (String from, String to) -> void
     end
 
+    # What gives the digits of the temporary file's name: SecureRandom.
+    interface _Random
+      # +bytes+ random bytes as lowercase hexadecimal digits.
+      def hex: (Integer bytes) -> String
+    end
+
     @name: String
     @path: String
     @rename: _Rename
+    @random: _Random
 
-    # The file named +name+, which is relative to +folder+ unless it is absolute. +name+ is
+    # The file named +name+, which is relative to +folder+ unless it is absolute. A leading
+    # `~` is a name like any other, as it is in a check, and never a home folder. +name+ is
     # how messages call it. +rename+ renames a file, as File.rename does, and a test gives
-    # one that fails.
-    def initialize: (String name, folder: String, ?rename: _Rename) -> void
+    # one that fails. +random+ gives the digits of the temporary file's name, and a test
+    # gives ones that it can put a file at.
+    def initialize: (String name, folder: String, ?rename: _Rename, ?random: _Random) -> void
 
     # Raises Error when something is at the file's path already: a file, a folder, or a
     # symlink, whatever it points at. A command asks before it asks its questions, so that

@@ -82,6 +82,11 @@ class CommandLineInitTest < Minitest::Test
     assert_equal([@folder, File.join(@folder, "c")], @projects.folders)
   end
 
+  def test_a_name_that_starts_with_a_tilde_is_a_file_of_that_name_as_for_a_check
+    assert_equal(0, init("~x.kdl"))
+    assert_equal(WRITTEN, written("~x.kdl"))
+  end
+
   def test_help_for_init_is_printed_with_nothing_written
     assert_equal(0, run_with("init", "--help"))
     assert_includes(@out.string, "Usage: alibi init")
