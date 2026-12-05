@@ -15,8 +15,8 @@ module Alibi
 
     @text: String
 
-    # The file whose bytes are +bytes+. They needn't be UTF-8, and each CRLF in them is
-    # read as LF, as the seal reads it.
+    # The file whose bytes are +bytes+. They needn't be UTF-8. The seal's line may end with
+    # CRLF, and the text above it is read as Seal reads it, with each CRLF as LF, once.
     def initialize: (String bytes) -> void
 
     # What the file's seal is:

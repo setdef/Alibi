@@ -352,6 +352,7 @@ Facts checked on Windows with Ruby 4.1.0, installed through mise: `Process.spawn
 **An editor's failure stops the command, writing nothing.** An editor that ends with a status other than 0 raises `Stopped`, and the message names the editor and the status, since a person who quits `vim` with `:cq` meant to stop. An editor that can't be started is an `Error` that says what to set, or which flag to pass. The command's own words, and its exit status, come with the command.
 
 One thing differs from git. Git's documentation for `GIT_EDITOR` says its value "is meant to be interpreted by the shell", so `~/bin/vi` and `$SOME_VARIABLE` work there. Alibi splits the value into words and runs no shell, so neither is expanded.
+
 ## The writer and the seal
 
 `SealedFormat` writes a whole alibi file in format 1 through `CanonicalForm` and `Seal`, from an `AlibiFile`, so that the commands that write alibi files ([#57](https://github.com/setdef/Alibi/issues/57), [#58](https://github.com/setdef/Alibi/issues/58), [#59](https://github.com/setdef/Alibi/issues/59), and [#63](https://github.com/setdef/Alibi/issues/63)) write through it. No command calls it yet, and it writes no file to disk: writing the file, and replacing it whole, are the commands' work. The check reads a file in format 1 through the same `SealedFormat`, and `FormatVersion` asks `SealedFile` whether its seal matches. None of `CanonicalForm`, `Seal`, and `SealedFile` refers to a node by name: `Format` says which nodes there are, in which order, and how to write each argument.

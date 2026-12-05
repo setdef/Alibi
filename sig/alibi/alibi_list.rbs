@@ -1,6 +1,6 @@
 module Alibi
   # What `alibi list` writes: the alibis of some alibi files as plain lines of text, each
-  # alibi's ID and path followed by its snippet and its reason, indented.
+  # alibi's ID and path followed by its snippet and its answers, indented.
   #
   # === Examples
   #
