@@ -1,0 +1,47 @@
+module Alibi
+  # A file that Alibi writes whole, and only when it doesn't exist: an alibi file that
+  # `alibi init` creates. The text goes to a temporary file in the folder of the file, which
+  # is renamed to the file's name, so that no one, and no Ctrl-C or crash, sees half a file
+  # or leaves one. The temporary file is removed whatever happens. The folders above the file
+  # are made when they don't exist.
+  #
+  # === Examples
+  #
+  #   file = Alibi::NewFile.new(".config/alibi/todos.kdl", folder: Dir.pwd)
+  #   file.refuse_taken
+  #   file.write("files \"*\"\n")
+  #   file.refuse_taken
+  #   # raises Alibi::Error, ".config/alibi/todos.kdl exists already: ..."
+  class NewFile
+    # What renames the temporary file: File.rename, which `File.method(:rename)` is.
+    interface _Rename
+      # Renames the file at +from+ to +to+.
+      def call: (String from, String to) -> void
+    end
+
+    @name: String
+    @path: String
+    @rename: _Rename
+
+    # The file named +name+, which is relative to +folder+ unless it is absolute. +name+ is
+    # how messages call it. +rename+ renames a file, as File.rename does, and a test gives
+    # one that fails.
+    def initialize: (String name, folder: String, ?rename: _Rename) -> void
+
+    # Raises Error when something is at the file's path already: a file, a folder, or a
+    # symlink, whatever it points at. A command asks before it asks its questions, so that
+    # no one answers for a file that can't be written.
+    def refuse_taken: () -> void
+
+    # Writes +text+ as it is, with no line ending changed, to the file, after making the
+    # folders above it. Raises Error when something is there already, as #refuse_taken does,
+    # and leaves it as it is, or when a folder can't be made or the file can't be written,
+    # which says why in the system's words. Ctrl-C raises Interrupt as it does anywhere.
+    # Nothing is left in the folder but the file, on every path.
+    def write: (String text) -> void
+
+    private def replace_with: (String text) -> void
+
+    private def through: (String temporary, String text) -> void
+  end
+end

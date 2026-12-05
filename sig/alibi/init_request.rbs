@@ -1,0 +1,49 @@
+module Alibi
+  # What a command line asks of `alibi init`: the alibi file to write, its glob and pattern,
+  # where its about comes from, and whether an editor may open to write it. It holds only
+  # what the command line says, and Initializing does the work.
+  #
+  # === Examples
+  #
+  #   parsed = Alibi::ParsedCommandLine.new(command: "init", flags: { files: ["**/*.rb"] }, files_before_separator: ["todo.kdl"])
+  #   init = Alibi::InitRequest.new(parsed)
+  #   init.new_file
+  #   # => "todo.kdl"
+  #   init.flag_value("files")
+  #   # => "**/*.rb"
+  #   init.input?
+  #   # => true
+  class InitRequest
+    # The flags that `init` needs, each with what to write for it.
+    FLAGS: Hash[Symbol, String]
+
+    @parsed: ParsedCommandLine
+
+    # The request in +parsed+, a command line that may or may not be for `init`.
+    def initialize: (ParsedCommandLine parsed) -> void
+
+    # Raises UsageError, with a fault for each that is missing, when the command is `init`
+    # and the command line leaves out the alibi file to write, `--files`, or `--pattern`. Each
+    # fault names what is missing and how to write it. `init --help` needs none of them, and
+    # a command line for another command has nothing to refuse.
+    def refuse_incomplete: () -> void
+
+    # The alibi file to write, as the command line named it.
+    def new_file: () -> String
+
+    # The first value of the flag called +name+, or +nil+ when the command line doesn't use
+    # it.
+    def option: (String name) -> String?
+
+    # The first value of the flag called +name+, which the command line has to use: the
+    # refusal of an incomplete command line comes first.
+    def flag_value: (String name) -> String
+
+    # Whether the command may open an editor to ask a question: not after `--no-input`.
+    def input?: () -> bool
+
+    private def unnamed_file: () -> String?
+
+    private def missing: (Symbol flag, String advice) -> String?
+  end
+end

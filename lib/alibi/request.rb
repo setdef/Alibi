@@ -6,6 +6,7 @@ module Alibi
       @parsed = parsed
       parsed.unseparated_files.each { |argument| file_named(argument) }
       one_file_for_ids
+      init.refuse_incomplete
     end
 
     def answers(usage_spec)
@@ -14,6 +15,14 @@ module Alibi
 
     def list?
       @parsed.list?
+    end
+
+    def init?
+      @parsed.init?
+    end
+
+    def init
+      InitRequest.new(@parsed)
     end
 
     def ids
@@ -30,7 +39,7 @@ module Alibi
       # what an existing command line does.
       return if argument.match?(%r{[./]})
 
-      raise(UsageError, only_first(argument)) if argument == ParsedCommandLine::COMMAND
+      raise(UsageError, only_first(argument)) if ParsedCommandLine::COMMANDS.include?(argument)
 
       raise(UsageError, "#{argument} isn't an Alibi command: to check a file of that name, write ./#{argument}")
     end

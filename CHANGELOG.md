@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `alibi init FILE.kdl --files GLOB --pattern REGEX` writes a new alibi file in format 1, sealed, with that glob and
+  pattern, an `about`, and no alibis, and prints which alibi file it wrote and the command that checks it. The `about`
+  says what the alibi file bans and why, and comes from the file that `--about-file PATH` names (`-` for standard
+  input) or, when standard input is a terminal, from the editor that `$VISUAL` or `$EDITOR` names. `--no-input` opens
+  no editor, and without a terminal or `--about-file` the command is an error that names the flag. Before it asks, it
+  refuses what a check would refuse in the glob and the pattern, and an alibi file that exists, as an error with exit
+  status 2 that writes nothing. It makes the folders above the alibi file, and writes the file whole or not at all.
+  No command adds an alibi to such a file yet, and an edit by hand breaks its seal.
+
 ## [0.4.10] - 2026-12-05
 
 ### Changed

@@ -1,0 +1,42 @@
+module Alibi
+  # What `alibi init FILE.kdl --files GLOB --pattern REGEX` does: writes a new alibi file in
+  # format 1, sealed, with no alibis, and says which file it wrote and the command that
+  # checks it. Before it asks the question about the alibi file, it refuses what a check
+  # would refuse, with the check's own messages, and a file that exists, so that no one
+  # answers for an alibi file that can't be written. Nothing is written until every answer
+  # is in, and then the file is written whole.
+  #
+  # === Examples
+  #
+  #   request = Alibi::Request.new(Alibi::UsageSpec.new.read(%w[init todo.kdl --files lib/**/*.rb --pattern TODO]))
+  #   surroundings = Alibi::Surroundings.new(folder: Dir.pwd, projects: Alibi::Projects.new(Dir.pwd), asking: Alibi::Asking.new)
+  #   Alibi::Initializing.new(request.init, surroundings:, out: $stdout).run
+  #   # prints "wrote todo.kdl; to check it, run alibi todo.kdl"
+  #   # => 0
+  class Initializing
+    @request: InitRequest
+    @surroundings: Surroundings
+    @out: IO | StringIO
+
+    # The command of +request+, which has the alibi file to write, its glob and its pattern.
+    # +surroundings+ has the folder where a relative name is, finds the project whose files
+    # the glob must match, as a check does, and takes the answer to the one question, which
+    # the request's `--about-file` and `--no-input` shape. +out+ gets the line that says
+    # what was written.
+    def initialize: (InitRequest request, surroundings: Surroundings, out: IO | StringIO) -> void
+
+    # Writes the alibi file and answers 0. Raises Error, so that nothing is written, when the
+    # file exists, when the glob is absolute, has a `..` segment, or matches no file of the
+    # project, when the pattern isn't a Ruby regexp, can match empty text, or can't be
+    # matched in linear time, when the about has no answer, or when the file can't be
+    # written. The folders above the file are made. Raises Interrupt on Ctrl-C, with
+    # nothing written and no temporary file left.
+    def run: () -> Integer
+
+    private def write: (String name) -> void
+
+    private def alibi_file: (String name) -> AlibiFile
+
+    private def about: () -> String
+  end
+end

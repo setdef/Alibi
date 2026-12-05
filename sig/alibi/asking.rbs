@@ -1,0 +1,39 @@
+module Alibi
+  # How a command that asks questions gets its answers: from the file a flag names, with
+  # `-` for standard input, and otherwise in the editor that `$VISUAL` or `$EDITOR` names
+  # when standard input is a terminal, and an error that names the flag when it isn't or
+  # when `--no-input` was passed. Asking holds what the answers need from the system, so
+  # that a command doesn't, and a test gives each one as a value.
+  #
+  # === Examples
+  #
+  #   about = Alibi::Question.new("about", "What does the alibi file ban?")
+  #   answers = Alibi::Asking.new.answers({ about => "why.txt" }, folder: Dir.pwd, input: true)
+  #   answers.ask(about)
+  #   # => "It bans every switch-off of RuboCop."
+  class Asking
+    # Standard input: $stdin is one.
+    interface _Stdin
+      # Everything that is left to read, as a String.
+      def read: () -> String
+
+      # Whether it is a terminal.
+      def tty?: () -> bool
+    end
+
+    @stdin: _Stdin
+    @editor: Interactive::_Editor
+    @terminal: bool
+
+    # The system that answers need: +stdin+, where `-` reads and which says whether someone
+    # is at a terminal, +editor+, which answers a question in the editor that VISUAL or
+    # EDITOR names, and +terminal+, which is +stdin+'s answer to whether it is a terminal
+    # unless a test says otherwise. Each is the program's own unless a test gives it.
+    def initialize: (?stdin: _Stdin, ?editor: Interactive::_Editor, ?terminal: bool) -> void
+
+    # The Answers for a command whose questions' flags named +files+, each question to the
+    # path its flag was given. A relative path is read from +folder+. +input+ is false after
+    # `--no-input`, and then no editor is opened.
+    def answers: (Hash[Question, String] files, folder: String, input: bool) -> Answers
+  end
+end

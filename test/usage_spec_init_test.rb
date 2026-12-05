@@ -1,0 +1,67 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+# How the usage spec reads the command `init`, which is a command only as the first argument.
+class UsageSpecInitTest < Minitest::Test
+  SPEC = Alibi::UsageSpec.new
+  private_constant(:SPEC)
+
+  def test_init_as_the_first_argument_is_the_command_with_its_alibi_file
+    parsed = read("init", "a.kdl", "--files", "**/*.rb", "--pattern", "#\\s*x")
+
+    assert_predicate(parsed, :init?)
+    assert_equal(["a.kdl"], parsed.alibi_files)
+  end
+
+  def test_the_flags_have_the_values_they_were_written_with
+    parsed = read("init", "a.kdl", "--files", "**/*.rb", "--pattern", "#\\s*x", "--no-input", "--about-file", "-")
+
+    assert_equal(["**/*.rb"], parsed.values("files"))
+    assert_equal(["#\\s*x"], parsed.values("pattern"))
+    assert_equal(["-"], parsed.values("about-file"))
+  end
+
+  def test_the_flags_may_come_before_the_alibi_file_and_take_their_value_after_an_equals_sign
+    parsed = read("init", "--files=**/*.rb", "--pattern=x", "a.kdl")
+
+    assert_equal(["a.kdl"], parsed.alibi_files)
+    assert_equal(["**/*.rb"], parsed.values("files"))
+  end
+
+  def test_an_alibi_file_after_the_separator_is_the_one_to_write
+    assert_equal(["unsafe"], read("init", "--files", "x", "--pattern", "y", "--", "unsafe").alibi_files)
+  end
+
+  def test_the_help_flag_after_init_is_the_help_of_the_command_and_needs_no_alibi_file
+    parsed = read("init", "--help")
+
+    assert_predicate(parsed, :init?)
+    assert(parsed.flag?("help"))
+  end
+
+  def test_a_second_alibi_file_is_a_fault
+    error = assert_raises(Alibi::UsageError) { read("init", "a.kdl", "b.kdl") }
+
+    assert_equal(["unexpected word: b.kdl"], error.faults)
+  end
+
+  def test_a_flag_that_init_lacks_is_a_fault
+    error = assert_raises(Alibi::UsageError) { read("init", "a.kdl", "--id", "x") }
+
+    assert_equal(["Invalid flag `--id`: no such flag"], error.faults)
+  end
+
+  def test_the_flags_of_init_are_not_flags_of_a_check_or_a_list
+    assert_raises(Alibi::UsageError) { read("a.kdl", "--files", "x") }
+    assert_raises(Alibi::UsageError) { read("list", "--pattern", "x") }
+  end
+
+  def test_the_hint_for_a_command_line_that_starts_with_init_is_the_help_of_init
+    assert_equal("run alibi init --help to see how to use alibi init", SPEC.hint(%w[init a.kdl --bogus]))
+  end
+
+  private def read(*arguments)
+    SPEC.read(arguments)
+  end
+end

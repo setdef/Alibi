@@ -15,14 +15,15 @@ module Alibi
   class CommandLine
     @out: IO | StringIO
     @err: IO | StringIO
-    @folder: String
-    @projects: _Projects
+    @surroundings: Surroundings
 
     # A command that writes its output to +out+ and its errors to +err+, which take
     # anything with a +puts+ method, such as +$stdout+ and +$stderr+. It reads the alibi
     # files it is given from +folder+, and finds the project that holds each one with
-    # +projects+, which is Alibi::Projects for +folder+ when none is given.
-    def initialize: (out: IO | StringIO, err: IO | StringIO, ?folder: String, ?projects: _Projects) -> void
+    # +projects+, which is Alibi::Projects for +folder+ when none is given. A command that
+    # asks questions, as `init` does, gets its answers from +asking+, which is Alibi::Asking
+    # for the program's standard input, environment, and temporary folder when none is given.
+    def initialize: (out: IO | StringIO, err: IO | StringIO, ?folder: String, ?projects: _Projects, ?asking: Asking) -> void
 
     # Runs the command line +arguments+ and returns the exit status: 0 when every alibi
     # file passes, 1 when one fails, and 2 when any one has an error, even if another
@@ -53,6 +54,15 @@ module Alibi
     # can't use, unless it has `--help`, which prints the help of `list` as it does without
     # `--id`.
     #
+    # With `init` as the first argument, it writes a new alibi file, as Alibi::Initializing
+    # does, and writes a line to +out+ that says which file it wrote and the command that
+    # checks it, and returns 0. It writes nothing, and returns 2 after a line to +err+ that
+    # says why, when the alibi file exists, when its glob or pattern is one that a check
+    # refuses, when its glob matches no file of the project, or when the question about it
+    # has no answer. A command line that leaves out the alibi file, `--files`, or `--pattern`
+    # is one that Alibi can't use, so it ends with the hint, `alibi: run alibi init --help to
+    # see how to use alibi init`.
+    #
     # `--version` writes the version on a line, and `--help` writes the help that
     # UsageSpec renders from `alibi.usage.kdl`, each returning 0. With both, the version
     # comes first. A command line that Alibi can't use, such as an option Alibi doesn't
@@ -73,6 +83,9 @@ module Alibi
     private def answer: (Array[String] lines) -> Integer?
 
     private def perform: (Request request) -> Integer
+
+    # Checks or lists the alibi files that the request names, and answers the exit status.
+    private def check_or_list: (Request request) -> Integer
 
     # Writes the one line that says someone interrupted, and answers 130.
     private def interrupted: () -> Integer

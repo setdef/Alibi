@@ -52,7 +52,43 @@ arg "[FILE]..." help="An alibi file to check; without one, every *.kdl file in .
   conflicts "--version" "--help"
 }
 
-// https://usage.jdx.dev/spec/reference/cmd: the one command Alibi has. A bare `alibi` and `alibi FILE.kdl`
+// https://usage.jdx.dev/spec/reference/cmd: the command that writes a new alibi file. Its glob and pattern are flags and
+// not arguments, as clig.dev's "Prefer flags to args" asks of values of different kinds. Request, and not the spec,
+// refuses a command line without `--files`, `--pattern`, or `FILE`, since usage would also refuse `alibi init --help`
+// for want of them. `FILE` is one alibi file, and the `.` or `/` in its name is Request's rule too.
+cmd "init" help="Write a new alibi file that bans a pattern, with no alibis" {
+  long_help "Writes a new alibi file in format 1, sealed, with no alibis: the files it applies to, the pattern it bans, and an about that says what it bans and why. It writes only a file that doesn't exist, creating the folders above it, and checks the glob and the pattern as a check would before it writes. Give the glob with --files and the pattern with --pattern. The about is taken from the file --about-file names, with - for standard input, or else written in the editor that VISUAL or EDITOR names when standard input is a terminal."
+  // https://usage.jdx.dev/spec/reference/flag: the flags are in sorted order, as `usage lint --sorted` asks.
+  flag "--about-file <PATH>" help="Take the about from PATH; - is standard input" {
+    long_help "The file that holds what the alibi file bans, and why the project bans it, for a reader who wasn't there when it was written: one or more lines of text. - reads standard input. Without this flag, a person at a terminal writes it in the editor that VISUAL or EDITOR names, and a command line with no terminal, or with --no-input, is an error. An about with nothing in it stops the command, and nothing is written."
+  }
+  flag "--files <GLOB>" help="The glob of the files the alibi file applies to, from the project root" {
+    long_help "The glob of the files the alibi file applies to, from the project root, such as '**/*.rb'. Quote it, so that the shell leaves it to Alibi. A glob that is absolute or has a `..` segment is an error, and so is one that matches no file of the project, as in a check."
+  }
+  flag "--help" help="Print how to use alibi init, and exit" {
+    long_help "Prints how to use alibi init on standard output, and exits with 0, without writing anything."
+  }
+  flag "--no-input" help="Never open an editor to ask for the about" {
+    long_help "Never opens an editor, and never waits for typing: an about that --about-file doesn't give is an error. Use it in a script."
+  }
+  flag "--pattern <REGEX>" help="The Ruby regular expression that finds what the alibi file bans" {
+    long_help "The Ruby regular expression that finds what the alibi file bans, in one line, such as '#\s*rubocop\s*:\s*disable\b'. Quote it, so that the shell leaves it to Alibi. A pattern that can match empty text, or that Ruby can't match in linear time, is an error, as in a check."
+  }
+  arg "<FILE>" required=#false help="The alibi file to write, which must not exist" {
+    long_help "The alibi file to write, such as `.config/alibi/rubocop-disable-never.kdl`. A word with a `.` or a `/` in it is an alibi file, and so is every word after `--`. An alibi file that exists is an error: alibi init never replaces one."
+  }
+  after_help #"""
+Report a problem: https://github.com/setdef/Alibi/issues
+Documentation: https://github.com/setdef/Alibi/blob/trunk/README.md#writing-an-alibi-file
+Source: https://github.com/setdef/Alibi
+"""#
+  after_help_md ""
+  exit_code 0 "The alibi file was written, or the command line was init --help."
+  exit_code 2 "An error, and nothing was written: a command line Alibi can't use, such as a missing --files or --pattern, an unknown option, or a word with no `.` or `/` in it; an alibi file that exists; a glob or a pattern that a check would refuse; a glob that matches no file of the project; an example that doesn't exist; an about that has no text, or that can't be taken from a file, standard input, or an editor; or a file or folder that can't be written."
+  exit_code 130 "Someone interrupted Alibi with Ctrl-C. Alibi writes `alibi: interrupted` on standard error, with no backtrace, and stops, with nothing written and no temporary file left behind. On Unix, it ends by SIGINT, which a shell shows as 130; on Windows, it exits with 130."
+}
+
+// https://usage.jdx.dev/spec/reference/cmd: the other command Alibi has. A bare `alibi` and `alibi FILE.kdl`
 // check, so the root command keeps `FILE` and the flags above.
 cmd "list" help="Print every alibi in the alibi files, with its ID" {
   long_help "Prints each alibi in the alibi files it is given, or in every *.kdl file directly in .config/alibi/ when it is given none: a line with the alibi's ID and path, then its snippet and its reason, indented. With --id, it prints only the alibis whose IDs start with the digits given, from one alibi file. It reads only the alibi files, and exits with 2 when any one can't be read. It works as the textconv driver of a version-control diff, so that a diff shows each alibi's ID."
@@ -113,7 +149,7 @@ Source: https://github.com/setdef/Alibi
 exit_code 0 "Every alibi file passed, or the command line was --version or --help."
 exit_code 1 "An alibi file failed, and none had an error."
 exit_code 2 "An error: a command line Alibi can't use, such as an unknown option or a word with no `.` or `/` in it; an alibi file that is missing, unreadable, or isn't valid; a glob that matches no file; a pattern Alibi refuses; a matched file that isn't UTF-8 text; no `git` on the `PATH`; or a bare `alibi` with no `*.kdl` file in `.config/alibi/`."
-exit_code 130 "Someone interrupted Alibi with Ctrl-C. Alibi writes `alibi: interrupted` on standard error, with no backtrace, and stops: it only reads, so it leaves nothing to clean up. On Unix, it ends by SIGINT, which a shell shows as 130; on Windows, it exits with 130."
+exit_code 130 "Someone interrupted Alibi with Ctrl-C. Alibi writes `alibi: interrupted` on standard error, with no backtrace, and stops, with nothing half written: a check and a list only read, and `alibi init` removes its temporary file. On Unix, it ends by SIGINT, which a shell shows as 130; on Windows, it exits with 130."
 
 // https://usage.jdx.dev/spec/reference/#examples: `lang` tags each generated code block, since
 // RuboCop reads an untagged block in a Markdown file as Ruby.
@@ -124,4 +160,5 @@ example "alibi -- unsafe" lang="sh" header="Check a file whose name has no . or 
 example "alibi list" lang="sh" header="List every alibi in .config/alibi/" help="Prints each alibi's ID and path, then its snippet and its reason."
 example "alibi list a.kdl b.kdl" lang="sh" header="List the alibis in each alibi file"
 example "alibi list .config/alibi/rubocop-disable-never.kdl --id 0a916d4" lang="sh" header="List one alibi by its ID" help="Give --id again for more alibis in the same alibi file."
+example #"alibi init .config/alibi/rubocop-disable-never.kdl --files '**/*.rb' --pattern '#\s*rubocop\s*:\s*disable\b' --about-file why.txt"# lang="sh" header="Write a new alibi file" help="Writes the alibi file whole, or nothing. Without --about-file, an editor opens for the about when standard input is a terminal."
 example "alibi --version" lang="sh" header="Print the version"

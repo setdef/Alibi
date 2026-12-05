@@ -2,8 +2,9 @@ module Alibi
   # What a command line says once it is read: its command, its flags, and its alibi
   # files, with the words that came before a `--` told apart from those after it.
   #
-  # The command is `list` only when it is the first argument. A `list` anywhere else is
-  # a word like any other, which the reading gives as one of the alibi files.
+  # The command is `list` or `init` only when it is the first argument. A command's name
+  # anywhere else is a word like any other, which the reading gives as one of the alibi
+  # files.
   #
   # === Examples
   #
@@ -15,8 +16,8 @@ module Alibi
   #   Alibi::ParsedCommandLine.new(flags: ["help"]).flag?("help")
   #   # => true
   class ParsedCommandLine
-    # The one command Alibi has.
-    COMMAND: String
+    # The words that are commands, when one is the first argument.
+    COMMANDS: Array[String]
 
     # What writes the help of a command: UsageSpec.
     interface _Help
@@ -38,6 +39,9 @@ module Alibi
 
     # Whether the command is `list`.
     def list?: () -> bool
+
+    # Whether the command is `init`.
+    def init?: () -> bool
 
     # The help that +usage_spec+ writes for the command, or for Alibi when there is none.
     def help: (_Help usage_spec) -> String

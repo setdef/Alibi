@@ -1,13 +1,14 @@
 module Alibi
   # What a command line asks Alibi to do: print the version or the help, check alibi
-  # files, or, with the command `list`, list them.
+  # files, or, with the command `list`, list them, or, with `init`, write a new alibi file.
   #
   # A request holds refusals that the usage spec doesn't make. An argument before a
   # `--` that holds a `.` or a `/` is an alibi file, and any other argument, such as
   # `unsafe`, is an error, so that a command added later can't change what an existing
-  # command line does. The word `list` is a command only as the first argument, and a
-  # `list` anywhere else is such an argument. A request refuses `--id`, which `list` takes,
-  # without exactly one alibi file too, unless the command line asks for help.
+  # command line does. The words `list` and `init` are commands only as the first argument,
+  # and one anywhere else is such an argument. A request refuses `--id`, which `list` takes,
+  # without exactly one alibi file too, unless the command line asks for help, and `init`
+  # without its alibi file, `--files`, or `--pattern`, which the usage spec can't say.
   #
   # === Examples
   #
@@ -43,6 +44,10 @@ module Alibi
     # alibi file, since the alibis it names are those of that one file. The message says how
     # many it names, and how to write the command line. Raises nothing for it when the command
     # line asks for help, since help added to the end of any command line is help.
+    #
+    # Raises UsageError for the command `init` without an alibi file to write, or without
+    # `--files` or `--pattern`, as InitRequest does, with a fault for each that is missing.
+    # `init --help` needs none of them.
     def initialize: (ParsedCommandLine parsed) -> void
 
     # What the command line asks Alibi to print: the version for `--version`, then the help
@@ -53,6 +58,13 @@ module Alibi
     # Whether the command is `list`, which asks Alibi to print the alibis in the alibi
     # files instead of checking them.
     def list?: () -> bool
+
+    # Whether the command is `init`, which asks Alibi to write a new alibi file.
+    def init?: () -> bool
+
+    # What the command line asks of `init`: the alibi file to write, its glob and pattern, and
+    # where its about comes from. It has nothing to say when the command isn't `init`.
+    def init: () -> InitRequest
 
     # The values of `--id`, in the order written and as written, each meant as the start of
     # an alibi's ID, though whether one is is for IdStart to say. Empty when the command line

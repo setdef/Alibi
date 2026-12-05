@@ -114,9 +114,12 @@ module Alibi
     # since nothing says which alibi file to name.
     def check: (_Project project, ?name: String?) -> Verdict
 
-    private def hear: (Hash[String, ProjectFile] files, Hash[String, Array[Match]] matches, String? name) -> Verdict
+    # The paths of +project+ that the glob matches, which a check reads, though this reads
+    # none of them and runs no pattern. Raises Error when it matches none, as #check does,
+    # so that a command that writes an alibi file refuses a glob that a check would refuse.
+    def files_in: (_Project project) -> Array[String]
 
-    private def files_in: (_Project project) -> Array[String]
+    private def hear: (Hash[String, ProjectFile] files, Hash[String, Array[Match]] matches, String? name) -> Verdict
 
     # One alibi in an alibi file: the path of a file, from the project root; a snippet
     # copied from that file, which identifies the match the alibi excuses; the reason

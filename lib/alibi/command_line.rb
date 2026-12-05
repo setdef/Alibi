@@ -2,11 +2,10 @@
 
 module Alibi
   class CommandLine
-    def initialize(out:, err:, folder: Dir.pwd, projects: Projects.new(folder))
+    def initialize(out:, err:, folder: Dir.pwd, projects: Projects.new(folder), asking: Asking.new)
       @out = out
       @err = err
-      @folder = folder
-      @projects = projects
+      @surroundings = Surroundings.new(folder:, projects:, asking:)
     end
 
     def run(arguments)
@@ -33,9 +32,14 @@ module Alibi
     end
 
     private def perform(request)
-      names = request.alibi_files { AlibiFolder.new(@folder).names }
-      files = AlibiFiles.new(names, folder: @folder, err: @err)
-      return Checking.new(files, projects: @projects, out: @out).run unless request.list?
+      return check_or_list(request) unless request.init?
+
+      Initializing.new(request.init, surroundings: @surroundings, out: @out).run
+    end
+
+    private def check_or_list(request)
+      files = @surroundings.alibi_files(request, err: @err)
+      return Checking.new(files, projects: @surroundings, out: @out).run unless request.list?
 
       Listing.new(files, ids: request.ids, out: @out, err: @err).run
     end

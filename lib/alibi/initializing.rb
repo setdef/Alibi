@@ -1,0 +1,46 @@
+# frozen_string_literal: true
+
+module Alibi
+  class Initializing
+    def initialize(request, surroundings:, out:)
+      @request = request
+      @surroundings = surroundings
+      @out = out
+      freeze
+    end
+
+    def run
+      name = @request.new_file
+      write(name)
+      @out.puts(Escaped.new("wrote #{name}; to check it, run alibi #{FileWord.new(name)}"))
+      ExitStatus::PASSED
+    end
+
+    private def write(name)
+      file = @surroundings.new_file(name)
+      # Everything that a check would refuse, and a file that exists, comes before the first question, so that no one
+      # answers for an alibi file that can't be written.
+      file.refuse_taken
+      file.write(Formats.one.write(alibi_file(name)))
+    end
+
+    private def alibi_file(name)
+      glob = Glob.new(@request.flag_value("files"))
+      pattern = Pattern.new(@request.flag_value("pattern"))
+      AlibiFile.new(glob:, pattern:).files_in(@surroundings.project_of(name))
+      AlibiFile.new(glob:, pattern:, about:)
+    end
+
+    private def about
+      question = Question.new(
+        "about",
+        "What does this alibi file ban, and why does the project ban it?\n" \
+          "Write it for a reader who wasn't there when the alibi file was created.",
+        instead: "run alibi init again, and say what the alibi file bans and why"
+      )
+      path = @request.option("about-file")
+      files = path ? { question => path } : {} #: Hash[Question, String]
+      @surroundings.answers(files, input: @request.input?).ask(question)
+    end
+  end
+end

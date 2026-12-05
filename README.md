@@ -103,7 +103,7 @@ Alibi runs `git` to tell whether a folder is in a git working tree and to list t
 
 `alibi FILE.kdl` checks one alibi file, and `alibi A.kdl B.kdl` checks each in turn. A bare `alibi` checks every `*.kdl` file directly in `.config/alibi/` of the folder you run it in, in order of name, so a new alibi file there runs without anyone adding it to a command line. Keep one alibi file for each thing you ban, named for what it bans and to what bar, such as `rubocop-disable-never.kdl`.
 
-An argument with a `.` or a `/` in it is an alibi file, and so is every argument after a `--`, which ends the options. An argument with neither, such as `alibi unsafe`, is an error: it isn't an Alibi command, and a file of that name is written `./unsafe` or `-- unsafe`. `list` is Alibi's one command, and it is a command only as the first argument, as [Listing the alibis](#listing-the-alibis) says. No command has a `.` or a `/` in its name, so a command line that names a file with either keeps its meaning when a command is added.
+An argument with a `.` or a `/` in it is an alibi file, and so is every argument after a `--`, which ends the options. An argument with neither, such as `alibi unsafe`, is an error: it isn't an Alibi command, and a file of that name is written `./unsafe` or `-- unsafe`. `init` and `list` are Alibi's commands, and each is a command only as the first argument, as [Writing an alibi file](#writing-an-alibi-file) and [Listing the alibis](#listing-the-alibis) say. No command has a `.` or a `/` in its name, so a command line that names a file with either keeps its meaning when a command is added.
 
 For each alibi file, Alibi prints one line on standard output with the alibi file's name, whether it passed, and how many files it checked. A failure that includes a match with no alibi ends that line with what to do about it, once for all such matches: fix the code, or write an alibi for each. After a failure, it prints a line for each match that has no alibi as `PATH:LINE: TEXT`, with the path from the project root and the whole line where the match starts, then a line for each other failure, which says what is wrong and what to do about it: a match that has several alibis, and an alibi that excuses no match. Each line about an alibi shows its ID, as [Writing an alibi](#writing-an-alibi) says, except an error about an alibi that Alibi can't read: it has no snippet to work an ID out from, so Alibi writes its path instead. A line about one alibi that excuses no match ends with the command line that lists that alibi, `alibi list FILE.kdl --id ID` with the alibi file's name as you gave it, so that you can paste it and read the alibi with its reason. Alibi prints no color. It shows a control character from a file, other than a tab, as an escape such as `\x1B`, and does the same for each character that changes the order of the text around it or breaks the line: a bidirectional override or isolate, and the line and paragraph separators.
 
@@ -115,18 +115,74 @@ alibi: Invalid flag `--bogus`: no such flag
 alibi: run alibi --help to see how to use Alibi
 ```
 
-For a command line that starts with `list`, that line is `alibi: run alibi list --help to see how to use alibi list`. An error in an alibi file has no such line.
+For a command line that starts with `init` or `list`, that line names the command, such as `alibi: run alibi init --help to see how to use alibi init`. An error in an alibi file has no such line.
 
 | Exit status | When |
 | --- | --- |
 | 0 | Every alibi file passed, or the command line was `--version` or `--help`. |
 | 1 | An alibi file failed, and none had an error. |
-| 2 | An error: a command line Alibi can't use, such as an unknown option or a word with no `.` or `/` in it; an alibi file that is missing, unreadable, or isn't valid, such as one in format 1 that something other than Alibi changed, or one in a newer format; a glob that matches no file; a pattern Alibi refuses; a matched file that isn't UTF-8 text; no `git` on the `PATH`; or a bare `alibi` with no `*.kdl` file in `.config/alibi/`. |
-| 130 | Someone interrupted Alibi with Ctrl-C. Alibi writes `alibi: interrupted` on standard error, with no backtrace, and stops. On Unix, it ends by SIGINT, which a shell shows as 130 and acts on, so a loop or an `&&` chain stops. On Windows, it exits with 130. It only reads, so it leaves nothing to clean up. |
+| 2 | An error: a command line Alibi can't use, such as an unknown option or a word with no `.` or `/` in it; an alibi file that is missing, unreadable, or isn't valid, such as one in format 1 that something other than Alibi changed, or one in a newer format; a glob that matches no file; a pattern Alibi refuses; a matched file that isn't UTF-8 text; no `git` on the `PATH`; a bare `alibi` with no `*.kdl` file in `.config/alibi/`; or an `alibi init` that has no alibi file to write, `--files`, or `--pattern`, whose alibi file exists, or whose about has no text. |
+| 130 | Someone interrupted Alibi with Ctrl-C. Alibi writes `alibi: interrupted` on standard error, with no backtrace, and stops. On Unix, it ends by SIGINT, which a shell shows as 130 and acts on, so a loop or an `&&` chain stops. On Windows, it exits with 130. It leaves nothing half written: a check and a list only read, and `alibi init` removes its temporary file and writes no alibi file. |
 
-`alibi --help` prints how to use Alibi on standard output: what it is for, its usage, the `list` command, the alibi files it takes, its options, examples, the exit statuses above, and where to report a problem and read the documentation. `alibi list --help` prints how to use `alibi list`, with an example of `--id`, and ends with the same support lines, with its documentation link to [Listing the alibis](#listing-the-alibis). [`docs/reference/cli.md`](docs/reference/cli.md) has the same facts for reading on the web. Alibi has no `-h`, and `alibi help` is an error, as any word with no `.` or `/` is.
+`alibi --help` prints how to use Alibi on standard output: what it is for, its usage, the `init` and `list` commands, the alibi files it takes, its options, examples, the exit statuses above, and where to report a problem and read the documentation. `alibi list --help` prints how to use `alibi list`, with an example of `--id`, and ends with the same support lines, with its documentation link to [Listing the alibis](#listing-the-alibis). `alibi init --help` prints how to use `alibi init`, and ends with the same support lines, with its documentation link to [Writing an alibi file](#writing-an-alibi-file). [`docs/reference/cli.md`](docs/reference/cli.md) has the same facts for reading on the web. Alibi has no `-h`, and `alibi help` is an error, as any word with no `.` or `/` is.
 
 ### Writing an alibi file
+
+`alibi init` writes a new alibi file, in [format 1](#alibi-files-in-format-1), with no alibis. Give it the name of the alibi file, the glob of the files it applies to, and the pattern it bans. Put the glob and the pattern in quotes, so that your shell leaves them to Alibi:
+
+```console
+$ alibi init .config/alibi/rubocop-disable-never.kdl --files '**/*.rb' --pattern '#\s*rubocop\s*:\s*(disable|todo)\b' --about-file why.txt
+wrote .config/alibi/rubocop-disable-never.kdl; to check it, run alibi .config/alibi/rubocop-disable-never.kdl
+```
+
+The `about` says what the alibi file bans, and why the project bans it, for a reader who wasn't there when it was written. Here `why.txt` holds one line, `RuboCop's checks hold everywhere in this project: fix the code instead.` `--about-file PATH` takes the about from a file, and `--about-file -` from standard input. Without that flag, when standard input is a terminal, `alibi init` opens the editor that `$VISUAL`, or else `$EDITOR`, names, with the question in the file. What you write above its comment lines, the lines that start with `#`, is the about when the editor ends. The editor has to wait until you are done, as `code --wait` does. `--no-input` stops Alibi from opening an editor, and with no terminal and no `--about-file`, the command is an error that names the flag. An about with nothing in it stops the command, and nothing is written.
+
+Before it asks for the about, Alibi refuses what a check would refuse, in the check's words, and an alibi file that exists:
+
+- An alibi file that exists is an error, since `alibi init` never replaces one.
+- A glob that is absolute, that has a `..` segment, or that matches no file where a check would read files is an error, as the paragraph on the glob says.
+- A pattern that can match empty text, that Ruby can't match in linear time, or that isn't a Ruby regular expression is an error, as the paragraph on the pattern says.
+
+```console
+$ alibi init .config/alibi/rubocop-disable-never.kdl --files '**/*.rb' --pattern 'x' --about-file why.txt
+alibi: .config/alibi/rubocop-disable-never.kdl exists already: Alibi doesn't replace it, so name another file, or delete this one
+$ alibi init todo.kdl --files 'src/**/*.ts' --pattern 'x' --about-file why.txt
+alibi: the glob "src/**/*.ts" matches no file in the project: check it for a typo, or delete the alibi file
+```
+
+A command line with no `--files` or no `--pattern` is an error that names the flag, ends with the hint, and writes nothing. The command makes the folders above the alibi file, such as `.config/alibi/`, writes the alibi file whole or not at all, so that Ctrl-C or a crash never leaves half of one, and prints one line that says which alibi file it wrote and the command that checks it. The alibi file it wrote here:
+
+```kdl
+// Alibi wrote this file. Change it only with alibi init, add, amend, or remove: an edit by hand breaks its seal.
+format 1
+
+about #"""
+    RuboCop's checks hold everywhere in this project: fix the code instead.
+    """#
+files "**/*.rb"
+pattern #"#\s*rubocop\s*:\s*(disable|todo)\b"#
+
+seal "sha256:15714145678af313ed516f26a375cd940c19ffd5ca5489574c8976979ce77825"
+```
+
+With one RuboCop comment in `lib/invoice.rb`, a check of it fails on that match:
+
+```console
+$ alibi .config/alibi/rubocop-disable-never.kdl
+.config/alibi/rubocop-disable-never.kdl: failed: 1 match in 1 file: fix the code, or write an alibi for each match with no alibi
+lib/invoice.rb:2:   def total(lines) # rubocop:disable Metrics/AbcSize
+```
+
+To start from one of the [example alibi files](#example-alibi-files) instead, name it with `--example`, without `.kdl`. Its glob, its pattern, and an about taken from its opening comment come with it, so `alibi init` asks no question:
+
+```console
+$ alibi init .config/alibi/rubocop-disable-never.kdl --example rubocop-disable-never
+wrote .config/alibi/rubocop-disable-never.kdl; to check it, run alibi .config/alibi/rubocop-disable-never.kdl
+```
+
+Add `--files GLOB` to replace the example's glob with one that fits your folders, since a glob that matches no file of the project is an error. `--example` takes the place of `--pattern` and `--about-file`, and with either it is an error. An example that doesn't exist is an error that lists the names there are.
+
+No Alibi command adds an alibi to a sealed alibi file yet, and an edit by hand breaks the seal, so an alibi file that `alibi init` wrote bans its pattern with no exceptions. When a match is necessary today, write the alibi file by hand.
 
 An alibi file that you write by hand is [KDL 2](https://kdl.dev/) with a `files` node and a `pattern` node, each once, with one string argument and nothing else, and an `alibi` node for each match it excuses:
 
@@ -229,7 +285,7 @@ The ID is the first seven lowercase hexadecimal digits of the SHA-256 digest of 
 
 ### Alibi files in format 1
 
-Alibi reads alibi files in format 1, which Alibi seals so that an edit by hand shows. No Alibi command writes one yet. Beside the glob, the pattern, and the alibis, an alibi file in format 1 holds:
+Alibi writes alibi files in format 1 with [`alibi init`](#writing-an-alibi-file), reads them, and seals them so that an edit by hand shows. Beside the glob, the pattern, and the alibis, an alibi file in format 1 holds:
 
 - a comment that says Alibi wrote the file, and a `format 1` node;
 - `about`: what the alibi file bans, and why the project bans it;
@@ -451,7 +507,12 @@ Git hands `alibi list` the path of a temporary file for a version from the histo
 
 ### Example alibi files
 
-[`examples/alibi/`](examples/alibi/) holds alibi files that you can copy into a project's `.config/alibi/`. Each bans one thing, is named for what it bans and to what bar, and opens with a comment that says what it bans and why someone would ban it. They are ordinary alibi files, not part of Alibi: change the `files` glob to fit your folders, and delete the ones for tools you don't use.
+[`examples/alibi/`](examples/alibi/) holds alibi files that you can copy into a project's `.config/alibi/`, or start from with `alibi init --example`. Each bans one thing, is named for what it bans and to what bar, and opens with a comment that says what it bans and why someone would ban it. They are ordinary alibi files, not part of Alibi: change the `files` glob to fit your folders, and delete the ones for tools you don't use. A copy is an alibi file written by hand. `alibi init NAME.kdl --example NAME` writes one in format 1 instead, sealed, with the example's opening comment as its `about` and the example's glob, which `--files` replaces:
+
+```console
+$ alibi init .config/alibi/rubocop-lib.kdl --example rubocop-disable-never --files 'lib/**/*.rb'
+wrote .config/alibi/rubocop-lib.kdl; to check it, run alibi .config/alibi/rubocop-lib.kdl
+```
 
 | Alibi file | What it bans |
 | --- | --- |

@@ -45,12 +45,7 @@ module Alibi
       hear(files, files.transform_values { |file| @pattern.matches(file) }, name)
     end
 
-    private def hear(files, matches, name)
-      checked = CheckedFiles.new(files, matches, @alibis)
-      @alibis.claim(checked, Excuses.new(name)).verdict(paths: files.keys, matches: matches.values.flat_map(&:itself))
-    end
-
-    private def files_in(project)
+    def files_in(project)
       paths = @glob.select(project.paths)
       return paths unless paths.empty?
 
@@ -59,6 +54,11 @@ module Alibi
         Error,
         "the glob #{@glob.to_s.inspect} matches no file in the project: check it for a typo, or delete the alibi file"
       )
+    end
+
+    private def hear(files, matches, name)
+      checked = CheckedFiles.new(files, matches, @alibis)
+      @alibis.claim(checked, Excuses.new(name)).verdict(paths: files.keys, matches: matches.values.flat_map(&:itself))
     end
   end
 end
