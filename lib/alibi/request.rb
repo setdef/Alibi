@@ -4,7 +4,7 @@ module Alibi
   class Request
     def initialize(parsed)
       @parsed = parsed
-      parsed.unseparated_files.each { |argument| file_named(argument) }
+      BareWords.new(parsed.unseparated_files).refuse
       one_file_for_ids
       init.refuse_incomplete
       add.refuse_incomplete
@@ -47,20 +47,6 @@ module Alibi
     def alibi_files
       files = @parsed.alibi_files
       files.empty? ? yield : files
-    end
-
-    private def file_named(argument)
-      # No command's name will have a `.` or a `/`, so a command added later can't change
-      # what an existing command line does.
-      return if argument.match?(%r{[./]})
-
-      raise(UsageError, only_first(argument)) if ParsedCommandLine::COMMANDS.include?(argument)
-
-      raise(UsageError, "#{argument} isn't an Alibi command: to check a file of that name, write ./#{argument}")
-    end
-
-    private def only_first(command)
-      "#{command} is a command only as the first argument: to check a file of that name, write ./#{command}"
     end
 
     private def one_file_for_ids

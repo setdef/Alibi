@@ -34,8 +34,8 @@ module Alibi
 
     @parsed: ParsedCommandLine
 
-    # A request for the command line +parsed+. Raises UsageError when a word before the
-    # `--` is neither an alibi file nor a command: it holds no `.` and no `/`. The message
+    # A request for the command line +parsed+. Raises UsageError, as BareWords does, when a word
+    # before the `--` is neither an alibi file nor a command: it holds no `.` and no `/`. The message
     # says that the word isn't an Alibi command, and that a file of that name is written
     # `./NAME`. Raises UsageError too for the word `list` there, and says that it is a
     # command only as the first argument.
@@ -87,10 +87,6 @@ module Alibi
     # command line gives them. A bare `alibi` or `alibi list` gives none, and then the names
     # are what the block returns.
     def alibi_files: () { () -> Array[String] } -> Array[String]
-
-    private def file_named: (String argument) -> void
-
-    private def only_first: (String command) -> String
 
     private def one_file_for_ids: () -> void
   end

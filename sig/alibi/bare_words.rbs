@@ -1,0 +1,27 @@
+module Alibi
+  # The words of a command line that could be the name of a command: a word before a `--`
+  # that has no `.` and no `/`, such as `unsafe`. No command's name will have either, so a
+  # word that has one is an alibi file, and a command added later can't change what a command
+  # line that names a file does. Any other word is refused, with how to write a file of that
+  # name, and the name of a command is refused as a command in the wrong place.
+  #
+  # === Examples
+  #
+  #   Alibi::BareWords.new(["todos.kdl", ".config/alibi/todos.kdl"]).refuse
+  #   Alibi::BareWords.new(["unsafe"]).refuse
+  #   # raises Alibi::UsageError: "unsafe isn't an Alibi command: to check a file of that name, write ./unsafe"
+  class BareWords
+    @words: Array[String]
+
+    # The +words+ that a command line names as alibi files, before its `--`.
+    def initialize: (Array[String] words) -> void
+
+    # Raises UsageError for the first word that is a bare word. Returns nothing when every
+    # word has a `.` or a `/`, and when there are no words.
+    def refuse: () -> void
+
+    private def refuse_word: (String word) -> void
+
+    private def only_first: (String command) -> String
+  end
+end
