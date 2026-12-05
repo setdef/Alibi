@@ -53,9 +53,15 @@ class FormatOneReadingTest < Minitest::Test
   end
 
   def test_each_answer_is_required
-    text = resealed(written) { |above| above.sub(/^    tried #"""\n.*?"""#\n/m, "") }
+    {
+      tried: "what was tried, to fix the code instead",
+      evidence: "what shows that the match is necessary there",
+      unfixable: "why a fix is impossible",
+    }.each do |name, hint|
+      text = resealed(written) { |above| above.sub(/^    #{name} #"""\n.*?"""#\n/m, "") }
 
-    assert_error('alibi "lib/a.rb": no `tried` node: add one, with what was tried, to fix the code instead', text)
+      assert_error(%(alibi "lib/a.rb": no `#{name}` node: add one, with #{hint}), text)
+    end
   end
 
   def test_an_unknown_node_is_an_error_that_names_the_nodes_of_format_one

@@ -52,6 +52,17 @@ class FormatOneRefusalsTest < Minitest::Test
     written.scan(STORED_ID).flatten.each { |id| assert_id_refused(written, id, "0000000") }
   end
 
+  def test_the_id_of_each_of_two_equal_alibis_is_checked
+    id = AlibiIds.id("x # TODO")
+
+    [0, 1].each do |index|
+      wrong = %(    id "0000000")
+      text = resealed(twins) { |above| above.gsub(STORED_ID).with_index { |line, at| (at == index) ? wrong : line } }
+
+      assert_error(%(alibi "lib/a.rb": its `id` is "0000000", where Alibi writes "#{id}": #{CHANGED}), text)
+    end
+  end
+
   def test_an_id_in_capitals_is_not_the_alibis_id
     id = AlibiIds.id("x # TODO")
     text = resealed(written) { |above| above.sub(%(id "#{id}"), %(id "#{id.upcase}")) }
@@ -112,6 +123,13 @@ class FormatOneRefusalsTest < Minitest::Test
     sealed = resealed(text) { |above| above.sub(id, instead) }
 
     assert_error(%(alibi "lib/a.rb": its `id` is "#{instead}", where Alibi writes "#{id}": #{CHANGED}), sealed)
+  end
+
+  # Two alibis with one path, snippet, and occurrence, so with one ID, and each its own reason.
+  private def twins
+    alibis = %w[One. Uno.].map { |reason| alibi("x # TODO", ANSWERS.merge(reason:)) }
+    glob = Alibi::Glob.new("lib/**/*.rb")
+    Alibi::Formats.one.write(Alibi::AlibiFile.new(glob:, pattern: Alibi::Pattern.new("TODO"), alibis:, about: "A"))
   end
 
   # Two alibis whose IDs share their first seven digits, as test/alibi_id_lengths_test.rb has them.
