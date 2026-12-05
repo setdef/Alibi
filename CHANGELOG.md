@@ -24,10 +24,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- `alibi init` refuses a `--files`, `--pattern`, `--example`, or `--about-file` that the command line gives twice, as a
-  command line it can't use: it writes `alibi: --files was given 2 times: give it once`, naming the flag and how many
-  times the command line gave it, then the hint, exits with 2, and writes nothing. 0.4.12 kept the last and ignored the
-  first without a word.
+- When the command line of `alibi init` has `--files`, `--pattern`, `--example`, or `--about-file` more than once,
+  Alibi writes `alibi: --files was given 2 times: give it once`, which names the flag and says how many times it was
+  given, where 0.4.14 wrote `alibi: Variadic flag --files accepts at most 1 value(s), got 2`. The hint, exit status 2,
+  and the refusal to write anything are as in 0.4.14.
 
 ## [0.4.14] - 2026-12-05
 

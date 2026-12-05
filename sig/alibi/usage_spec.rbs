@@ -48,7 +48,7 @@ module Alibi
     # Raises UsageError, with each fault that usage-lib found as its message, worded by
     # UsageFault, for a command line the spec refuses: an option it doesn't have or that is only part of a name, an alibi file or
     # `list` beside `--help` or `--version`, `--id` without a value, an option after `list` other
-    # than `--help` and `--id`, or an option of `init` given twice. Raises Error for a
+    # than `--help` and `--id`, or a flag of `init` that takes a value, given more than once. Raises Error for a
     # failure inside usage-lib itself, with its message.
     #
     # usage reads `--help=1` as `--help`, and drops the value. It reads `--id` after `list`,
