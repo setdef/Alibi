@@ -8,16 +8,19 @@ module Alibi
     def initialize(name, text)
       @name = name
       @text = text
-      @alibi_file = AlibiFile.parse(text)
+      nodes = AlibiFile::Nodes.new(AlibiFile::KdlReader.new(text).nodes.map { |node| AlibiFile::Node.new(node) })
+      Formats.example.vet(nodes, "an example")
+      @glob = Glob.new(nodes.string(:files))
+      @pattern = Pattern.new(nodes.string(:pattern))
       freeze
     end
 
     def glob
-      @alibi_file.values.text(:files).to_s
+      @glob.to_s
     end
 
     def pattern
-      @alibi_file.values.text(:pattern).to_s
+      @pattern.source
     end
 
     def about

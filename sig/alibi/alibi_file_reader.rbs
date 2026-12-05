@@ -3,17 +3,19 @@ module Alibi
   #
   # === Examples
   #
-  #   Alibi::AlibiFileReader.new(".config/alibi/todos-never.kdl").bytes
-  #   # => "files \"**/*.rb\"\npattern \"TODO\"\n"
+  #   Alibi::AlibiFileReader.new(".config/alibi/todos-never.kdl", ".config/alibi/todos-never.kdl").bytes
+  #   # => the bytes of the alibi file, as the file holds them
   class AlibiFileReader
     @path: String
+    @name: String
 
-    # The alibi file at +path+.
-    def initialize: (String path) -> void
+    # The alibi file at +path+, which the command line named +name+.
+    def initialize: (String path, String name) -> void
 
     # The alibi file that the file holds.
     #
-    # Raises Error when the file can't be read, as #bytes does, and when it isn't a valid alibi file.
+    # Raises Error when the file can't be read, as #bytes does, and when it isn't a valid
+    # alibi file, as AlibiFile.parse says, which includes one written by hand.
     def alibi_file: () -> AlibiFile
 
     # The bytes of the file.

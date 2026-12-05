@@ -28,7 +28,7 @@ module Alibi
       end
 
       private def answers
-        # In the order of the questions, which a file written by hand has only the last of.
+        # In the order of the questions.
         questions = %i[tried evidence unfixable reason]
         answered = questions.to_h { |question| [question, @children.string(question)] }
         answered.compact

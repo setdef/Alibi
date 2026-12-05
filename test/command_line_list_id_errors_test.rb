@@ -80,8 +80,10 @@ class CommandLineListIdErrorsTest < Minitest::Test
   end
 
   private def seven
-    SEVEN.sum(%(files "**/*.rb"\npattern "x"\n)) do |text|
-      %(alibi "lib/a.rb" {\n  snippet "#{text}"\n  reason "Why #{text}."\n}\n)
-    end
+    sealed(
+      SEVEN.sum(%(files "**/*.rb"\npattern "x"\n)) do |text|
+        %(alibi "lib/a.rb" {\n  snippet "#{text}"\n  reason "Why #{text}."\n}\n)
+      end
+    )
   end
 end

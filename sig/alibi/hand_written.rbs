@@ -1,0 +1,22 @@
+module Alibi
+  # What an alibi file with no `format` node is refused with: Alibi reads an alibi file in
+  # format 1 only, so a file that someone wrote by hand is created anew with `alibi init`,
+  # which takes its glob and pattern, and then each of its matches is excused again with
+  # `alibi add`, which walks them. The message is one line, in the words a check or a list
+  # writes after the alibi file's name, with the two command lines to paste, the alibi file
+  # written for a shell as a FileWord.
+  #
+  # === Examples
+  #
+  #   Alibi::HandWritten.new("todos.kdl").to_s
+  #   # => "was written by hand, which Alibi no longer reads: move it aside, run alibi init todos.kdl --files GLOB --pattern REGEX with its glob and pattern, then run alibi add todos.kdl, which walks each match"
+  class HandWritten
+    @name: String
+
+    # The refusal of the alibi file that the command line named +name+.
+    def initialize: (String name) -> void
+
+    # The message of the refusal, which Error carries.
+    def to_s: () -> String
+  end
+end

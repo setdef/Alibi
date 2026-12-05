@@ -1,10 +1,13 @@
 # frozen_string_literal: true
 
 require "alibi_ids"
+require "sealed_text"
 require "test_helper"
 
 # What an alibi file gives a list: the facts about each alibi, with no layout. Alibi::AlibiList lays them out.
 class AlibiFileListedTest < Minitest::Test
+  include(SealedText)
+
   HEAD = %(files "**/*.rb"\npattern "TODO"\n)
   # Snippets whose IDs for the path lib/a.rb share their first seven digits, as test/alibi_id_lengths_test.rb has them.
   SEVEN = %w[x46196 x61974].freeze
@@ -14,15 +17,20 @@ class AlibiFileListedTest < Minitest::Test
     alibi = %(alibi "lib/a.rb" {\n  snippet "x\\n\\n  y\\n\\n"\n  reason "Why,\\n\\nand why."\n}\n)
 
     assert_equal(
-      [[AlibiIds.id("x\n\ny\n\n"), "lib/a.rb", ["x", "", "y", ""], [["reason", ["Why,", "", "and why."]]]]],
-      Alibi::AlibiFile.parse("#{HEAD}#{alibi}").listed
+      [[AlibiIds.id("x\n\ny\n\n"), "lib/a.rb", ["x", "", "y", ""], SealedText.listed(["Why,", "", "and why."])]],
+      Alibi::AlibiFile.parse(sealed("#{HEAD}#{alibi}")).listed
     )
   end
 
   def test_the_alibis_come_in_the_order_the_alibi_file_lists_them
     alibis = %w[b a].map { |text| %(alibi "lib/#{text}.rb" {\n  snippet "#{text}"\n  reason "Why #{text}."\n}\n) }
 
-    assert_equal(%w[lib/b.rb lib/a.rb], Alibi::AlibiFile.parse("#{HEAD}#{alibis.join}").listed.map { |alibi| alibi[1] })
+    assert_equal(
+      %w[lib/b.rb lib/a.rb],
+      Alibi::AlibiFile.parse(sealed("#{HEAD}#{alibis.join}")).listed.map do |alibi|
+        alibi[1]
+      end
+    )
   end
 
   def test_each_id_has_the_digits_that_tell_it_apart_in_the_alibi_file
@@ -30,12 +38,12 @@ class AlibiFileListedTest < Minitest::Test
 
     assert_equal(
       SEVEN.map { |text| AlibiIds.id(text, length: 8) },
-      Alibi::AlibiFile.parse("#{HEAD}#{alibis.join}").listed.map(&:first)
+      Alibi::AlibiFile.parse(sealed("#{HEAD}#{alibis.join}")).listed.map(&:first)
     )
   end
 
   def test_an_alibi_file_with_no_alibi_gives_nothing
-    assert_empty(Alibi::AlibiFile.parse(HEAD).listed)
+    assert_empty(Alibi::AlibiFile.parse(sealed(HEAD)).listed)
   end
 
   def test_the_alibis_among_some_ids_are_listed_as_they_are_among_all
@@ -66,11 +74,11 @@ class AlibiFileListedTest < Minitest::Test
   end
 
   def test_an_alibi_file_with_no_alibi_has_no_id_that_starts_with_any_digits
-    assert_empty(Alibi::AlibiFile.parse(HEAD).ids_starting(""))
+    assert_empty(Alibi::AlibiFile.parse(sealed(HEAD)).ids_starting(""))
   end
 
   private def alibi_file
-    Alibi::AlibiFile.parse("#{HEAD}#{seven}")
+    Alibi::AlibiFile.parse(sealed("#{HEAD}#{seven}"))
   end
 
   private def ids_starting(digits)

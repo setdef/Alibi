@@ -21,10 +21,7 @@ module Alibi
     end
 
     def alibi_file
-      parsed = named { AlibiFile.parse(@bytes) }
-      raise(Error, by_hand) if parsed.by_hand?
-
-      parsed
+      named { AlibiFile.parse(@bytes, name: @name) }
     end
 
     def write(text)
@@ -48,12 +45,6 @@ module Alibi
     rescue Error => e
       # As a check names the alibi file in an error about it.
       raise(Error, "#{@name}: #{e.message}")
-    end
-
-    private def by_hand
-      # No command seals an alibi file written by hand as it stands, so its alibis can't be told from an edit.
-      "#{@name} was written by hand, and Alibi changes only an alibi file that alibi init wrote, sealed: write a new " \
-        "one with alibi init, and add each alibi to it with alibi add"
     end
 
     private def changed

@@ -5,8 +5,8 @@ module Alibi
     WRITTEN = 1
     public_constant(:WRITTEN)
 
-    def self.by_hand
-      Format.new(FormatNodes.new([files, pattern]), FormatNodes.new([snippet, reason, occurrence]))
+    def self.example
+      FormatNodes.new([files, pattern])
     end
 
     def self.one

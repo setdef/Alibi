@@ -1,11 +1,13 @@
 # frozen_string_literal: true
 
 require "memory_project"
+require "sealed_text"
 require "test_helper"
 
 class AlibiFileTest < Minitest::Test
-  TODOS = <<~KDL
-    // Every TODO waits on an issue instead.
+  include(SealedText)
+
+  TODOS = SealedText.of(<<~KDL)
     files "lib/**/*.rb"
     pattern #"TODO\\b"#
   KDL
@@ -51,17 +53,19 @@ class AlibiFileTest < Minitest::Test
   end
 
   def test_reads_bytes_as_utf8
-    alibi_file = Alibi::AlibiFile.parse(%(files "docs/café/*.md"\npattern "é"\n).b)
+    alibi_file = Alibi::AlibiFile.parse(sealed(%(files "docs/café/*.md"\npattern "é"\n)).b)
 
     assert_equal(["docs/café/a.md:1: é"], alibi_file.check(MemoryProject.new(["docs/café/a.md", "é\n"])).map(&:to_s))
   end
 
   def test_an_alibi_file_that_is_not_utf8_is_an_error
-    assert_error("the alibi file isn't UTF-8 text", %(files "\xFF"\npattern "x"\n).b)
+    error = assert_raises(Alibi::Error) { Alibi::AlibiFile.parse(%(files "\xFF"\npattern "x"\n).b) }
+
+    assert_equal("the alibi file isn't UTF-8 text", error.message)
   end
 
   def test_reads_kdl2_and_never_falls_back_to_kdl1
-    assert_raises(Alibi::Error) { Alibi::AlibiFile.parse(%(files r"lib/*.rb"\npattern "x"\n)) }
+    assert_raises(Alibi::Error) { Alibi::AlibiFile.parse(sealed_nodes(%(files r"lib/*.rb"\npattern "x"\n))) }
   end
 
   def test_without_files_is_an_error
@@ -82,7 +86,7 @@ class AlibiFileTest < Minitest::Test
 
   def test_an_unknown_node_is_an_error
     assert_error(
-      "unknown node `glob`: an alibi file has only `files`, `pattern`, and `alibi`",
+      "unknown node `glob`: an alibi file has only `about`, `files`, `pattern`, `alibi`, `format`, and `seal`",
       %(glob "a"\nfiles "a"\npattern "x"\n)
     )
   end
@@ -117,8 +121,8 @@ class AlibiFileTest < Minitest::Test
   end
 
   def test_a_glob_or_pattern_error_comes_through
-    assert_raises(Alibi::Error) { Alibi::AlibiFile.parse(%(files "/etc/*"\npattern "x"\n)) }
-    assert_raises(Alibi::Error) { Alibi::AlibiFile.parse(%(files "*"\npattern "(a)\\\\1"\n)) }
+    assert_raises(Alibi::Error) { Alibi::AlibiFile.parse(sealed_nodes(%(files "/etc/*"\npattern "x"\n))) }
+    assert_raises(Alibi::Error) { Alibi::AlibiFile.parse(sealed_nodes(%(files "*"\npattern "(a)\\\\1"\n))) }
   end
 
   private def check(*files)
@@ -126,7 +130,7 @@ class AlibiFileTest < Minitest::Test
   end
 
   private def assert_error(message, source)
-    error = assert_raises(Alibi::Error) { Alibi::AlibiFile.parse(source) }
+    error = assert_raises(Alibi::Error) { Alibi::AlibiFile.parse(sealed_nodes(source)) }
 
     assert_equal(message, error.message)
   end

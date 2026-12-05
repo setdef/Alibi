@@ -30,8 +30,7 @@ module Alibi
     def initialize: (String name, String path, String bytes, WholeWrite whole) -> void
 
     # The alibi file that the bytes hold. Raises Error, naming the file, as AlibiFile.parse
-    # does, and when the alibi file was written by hand, which no command seals as it
-    # stands, saying to write a new one with `alibi init`.
+    # does, which includes an alibi file written by hand, with no `format` node.
     def alibi_file: () -> AlibiFile
 
     # Replaces the file with +text+, written whole, when its bytes are still those it was
@@ -43,8 +42,6 @@ module Alibi
     def self.unread: (String name, SystemCallError error) -> String
 
     private def named: [T] () { () -> T } -> T
-
-    private def by_hand: () -> String
 
     private def changed: () -> String
   end

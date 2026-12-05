@@ -2,14 +2,15 @@
 
 require "fileutils"
 require "memory_project"
+require "sealed_text"
 require "stringio"
 require "test_helper"
 require "tmpdir"
 
 # The verdicts on the alibi files of a command line, one for each file that could be read.
 class VerdictsTest < Minitest::Test
-  TODOS = %(files "lib/**/*.rb"\npattern "TODO"\n)
-  FIXMES = %(files "lib/**/*.rb"\npattern "FIXME"\n)
+  TODOS = SealedText.of(%(files "lib/**/*.rb"\npattern "TODO"\n))
+  FIXMES = SealedText.of(%(files "lib/**/*.rb"\npattern "FIXME"\n))
   private_constant(:TODOS, :FIXMES)
 
   def setup

@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "sealed_text"
 require "test_helper"
 
 # What Alibi's reading of an alibi file says in each place where the kdl gem, 2.2.0, got KDL 2 wrong or failed: a block
@@ -7,6 +8,8 @@ require "test_helper"
 # Alibi reads with ferro-kdl 0.1.3. Each message is ferro-kdl's, so a release of ferro-kdl that words one
 # differently or reads one of these texts differently fails its test, which says what changed.
 class AlibiFileKdlFaultsTest < Minitest::Test
+  include(SealedText)
+
   HEAD = %(files "a"\npattern "x"\n)
   private_constant(:HEAD)
 
@@ -34,7 +37,7 @@ class AlibiFileKdlFaultsTest < Minitest::Test
   end
 
   def test_a_block_comment_with_an_end_is_read
-    alibi_file = Alibi::AlibiFile.parse(%(/* a /* b */ c */ files "a" /* d */\npattern "x" /* e */))
+    alibi_file = Alibi::AlibiFile.parse(sealed_nodes(%(/* a /* b */ c */ files "a" /* d */\npattern "x" /* e */)))
 
     assert_instance_of(Alibi::AlibiFile, alibi_file)
   end
@@ -47,15 +50,16 @@ class AlibiFileKdlFaultsTest < Minitest::Test
 
   def test_a_space_or_a_comment_after_a_closing_brace_is_read
     ["} \n", "}\t\n", "} // done\n", "} /* done */\n", "}  \r\n", "} ", "}  // c\n"].each do |ending|
-      assert_instance_of(Alibi::AlibiFile, Alibi::AlibiFile.parse(alibi_node(ending)), ending)
+      assert_instance_of(Alibi::AlibiFile, Alibi::AlibiFile.parse(sealed_nodes(alibi_node(ending))), ending)
     end
   end
 
   def test_a_closing_brace_that_ends_its_line_is_read
-    assert_instance_of(Alibi::AlibiFile, Alibi::AlibiFile.parse(alibi_node("}\n")))
+    assert_instance_of(Alibi::AlibiFile, Alibi::AlibiFile.parse(sealed_nodes(alibi_node("}\n"))))
   end
 
   private def alibi_node(ending)
-    %(#{HEAD}alibi "a" {\n  snippet "s"\n  reason "r"\n#{ending})
+    %(#{HEAD}alibi "a" {\n  id "261afe4"\n  snippet "s"\n  tried "t"\n  evidence "e"\n  unfixable "u"\n) +
+      %(  reason "r"\n#{ending})
   end
 end

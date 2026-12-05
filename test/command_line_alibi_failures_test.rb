@@ -3,13 +3,14 @@
 require "alibi_ids"
 require "fileutils"
 require "memory_project"
+require "sealed_text"
 require "stringio"
 require "test_helper"
 require "tmpdir"
 
 # What a check prints about an alibi that fails, as someone who runs it reads it.
 class CommandLineAlibiFailuresTest < Minitest::Test
-  STALE_ALIBI = <<~KDL
+  STALE_ALIBI = SealedText.of(<<~KDL)
     files "lib/**/*.rb"
     pattern "TODO"
 
@@ -36,8 +37,8 @@ class CommandLineAlibiFailuresTest < Minitest::Test
     assert_equal(1, run_with("todos.kdl"))
     assert_equal(
       "todos.kdl: failed: 1 alibi in 1 file\nlib/a.rb: #{AlibiIds.called('gone # TODO', path: 'lib/a.rb')} " \
-        "matches nothing: remove it, or bring its path and snippet up to date; " \
-        "to see it, run alibi list todos.kdl --id #{id}\n",
+        "matches nothing: run alibi remove todos.kdl #{id}, and, if its match is still there, " \
+        "alibi add todos.kdl PATH:LINE for it; to see it, run alibi list todos.kdl --id #{id}\n",
       @out.string
     )
   end

@@ -54,11 +54,6 @@ class AlibiFileAddingTest < Minitest::Test
     assert_equal(7, alibi_file(seven.first).name_of(seven.first).size)
   end
 
-  def test_is_written_by_hand_when_it_has_no_about
-    assert_predicate(Alibi::AlibiFile.new(glob: Alibi::Glob.new("**/*"), pattern: Alibi::Pattern.new("x")), :by_hand?)
-    refute_predicate(alibi_file, :by_hand?)
-  end
-
   private def snippets(file)
     file.listed.map { |_id, _path, lines, _answers| lines.join }
   end

@@ -50,15 +50,16 @@ class AlibiSamples
     File.binread(File.join(@alibi_folder, "#{@name}.kdl"))
   end
 
-  # What the alibi file says it bans, and why: its `about` when it has one, and otherwise the comment that opens it.
+  # What the alibi file says it bans, and why: its `about`, or, for an example, which is written by hand, the comment
+  # that opens it.
   def about
-    parsed.values.text(:about) || Alibi::Example.new(@name, source).about
+    example? ? example.about : alibi_file_in_format_one.values.text(:about)
   end
 
   # The alibi file without its alibis. An alibi excuses a match in one of the project's own files, which a sample's
   # project doesn't hold, so with its alibis the alibi file would fail each sample as holding stale alibis.
   def alibi_file
-    @alibi_file ||= Alibi::AlibiFile.new(glob: Alibi::Glob.new(text(:files)), pattern: Alibi::Pattern.new(text(:pattern)))
+    @alibi_file ||= Alibi::AlibiFile.new(glob: Alibi::Glob.new(glob), pattern: Alibi::Pattern.new(pattern))
   end
 
   def paths
@@ -82,12 +83,26 @@ class AlibiSamples
     alibi_file.check(MemoryProject.new([path, text]))
   end
 
-  private def parsed
-    @parsed ||= Alibi::AlibiFile.parse(source)
+  private def glob
+    example? ? example.glob : alibi_file_in_format_one.values.text(:files).to_s
   end
 
-  private def text(name)
-    parsed.values.text(name).to_s
+  private def pattern
+    example? ? example.pattern : alibi_file_in_format_one.values.text(:pattern).to_s
+  end
+
+  # An example is written by hand, as the source that alibi init --example reads, and each of the project's own alibi
+  # files is in format 1.
+  private def example?
+    !source.match?(/^format 1$/)
+  end
+
+  private def example
+    @example ||= Alibi::Example.new(@name, source)
+  end
+
+  private def alibi_file_in_format_one
+    @alibi_file_in_format_one ||= Alibi::AlibiFile.parse(source)
   end
 
   private def lines(file)

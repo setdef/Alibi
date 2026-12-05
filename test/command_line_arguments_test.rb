@@ -2,6 +2,7 @@
 
 require "fileutils"
 require "memory_project"
+require "sealed_text"
 require "stringio"
 require "test_helper"
 require "tmpdir"
@@ -11,7 +12,7 @@ class CommandLineArgumentsTest < Minitest::Test
     @out = StringIO.new
     @err = StringIO.new
     @folder = Dir.mktmpdir("alibi-arguments-")
-    File.write(File.join(@folder, "unsafe"), %(files "lib/**/*.rb"\npattern "TODO"\n))
+    File.write(File.join(@folder, "unsafe"), SealedText.of(%(files "lib/**/*.rb"\npattern "TODO"\n)))
   end
 
   def teardown

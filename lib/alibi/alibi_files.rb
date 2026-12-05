@@ -31,7 +31,7 @@ module Alibi
 
     private def attempt(name, failure)
       path = File.absolute_path(name, @folder)
-      yield(name, path, AlibiFileReader.new(path).alibi_file)
+      yield(name, path, AlibiFileReader.new(path, name).alibi_file)
     rescue Error, SystemCallError => e
       ErrorLine.new("#{name}: #{e.message}").write(@err)
       failure

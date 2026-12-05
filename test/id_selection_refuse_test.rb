@@ -1,10 +1,13 @@
 # frozen_string_literal: true
 
 require "alibi_ids"
+require "sealed_text"
 require "test_helper"
 
 # What a command that writes stops at: every ID start that picks no alibi, or several, all at once.
 class IdSelectionRefuseTest < Minitest::Test
+  include(SealedText)
+
   HEAD = %(files "**/*.rb"\npattern "TODO"\n)
   private_constant(:HEAD)
 
@@ -28,6 +31,6 @@ class IdSelectionRefuseTest < Minitest::Test
 
   private def selection(written)
     alibi = %(alibi "lib/a.rb" {\n  snippet "a"\n  reason "Why a."\n}\n)
-    Alibi::IdSelection.new(Alibi::AlibiFile.parse("#{HEAD}#{alibi}"), written)
+    Alibi::IdSelection.new(Alibi::AlibiFile.parse(sealed("#{HEAD}#{alibi}")), written)
   end
 end

@@ -1,27 +1,31 @@
 module Alibi
   # The format version of an alibi file, as its `format` node says it, and the format that
-  # Alibi reads the file in. A file with no `format` node was written by hand. A file in
-  # format 1 has to carry the seal Alibi wrote.
+  # Alibi reads the file in, which is format 1. A file with no `format` node was written by
+  # hand, and Alibi refuses it. A file in format 1 has to carry the seal Alibi wrote.
   #
   # === Examples
   #
-  #   Alibi::FormatVersion.new(nodes, File.binread(".config/alibi/todos-never.kdl")).format
-  #   # => Alibi::Formats.by_hand, or Alibi::Formats.one
+  #   path = ".config/alibi/todos-never.kdl"
+  #   Alibi::FormatVersion.new(nodes, File.binread(path), path).format
+  #   # => Alibi::Formats.one
   class FormatVersion
     # What an error says of each state of a seal that SealedFile gives, but `:matches`.
     SEALS: Hash[Symbol, String]
 
     @nodes: AlibiFile::Nodes
     @source: String
+    @name: String
 
-    # The format version of the alibi file whose nodes at the top are +nodes+, and whose
-    # bytes are +source+.
-    def initialize: (AlibiFile::Nodes nodes, String source) -> void
+    # The format version of the alibi file whose nodes at the top are +nodes+, whose bytes
+    # are +source+, and which the command line named +name+.
+    def initialize: (AlibiFile::Nodes nodes, String source, String name) -> void
 
-    # The format to read the file in: Formats.by_hand when it has no `format` node, and
-    # Formats.one when it has `format 1` and its seal matches the text above it.
+    # The format to read the file in: Formats.one, when it has `format 1` and its seal
+    # matches the text above it.
     #
-    # Raises Error when the file has more than one `format` node, or one with anything but
+    # Raises Error, as HandWritten words it with the file's name, when the file has no
+    # `format` node, since someone wrote it by hand. Raises Error when the file has more than
+    # one `format` node, or one with anything but
     # one integer; when its format is newer than Alibi reads, saying which Alibi reads it;
     # when its format is below 1; and, for format 1, when its seal doesn't match, isn't the
     # last line, or is missing, or the file has two seals, since something other than

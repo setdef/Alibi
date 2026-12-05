@@ -2,13 +2,16 @@
 
 require "alibi_ids"
 require "fileutils"
+require "sealed_text"
 require "stringio"
 require "tmpdir"
 
 # An alibi file with two alibis in a folder of its own, and a command line that lists from it. Listing reads no project,
 # so the command line gets none.
 module ListIdsFixtures
-  TOTAL = <<~KDL
+  include(SealedText)
+
+  TOTAL = SealedText.of(<<~KDL)
     files "src/**/*.c"
     pattern "NOLINT"
 
@@ -25,12 +28,24 @@ module ListIdsFixtures
   TOTAL_LINES = <<~OUT.freeze
     alibi #{AlibiIds.id('total = sum(lines) // NOLINT', path: 'src/invoice.c')} src/invoice.c
       total = sum(lines) // NOLINT
+      tried:
+      Tried it.
+      evidence:
+      Evidence.
+      unfixable:
+      Unfixable.
       reason:
       `total` mirrors the tax authority's worksheet.
   OUT
   TAX_LINES = <<~OUT.freeze
     alibi #{AlibiIds.id('rate = 0.2 // NOLINT', path: 'src/tax.c')} src/tax.c
       rate = 0.2 // NOLINT
+      tried:
+      Tried it.
+      evidence:
+      Evidence.
+      unfixable:
+      Unfixable.
       reason:
       The rate is set by law.
   OUT

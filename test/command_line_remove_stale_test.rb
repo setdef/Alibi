@@ -97,7 +97,7 @@ class CommandLineRemoveStaleTest < Minitest::Test
     write("hand.kdl", %(files "lib/**/*.rb"\npattern "TODO"\n))
 
     assert_equal(2, run_with("remove", "hand.kdl", "--stale"))
-    assert_match(/\Aalibi: hand\.kdl was written by hand/, @err.string)
+    assert_match(/\Aalibi: hand\.kdl: was written by hand, which Alibi no longer reads: /, @err.string)
   end
 
   # An alibi for a snippet that occurs nowhere, and one for a file that the glob doesn't match.

@@ -46,7 +46,7 @@ class AlibiFileStaleTest < Minitest::Test
     assert_equal(Set.new([twin.first.id]), stale(*twin))
   end
 
-  def test_the_line_about_a_stale_alibi_in_an_alibi_file_that_alibi_wrote_says_to_run_alibi_remove_and_then_alibi_add
+  def test_the_line_about_a_stale_alibi_says_to_run_alibi_remove_and_then_alibi_add
     id = AlibiIds.id("gone")
 
     assert_equal(
@@ -56,23 +56,13 @@ class AlibiFileStaleTest < Minitest::Test
     )
   end
 
-  def test_the_line_about_a_stale_alibi_in_an_alibi_file_written_by_hand_says_to_remove_it_or_bring_it_up_to_date
-    id = AlibiIds.id("gone")
-
-    assert_equal(
-      "lib/a.rb: #{AlibiIds.called('gone')} matches nothing: remove it, or bring its path and snippet up to date; " \
-        "to see it, run alibi list todo.kdl --id #{id}",
-      check(alibi("lib/a.rb", "gone"), about: nil).to_a.last.to_s
-    )
-  end
-
   private def stale(*alibis)
     check(*alibis).stale
   end
 
-  private def check(*alibis, about: "Every TODO waits.")
+  private def check(*alibis)
     file = Alibi::AlibiFile.new(
-      glob: Alibi::Glob.new("lib/**/*.rb"), pattern: Alibi::Pattern.new("TODO"), alibis:, about:
+      glob: Alibi::Glob.new("lib/**/*.rb"), pattern: Alibi::Pattern.new("TODO"), alibis:, about: "Every TODO waits."
     )
     file.check(MemoryProject.new(["lib/a.rb", CODE], ["test/a.rb", "# TODO\n"]), name: "todo.kdl")
   end

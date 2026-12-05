@@ -1,10 +1,13 @@
 # frozen_string_literal: true
 
 require "alibi_ids"
+require "sealed_text"
 require "stringio"
 require "test_helper"
 
 class AlibiListTest < Minitest::Test
+  include(SealedText)
+
   HEAD = %(files "**/*.c"\npattern "TODO"\n)
   TOTAL = <<~KDL
     alibi "src/invoice.c" {
@@ -77,44 +80,44 @@ class AlibiListTest < Minitest::Test
 
   def test_a_control_character_in_any_text_is_an_escape
     source = %(#{HEAD}alibi "a\\u{1b}b" {\n  snippet "x\\u{202e}y"\n  reason "r\\rs"\n}\n)
-    files = [["n\u001b.kdl", Alibi::AlibiFile.parse(source)], ["b.kdl", Alibi::AlibiFile.parse(HEAD)]]
+    files = [["n\u001b.kdl", Alibi::AlibiFile.parse(sealed(source))], ["b.kdl", Alibi::AlibiFile.parse(sealed(HEAD))]]
     list = Alibi::AlibiList.new(files)
 
     id = AlibiIds.id("x\u202ey", path: "a\u001bb")
 
     expected = ['n\x1B.kdl', "alibi #{id} a\\x1Bb", '  x\xE2\x80\xAEy', "  reason:", '  r\x0Ds', "", "b.kdl"]
 
-    assert_equal(expected, list.lines)
+    assert_equal(expected, SealedText.without_answers(list.lines))
   end
 
   def test_with_a_heading_the_name_of_an_alibi_file_comes_first_and_a_blank_line_ends_each_file
     files = [
-      ["one.kdl", Alibi::AlibiFile.parse(HEAD + TOTAL)],
-      ["none.kdl", Alibi::AlibiFile.parse(HEAD)],
-      ["two.kdl", Alibi::AlibiFile.parse(HEAD + TAX + TOTAL)],
+      ["one.kdl", Alibi::AlibiFile.parse(sealed(HEAD + TOTAL))],
+      ["none.kdl", Alibi::AlibiFile.parse(sealed(HEAD))],
+      ["two.kdl", Alibi::AlibiFile.parse(sealed(HEAD + TAX + TOTAL))],
     ]
 
     assert_equal(
       ["one.kdl", *TOTAL_LINES, "", "none.kdl", "", "two.kdl", *TAX_LINES, "", *TOTAL_LINES],
-      Alibi::AlibiList.new(files).lines
+      SealedText.without_answers(Alibi::AlibiList.new(files).lines)
     )
   end
 
   def test_write_puts_the_lines
     out = StringIO.new
 
-    Alibi::AlibiList.new([["one.kdl", Alibi::AlibiFile.parse(HEAD + TOTAL)]]).write(out)
+    Alibi::AlibiList.new([["one.kdl", Alibi::AlibiFile.parse(sealed(HEAD + TOTAL))]]).write(out)
 
-    assert_equal("#{TOTAL_LINES.join("\n")}\n", out.string)
+    assert_equal("#{TOTAL_LINES.join("\n")}\n", SealedText.without_answers(out.string))
   end
 
   def test_without_a_heading_a_single_alibi_file_has_no_line_for_its_name
-    list = Alibi::AlibiList.new([["one.kdl", Alibi::AlibiFile.parse(HEAD + TOTAL)]])
+    list = Alibi::AlibiList.new([["one.kdl", Alibi::AlibiFile.parse(sealed(HEAD + TOTAL))]])
 
-    assert_equal(TOTAL_LINES, list.lines)
+    assert_equal(TOTAL_LINES, SealedText.without_answers(list.lines))
   end
 
   private def lines(alibis)
-    Alibi::AlibiList.new([["x.kdl", Alibi::AlibiFile.parse("#{HEAD}#{alibis}")]]).lines
+    SealedText.without_answers(Alibi::AlibiList.new([["x.kdl", Alibi::AlibiFile.parse(sealed("#{HEAD}#{alibis}"))]]).lines)
   end
 end

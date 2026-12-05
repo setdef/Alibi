@@ -4,6 +4,7 @@ require "fileutils"
 require "open3"
 require "outside_git"
 require "rbconfig"
+require "sealed_text"
 require "test_helper"
 require "tmpdir"
 
@@ -11,7 +12,7 @@ require "tmpdir"
 class ExecutableTest < Minitest::Test
   EXECUTABLE = File.expand_path("../exe/alibi", __dir__)
   LIB = File.expand_path("../lib", __dir__)
-  REMEDY = ": fix the code, or write an alibi for each match with no alibi"
+  REMEDY = ": fix the code, or run alibi add todos.kdl PATH:LINE for each match with no alibi"
   INTERRUPTING = File.expand_path("interrupting_projects.rb", __dir__)
   INTERRUPTING_GIT = File.expand_path("interrupting_git.rb", __dir__)
   # How a run that Ctrl-C interrupts ends, as [signal, exit status]: by SIGINT where the system has the signal, and with
@@ -27,7 +28,7 @@ class ExecutableTest < Minitest::Test
     [
       ["lib/app.rb", "x = 1 # TODO\n"],
       ["build/out.rb", "# TODO\n"],
-      ["todos.kdl", %(files "lib/**/*.rb"\npattern "TODO"\n)],
+      ["todos.kdl", SealedText.of(%(files "lib/**/*.rb"\npattern "TODO"\n))],
     ]
   )
 
@@ -35,7 +36,7 @@ class ExecutableTest < Minitest::Test
     @root = Dir.mktmpdir("alibi-executable-")
     system("git", "-C", @root, "init", "--quiet", exception: true)
     write("lib/app.rb", "x = 1 # TODO\r\n")
-    write("todos.kdl", %(files "lib/**/*.rb"\npattern "TODO"\n))
+    write("todos.kdl", SealedText.of(%(files "lib/**/*.rb"\npattern "TODO"\n)))
   end
 
   def teardown
@@ -44,13 +45,13 @@ class ExecutableTest < Minitest::Test
 
   def test_exits_0_when_every_match_has_its_alibi
     alibi_node = %(alibi "lib/app.rb" {\n  snippet "x = 1 # TODO"\n  reason "Why."\n}\n)
-    write("todos.kdl", %(files "lib/**/*.rb"\npattern "TODO"\n#{alibi_node}))
+    write("todos.kdl", SealedText.of(%(files "lib/**/*.rb"\npattern "TODO"\n#{alibi_node})))
 
     assert_equal(["todos.kdl: passed: 1 match in 1 file, each with its alibi\n", "", 0], alibi("todos.kdl"))
   end
 
   def test_exits_0_when_every_alibi_file_passes
-    write("fixmes.kdl", %(files "lib/**/*.rb"\npattern "FIXME"\n))
+    write("fixmes.kdl", SealedText.of(%(files "lib/**/*.rb"\npattern "FIXME"\n)))
 
     assert_equal(["fixmes.kdl: passed: no matches in 1 file\n", "", 0], alibi("fixmes.kdl"))
   end
@@ -99,7 +100,7 @@ class ExecutableTest < Minitest::Test
   end
 
   def test_writes_the_verdicts_it_has_reached_before_it_ends_by_sigint
-    write("fixmes.kdl", %(files "lib/**/*.rb"\npattern "FIXME"\n))
+    write("fixmes.kdl", SealedText.of(%(files "lib/**/*.rb"\npattern "FIXME"\n)))
     env = { ALIBI_PROJECTS_BEFORE_INTERRUPT: "1" }.transform_keys(&:to_s)
 
     out, err, status = run_alibi("fixmes.kdl", "todos.kdl", env:, before: ["-r#{INTERRUPTING}"])

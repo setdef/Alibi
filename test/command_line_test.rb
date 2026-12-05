@@ -2,13 +2,16 @@
 
 require "fileutils"
 require "memory_project"
+require "sealed_text"
 require "stringio"
 require "test_helper"
 require "tmpdir"
 
 class CommandLineTest < Minitest::Test
-  TODOS = %(files "lib/**/*.rb"\npattern "TODO"\n)
-  FIXMES = %(files "lib/**/*.rb"\npattern "FIXME"\n)
+  include(SealedText)
+
+  TODOS = SealedText.of(%(files "lib/**/*.rb"\npattern "TODO"\n))
+  FIXMES = SealedText.of(%(files "lib/**/*.rb"\npattern "FIXME"\n))
   FIXED = "x = 1 # FIXME\n\n# FIXME too\n"
   NONE = "alibi: no alibi files in .config/alibi/: add one there, or name one on the command line\n"
   private_constant(:TODOS, :FIXMES, :FIXED, :NONE)
@@ -45,7 +48,7 @@ class CommandLineTest < Minitest::Test
 
     assert_equal(1, run_with("fixmes.kdl"))
     assert_equal(<<~OUT, @out.string)
-      fixmes.kdl: failed: 2 matches in 2 files: fix the code, or write an alibi for each match with no alibi
+      fixmes.kdl: failed: 2 matches in 2 files: fix the code, or run alibi add fixmes.kdl PATH:LINE for each match with no alibi
       lib/b.rb:1: x = 1 # FIXME
       lib/b.rb:3: # FIXME too
     OUT
@@ -61,14 +64,14 @@ class CommandLineTest < Minitest::Test
   end
 
   def test_an_invalid_alibi_file_is_an_error_that_names_it
-    write(["bad.kdl", %(files "lib/**/*.rb"\n)])
+    write(["bad.kdl", sealed_nodes(%(files "lib/**/*.rb"\n))])
 
     assert_equal(2, run_with("bad.kdl"))
     assert_equal("alibi: bad.kdl: no `pattern` node: add one, with a regexp\n", @err.string)
   end
 
   def test_a_glob_that_matches_no_file_is_an_error_that_names_the_alibi_file_and_the_glob
-    write(["typo.kdl", %(files "lib/**/*.ts"\npattern "x"\n)])
+    write(["typo.kdl", sealed(%(files "lib/**/*.ts"\npattern "x"\n))])
 
     assert_equal(2, run_with("typo.kdl"))
     assert_match(%r{\Aalibi: typo\.kdl: the glob "lib/\*\*/\*\.ts" matches no file}, @err.string)
@@ -76,11 +79,12 @@ class CommandLineTest < Minitest::Test
   end
 
   def test_an_error_message_shows_a_control_character_from_the_alibi_file_as_an_escape
-    write(["bad.kdl", %("\\u{1b}[2J" 1\n)])
+    write(["bad.kdl", sealed_nodes(%("\\u{1b}[2J" 1\n))])
 
     assert_equal(2, run_with("bad.kdl"))
     assert_equal(
-      "alibi: bad.kdl: unknown node `\\x1B[2J`: an alibi file has only `files`, `pattern`, and `alibi`\n",
+      "alibi: bad.kdl: unknown node `\\x1B[2J`: an alibi file has only `about`, `files`, `pattern`, `alibi`, " \
+        "`format`, and `seal`\n",
       @err.string
     )
   end
@@ -90,7 +94,7 @@ class CommandLineTest < Minitest::Test
 
     assert_equal(1, run_with)
     assert_equal(<<~OUT, @out.string)
-      .config/alibi/fixmes.kdl: failed: 2 matches in 2 files: fix the code, or write an alibi for each match with no alibi
+      .config/alibi/fixmes.kdl: failed: 2 matches in 2 files: fix the code, or run alibi add .config/alibi/fixmes.kdl PATH:LINE for each match with no alibi
       lib/b.rb:1: x = 1 # FIXME
       lib/b.rb:3: # FIXME too
       .config/alibi/todos.kdl: passed: no matches in 2 files
@@ -98,7 +102,7 @@ class CommandLineTest < Minitest::Test
   end
 
   def test_an_error_in_any_alibi_file_outweighs_a_failure_and_the_rest_are_still_checked
-    write(["a.kdl", FIXMES], ["b.kdl", %(files\npattern "x"\n)], ["c.kdl", TODOS])
+    write(["a.kdl", FIXMES], ["b.kdl", sealed_nodes(%(files\npattern "x"\n))], ["c.kdl", TODOS])
 
     assert_equal(2, run_with("a.kdl", "b.kdl", "c.kdl"))
     assert_equal("alibi: b.kdl: give the `files` node one string argument and nothing else\n", @err.string)

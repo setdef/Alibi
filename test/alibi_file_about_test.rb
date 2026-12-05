@@ -23,7 +23,7 @@ class AlibiFileAboutTest < Minitest::Test
     assert_instance_of(Alibi::AlibiFile, alibi_file_with("  Every TODO waits.\n"))
   end
 
-  def test_no_about_is_fine_for_a_file_written_by_hand
+  def test_no_about_is_fine_for_an_alibi_file_that_has_only_a_glob_and_a_pattern
     assert_instance_of(Alibi::AlibiFile, alibi_file_with(nil))
   end
 

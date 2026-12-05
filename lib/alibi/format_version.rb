@@ -9,14 +9,15 @@ module Alibi
     }.freeze
     private_constant(:SEALS)
 
-    def initialize(nodes, source)
+    def initialize(nodes, source, name)
       @nodes = nodes
       @source = source
+      @name = name
       freeze
     end
 
     def format
-      return Formats.by_hand if @nodes.named(:format).empty?
+      raise(Error, HandWritten.new(@name).to_s) if @nodes.named(:format).empty?
 
       vet_version
       vet_seal

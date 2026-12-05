@@ -1,10 +1,13 @@
 # frozen_string_literal: true
 
 require "alibi_ids"
+require "sealed_text"
 require "test_helper"
 
 # The IDs that the ID starts written on a command line pick, which `alibi remove` takes the alibis out by.
 class IdSelectionPickedTest < Minitest::Test
+  include(SealedText)
+
   HEAD = %(files "**/*.rb"\npattern "TODO"\n)
   private_constant(:HEAD)
 
@@ -30,6 +33,6 @@ class IdSelectionPickedTest < Minitest::Test
     alibis = snippets.map do |text|
       %(alibi "lib/#{text}.rb" {\n  snippet "#{text}"\n  reason "Why #{text}."\n}\n)
     end
-    Alibi::IdSelection.new(Alibi::AlibiFile.parse("#{HEAD}#{alibis.join}"), written)
+    Alibi::IdSelection.new(Alibi::AlibiFile.parse(sealed("#{HEAD}#{alibis.join}")), written)
   end
 end

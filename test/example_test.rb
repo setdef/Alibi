@@ -38,7 +38,21 @@ class ExampleTest < Minitest::Test
     assert_equal("Bans X.", Alibi::Example.new("x-never", text).about)
   end
 
-  def test_an_example_that_is_not_an_alibi_file_is_an_error
-    assert_raises(Alibi::Error) { Alibi::Example.new("x-never", "// Bans X.\nfiles \"a\"\n") }
+  def test_an_example_with_no_pattern_is_an_error
+    error = assert_raises(Alibi::Error) { Alibi::Example.new("x-never", "// Bans X.\nfiles \"a\"\n") }
+
+    assert_equal("no `pattern` node: add one, with a regexp", error.message)
+  end
+
+  def test_an_example_holds_only_a_glob_and_a_pattern
+    text = "// Bans X.\nfiles \"a\"\npattern \"x\"\nalibi \"a\" {\n}\n"
+    error = assert_raises(Alibi::Error) { Alibi::Example.new("x-never", text) }
+
+    assert_equal("unknown node `alibi`: an example has only `files` and `pattern`", error.message)
+  end
+
+  def test_an_example_is_written_by_hand_and_has_no_format_node
+    assert_equal("a", Alibi::Example.new("x-never", "// Bans X.\nfiles \"a\"\npattern \"x\"\n").glob)
+    assert_raises(Alibi::Error) { Alibi::Example.new("x-never", "format 1\nfiles \"a\"\npattern \"x\"\n") }
   end
 end

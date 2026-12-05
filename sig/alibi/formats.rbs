@@ -10,10 +10,9 @@ module Alibi
     # The format version that Alibi writes, and the newest it reads.
     WRITTEN: Integer
 
-    # The format of an alibi file written by hand, with no `format` node: a `files` node
-    # and a `pattern` node, and `alibi` nodes, each with a `snippet` and a `reason`, and
-    # an `occurrence` at most once.
-    def self.by_hand: () -> Format
+    # The nodes of an example alibi file, which opens with a comment and has no `format`
+    # node: a `files` node and a `pattern` node, each once, and no other node.
+    def self.example: () -> FormatNodes
 
     # Format 1, which Alibi writes and reads: at the top an `about`, `files`, and
     # `pattern`, and in each `alibi` node its `id`, `snippet`, `occurrence` at most once,

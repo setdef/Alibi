@@ -55,12 +55,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the screen. Alibi drops the line from the answer, as it drops the question. It shows a control character from a
   project file as an escape such as `\x1B`, so that no text of a project file can end the comment line or become part
   of the answer. 0.4.17 showed the question alone.
-- The line of a failed check about a stale alibi, in an alibi file that `alibi init` wrote, says
+- **Breaking:** An alibi file with no `format` node, which someone wrote by hand, is an error with exit status 2 for a
+  check, for `alibi list`, and for `alibi add`, `alibi amend`, and `alibi remove`. Its line says the alibi file was
+  written by hand, which Alibi no longer reads, and gives the two command lines that create it anew, with the alibi
+  file's name as you gave it: `alibi init FILE.kdl --files GLOB --pattern REGEX`, with the glob and the pattern of the
+  old file, after you move it aside, and `alibi add FILE.kdl`, which walks each match that has no alibi. 0.4.16 read such
+  a file, with no seal and no `id`, and its alibis, which had a `reason` and none of the other three answers. Alibi
+  files that Alibi wrote, in format 1, are read as before. The alibi files in `examples/alibi/` are still written by
+  hand, so a copy of one in `.config/alibi/` is an error too: start from one with
+  `alibi init FILE.kdl --example NAME`.
+- The line of a failed check about a stale alibi says
   `matches nothing: run alibi remove FILE.kdl ID, and, if its match is still there, alibi add FILE.kdl PATH:LINE for it`,
   with the alibi file's name as you gave it and the alibi's ID, where 0.4.16 said
   `matches nothing: remove it, or bring its path and snippet up to date`. Nobody can bring the snippet of an alibi in
-  such a file up to date, since an edit by hand breaks its seal. For an alibi file written by hand, the line is as it
-  was.
+  an alibi file that `alibi init` wrote up to date, since an edit by hand breaks its seal.
 - When `alibi add` finds its alibi file changed since it read it, it writes
   `alibi: todo.kdl changed since Alibi read it, so nothing was written: run the command again`, where 0.4.16 said it
   changed `while the questions were asked`. The exit status, 2, and the refusal to write anything are as in 0.4.16.

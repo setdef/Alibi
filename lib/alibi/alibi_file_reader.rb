@@ -2,13 +2,14 @@
 
 module Alibi
   class AlibiFileReader
-    def initialize(path)
+    def initialize(path, name)
       @path = path
+      @name = name
       freeze
     end
 
     def alibi_file
-      AlibiFile.parse(bytes)
+      AlibiFile.parse(bytes, name: @name)
     end
 
     def bytes

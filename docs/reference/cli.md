@@ -126,7 +126,7 @@ alibi --version
 - **Usage:** `alibi [--help] [--version] [FILE]… [SUBCOMMAND]`
 
 ## Arguments
-- **`[FILE]…`** — An alibi file to check, such as `.config/alibi/rubocop-disable-never.kdl`. A word with a `.` or a `/` in it is an alibi file, and so is every word after `--`, which ends the options. A word with neither is an error: write ./unsafe or -- unsafe for a file of that name.
+- **`[FILE]…`** — An alibi file to check, such as `.config/alibi/rubocop-disable-never.kdl`. A word with a `.` or a `/` in it is an alibi file, and so is every word after `--`, which ends the options. A word with neither is an error: write ./unsafe or -- unsafe for a file of that name. An alibi file with no `format` node was written by hand, which Alibi no longer reads, and is an error that says how to create it anew.
 
 ## Flags
 - **`--help`** — Prints how to use Alibi on standard output, and exits with 0, without checking any alibi file. With --version, prints the version first.
@@ -138,7 +138,7 @@ alibi --version
 | ---- | ------- |
 | `0` | Every alibi file passed, or the command line was --version or --help. |
 | `1` | An alibi file failed, and none had an error. |
-| `2` | An error: a command line Alibi can't use, such as an unknown option or a word with no `.` or `/` in it; an alibi file that is missing, unreadable, or isn't valid; a glob that matches no file; a pattern Alibi refuses; a matched file that isn't UTF-8 text; no `git` on the `PATH`; or a bare `alibi` with no `*.kdl` file in `.config/alibi/`. |
+| `2` | An error: a command line Alibi can't use, such as an unknown option or a word with no `.` or `/` in it; an alibi file that is missing, unreadable, written by hand, or isn't valid; a glob that matches no file; a pattern Alibi refuses; a matched file that isn't UTF-8 text; no `git` on the `PATH`; or a bare `alibi` with no `*.kdl` file in `.config/alibi/`. |
 | `130` | Someone interrupted Alibi with Ctrl-C. Alibi writes `alibi: interrupted` on standard error, with no backtrace, and stops, with nothing half written: a check and a list only read, and `alibi init`, `alibi add`, `alibi amend`, and `alibi remove` remove their temporary file. On Unix, it ends by SIGINT, which a shell shows as 130; on Windows, it exits with 130. |
 
 ## `alibi add`
@@ -274,7 +274,7 @@ alibi init .config/alibi/rubocop-disable-never.kdl --example rubocop-disable-nev
 Prints each alibi in the alibi files it is given, or in every *.kdl file directly in .config/alibi/ when it is given none: a line with the alibi's ID and path, then its snippet and its reason, indented. With --id, it prints only the alibis whose IDs start with the digits given, from one alibi file. It reads only the alibi files, and exits with 2 when any one can't be read. It works as the textconv driver of a version-control diff, so that a diff shows each alibi's ID.
 
 ### Arguments
-- **`[FILE]…`** — An alibi file to list, such as `.config/alibi/rubocop-disable-never.kdl`. A word with a `.` or a `/` in it is an alibi file, and so is every word after `--`, which ends the options.
+- **`[FILE]…`** — An alibi file to list, such as `.config/alibi/rubocop-disable-never.kdl`. A word with a `.` or a `/` in it is an alibi file, and so is every word after `--`, which ends the options. An alibi file with no `format` node was written by hand, which Alibi no longer reads, and is an error that says how to create it anew.
 
 ### Flags
 - **`--help`** — Prints how to use alibi list on standard output, and exits with 0, without reading any alibi file.
@@ -286,7 +286,7 @@ Prints each alibi in the alibi files it is given, or in every *.kdl file directl
 | ---- | ------- |
 | `0` | Every alibi file was read and listed, or the command line was list --help. |
 | `1` | Not used: a list checks no alibi file. |
-| `2` | An error: a command line Alibi can't use, such as an option other than --help and --id, an --id with no alibi file or several, or a word with no `.` or `/` in it; an alibi file that is missing, unreadable, or isn't valid; an --id that isn't 7 to 64 hexadecimal digits, or that starts no alibi's ID or the IDs of several alibis; or no `*.kdl` file in `.config/alibi/`. The alibis that could be listed still are. |
+| `2` | An error: a command line Alibi can't use, such as an option other than --help and --id, an --id with no alibi file or several, or a word with no `.` or `/` in it; an alibi file that is missing, unreadable, written by hand, or isn't valid; an --id that isn't 7 to 64 hexadecimal digits, or that starts no alibi's ID or the IDs of several alibis; or no `*.kdl` file in `.config/alibi/`. The alibis that could be listed still are. |
 | `130` | Someone interrupted Alibi with Ctrl-C. Alibi writes `alibi: interrupted` on standard error, with no backtrace, and stops. On Unix, it ends by SIGINT, which a shell shows as 130; on Windows, it exits with 130. |
 
 ### Examples

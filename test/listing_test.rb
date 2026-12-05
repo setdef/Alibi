@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "list_ids_fixtures"
+require "sealed_text"
 require "test_helper"
 
 class ListingTest < Minitest::Test

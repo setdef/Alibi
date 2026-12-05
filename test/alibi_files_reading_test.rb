@@ -1,12 +1,13 @@
 # frozen_string_literal: true
 
 require "fileutils"
+require "sealed_text"
 require "stringio"
 require "test_helper"
 require "tmpdir"
 
 class AlibiFilesReadingTest < Minitest::Test
-  VALID = %(files "lib/**/*.rb"\npattern "TODO"\n)
+  VALID = SealedText.of(%(files "lib/**/*.rb"\npattern "TODO"\n))
   private_constant(:VALID)
 
   def setup
@@ -15,7 +16,8 @@ class AlibiFilesReadingTest < Minitest::Test
     File.write(File.join(@folder, "a.kdl"), VALID)
     FileUtils.mkdir_p(File.join(@folder, "sub"))
     File.write(File.join(@folder, "sub/b.kdl"), VALID)
-    File.write(File.join(@folder, "bad.kdl"), "files\n")
+    File.write(File.join(@folder, "bad.kdl"), SealedText.nodes(%(files "lib/**/*.rb"\n)))
+    File.write(File.join(@folder, "hand.kdl"), %(files "lib/**/*.rb"\npattern "TODO"\n))
   end
 
   def teardown
@@ -64,6 +66,15 @@ class AlibiFilesReadingTest < Minitest::Test
       alibi: missing.kdl: can't read the alibi file: no such file or directory
       alibi: bad.kdl: no `pattern` node: add one, with a regexp
     ERR
+  end
+
+  def test_an_alibi_file_written_by_hand_gets_the_error_line_that_says_how_to_create_it_anew_with_its_name
+    assert_equal([:failed], files("hand.kdl").map(:failed) { |*| flunk("read an alibi file written by hand") })
+    assert_equal(
+      "alibi: hand.kdl: was written by hand, which Alibi no longer reads: move it aside, run alibi init hand.kdl " \
+        "--files GLOB --pattern REGEX with its glob and pattern, then run alibi add hand.kdl, which walks each match\n",
+      @err.string
+    )
   end
 
   def test_gives_the_failure_and_an_error_line_when_the_block_raises_an_error

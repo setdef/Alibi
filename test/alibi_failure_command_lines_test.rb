@@ -24,7 +24,7 @@ class AlibiFailureCommandLinesTest < Minitest::Test
   end
 
   def test_the_command_line_names_the_alibi_file_as_given_in_the_way_a_shell_reads_it_the_same_on_every_system
-    line = check_lines("unsafe").find { |text| text.include?(STALE) }
+    line = check_lines("unsafe").find { |text| text.include?("matches nothing") }
 
     assert_operator(line, :end_with?, "run alibi list ./unsafe --id #{AlibiIds.id('z # TODO')}", line)
   end

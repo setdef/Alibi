@@ -16,10 +16,13 @@ module Alibi
 
     @name: String
     @text: String
-    @alibi_file: AlibiFile
+    @glob: Glob
+    @pattern: Pattern
 
-    # The example called +name+, whose alibi file is +text+. Raises Error as AlibiFile.parse
-    # does when +text+ isn't an alibi file.
+    # The example called +name+, whose alibi file is +text+, which has no `format` node: it
+    # is written by hand, as an example is. Raises Error as AlibiFile.parse does when +text+
+    # isn't UTF-8 or isn't KDL 2, and when it has anything but one `files` node and one
+    # `pattern` node, each with one string, which Glob.new and Pattern.new accept.
     def initialize: (String name, String text) -> void
 
     # The glob of the files the example applies to, as written in the alibi file.

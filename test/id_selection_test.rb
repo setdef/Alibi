@@ -1,11 +1,14 @@
 # frozen_string_literal: true
 
 require "alibi_ids"
+require "sealed_text"
 require "test_helper"
 
 # Which alibis of an alibi file the IDs given on a command line pick, and what is wrong with an ID that picks none or
 # several.
 class IdSelectionTest < Minitest::Test
+  include(SealedText)
+
   HEAD = %(files "**/*.rb"\npattern "TODO"\n)
   # Snippets whose IDs for the path lib/a.rb share their first seven digits, as test/alibi_id_lengths_test.rb has them.
   SEVEN = %w[x46196 x61974].freeze
@@ -40,13 +43,13 @@ class IdSelectionTest < Minitest::Test
   def test_each_alibi_that_is_picked_is_listed_as_a_list_shows_it
     selection = selection(%w[a b], [id("a")])
 
-    assert_equal([[id("a"), "lib/a.rb", ["a"], [["reason", ["Why a."]]]]], selection.listed)
+    assert_equal([[id("a"), "lib/a.rb", ["a"], SealedText.listed(["Why a."])]], selection.listed)
   end
 
   def test_an_id_that_starts_no_alibi_is_a_fault_that_says_which_command_line_shows_the_ids
     selection = selection(%w[a b], [id("a"), "0000000"])
 
-    assert_equal([[id("a"), "lib/a.rb", ["a"], [["reason", ["Why a."]]]]], selection.listed)
+    assert_equal([[id("a"), "lib/a.rb", ["a"], SealedText.listed(["Why a."])]], selection.listed)
     assert_equal(
       ["a.kdl: no alibi has an ID that starts with 0000000: run alibi list a.kdl to see the ID of each"],
       selection.faults("a.kdl")
@@ -89,15 +92,15 @@ class IdSelectionTest < Minitest::Test
     start = AlibiIds.id(SEVEN.last, length: 8)
     selection = selection(SEVEN, [start], path: "lib/a.rb")
 
-    assert_equal([[start, "lib/a.rb", [SEVEN.last], [["reason", ["Why #{SEVEN.last}."]]]]], selection.listed)
+    assert_equal([[start, "lib/a.rb", [SEVEN.last], SealedText.listed(["Why #{SEVEN.last}."])]], selection.listed)
     assert_empty(selection.faults("a.kdl"))
   end
 
   def test_alibis_with_one_id_are_all_picked_since_no_more_digits_tell_them_apart
     alibis = ["Why one.", "Why two."].map { |why| %(alibi "lib/a.rb" {\n  snippet "x"\n  reason "#{why}"\n}\n) }
-    selection = Alibi::IdSelection.new(Alibi::AlibiFile.parse("#{HEAD}#{alibis.join}"), [AlibiIds.id("x")])
+    selection = Alibi::IdSelection.new(Alibi::AlibiFile.parse(sealed("#{HEAD}#{alibis.join}")), [AlibiIds.id("x")])
 
-    assert_equal([[["reason", ["Why one."]]], [["reason", ["Why two."]]]], selection.listed.map(&:last))
+    assert_equal([SealedText.listed(["Why one."]), SealedText.listed(["Why two."])], selection.listed.map(&:last))
     assert_empty(selection.faults("a.kdl"))
   end
 
@@ -138,6 +141,6 @@ class IdSelectionTest < Minitest::Test
     alibis = snippets.map do |text|
       %(alibi "#{path || "lib/#{text}.rb"}" {\n  snippet "#{text}"\n  reason "Why #{text}."\n}\n)
     end
-    Alibi::IdSelection.new(Alibi::AlibiFile.parse("#{HEAD}#{alibis.join}"), written)
+    Alibi::IdSelection.new(Alibi::AlibiFile.parse(sealed("#{HEAD}#{alibis.join}")), written)
   end
 end

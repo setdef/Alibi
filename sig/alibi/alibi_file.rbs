@@ -9,18 +9,40 @@ module Alibi
     def file: (String path) -> ProjectFile
   end
 
-  # An alibi file: KDL that has a `files` node with its glob and a `pattern` node with its
-  # pattern, each with one string argument and nothing else, and an `alibi` node for each
-  # match it excuses.
+  # An alibi file: KDL in format 1 that has an `about`, a `files` node with its glob, and a
+  # `pattern` node with its pattern, each with one string argument and nothing else, an
+  # `alibi` node for each match it excuses, and a seal. `alibi init` writes one, and `alibi
+  # add` writes each alibi in it.
   #
-  #   // Every TODO waits on an issue instead.
+  #   // Alibi wrote this file. Change it only with alibi init, add, amend, or remove: an edit by hand breaks its seal.
+  #   format 1
+  #
+  #   about #"""
+  #       Every TODO waits on an issue instead.
+  #       """#
   #   files "lib/**/*.rb"
   #   pattern #"TODO\b"#
   #
   #   alibi "lib/parser.rb" {
-  #     snippet "x = read # TODO"
-  #     reason "Waits on #12, which adds the call this one stands in for."
+  #       id "1b2c3d4"
+  #       snippet #"""
+  #           x = read # TODO
+  #           """#
+  #       tried #"""
+  #           Added the call this one stands in for.
+  #           """#
+  #       evidence #"""
+  #           Issue #12.
+  #           """#
+  #       unfixable #"""
+  #           The call needs the parser of #12.
+  #           """#
+  #       reason #"""
+  #           Waits on #12, which adds the call this one stands in for.
+  #           """#
   #   }
+  #
+  #   seal "sha256:7d3f0f1c2a5e9b8a4c6d1e0f3b2a9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b"
   #
   # === Examples
   #
@@ -35,11 +57,13 @@ module Alibi
 
     # The alibi file whose glob is +glob+, whose pattern is +pattern+, whose alibis are
     # +alibis+, in the order the file lists them, and whose about is +about+: what it bans
-    # and why the project bans it, which an alibi file written by hand doesn't have.
+    # and why the project bans it, which an alibi file in format 1 has, and the glob and
+    # pattern of an alibi file that only a check of a pattern needs, such as the samples of
+    # an example, don't.
     #
     # Raises Error when two of the alibis have the same reason, as Alibis.new does, and when
     # +about+ is blank, which is empty or only whitespace as Unicode counts it: it is `nil`
-    # for a file written by hand, which has none.
+    # for a file with none.
     def initialize: (glob: Glob, pattern: Pattern, ?alibis: Array[Alibi], ?about: String?) -> void
 
     # What SealedFormat writes in the nodes at the top of the file, by their names:
@@ -54,25 +78,25 @@ module Alibi
     # Alibi#values gives them, so that AlibiNode#check compares its copies with them.
     def values_of: (Alibi alibi) -> NodeValues
 
-    # The alibi file whose KDL is +source+, as bytes or as a string.
+    # The alibi file whose KDL is +source+, as bytes or as a string, which the command line
+    # named +name+.
     #
-    # Raises Error when +source+ isn't UTF-8, isn't KDL 2 (the message ends with the line
-    # and column, as `(1:9)`), or has anything but one `files` node, one `pattern` node,
-    # each with one string argument and nothing else, and `alibi` nodes: an unknown node,
-    # a second `files` or `pattern`, another argument, a property, a child, or a type
-    # annotation. Raises Error, naming the alibi by its path, when an `alibi` node has
-    # anything but its path and, as children, one `snippet` and one `reason`, each with
-    # one string, and an `occurrence` with one integer at most; AlibiNode#alibi says
-    # which. Raises Error when Glob.new or Pattern.new refuses the glob or the pattern,
-    # and as AlibiFile.new does.
+    # Raises Error when +source+ isn't UTF-8 or isn't KDL 2 (the message ends with the line
+    # and column, as `(1:9)`), and when it has no `format` node, since someone wrote it by
+    # hand, which Alibi no longer reads: the message says to create it anew with `alibi
+    # init` and `alibi add`, as HandWritten words it with +name+, written for a shell.
     #
-    # That is a file written by hand, with no `format` node. A file in format 1 holds a
-    # `format` node, an `about`, and a seal, and each alibi holds an `id` and four
+    # A file in format 1 holds a `format` node, an `about`, a `files` node, a `pattern` node,
+    # and a seal, each once with one string argument and nothing else, and `alibi` nodes,
+    # and each alibi holds an `id`, a `snippet`, an `occurrence` at most once, and four
     # answers, `tried`, `evidence`, `unfixable`, and `reason`, each once. Raises Error as
     # FormatVersion#format does for a `format` node that isn't 1 and a seal that doesn't
-    # match, and, naming the alibi by its path, when an `id` isn't the alibi's ID with the
-    # digits a message shows.
-    def self.parse: (String source) -> AlibiFile
+    # match. Raises Error for an unknown node, a second node of a name, another argument, a
+    # property, a child, or a type annotation, and, naming the alibi by its path, when an
+    # `alibi` node has anything the format doesn't have there, or an `id` that isn't the
+    # alibi's ID with the digits a message shows. Raises Error when Glob.new or Pattern.new
+    # refuses the glob or the pattern, and as AlibiFile.new does.
+    def self.parse: (String source, ?name: String) -> AlibiFile
 
     # What `alibi list` shows of each alibi, in the order the file lists them: for each, its
     # ID, its path, the lines of its snippet without their indent, and each answer with the
@@ -105,10 +129,6 @@ module Alibi
     # The digits of the ID of +alibi+, one of the alibi file's alibis, that a message shows:
     # seven, or as many as tell it apart from the others.
     def name_of: (Alibi alibi) -> String
-
-    # Whether the alibi file was written by hand: it has no about, which every alibi file in
-    # format 1 holds. `alibi add` changes only an alibi file that Alibi wrote.
-    def by_hand?: () -> bool
 
     # What `alibi list` shows of each alibi whose Id is among +ids+, in the order the file
     # lists them, as #listed gives it: the alibi is shown as it is among all the alibis of
@@ -459,11 +479,12 @@ module Alibi
     # Reads the KDL of an alibi file into an AlibiFile, through the Format it is in.
     class Parser
       @source: String
+      @name: String
       @nodes: Nodes
 
-      # The parser of +source+. Raises Error as AlibiFile.parse does when +source+ isn't
-      # UTF-8 or isn't KDL 2.
-      def initialize: (String source) -> void
+      # The parser of +source+, an alibi file that the command line named +name+. Raises
+      # Error as AlibiFile.parse does when +source+ isn't UTF-8 or isn't KDL 2.
+      def initialize: (String source, String name) -> void
 
       # The alibi file, or Error as AlibiFile.parse raises it.
       def alibi_file: () -> AlibiFile

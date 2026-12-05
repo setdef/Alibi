@@ -30,7 +30,7 @@ class FormatOneReadingTest < Minitest::Test
     assert_equal(alibi_file.listed, Alibi::AlibiFile.parse(text).listed)
   end
 
-  def test_reaches_its_verdict_as_for_a_file_written_by_hand
+  def test_reaches_its_verdict_on_a_project
     verdict = Alibi::AlibiFile.parse(written).check(MemoryProject.new(["lib/a.rb", CODE]))
 
     assert_predicate(verdict, :passed?)
@@ -71,14 +71,13 @@ class FormatOneReadingTest < Minitest::Test
     )
   end
 
-  def test_a_file_with_no_format_node_holds_none_of_the_nodes_of_format_one
-    assert_error(
-      "unknown node `about`: an alibi file has only `files`, `pattern`, and `alibi`",
-      %(about "x"\nfiles "a"\npattern "x"\n)
-    )
-    assert_error(
-      'alibi "a": unknown node `id`: an `alibi` node has only `snippet`, `reason`, and `occurrence`',
-      %(files "a"\npattern "x"\nalibi "a" {\n  id "x"\n  snippet "x"\n  reason "r"\n}\n)
-    )
+  def test_a_file_with_no_format_node_is_written_by_hand_whatever_nodes_it_holds
+    ["about \"x\"\nfiles \"a\"\npattern \"x\"\n", %(files "a"\npattern "x"\nalibi "a" {\n  id "x"\n}\n)].each do |text|
+      assert_error(
+        "was written by hand, which Alibi no longer reads: move it aside, run alibi init FILE.kdl --files GLOB " \
+          "--pattern REGEX with its glob and pattern, then run alibi add FILE.kdl, which walks each match",
+        text
+      )
+    end
   end
 end

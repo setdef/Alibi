@@ -3,7 +3,7 @@
 require "memory_project"
 
 # Checks alibis against lib/a.rb, which holds CODE unless a test gives other text, and test/a.rb, which the glob
-# doesn't match. Each check builds its alibi file by hand.
+# doesn't match. Each check builds its alibi file in code.
 module AlibiCheck
   CODE = <<~RUBY
     def a

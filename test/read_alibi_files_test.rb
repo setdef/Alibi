@@ -1,9 +1,10 @@
 # frozen_string_literal: true
 
+require "sealed_text"
 require "test_helper"
 
 class ReadAlibiFilesTest < Minitest::Test
-  FILE = Alibi::AlibiFile.parse(%(files "lib/**/*.rb"\npattern "TODO"\n))
+  FILE = Alibi::AlibiFile.parse(SealedText.of(%(files "lib/**/*.rb"\npattern "TODO"\n)))
   private_constant(:FILE)
 
   def test_it_goes_over_each_name_with_its_alibi_file_in_order

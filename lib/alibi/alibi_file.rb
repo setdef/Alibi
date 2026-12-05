@@ -2,8 +2,8 @@
 
 module Alibi
   class AlibiFile
-    def self.parse(source)
-      Parser.new(source).alibi_file
+    def self.parse(source, name: "FILE.kdl")
+      Parser.new(source, name).alibi_file
     end
 
     def initialize(glob:, pattern:, alibis: [], about: nil)
@@ -48,10 +48,6 @@ module Alibi
       @alibis.name_of(alibi)
     end
 
-    def by_hand?
-      !@about
-    end
-
     def listed_among(ids)
       @alibis.listed_among(ids)
     end
@@ -62,7 +58,7 @@ module Alibi
 
     def check(project, name: nil)
       files = files_in(project).to_h { |path| [path, project.file(path)] }
-      excuses = Excuses.new(Advice.new(self, name))
+      excuses = Excuses.new(Advice.new(name))
       @alibis.verdict(files, files.transform_values { |file| @pattern.matches(file) }, excuses)
     end
 

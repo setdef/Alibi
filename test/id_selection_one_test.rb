@@ -1,10 +1,13 @@
 # frozen_string_literal: true
 
 require "alibi_ids"
+require "sealed_text"
 require "test_helper"
 
 # The one alibi that a command that changes a single alibi works on, by the ID start written on a command line.
 class IdSelectionOneTest < Minitest::Test
+  include(SealedText)
+
   HEAD = %(files "**/*.rb"\npattern "TODO"\n)
   private_constant(:HEAD)
 
@@ -26,7 +29,7 @@ class IdSelectionOneTest < Minitest::Test
   def test_refuses_an_id_that_several_alibis_share_saying_to_take_them_out_and_add_the_alibi_again
     twins = ["Why one.", "Why two."].map { |why| %(alibi "lib/a.rb" {\n  snippet "x"\n  reason "#{why}"\n}\n) }
     start = AlibiIds.id("x", path: "lib/a.rb")
-    selection = Alibi::IdSelection.new(Alibi::AlibiFile.parse("#{HEAD}#{twins.join}"), [start])
+    selection = Alibi::IdSelection.new(Alibi::AlibiFile.parse(sealed("#{HEAD}#{twins.join}")), [start])
     error = assert_raises(Alibi::Error) { selection.one("a.kdl") }
 
     assert_equal(
@@ -39,7 +42,7 @@ class IdSelectionOneTest < Minitest::Test
   def test_names_the_alibi_file_as_a_shell_reads_it_in_the_command_that_takes_them_out
     twins = ["Why one.", "Why two."].map { |why| %(alibi "lib/a.rb" {\n  snippet "x"\n  reason "#{why}"\n}\n) }
     start = AlibiIds.id("x", path: "lib/a.rb")
-    selection = Alibi::IdSelection.new(Alibi::AlibiFile.parse("#{HEAD}#{twins.join}"), [start])
+    selection = Alibi::IdSelection.new(Alibi::AlibiFile.parse(sealed("#{HEAD}#{twins.join}")), [start])
     error = assert_raises(Alibi::Error) { selection.one("unsafe") }
 
     assert_includes(error.message, "alibi remove ./unsafe #{start}")
@@ -49,6 +52,6 @@ class IdSelectionOneTest < Minitest::Test
     alibis = snippets.map do |text|
       %(alibi "lib/#{text}.rb" {\n  snippet "#{text}"\n  reason "Why #{text}."\n}\n)
     end
-    Alibi::IdSelection.new(Alibi::AlibiFile.parse("#{HEAD}#{alibis.join}"), written)
+    Alibi::IdSelection.new(Alibi::AlibiFile.parse(sealed("#{HEAD}#{alibis.join}")), written)
   end
 end

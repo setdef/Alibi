@@ -3,10 +3,13 @@
 require "alibi_ids"
 require "alibi_source"
 require "memory_project"
+require "sealed_text"
 require "test_helper"
 
 # What an alibi file's `alibi` nodes mean once the parser has read them.
 class AlibiFileAlibisTest < Minitest::Test
+  include(SealedText)
+
   include AlibiSource
 
   CODE = "def a\n  x # TODO\nend\n\ndef b\n  y # TODO # TODO\nend\n"
@@ -74,6 +77,6 @@ class AlibiFileAlibisTest < Minitest::Test
   end
 
   private def check(alibis, code: CODE)
-    Alibi::AlibiFile.parse("#{HEAD}#{alibis}").check(MemoryProject.new(["lib/a.rb", code]))
+    Alibi::AlibiFile.parse(sealed("#{HEAD}#{alibis}")).check(MemoryProject.new(["lib/a.rb", code]))
   end
 end

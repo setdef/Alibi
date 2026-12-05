@@ -74,9 +74,9 @@ class AlibiNodeValuesTest < Minitest::Test
   end
 
   def test_two_alibis_with_one_reason_are_an_error
-    first = %(alibi "a" {\n  snippet "x"\n  reason "Same\\nwords."\n}\n)
-    second = %(alibi "b" {\n  snippet "y"\n  reason "Same   words."\n}\n)
+    first = %(alibi "a" {\n#{OTHERS}  snippet "x"\n  reason "Same\\nwords."\n}\n)
+    second = %(alibi "b" {\n#{OTHERS}  snippet "y"\n  reason "Same   words."\n}\n)
 
-    assert_error(SHARED, "#{HEAD}#{first}#{second}")
+    assert_error(SHARED, SealedText.nodes("#{HEAD}#{first}#{second}"))
   end
 end

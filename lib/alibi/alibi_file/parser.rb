@@ -3,13 +3,14 @@
 module Alibi
   class AlibiFile
     class Parser
-      def initialize(source)
+      def initialize(source, name)
         @source = source
+        @name = name
         @nodes = Nodes.new(KdlReader.new(source).nodes.map { |node| Node.new(node) })
       end
 
       def alibi_file
-        format = FormatVersion.new(@nodes, @source).format
+        format = FormatVersion.new(@nodes, @source, @name).format
         format.vet(@nodes)
         alibi_nodes = format.alibi_nodes(@nodes)
         # How many digits an ID needs depends on every alibi, so the copies wait for the built file.

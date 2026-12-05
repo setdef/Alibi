@@ -1,7 +1,9 @@
 # frozen_string_literal: true
 
+require "alibi_ids"
 require "fileutils"
 require "memory_project"
+require "sealed_text"
 require "stringio"
 require "test_helper"
 require "tmpdir"
@@ -41,8 +43,10 @@ class CommandLineKdlFaultsTest < Minitest::Test
   end
 
   def test_a_comment_after_a_closing_brace_is_read
-    alibi = %(alibi "lib/a.rb" {\n  snippet "TODO"\n  reason "y"\n} // z\n)
-    File.binwrite(File.join(@folder, "ok.kdl"), "#{HEAD}#{alibi}")
+    id = AlibiIds.id("TODO", path: "lib/a.rb")
+    others = %(  tried "t"\n  evidence "e"\n  unfixable "u"\n  reason "y"\n)
+    alibi = %(alibi "lib/a.rb" {\n  id "#{id}"\n  snippet "TODO"\n#{others}} // z\n)
+    File.binwrite(File.join(@folder, "ok.kdl"), SealedText.nodes("#{HEAD}#{alibi}"))
 
     assert_equal(0, run_with("ok.kdl"))
     assert_equal(["ok.kdl: passed: 1 match in 1 file, each with its alibi\n", ""], [@out.string, @err.string])

@@ -4,6 +4,7 @@ require "alibi_ids"
 require "fileutils"
 require "open3"
 require "rbconfig"
+require "sealed_text"
 require "shellwords"
 require "test_helper"
 require "tmpdir"
@@ -56,21 +57,22 @@ class GitTextconvTest < Minitest::Test
   end
 
   def test_git_diff_shows_each_alibi_with_its_id
-    added = <<~DIFF.gsub(/^\|/, "")
-      |+
-      |+alibi #{TAX_ID} src/invoice.c
-      |+  tax = rate(lines) // NOLINT
-      |+  reason:
-      |+  The rate table is still being agreed with the auditor.
-    DIFF
+    added = [
+      "+",
+      "+alibi #{TAX_ID} src/invoice.c",
+      "+  tax = rate(lines) // NOLINT",
+      *SealedText::BEFORE_REASON.map { "+#{it}" },
+      "+  reason:",
+      "+  The rate table is still being agreed with the auditor.",
+    ].join("\n")
 
-    assert_includes(diff("HEAD~2", "HEAD~1"), added)
+    assert_includes(diff("HEAD~2", "HEAD~1"), "#{added}\n")
   end
 
   def test_a_change_to_a_reason_shows_with_the_line_of_its_alibi_in_the_hunk
     diff = diff("HEAD~1", "HEAD")
 
-    assert_includes(diff, "@@ -6,4 +6,4 @@ alibi #{TOTAL_ID} src/invoice.c\n alibi #{TAX_ID} src/invoice.c\n")
+    assert_includes(diff, "@@ -18,4 +18,4 @@ alibi #{TAX_ID} src/invoice.c\n")
     assert_includes(diff, "+  The rate table is still being agreed with the auditor and the tax office.\n")
   end
 
@@ -82,7 +84,7 @@ class GitTextconvTest < Minitest::Test
   end
 
   def test_git_diff_of_the_working_tree_shows_the_alibis_too
-    File.write(File.join(@root, PATH), "#{HEAD}#{TOTAL}")
+    File.write(File.join(@root, PATH), SealedText.of("#{HEAD}#{TOTAL}"))
 
     assert_includes(git("diff"), "-alibi #{TAX_ID} src/invoice.c\n")
   end
@@ -90,13 +92,13 @@ class GitTextconvTest < Minitest::Test
   def test_git_diff_with_function_context_and_no_textconv_shows_each_changed_alibi_whole_with_its_reason
     diff = diff("HEAD~1", "HEAD", "--no-textconv", "--function-context")
 
-    assert_includes(diff, "@@ -8,5 +8,5 @@ alibi \"src/invoice.c\" {\n")
-    assert_includes(diff, <<~DIFF.gsub(/^\|/, ""))
-      |   snippet "tax = rate(lines) // NOLINT"
-      |-  reason "The rate table is still being agreed with the auditor."
-      |+  reason "The rate table is still being agreed with the auditor and the tax office."
-      | }
-    DIFF
+    assert_includes(diff, "@@ -29,20 +29,20 @@ alibi \"src/invoice.c\" {\n")
+    assert_includes(diff, "     snippet #\"\"\"\n         tax = rate(lines) // NOLINT\n")
+    assert_includes(
+      diff,
+      "-        The rate table is still being agreed with the auditor.\n" \
+        "+        The rate table is still being agreed with the auditor and the tax office.\n"
+    )
   end
 
   private def git(*arguments)
@@ -108,7 +110,7 @@ class GitTextconvTest < Minitest::Test
   end
 
   private def commit(message, alibis)
-    File.write(File.join(@root, PATH), "#{HEAD}#{alibis}")
+    File.write(File.join(@root, PATH), SealedText.of("#{HEAD}#{alibis}"))
     git("add", "--all")
     git("commit", "--quiet", "--message", message)
   end
