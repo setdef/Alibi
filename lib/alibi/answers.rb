@@ -24,7 +24,7 @@ module Alibi
     private def from(path, question)
       return Answer.new(@stdin.read, source: "standard input") if path == STANDARD_INPUT
 
-      Answer.new(File.binread(File.expand_path(path, @folder)), source: path)
+      Answer.new(File.binread(File.absolute_path(path, @folder)), source: path)
     rescue SystemCallError => e
       raise(Error, "can't read #{path} for `#{question}`: #{SystemReason.new(e)}")
     end

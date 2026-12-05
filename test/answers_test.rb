@@ -50,6 +50,12 @@ class AnswersTest < Minitest::Test
     assert_equal("from a folder", answers({ REASON => "answers/why.txt" }).ask(REASON))
   end
 
+  def test_a_path_that_starts_with_a_tilde_names_a_file_and_not_someones_home_folder
+    write("~why.txt", "tilde\n")
+
+    assert_equal("tilde", answers({ REASON => "~why.txt" }).ask(REASON))
+  end
+
   def test_a_file_is_the_answer_as_written_even_when_a_line_starts_with_a_hash
     write("why.txt", "# Heading\ntext\n")
 
