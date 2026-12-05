@@ -1,0 +1,18 @@
+module Alibi
+  # What the request of a command that writes an alibi file takes from its command line: the
+  # alibi file it names. InitRequest, AddRequest, AmendRequest, and RemoveRequest include it,
+  # and each holds the ParsedCommandLine as +@parsed+.
+  #
+  # === Examples
+  #
+  #   parsed = Alibi::UsageSpec.new.read(%w[remove todo.kdl 0a916d4])
+  #   Alibi::RemoveRequest.new(parsed).alibi_file
+  #   # => "todo.kdl"
+  module NamesAlibiFile
+    @parsed: ParsedCommandLine
+
+    # The alibi file that the command writes or changes, as the command line named it. It is
+    # the empty text when the command line names none.
+    def alibi_file: () -> String
+  end
+end

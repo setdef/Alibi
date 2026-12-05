@@ -1,7 +1,14 @@
 # frozen_string_literal: true
 
+# A class loads after the modules it includes, and `alibi.rb` loads files in the order of their names.
+require_relative("names_alibi_file")
+require_relative("takes_answers")
+
 module Alibi
   class AmendRequest
+    include NamesAlibiFile
+    include TakesAnswers
+
     def initialize(parsed)
       @parsed = parsed
       freeze
@@ -11,7 +18,7 @@ module Alibi
       @parsed.amend?
     end
 
-    def writing(locating:, asking:, out:)
+    def writing(locating, asking, out)
       Amending.new(self, locating:, asking:, out:)
     end
 
@@ -25,20 +32,8 @@ module Alibi
       raise(UsageError, fault) if fault
     end
 
-    def alibi_file
-      @parsed.alibi_files.first.to_s
-    end
-
     def id
       @parsed.values("id").first.to_s
-    end
-
-    def option(name)
-      @parsed.values(name).first
-    end
-
-    def input?
-      !@parsed.flag?("no-input")
     end
 
     private def unnamed_file

@@ -34,7 +34,7 @@ module Alibi
     end
 
     def writing(locating, asking, out)
-      commands.find(&:asked?)&.writing(locating:, asking:, out:)
+      commands.find(&:asked?)&.writing(locating, asking, out)
     end
 
     def ids

@@ -23,6 +23,9 @@ module Alibi
   #   walk.at("lib/a.rb:2:5").address.to_s
   #   # => "lib/a.rb:2:5"
   class AddRequest
+    include NamesAlibiFile
+    include TakesAnswers
+
     @parsed: ParsedCommandLine
     @match: String?
 
@@ -37,7 +40,7 @@ module Alibi
     # The command that `add` is, which does what the command line asks, with +locating+ and
     # +asking+, and writes its line to +out+: Walking when no match is named, and Adding when
     # one is.
-    def writing: (locating: Locating, asking: Asking, out: IO | StringIO) -> (Adding | Walking)
+    def writing: (Locating locating, Asking asking, IO | StringIO out) -> (Adding | Walking)
 
     # Raises BareCommand for a bare `alibi add`, which is answered with the help page of
     # `add`. Raises UsageError when the command is `add` and the command line leaves out the
@@ -46,9 +49,6 @@ module Alibi
     # answers, which is for one match and not for each of many. `add --help` needs none of them,
     # and a command line for another command has nothing to refuse.
     def refuse_incomplete: () -> void
-
-    # The alibi file to add an alibi to, as the command line named it.
-    def alibi_file: () -> String
 
     # The match address of the match to excuse, as the command line wrote it, or the one that
     # +at+ gave. It is no address when the command line names no match.
@@ -61,13 +61,6 @@ module Alibi
     # The request for the one match at +match+, a match address with its column, as a walk
     # asks for each match in turn, with the alibi file and the answers of this one.
     def at: (String match) -> AddRequest
-
-    # The first value of the flag called +name+, such as `tried-file`, or +nil+ when the
-    # command line doesn't use it.
-    def option: (String name) -> String?
-
-    # Whether the command may open an editor to ask a question: not after `--no-input`.
-    def input?: () -> bool
 
     private def unnamed_file: () -> String?
   end

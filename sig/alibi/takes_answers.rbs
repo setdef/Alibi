@@ -1,0 +1,25 @@
+module Alibi
+  # What the request of a command that asks questions takes from its command line: where the
+  # answers come from, which is the files that its flags name, and whether an editor may open.
+  # InitRequest, AddRequest, and AmendRequest include it, and each holds the
+  # ParsedCommandLine as +@parsed+. RemoveRequest asks no question and doesn't.
+  #
+  # === Examples
+  #
+  #   parsed = Alibi::UsageSpec.new.read(%w[amend todo.kdl 0a916d4 --reason-file reason.txt])
+  #   amend = Alibi::AmendRequest.new(parsed)
+  #   amend.option("reason-file")
+  #   # => "reason.txt"
+  #   amend.input?
+  #   # => true
+  module TakesAnswers
+    @parsed: ParsedCommandLine
+
+    # The first value of the flag called +name+, such as `tried-file`, or +nil+ when the
+    # command line doesn't use it.
+    def option: (String name) -> String?
+
+    # Whether the command may open an editor to ask a question: not after `--no-input`.
+    def input?: () -> bool
+  end
+end

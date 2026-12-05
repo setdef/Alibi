@@ -1,7 +1,14 @@
 # frozen_string_literal: true
 
+# A class loads after the modules it includes, and `alibi.rb` loads files in the order of their names.
+require_relative("names_alibi_file")
+require_relative("takes_answers")
+
 module Alibi
   class InitRequest
+    include NamesAlibiFile
+    include TakesAnswers
+
     FLAGS = {
       files: "write the glob of the files the alibi file applies to, as --files GLOB",
       pattern: "write the regular expression that finds what it bans, as --pattern REGEX",
@@ -17,7 +24,7 @@ module Alibi
       @parsed.init?
     end
 
-    def writing(locating:, asking:, out:)
+    def writing(locating, asking, out)
       Initializing.new(self, locating:, asking:, out:)
     end
 
@@ -30,18 +37,6 @@ module Alibi
 
       faults = [unnamed_file, *FLAGS.map { |flag, advice| missing(flag, advice) }].compact
       raise(UsageError.new(*faults)) unless faults.empty?
-    end
-
-    def new_file
-      @parsed.alibi_files.first.to_s
-    end
-
-    def option(name)
-      @parsed.values(name).first
-    end
-
-    def input?
-      !@parsed.flag?("no-input")
     end
 
     private def unnamed_file

@@ -7,13 +7,16 @@ module Alibi
   #
   #   parsed = Alibi::ParsedCommandLine.new(command: "init", flags: { files: ["**/*.rb"] }, files_before_separator: ["todo.kdl"])
   #   init = Alibi::InitRequest.new(parsed)
-  #   init.new_file
+  #   init.alibi_file
   #   # => "todo.kdl"
   #   init.option("files")
   #   # => "**/*.rb"
   #   init.input?
   #   # => true
   class InitRequest
+    include NamesAlibiFile
+    include TakesAnswers
+
     # The flags that `init` needs, each with what to write for it.
     FLAGS: Hash[Symbol, String]
 
@@ -27,7 +30,7 @@ module Alibi
 
     # The command that `init` is, which does what the command line asks, with +locating+ and
     # +asking+, and writes its line to +out+.
-    def writing: (locating: Locating, asking: Asking, out: IO | StringIO) -> Initializing
+    def writing: (Locating locating, Asking asking, IO | StringIO out) -> Initializing
 
     # Raises BareCommand when the command is `init` and nothing follows it, since the page of
     # help is what such a command line needs and not a list of what it leaves out. Raises
@@ -37,16 +40,6 @@ module Alibi
     # `init --help` needs none of them, and a command line for another command has nothing
     # to refuse.
     def refuse_incomplete: () -> void
-
-    # The alibi file to write, as the command line named it.
-    def new_file: () -> String
-
-    # The first value of the flag called +name+, or +nil+ when the command line doesn't use
-    # it.
-    def option: (String name) -> String?
-
-    # Whether the command may open an editor to ask a question: not after `--no-input`.
-    def input?: () -> bool
 
     private def unnamed_file: () -> String?
 

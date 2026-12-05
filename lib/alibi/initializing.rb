@@ -11,7 +11,7 @@ module Alibi
     end
 
     def run
-      name = @request.new_file
+      name = @request.alibi_file
       write(name)
       @out.puts(Escaped.new("wrote #{name}; to check it, run alibi #{FileWord.new(name)}"))
       ExitStatus::PASSED

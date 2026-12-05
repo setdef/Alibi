@@ -48,8 +48,8 @@ class RequestInitTest < Minitest::Test
   end
 
   def test_the_alibi_file_to_write_is_the_one_the_command_line_names
-    assert_equal("a.kdl", request(command: "init", flags: FLAGS, files_before_separator: ["a.kdl"]).init.new_file)
-    assert_equal("unsafe", request(command: "init", flags: FLAGS, files_after_separator: ["unsafe"]).init.new_file)
+    assert_equal("a.kdl", request(command: "init", flags: FLAGS, files_before_separator: ["a.kdl"]).init.alibi_file)
+    assert_equal("unsafe", request(command: "init", flags: FLAGS, files_after_separator: ["unsafe"]).init.alibi_file)
   end
 
   def test_the_glob_and_the_pattern_are_the_values_of_the_flags

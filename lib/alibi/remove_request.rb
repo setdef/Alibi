@@ -1,7 +1,12 @@
 # frozen_string_literal: true
 
+# A class loads after the module it includes, and `alibi.rb` loads files in the order of their names.
+require_relative("names_alibi_file")
+
 module Alibi
   class RemoveRequest
+    include NamesAlibiFile
+
     def initialize(parsed)
       @parsed = parsed
       freeze
@@ -11,8 +16,9 @@ module Alibi
       @parsed.remove?
     end
 
-    def writing(locating:, out:, **)
-      # Removing an alibi asks no question, so there is nothing to take answers for, and `asking` goes unused.
+    def writing(locating, _asking, out)
+      # Removing an alibi asks no question, so it takes no answers, though Request#writing gives `asking` to the request
+      # of every command.
       Removing.new(self, locating:, out:)
     end
 
@@ -24,10 +30,6 @@ module Alibi
 
       fault = unnamed_file || unnamed_alibis || both
       raise(UsageError, fault) if fault
-    end
-
-    def alibi_file
-      @parsed.alibi_files.first.to_s
     end
 
     def ids

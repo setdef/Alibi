@@ -84,8 +84,8 @@ module Alibi
     # the request of the command, InitRequest, AddRequest, RemoveRequest, or AmendRequest, says
     # it is asked for and builds, Initializing for `init`, Adding for `add` with a match, Walking
     # for `add` with none, Removing for `remove`, or Amending for `amend`,
-    # each with +locating+, and +asking+ unless it asks no question, and writing its line to
-    # +out+, or nil for a check or a list.
+    # each with +locating+ and +asking+, which the request of a command that asks no question
+    # leaves unused, and writing its line to +out+, or nil for a check or a list.
     def writing: (Locating locating, Asking asking, IO | StringIO out) -> (Initializing | Adding | Walking | Removing | Amending)?
 
     # The values of `--id`, in the order written and as written, each meant as the start of

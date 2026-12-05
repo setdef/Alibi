@@ -12,6 +12,8 @@ module Alibi
   #   remove.ids
   #   # => ["0a916d4", "3716f88"]
   class RemoveRequest
+    include NamesAlibiFile
+
     @parsed: ParsedCommandLine
 
     # The request in +parsed+, a command line that may or may not be for `remove`.
@@ -22,8 +24,8 @@ module Alibi
 
     # The command that `remove` is, which does what the command line asks, with +locating+,
     # and writes its line to +out+. It asks no question, so it takes no answers from +asking+,
-    # which the caller may give as it does to the other commands.
-    def writing: (locating: Locating, out: IO | StringIO, **Asking) -> Removing
+    # which the caller gives as it does to the request of every other command.
+    def writing: (Locating locating, Asking _asking, IO | StringIO out) -> Removing
 
     # Raises BareCommand for a bare `alibi remove`, which is answered with the help page of
     # `remove`. Raises UsageError when the command is `remove` and the command line leaves
@@ -32,9 +34,6 @@ module Alibi
     # the two. `remove --help` needs none of them, and a command line for another command has
     # nothing to refuse.
     def refuse_incomplete: () -> void
-
-    # The alibi file to take alibis out of, as the command line named it.
-    def alibi_file: () -> String
 
     # The IDs of the alibis to remove, in the order written and as written, each meant as the
     # start of an ID, though whether one is is for IdStart to say. None with `--stale`.
