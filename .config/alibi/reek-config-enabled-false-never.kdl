@@ -1,34 +1,55 @@
-// A smell detector reports a smell so that someone fixes the code. With
-// enabled: false in its configuration, Reek stops running a detector on every
-// file the configuration covers, and a reviewer reading the change sees one
-// setting, not a check that no longer holds. A project bans it so that each detector that
-// stays off has a reason on the record, where whoever answers for the code can
-// read it.
-//
-// This finds enabled with a value that Psych reads as false (false, no, off,
-// in any case), as the key of a detector's setting under detectors: or under a
-// folder in directories:, in a block mapping and in a flow mapping
-// ({ enabled: false }), plain or in quotes, with any spaces around the colon.
-// Reek loads its configuration with YAML.load_file and accepts only a boolean
-// for enabled, so no other value switches a detector off (Reek 6.5.0,
-// Reek::Configuration::ConfigurationFileFinder and its schema). A comment, a
-// setting with another name, and a value such as falsey are left alone.
-//
-// The glob covers .reek.yml in any folder, the only file name Reek looks for
-// by itself. Reek also takes any file named with -c, which this ban can't
-// list.
+// Alibi wrote this file. Change it only with alibi init, add, amend, or remove: an edit by hand breaks its seal.
+format 1
+
+about #"""
+    A smell detector reports a smell so that someone fixes the code. With
+    enabled: false in its configuration, Reek stops running a detector on every
+    file the configuration covers, and a reviewer reading the change sees one
+    setting, not a check that no longer holds. A project bans it so that each detector that
+    stays off has a reason on the record, where whoever answers for the code can
+    read it.
+
+    This finds enabled with a value that Psych reads as false (false, no, off,
+    in any case), as the key of a detector's setting under detectors: or under a
+    folder in directories:, in a block mapping and in a flow mapping
+    ({ enabled: false }), plain or in quotes, with any spaces around the colon.
+    Reek loads its configuration with YAML.load_file and accepts only a boolean
+    for enabled, so no other value switches a detector off (Reek 6.5.0,
+    Reek::Configuration::ConfigurationFileFinder and its schema). A comment, a
+    setting with another name, and a value such as falsey are left alone.
+
+    The glob covers .reek.yml in any folder, the only file name Reek looks for
+    by itself. Reek also takes any file named with -c, which this ban can't
+    list.
+    """#
 files "**/.reek.yml"
 pattern #"^[ \t]*+(?!#)[^#\n]*?(?<![\w/.-])(?:enabled|"enabled"|'enabled')[ \t]*:[ \t]*+(?i:false|no|off)(?![^\s,}\]#])"#
 
 alibi ".reek.yml" {
+    id "615a2e3"
     snippet #"""
-        IrresponsibleModule:
-          # Reek wants a comment above each class and module in lib/. The
-          # documentation of lib/ lives in sig/**/*.rbs, and a comment above a
-          # definition in a .rb file fails the docs:placement check.
-          enabled: false
+            enabled: false
         """#
-    reason """
+    tried #"""
+        Ran Reek over lib/ with IrresponsibleModule on: it reports 154 smells, each saying that a class or module has no
+        descriptive comment. The fix it asks for is a comment above each definition. A comment above a definition in lib/
+        fails `rake docs:placement`, which says it is RDoc documentation and belongs in the matching .rbs file. A comment
+        inside the body passes `rake docs:placement`, and Reek still reports the smell, since it counts only a comment above
+        the definition.
+        """#
+    evidence #"""
+        CONTRIBUTING.md, "Writing code": a comment directly above a `def`, `class`, or `module` in `lib/` would be RDoc
+        documentation, which doesn't go in `.rb` files. `rake docs:placement` (tasks/docs.rake) fails such a comment.
+        Reek's documentation of IrresponsibleModule: https://github.com/troessner/reek/blob/v6.5.0/docs/Irresponsible-Module.md
+        """#
+    unfixable #"""
+        Reek wants the comment above the class or module in the .rb file, and the project's gate refuses a comment there, so
+        no change to lib/ passes both. The documentation of each class and module is in the matching file under sig/, where
+        CONTRIBUTING.md requires it.
+        """#
+    reason #"""
         IrresponsibleModule reports each class and module in lib/ that has no comment above it. The documentation of lib/ lives in sig/**/*.rbs, and a comment above a definition in a .rb file fails the docs:placement check.
-        """
+        """#
 }
+
+seal "sha256:8606660611e32a964ef3af6b2b713f4d29c5484fd96974655520a2615cb707e8"
