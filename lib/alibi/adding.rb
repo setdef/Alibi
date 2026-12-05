@@ -11,13 +11,17 @@ module Alibi
     end
 
     def run
+      tell(add)
+    end
+
+    def add
       name = @request.alibi_file
       file = @locating.existing_file(name)
       # The match, and everything a check would refuse, comes before the first question, so that no one answers for
       # an alibi that can't be written.
       added, said = added_to(Excusing.new(file.alibi_file, @locating.project_of(name), name))
       file.write(Formats.one.write(added))
-      tell(said)
+      said
     end
 
     private def added_to(excusing)
