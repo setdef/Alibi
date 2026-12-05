@@ -37,5 +37,8 @@ module Alibi
 
     # How many matches have no alibi.
     def without_alibi: () -> Integer
+
+    # The matches that no alibi excuses, in the order the matches are in.
+    def unexcused: () -> Array[Match]
   end
 end

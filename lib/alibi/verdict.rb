@@ -36,6 +36,10 @@ module Alibi
       @matches.without_alibi
     end
 
+    def unexcused_matches
+      @matches.unexcused
+    end
+
     def starting_on(line)
       @matches.starting_on(line)
     end

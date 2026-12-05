@@ -31,7 +31,11 @@ module Alibi
     end
 
     def without_alibi
-      @matches.count { |match| !@excused.key?(match) }
+      unexcused.size
+    end
+
+    def unexcused
+      @matches.reject { |match| @excused.key?(match) }
     end
   end
 end

@@ -21,6 +21,9 @@ module Alibi
     # +project+, which it checks at once. Raises Error as AlibiFile#check does.
     def initialize: (AlibiFile alibi_file, _Project project, String name) -> void
 
+    # The matches that no alibi excuses, in the order of the check, as `alibi add` walks them.
+    def unexcused: () -> Array[Match]
+
     # The match that +address+ picks, as PickedMatch picks it among the verdict's matches.
     def match: (MatchAddress address) -> Match
 

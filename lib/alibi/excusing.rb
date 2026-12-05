@@ -10,6 +10,10 @@ module Alibi
       freeze
     end
 
+    def unexcused
+      @before.unexcused_matches
+    end
+
     def match(address)
       PickedMatch.new(address, @name).in(@before)
     end

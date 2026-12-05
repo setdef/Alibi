@@ -15,6 +15,19 @@ class ExcusingTest < Minitest::Test
     assert_equal("lib/a.rb:2:5", match.address)
   end
 
+  def test_gives_the_matches_that_have_no_alibi_in_the_order_of_the_check
+    assert_equal(%w[lib/a.rb:1:5 lib/a.rb:2:5], excusing.unexcused.map(&:address))
+  end
+
+  def test_gives_none_of_the_matches_that_an_alibi_excuses
+    excusing = excusing()
+    match = excusing.match(Alibi::MatchAddress.new("lib/a.rb:2"))
+    added = excusing.added(alibi("y # TODO"), match)
+    after = Alibi::Excusing.new(added, MemoryProject.new(["lib/a.rb", "x # TODO\ny # TODO\n"]), "todo.kdl")
+
+    assert_equal(["lib/a.rb:1:5"], after.unexcused.map(&:address))
+  end
+
   def test_gives_the_alibi_file_with_an_alibi_that_excuses_the_match
     excusing = excusing()
     match = excusing.match(Alibi::MatchAddress.new("lib/a.rb:2"))

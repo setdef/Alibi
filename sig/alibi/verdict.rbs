@@ -48,6 +48,11 @@ module Alibi
     # of their own that says what to do about them.
     def matches_without_alibi: () -> Integer
 
+    # The matches that no alibi excuses, in the order the check prints them: the order of the
+    # files, then of the text. A match that several alibis excuse is not among them, since it
+    # has an alibi, though it fails.
+    def unexcused_matches: () -> Array[Match]
+
     # How many alibis excuse no match.
     def alibis_failed: () -> Integer
 
