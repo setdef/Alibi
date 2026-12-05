@@ -6,7 +6,7 @@ module Alibi
   #
   #   file = Alibi::ProjectFile.new("lib/a.rb", "x # TODO # TODO\n")
   #   held = Alibi::SnippetMatches.new(file.matches(/TODO/), nil)
-  #   verdict = held.claim(Alibi::Excuses.new, "the alibi b819d75 for x") { |why| "lib/a.rb:1: since #{why}" }
+  #   verdict = held.claim(Alibi::Excuses.new(advice), "the alibi b819d75 for x") { |why| "lib/a.rb:1: since #{why}" }
   #     .verdict(paths: ["lib/a.rb"], matches: [])
   #   verdict.first
   #   # => "lib/a.rb:1: since its snippet holds 2: cut the snippet down to ..."

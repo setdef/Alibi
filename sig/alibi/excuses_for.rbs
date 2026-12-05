@@ -8,22 +8,25 @@ module Alibi
   #
   # === Examples
   #
-  #   excuses = Alibi::Excuses.new("todos.kdl")
-  #   excuses.for("b819d75", id).failed("lib/a.rb: the alibi b819d75 for \"x\" matches nothing: remove it")
+  #   excuses = Alibi::Excuses.new(advice)
+  #   excuses.for("b819d75", id).stale("lib/a.rb: the alibi b819d75 for \"x\"")
   #   excuses.verdict(paths: [], matches: []).map(&:to_s)
-  #   # => ["lib/a.rb: the alibi b819d75 for \"x\" matches nothing: remove it; to see it, run alibi list todos.kdl --id b819d75"]
+  #   # => ["lib/a.rb: the alibi b819d75 for \"x\" matches nothing: remove it, or bring its path and snippet up to date; to see it, run alibi list todos.kdl --id b819d75"]
   class ExcusesFor
     @excuses: Excuses
     @command_line: ListCommandLine?
     @id: Id
+    @remedy: String
 
     # The excuses of one alibi, whose Id is +id+, recorded in +excuses+, whose failure lines
-    # end with +command_line+, or with nothing when there is none.
-    def initialize: (Excuses excuses, ListCommandLine? command_line, Id id) -> void
+    # end with +command_line+, or with nothing when there is none. +remedy+ is what to do
+    # when the alibi is stale.
+    def initialize: (Excuses excuses, ListCommandLine? command_line, Id id, String remedy) -> void
 
-    # Records +failure+ as #failed does, and that the alibi is stale, which the verdict
-    # tells, and returns these excuses.
-    def stale: (String failure) -> ExcusesFor
+    # Records that the alibi, which +subject+ names, matches nothing and what to do about
+    # it, as #failed does, and that the alibi is stale, which the verdict tells, and returns
+    # these excuses.
+    def stale: (String subject) -> ExcusesFor
 
     # Records that +alibi+, which a report shows as its +to_s+, excuses +match+, and returns
     # these excuses.

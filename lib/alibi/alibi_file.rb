@@ -62,7 +62,8 @@ module Alibi
 
     def check(project, name: nil)
       files = files_in(project).to_h { |path| [path, project.file(path)] }
-      @alibis.verdict(files, files.transform_values { |file| @pattern.matches(file) }, name)
+      excuses = Excuses.new(Advice.new(self, name))
+      @alibis.verdict(files, files.transform_values { |file| @pattern.matches(file) }, excuses)
     end
 
     def matches_in(file)

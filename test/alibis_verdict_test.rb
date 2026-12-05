@@ -25,7 +25,9 @@ class AlibisVerdictTest < Minitest::Test
   private def verdict(alibis, name: nil)
     file = Alibi::ProjectFile.new(PATH, "x # TODO\n")
     matches = [[PATH, file.matches(/TODO/)]].to_h
-    Alibi::AlibiFile::Alibis.new(alibis).verdict([[PATH, file]].to_h, matches, name)
+    by_hand = Alibi::AlibiFile.new(glob: Alibi::Glob.new(PATH), pattern: Alibi::Pattern.new("TODO"))
+    excuses = Alibi::Excuses.new(Alibi::Advice.new(by_hand, name))
+    Alibi::AlibiFile::Alibis.new(alibis).verdict([[PATH, file]].to_h, matches, excuses)
   end
 
   private def alibi(snippet, reason: ANSWERS[:reason])

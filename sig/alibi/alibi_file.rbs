@@ -140,7 +140,8 @@ module Alibi
     # has one. With it, each line about one alibi that fails ends with the command line that
     # lists the alibi, such as `; to see it, run alibi list todos.kdl --id b819d75`, which
     # Alibi::ListCommandLine writes. Without it, the lines say nothing of a command line,
-    # since nothing says which alibi file to name.
+    # since nothing says which alibi file to name. The line about a stale alibi ends its
+    # first part with the advice that Alibi::Advice#stale gives for this alibi file.
     def check: (_Project project, ?name: String?) -> Verdict
 
     # Every match of the pattern in +file+, as Pattern#matches finds them, so that `alibi
@@ -296,9 +297,9 @@ module Alibi
       # The verdict of these alibis on the files at the paths of +files+, which hold +matches+
       # by path: each alibi tells the match it excuses, or why it excuses none, in the order
       # the alibis are listed, calling itself by enough digits of its ID to tell it apart from
-      # the others, and ending a line about itself with the command line that lists it when
-      # +name+, the name of the alibi file as the command line gave it, isn't nil.
-      def verdict: (Hash[String, ProjectFile] files, Hash[String, Array[Match]] matches, String? name) -> Verdict
+      # the others, and recording what it tells in +excuses+, which knows the name of the
+      # alibi file and the advice for a stale alibi.
+      def verdict: (Hash[String, ProjectFile] files, Hash[String, Array[Match]] matches, Excuses excuses) -> Verdict
 
       private def list: (Array[Alibi] alibis) -> Array[ListedAlibi::facts]
     end
@@ -313,14 +314,12 @@ module Alibi
     #   matches = file.matches(/TODO/)
     #   checked = Alibi::CheckedFile.new(file.snippet_index.places_of([snippet]), matches)
     #   claim = Alibi::AlibiFile::Claim.new("the alibi b819d75 for \"b # TODO\"", "lib/a.rb", snippet, nil)
-    #   excuses = Alibi::Excuses.new
+    #   excuses = Alibi::Excuses.new(advice)
     #   id = Alibi::Id.new(path: "lib/a.rb", snippet:, occurrence: nil)
     #   claim.on(checked, excuses.for("b819d75", id))
     #   excuses.verdict(paths: ["lib/a.rb"], matches:).map(&:to_s)
     #   # => ["lib/a.rb:1: a # TODO"]
     class Claim
-      STALE: String
-
       @name: String
       @path: String
       @snippet: Snippet
@@ -338,7 +337,8 @@ module Alibi
       # starts with the path, and with the first line the snippet covers when it covers
       # any once, as `lib/a.rb:3: the alibi b819d75 for "x # TODO" excuses no match,
       # since its snippet holds none: ...`. Returns +excuses+. An alibi whose snippet occurs
-      # nowhere is a stale alibi, which +excuses+ also records as stale, by its Id.
+      # nowhere is a stale alibi, which +excuses+ also records as stale, by its Id, and whose
+      # line +excuses+ ends with what to do about it.
       def on: (CheckedFile file, ExcusesFor excuses) -> _Excuses
 
       private def hold: (CheckedFile file, Range[Integer] lines, _Excuses excuses) -> _Excuses
@@ -354,7 +354,7 @@ module Alibi
     # === Examples
     #
     #   claims = Alibi::AlibiFile::Claims.new(alibis, Alibi::Ids.new(alibis.map(&:id)))
-    #   claims.verdict(files, matches, "todos.kdl").passed?
+    #   claims.verdict(files, matches, Alibi::Excuses.new(advice)).passed?
     #   # => true
     class Claims
       @alibis: Array[Alibi]
@@ -366,9 +366,9 @@ module Alibi
 
       # The verdict on the files at the paths of +files+, which hold +matches+ by path: each
       # alibi, in the order given, tells the match it excuses, or why it excuses none, and
-      # ends a line about itself with the command line that lists it when +name+, the name of
-      # the alibi file as the command line gave it, isn't nil.
-      def verdict: (Hash[String, ProjectFile] files, Hash[String, Array[Match]] matches, String? name) -> Verdict
+      # records what it tells in +excuses+, which ends a line about an alibi with the command
+      # line that lists it when it has the name of the alibi file as the command line gave it.
+      def verdict: (Hash[String, ProjectFile] files, Hash[String, Array[Match]] matches, Excuses excuses) -> Verdict
     end
 
     # Reads the text of an alibi file as KDL 2, and gives the nodes at its top.

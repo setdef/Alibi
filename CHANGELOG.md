@@ -38,7 +38,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   that picks no alibi, or several, or isn't seven to 64 hexadecimal digits, with a line for each, in the words of
   `alibi list --id`. Alibis with the same path, snippet, and occurrence share an ID, and `alibi remove` takes out
   every one that has it, and says so.
-
 - `alibi remove FILE.kdl --stale` takes out every alibi of an alibi file that `alibi init` wrote that matches nothing, the
   ones a check calls stale: its snippet occurs nowhere in its file, or the glob doesn't match its file. It finds them
   by checking the alibi file against its project, as `alibi FILE.kdl` does, so it needs `git`. It says which alibis it
@@ -52,6 +51,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   gave it, when a match has no alibi. 0.4.15 said to write an alibi, which an edit by hand to such a file can't do,
   since it breaks the seal. For an alibi file written by hand, which `alibi add` refuses, the line still says
   `fix the code, or write an alibi for each match with no alibi`. The line for each match is still `PATH:LINE: TEXT`.
+- The line of a failed check about a stale alibi, in an alibi file that `alibi init` wrote, says
+  `matches nothing: run alibi remove FILE.kdl ID, and, if its match is still there, alibi add FILE.kdl PATH:LINE for it`,
+  with the alibi file's name as you gave it and the alibi's ID, where 0.4.16 said
+  `matches nothing: remove it, or bring its path and snippet up to date`. Nobody can bring the snippet of an alibi in
+  such a file up to date, since an edit by hand breaks its seal. For an alibi file written by hand, the line is as it
+  was.
 - When `alibi add` finds its alibi file changed since it read it, it writes
   `alibi: todo.kdl changed since Alibi read it, so nothing was written: run the command again`, where 0.4.16 said it
   changed `while the questions were asked`. The exit status, 2, and the refusal to write anything are as in 0.4.16.

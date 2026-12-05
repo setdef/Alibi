@@ -58,6 +58,17 @@ class CommandLineRemoveStaleTest < Minitest::Test
     assert_equal(0, run_with("todo.kdl"))
   end
 
+  def test_the_check_of_the_alibi_file_it_wrote_tells_each_stale_alibi_to_run_alibi_remove_and_then_alibi_add
+    id = AlibiIds.id(GONE)
+
+    assert_equal(1, run_with("todo.kdl"))
+    assert_includes(
+      @out.string.lines,
+      "lib/a.rb: #{AlibiIds.called(GONE)} matches nothing: run alibi remove todo.kdl #{id}, and, if its match is " \
+        "still there, alibi add todo.kdl PATH:LINE for it; to see it, run alibi list todo.kdl --id #{id}\n"
+    )
+  end
+
   def test_is_refused_when_no_alibi_is_stale_and_nothing_is_written
     write("todo.kdl", Alibi::Formats.one.write(alibi_file(*alibis)))
     before = written

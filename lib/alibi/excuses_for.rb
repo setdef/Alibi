@@ -2,10 +2,11 @@
 
 module Alibi
   class ExcusesFor
-    def initialize(excuses, command_line, id)
+    def initialize(excuses, command_line, id, remedy)
       @excuses = excuses
       @command_line = command_line
       @id = id
+      @remedy = remedy
       freeze
     end
 
@@ -14,9 +15,9 @@ module Alibi
       self
     end
 
-    def stale(failure)
+    def stale(subject)
       @excuses.stale(@id)
-      failed(failure)
+      failed("#{subject} matches nothing: #{@remedy}")
     end
 
     def failed(failure)

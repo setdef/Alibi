@@ -7,19 +7,44 @@ module Alibi
   # An alibi file written by hand, which `alibi add` refuses, keeps the advice to write an
   # alibi.
   #
+  # The check says what to do about a stale alibi in the same way, at the end of the alibi's
+  # own line. In an alibi file that Alibi wrote, nobody can edit the snippet, so the advice
+  # is to take the alibi out with `alibi remove`, and, if its match is still in the code, to
+  # write the alibi again with `alibi add`. In an alibi file written by hand, the advice is
+  # to remove it, or bring its path and snippet up to date. The line also ends with the
+  # command line that lists the alibi, which Advice gives, since it holds the alibi file's
+  # name for the other advice.
+  #
   # === Examples
   #
-  #   Alibi::Advice.new(alibi_file, ".config/alibi/todos.kdl").to_s
+  #   advice = Alibi::Advice.new(alibi_file, ".config/alibi/todos.kdl")
+  #   advice.to_s
   #   # => "fix the code, or run alibi add .config/alibi/todos.kdl PATH:LINE for each match with no alibi"
+  #   advice.stale("b819d75")
+  #   # => "run alibi remove .config/alibi/todos.kdl b819d75, and, if its match is still there, alibi add .config/alibi/todos.kdl PATH:LINE for it"
   class Advice
-    @alibi_file: AlibiFile
-    @name: String
+    BY_HAND: String
 
-    # The advice for a failed check of +alibi_file+, which the command line named +name+.
-    def initialize: (AlibiFile alibi_file, String name) -> void
+    @alibi_file: AlibiFile
+    @name: String?
+
+    # The advice for a failed check of +alibi_file+, which the command line named +name+, or
+    # nothing when the check has no name for it.
+    def initialize: (AlibiFile alibi_file, String? name) -> void
 
     # The advice, as the end of a failed check's first line shows it, before it is escaped.
     def to_s: () -> String
+
+    # The command line that lists the alibi that a message shows as +shown+, the digits of its
+    # ID, as the end of a line about the alibi gives it, or nil when the check has no name for
+    # the alibi file.
+    def listing: (String shown) -> ListCommandLine?
+
+    # What to do about the stale alibi that a message shows as +shown+, the digits of its ID,
+    # as the end of the line about it shows it. The advice for an alibi file written by hand,
+    # and when the check has no name for the alibi file, is to remove the alibi or bring it up
+    # to date.
+    def stale: (String shown) -> String
 
     private def excuse: () -> String
   end

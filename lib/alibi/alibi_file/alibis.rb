@@ -49,8 +49,8 @@ module Alibi
         @ids.starting(digits)
       end
 
-      def verdict(files, matches, name)
-        Claims.new(@alibis, @ids).verdict(files, matches, name)
+      def verdict(files, matches, excuses)
+        Claims.new(@alibis, @ids).verdict(files, matches, excuses)
       end
 
       private def list(alibis)

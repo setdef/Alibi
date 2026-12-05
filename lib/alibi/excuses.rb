@@ -2,16 +2,15 @@
 
 module Alibi
   class Excuses
-    def initialize(name = nil)
-      @name = name
+    def initialize(advice)
+      @advice = advice
       @excused = {} #: Hash[Match, Array[_ToS]]
       @failures = [] #: Array[String]
       @stale = Set.new #: Set[Id]
     end
 
     def for(shown, id)
-      name = @name
-      ExcusesFor.new(self, (ListCommandLine.new(name, id: shown) if name), id)
+      ExcusesFor.new(self, @advice.listing(shown), id, @advice.stale(shown))
     end
 
     def stale(id)

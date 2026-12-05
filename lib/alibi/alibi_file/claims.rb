@@ -9,9 +9,8 @@ module Alibi
         freeze
       end
 
-      def verdict(files, matches, name)
+      def verdict(files, matches, excuses)
         checked = CheckedFiles.new(files, matches, @alibis)
-        excuses = Excuses.new(name)
         @alibis.each { |alibi| alibi.claim(checked, excuses, @ids) }
         excuses.verdict(paths: files.keys, matches: matches.values.flat_map(&:itself))
       end

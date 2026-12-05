@@ -15,18 +15,19 @@ module Alibi
   # === Examples
   #
   #   match = Alibi::Match.new(path: "lib/a.rb", line: 3, text: "x # TODO")
-  #   excuses = Alibi::Excuses.new.excused(match, "the alibi b819d75 for \"x # TODO\"").failed('lib/b.rb: the alibi 9a0e3c5 for "y" matches nothing')
+  #   excuses = Alibi::Excuses.new(advice).excused(match, "the alibi b819d75 for \"x # TODO\"").failed('lib/b.rb: the alibi 9a0e3c5 for "y" matches nothing')
   #   excuses.verdict(paths: ["lib/a.rb", "lib/b.rb"], matches: [match]).alibis_failed
   #   # => 1
   class Excuses
-    @name: String?
+    @advice: Advice
     @excused: Hash[Match, Array[_ToS]]
     @failures: Array[String]
     @stale: Set[Id]
 
-    # No excuses yet. +name+ is the name of the alibi file as the command line gave it, when
-    # the caller has one, for the command line that each line about an alibi ends with.
-    def initialize: (?String? name) -> void
+    # No excuses yet. +advice+ knows the name of the alibi file as the command line gave it,
+    # when the caller has one, for the command line that each line about an alibi ends with,
+    # and words what to do about a stale alibi.
+    def initialize: (Advice advice) -> void
 
     # These excuses as the alibi whose Id is +id+, and whose ID a message shows as +shown+,
     # the digits of it that tell it apart from the others in its alibi file, tells them. When
