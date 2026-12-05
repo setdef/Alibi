@@ -7,7 +7,7 @@ module Alibi
   # `unsafe`, is an error, so that a command added later can't change what an existing
   # command line does. The word `list` is a command only as the first argument, and a
   # `list` anywhere else is such an argument. A request refuses `--id`, which `list` takes,
-  # without exactly one alibi file too.
+  # without exactly one alibi file too, unless the command line asks for help.
   #
   # === Examples
   #
@@ -41,7 +41,8 @@ module Alibi
     #
     # Raises UsageError when `--id` is given and the command line doesn't name exactly one
     # alibi file, since the alibis it names are those of that one file. The message says how
-    # many it names, and how to write the command line.
+    # many it names, and how to write the command line. Raises nothing for it when the command
+    # line asks for help, since help added to the end of any command line is help.
     def initialize: (ParsedCommandLine parsed) -> void
 
     # What the command line asks Alibi to print: the version for `--version`, then the help

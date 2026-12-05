@@ -48,6 +48,12 @@ class CommandLineListIdErrorsTest < Minitest::Test
     assert_empty(@out.string)
   end
 
+  def test_an_id_beside_the_help_flag_prints_the_help_of_list_since_help_added_to_the_end_of_anything_is_help
+    assert_equal(0, run_with("list", "--id", TOTAL_ID, "--help"))
+    assert_includes(@out.string, "Usage: alibi list ")
+    assert_empty(@err.string)
+  end
+
   def test_an_id_with_several_alibi_files_is_an_error_that_lists_nothing
     write("a.kdl", TOTAL)
     write("b.kdl", TOTAL)

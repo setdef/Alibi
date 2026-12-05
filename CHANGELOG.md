@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `alibi list --id ID --help` prints how to use `alibi list` and exits with 0. It was an error that said `--id` needs
+  an alibi file, though `--help` on the end of a command line shows help.
 - On Windows, the command that a line about an alibi ends with, `alibi list FILE.kdl --id ID`, runs in PowerShell and
   cmd.exe when the alibi file's name holds a space, a parenthesis, or an ampersand. Alibi wrote a backslash before
   each such character, which a POSIX shell reads and PowerShell does not. A name that holds anything but letters,
