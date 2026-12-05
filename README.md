@@ -363,11 +363,27 @@ $ alibi list .config/alibi/rubocop-disable-never.kdl --id 0000000
 alibi: .config/alibi/rubocop-disable-never.kdl: no alibi has an ID that starts with 0000000: run alibi list .config/alibi/rubocop-disable-never.kdl to see the ID of each
 ```
 
-When two alibis in one alibi file share their first seven digits, Alibi shows each with more digits, and an ID that starts both is an error that gives the longer IDs, as Git does for an ambiguous short hash:
+When two alibis in one alibi file share their first seven digits, Alibi shows each with more digits, and an ID that starts both is an error that gives the longer IDs, as Git does for an ambiguous short hash. These two alibis, in `.config/alibi/todo-never.kdl`, have IDs that begin alike:
+
+```kdl
+// A TODO comment is work that nobody has scheduled: fix the code instead.
+files "**/*.rb"
+pattern #"#\s*TODO\b"#
+
+alibi "lib/queue.rb" {
+  snippet "retries = 3 # TODO(#2420)"
+  reason "Waits on the backoff design in #2420."
+}
+
+alibi "lib/queue.rb" {
+  snippet "retries = 3 # TODO(#3163)"
+  reason "Waits on the rate limits in #3163."
+}
+```
 
 ```console
-$ alibi list .config/alibi/todo-never.kdl --id ba95a1b
-alibi: .config/alibi/todo-never.kdl: ba95a1b starts the IDs of 2 alibis, ba95a1bd and ba95a1b9: write more of the ID you mean
+$ alibi list .config/alibi/todo-never.kdl --id 2fea769
+alibi: .config/alibi/todo-never.kdl: 2fea769 starts the IDs of 2 alibis, 2fea7698 and 2fea7695: write more of the ID you mean
 ```
 
 `alibi list` reads only the alibi files. It doesn't look at the project, so it runs without `git`, and an alibi file whose glob matches no file is listed, though a check refuses it. Its options are `--help`, which prints how to use `alibi list` and takes no alibi file beside it, and `--id`. An alibi file that is missing, unreadable, or isn't valid is an error on standard error, as in a check, and `alibi list` still lists the others and exits with 2. An `--id` that isn't seven to 64 hexadecimal digits, or that starts no alibi's ID or the IDs of several alibis, is an error too, with exit status 2. Otherwise `alibi list` exits with 0.
