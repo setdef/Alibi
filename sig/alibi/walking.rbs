@@ -1,0 +1,58 @@
+module Alibi
+  # What `alibi add FILE.kdl` does when the command line names no match: goes through each
+  # match that has no alibi, in the order the check prints them, so that a project that
+  # adopts Alibi on many matches writes an alibi for each one with the questions of
+  # `alibi add`, and none for many matches at once.
+  #
+  # At a terminal, for each match a WalkStep shows the match as the check prints it, `PATH:LINE:
+  # TEXT`, and how many matches are left, and has Adding ask the four questions in the editor
+  # and write the alibi as soon as the four have answers. An answer with nothing in it
+  # stops that match: nothing is written for it, it is left for a fix of the code, and the
+  # walk goes on to the next. At the end a WalkSummary says how many alibis it wrote and how
+  # many matches it left, and the command that checks the alibi file. Ctrl-C ends it, and the
+  # alibis already written stay, since each was written whole before the next question.
+  #
+  # With no terminal, or after `--no-input`, it refuses before anything is asked, as
+  # Unwalkable: with the number of matches that have no alibi and the command line of
+  # `alibi add` for the first of them, so that someone with no terminal goes one match at a
+  # time. When no match is without an alibi it says so, writes nothing, and answers 0, with or
+  # without a terminal.
+  #
+  # === Examples
+  #
+  #   request = Alibi::Request.new(Alibi::UsageSpec.new.read(%w[add todo.kdl])).add
+  #   Alibi::Walking.new(request, locating:, asking:, out: $stdout).run
+  #   # prints "lib/invoice.rb:2: def total(lines) # TODO", "2 matches left; this one starts at lib/invoice.rb:2:20",
+  #   # then the questions in the editor, and "added the alibi 0a916d4 for lib/invoice.rb:2:20 to todo.kdl", and so on
+  #   # => 0
+  class Walking
+    @request: AddRequest
+    @locating: Locating
+    @asking: Asking
+    @out: IO | StringIO
+
+    # The walk of +request+, a command line of `add` that names no match. +locating+ gives the
+    # alibi file on disk and the project that holds it, +asking+ the editor, and +out+ gets
+    # what the walk says.
+    def initialize: (AddRequest request, locating: Locating, asking: Asking, out: IO | StringIO) -> void
+
+    # Goes through each match, and answers 0 when it has gone through them all, written or
+    # left, or when none was without an alibi. Raises Error, with nothing asked or written,
+    # when the alibi file is missing, was written by hand, or isn't valid, as Adding does,
+    # and Unwalkable when no editor can ask. Raises what Adding raises for a match, other than
+    # the stop of an answer with nothing in it, which ends the match and not the walk, and
+    # leaves the alibis already written: an editor that failed, a question that no editor can
+    # ask, an alibi file that changed. Raises Interrupt on Ctrl-C.
+    def run: () -> Integer
+
+    private def unexcused: () -> UnexcusedMatches
+
+    private def refuse: (UnexcusedMatches matches) -> void
+
+    private def step: (Match match, Integer left) -> bool
+
+    private def finish: (Array[bool] steps) -> Integer
+
+    private def nothing_to_add: () -> Integer
+  end
+end

@@ -82,11 +82,11 @@ module Alibi
 
     # The command that writes an alibi file, which the command line asks for: the one that
     # the request of the command, InitRequest, AddRequest, RemoveRequest, or AmendRequest, says
-    # it is asked for and builds, Initializing for `init`, Adding for `add`, Removing for
-    # `remove`, or Amending for `amend`,
+    # it is asked for and builds, Initializing for `init`, Adding for `add` with a match, Walking
+    # for `add` with none, Removing for `remove`, or Amending for `amend`,
     # each with +locating+, and +asking+ unless it asks no question, and writing its line to
     # +out+, or nil for a check or a list.
-    def writing: (Locating locating, Asking asking, IO | StringIO out) -> (Initializing | Adding | Removing | Amending)?
+    def writing: (Locating locating, Asking asking, IO | StringIO out) -> (Initializing | Adding | Walking | Removing | Amending)?
 
     # The values of `--id`, in the order written and as written, each meant as the start of
     # an alibi's ID, though whether one is is for IdStart to say. Empty when the command line

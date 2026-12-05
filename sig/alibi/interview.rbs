@@ -25,8 +25,8 @@ module Alibi
 
     # The answer to each question, by its name, in order, as +answers+ takes them. Raises
     # NextQuestion, naming which of the four it is and the command line to run with its
-    # flag, when a question has no answer to take, and Stopped when an answer has nothing in
-    # it.
+    # flag, when a question has no answer to take, and StoppedAtQuestion when an answer has
+    # nothing in it.
     def answers: (Answers answers) -> Hash[Symbol, String]
 
     private def asked: (Answers answers, Question question, Integer index) -> String

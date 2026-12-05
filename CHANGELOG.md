@@ -18,6 +18,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   exit status 2 and nothing written, an alibi file that is missing, written by hand, or not valid, a command line
   with no ID, an ID that picks no alibi, or several, or that several alibis share, an answer with nothing in it, answers
   that are all as they were, and a reason that another alibi has.
+- `alibi add FILE.kdl`, with no match address, goes through each match of an alibi file that `alibi init` wrote that has
+  no alibi, in the order the check prints them, when standard input is a terminal. For each match it shows
+  `PATH:LINE: TEXT` and how many matches are left, asks the four questions of `alibi add` in the editor, and writes the
+  alibi as soon as its four answers are in, so Ctrl-C keeps the alibis already written. An answer with nothing in it
+  writes nothing for that match, says the match is left for a fix of the code, and goes on to the next. At the end it
+  says how many alibis it wrote and how many matches it left, and the command that checks the alibi file. With no
+  terminal, or with `--no-input`, it asks nothing and writes nothing, and exits with 2 with the command line of
+  `alibi add` for the first match with no alibi and how many there are. An alibi file with no match that lacks an alibi
+  gets a line that says so and exit status 0, with or without a terminal. `--tried-file`, `--evidence-file`,
+  `--unfixable-file`, and `--reason-file` with no match address are an error, since one file of answers is for one
+  match. Before this, `alibi add FILE.kdl` was an error that asked for a match address.
+
 - `alibi remove FILE.kdl ID ...` takes the alibis whose IDs it is given out of an alibi file that `alibi init` wrote,
   writes the alibi file whole, sealed, and says which alibis it removed, by their IDs, and the command that checks the
   alibi file. An ID is an ID start, as `alibi list --id` takes it: seven to 64 hexadecimal digits that an alibi's ID

@@ -1,7 +1,8 @@
 module Alibi
-  # What a command line asks of `alibi add`: the alibi file to add an alibi to, the match
-  # address of the match to excuse, the files that hold answers to its questions, and
-  # whether an editor may open. It holds only what the command line says, and Adding does
+  # What a command line asks of `alibi add`: the alibi file to add an alibi to, and either the
+  # match address of the one match to excuse, or no match, which asks for a walk through each
+  # match that has no alibi. It holds the files that hold answers to the questions, and whether
+  # an editor may open. It holds only what the command line says, and Adding or Walking does
   # the work.
   #
   # === Examples
@@ -14,31 +15,52 @@ module Alibi
   #   # => "lib/a.rb:2"
   #   add.option("tried-file")
   #   # => "tried.txt"
+  #   add.walk?
+  #   # => false
+  #   walk = Alibi::AddRequest.new(Alibi::UsageSpec.new.read(%w[add todo.kdl]))
+  #   walk.walk?
+  #   # => true
+  #   walk.at("lib/a.rb:2:5").address.to_s
+  #   # => "lib/a.rb:2:5"
   class AddRequest
     @parsed: ParsedCommandLine
+    @match: String?
 
-    # The request in +parsed+, a command line that may or may not be for `add`.
-    def initialize: (ParsedCommandLine parsed) -> void
+    # The request in +parsed+, a command line that may or may not be for `add`, for the match
+    # at +match+, a match address as text, when a walk asks for one match of its own.
+    def initialize: (ParsedCommandLine parsed, ?match: String?) -> void
 
-    # Whether the command line asks for `add`, which writes an alibi for one match.
+    # Whether the command line asks for `add`, which writes an alibi for one match, or for each
+    # match that has no alibi.
     def asked?: () -> bool
 
     # The command that `add` is, which does what the command line asks, with +locating+ and
-    # +asking+, and writes its line to +out+.
-    def writing: (locating: Locating, asking: Asking, out: IO | StringIO) -> Adding
+    # +asking+, and writes its line to +out+: Walking when no match is named, and Adding when
+    # one is.
+    def writing: (locating: Locating, asking: Asking, out: IO | StringIO) -> (Adding | Walking)
 
     # Raises BareCommand for a bare `alibi add`, which is answered with the help page of
     # `add`. Raises UsageError when the command is `add` and the command line leaves out the
-    # alibi file, or the match address, which says to name the match as the check prints
-    # it, or when the match address isn't one, as MatchAddress#refusal says. `add --help`
-    # needs none of them, and a command line for another command has nothing to refuse.
+    # alibi file; when a match address is given and isn't one, as MatchAddress#refusal says;
+    # and when no match is named and the command line gives a flag that names a file of
+    # answers, which answers one match and not each of many. `add --help` needs none of them,
+    # and a command line for another command has nothing to refuse.
     def refuse_incomplete: () -> void
 
     # The alibi file to add an alibi to, as the command line named it.
     def alibi_file: () -> String
 
-    # The match address of the match to excuse, as the command line wrote it.
+    # The match address of the match to excuse, as the command line wrote it, or the one that
+    # +at+ gave. It is no address when the command line names no match.
     def address: () -> MatchAddress
+
+    # Whether the command line names no match, which asks for a walk through each match that
+    # has no alibi. A request that +at+ made is for one match, so it is not a walk.
+    def walk?: () -> bool
+
+    # The request for the one match at +match+, a match address with its column, as a walk
+    # asks for each match in turn, with the alibi file and the answers of this one.
+    def at: (String match) -> AddRequest
 
     # The first value of the flag called +name+, such as `tried-file`, or +nil+ when the
     # command line doesn't use it.
@@ -48,7 +70,5 @@ module Alibi
     def input?: () -> bool
 
     private def unnamed_file: () -> String?
-
-    private def unnamed_match: () -> String?
   end
 end

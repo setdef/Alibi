@@ -48,20 +48,11 @@ class CommandLineAddRefusalsTest < Minitest::Test
     )
   end
 
-  def test_an_alibi_file_with_no_match_address_is_refused_saying_to_name_the_match
-    assert_equal(2, run_with("add", "todo.kdl"))
-    assert_equal(
-      "alibi: alibi add needs the match to write an alibi for: write alibi add todo.kdl PATH:LINE, with the path " \
-        "and the line that alibi todo.kdl prints for the match\n#{HINT}",
-      @err.string
-    )
-  end
-
   def test_a_command_line_with_no_alibi_file_is_refused_saying_what_to_write
     assert_equal(2, run_with("add", "--no-input"))
     assert_equal(
-      "alibi: alibi add needs the alibi file and the match to write an alibi for: write alibi add FILE.kdl " \
-        "PATH:LINE\n#{HINT}",
+      "alibi: alibi add needs the alibi file to add alibis to: write alibi add FILE.kdl PATH:LINE for one match, or " \
+        "alibi add FILE.kdl to walk each match with no alibi\n#{HINT}",
       @err.string
     )
   end

@@ -96,8 +96,8 @@ For a command line that starts with `add`, `amend`, `init`, `list`, or `remove`,
 | --- | --- |
 | 0 | Every alibi file passed, or the command line was `--version` or `--help`. |
 | 1 | An alibi file failed, and none had an error. |
-| 2 | An error: a command line Alibi can't use, such as an unknown option or a word with no `.` or `/` in it; an alibi file that is missing, unreadable, or isn't valid, such as one in format 1 that something other than Alibi changed, or one in a newer format; a glob that matches no file; a pattern Alibi refuses; a matched file that isn't UTF-8 text; no `git` on the `PATH`; a bare `alibi` with no `*.kdl` file in `.config/alibi/`; an `alibi init` that has no argument at all, that has no alibi file to write, `--files`, or `--pattern`, that has `--files`, `--pattern`, `--example`, or `--about-file` more than once and no `--help`, whose alibi file exists, or whose about has no text; an `alibi add` that writes no alibi, as [Adding an alibi](#adding-an-alibi) says; an `alibi amend` that writes nothing, as [Amending an alibi](#amending-an-alibi) says; or an `alibi remove` that writes nothing, as [Removing alibis](#removing-alibis) says. |
-| 130 | Someone interrupted Alibi with Ctrl-C. Alibi writes `alibi: interrupted` on standard error, with no backtrace, and stops. On Unix, it ends by SIGINT, which a shell shows as 130 and acts on, so a loop or an `&&` chain stops. On Windows, it exits with 130. It leaves nothing half written: a check and a list only read, and `alibi init`, `alibi add`, `alibi amend`, and `alibi remove` remove their temporary file and write no alibi file. |
+| 2 | An error: a command line Alibi can't use, such as an unknown option or a word with no `.` or `/` in it; an alibi file that is missing, unreadable, or isn't valid, such as one in format 1 that something other than Alibi changed, or one in a newer format; a glob that matches no file; a pattern Alibi refuses; a matched file that isn't UTF-8 text; no `git` on the `PATH`; a bare `alibi` with no `*.kdl` file in `.config/alibi/`; an `alibi init` that has no argument at all, that has no alibi file to write, `--files`, or `--pattern`, that has `--files`, `--pattern`, `--example`, or `--about-file` more than once and no `--help`, whose alibi file exists, or whose about has no text; an `alibi add` that writes no alibi, as [Adding an alibi](#adding-an-alibi) and [Adopting Alibi in a project with many matches](#adopting-alibi-in-a-project-with-many-matches) say; an `alibi amend` that writes nothing, as [Amending an alibi](#amending-an-alibi) says; or an `alibi remove` that writes nothing, as [Removing alibis](#removing-alibis) says. |
+| 130 | Someone interrupted Alibi with Ctrl-C. Alibi writes `alibi: interrupted` on standard error, with no backtrace, and stops. On Unix, it ends by SIGINT, which a shell shows as 130 and acts on, so a loop or an `&&` chain stops. On Windows, it exits with 130. It leaves nothing half written: a check and a list only read, and `alibi init`, `alibi add`, `alibi amend`, and `alibi remove` remove their temporary file and write no half of an alibi file, and a walk of `alibi add` keeps the alibis it wrote before. |
 
 `alibi --help` prints how to use Alibi on standard output: what it is for, its usage, the `add`, `amend`, `init`, `list`, and `remove` commands, the alibi files it takes, its options, examples, the exit statuses above, and where to report a problem and read the documentation. `alibi list --help` prints how to use `alibi list`, with an example of `--id`, and ends with the same support lines, with its documentation link to [Listing the alibis](#listing-the-alibis). `alibi init --help` prints how to use `alibi init`, with an example of each way to start an alibi file, and ends with the same support lines, with its documentation link to [Writing an alibi file](#writing-an-alibi-file). `alibi add --help` prints how to use `alibi add`, with the command line to start with, and links to [Adding an alibi](#adding-an-alibi). `alibi amend --help` prints how to use `alibi amend`, with each answer's flag and the command line that changes one answer, and links to [Amending an alibi](#amending-an-alibi). `alibi remove --help` prints how to use `alibi remove`, with the command line that takes out one alibi, and links to [Removing alibis](#removing-alibis). [`docs/reference/cli.md`](docs/reference/cli.md) has the same facts for reading on the web. Alibi has no `-h`, and `alibi help` is an error, as any word with no `.` or `/` is.
 
@@ -241,7 +241,7 @@ $ alibi add .config/alibi/rubocop-disable-never.kdl lib/invoice.rb:2
 alibi: the match at lib/invoice.rb:2 has an alibi already, the alibi 0a916d4 for "def total(lines) # rubocop:disable Metrics/AbcSize" on line 2: run alibi list .config/alibi/rubocop-disable-never.kdl to read it
 ```
 
-After the questions, it writes nothing when an answer has nothing in it, when the new alibi has the reason of another, since each reason argues for one place, and when the alibi file changed while the questions were asked. A bare `alibi add` prints the help page of `add`, on standard error, and exits with 2.
+After the questions, it writes nothing when an answer has nothing in it, when the new alibi has the reason of another, since each reason argues for one place, and when the alibi file changed while the questions were asked. A bare `alibi add` prints the help page of `add`, on standard error, and exits with 2. To write an alibi for each match of a project that has many, leave out the match address, as [Adopting Alibi in a project with many matches](#adopting-alibi-in-a-project-with-many-matches) says.
 
 ### Amending an alibi
 
@@ -369,6 +369,56 @@ Before it writes, `alibi remove` refuses, with exit status 2 and nothing written
 - with `--stale`, an alibi file that has no stale alibi, one that a check refuses, such as one whose glob matches no file of the project, and a computer with no `git` on the `PATH`.
 
 It writes nothing either when the alibi file changed after `alibi remove` read it. A bare `alibi remove` prints the help page of `remove`, on standard error, and exits with 2.
+
+### Adopting Alibi in a project with many matches
+
+A project that adds an alibi file for something it already does in many places, such as a type checker's `untyped` in a hundred signatures, starts with a hundred matches and no alibi. Each match gets its alibi through `alibi add` and its four questions. Alibi writes no alibi for many matches at once, since an alibi that costs nothing to write excuses a match that nobody thought about.
+
+On a terminal, leave out the match address, and `alibi add` goes through each match that has no alibi, in the order the check prints them. For each match it shows the line the check prints, how many matches are left, and where this one starts, then opens the editor for the four questions, and writes the alibi as soon as the fourth has an answer. An answer with nothing in it leaves the match: `alibi add` writes nothing for it, says so, and goes on to the next. In the alibi file of the [first example](#a-first-example), with its three matches, the walk below answers every question for `total` and `rounded`, and leaves the editor's file empty for the first question of `tax`:
+
+```console
+$ alibi add .config/alibi/rubocop-disable-never.kdl
+lib/invoice.rb:2:   def total(lines) # rubocop:disable Metrics/AbcSize
+3 matches left; this one starts at lib/invoice.rb:2:20
+added the alibi 0a916d4 for lib/invoice.rb:2:20 to .config/alibi/rubocop-disable-never.kdl
+lib/invoice.rb:6:   def tax(lines) # rubocop:todo Metrics/MethodLength
+2 matches left; this one starts at lib/invoice.rb:6:18
+nothing was written for lib/invoice.rb:6:18: an answer had nothing in it, so the match is left for a fix of the code
+lib/invoice.rb:10:   def rounded(lines) # rubocop:disable Metrics/AbcSize
+1 match left; this one starts at lib/invoice.rb:10:22
+added the alibi e4f4855 for lib/invoice.rb:10:22 to .config/alibi/rubocop-disable-never.kdl
+wrote 2 alibis and left 1 match for a fix of the code; to check it, run alibi .config/alibi/rubocop-disable-never.kdl
+```
+
+The match that was left still fails the check. Fix the code, or run the same command line again, which goes through only the matches that have no alibi:
+
+```console
+$ alibi
+.config/alibi/rubocop-disable-never.kdl: failed: 1 match in 1 file: fix the code, or run alibi add .config/alibi/rubocop-disable-never.kdl PATH:LINE for each match with no alibi
+lib/invoice.rb:6:   def tax(lines) # rubocop:todo Metrics/MethodLength
+```
+
+`alibi add` writes the alibi file whole after each match, so Ctrl-C keeps the alibis already written, leaves none half written, and the next run goes on where Ctrl-C stopped. An editor that quits with a status other than 0, such as `:cq` in vim, ends the walk the same way, and so does a question that no editor can ask, such as a `$VISUAL` and `$EDITOR` that aren't set. When no match lacks an alibi, `alibi add` says so, writes nothing, and exits with 0:
+
+```console
+$ alibi add .config/alibi/rubocop-disable-never.kdl
+no match is without an alibi in .config/alibi/rubocop-disable-never.kdl, so nothing was written; to check it, run alibi .config/alibi/rubocop-disable-never.kdl
+```
+
+Without a terminal, or with `--no-input`, there is no editor to answer in, so `alibi add FILE.kdl` asks nothing and writes nothing. It exits with 2, says how many matches have no alibi, and gives the command line of `alibi add` for the first one, so that an AI agent or a script goes one match at a time, with the answer flags that [Adding an alibi](#adding-an-alibi) describes. Once that match has its alibi, the same command line gives the next:
+
+```console
+$ alibi add .config/alibi/rubocop-disable-never.kdl
+alibi: alibi add walks each match with no alibi only at a terminal, and standard input isn't a terminal: .config/alibi/rubocop-disable-never.kdl has 3 matches with no alibi, so add them one at a time, starting with the first: alibi add .config/alibi/rubocop-disable-never.kdl lib/invoice.rb:2:20
+```
+
+`--tried-file`, `--evidence-file`, `--unfixable-file`, and `--reason-file` answer one match. With no match address they are an error that says to name the match or to leave the flags out, and nothing is written:
+
+```console
+$ alibi add .config/alibi/rubocop-disable-never.kdl --tried-file tried.txt
+alibi: --tried-file answers one match, and this command line names none: name the match, as alibi add .config/alibi/rubocop-disable-never.kdl PATH:LINE, or leave the flags out to walk each match with no alibi
+alibi: run alibi add --help to see how to use alibi add
+```
 
 ### How an alibi excuses a match
 

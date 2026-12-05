@@ -1,0 +1,20 @@
+module Alibi
+  # What stops `alibi add FILE.kdl`, with no match named, when no one can answer in an editor:
+  # it says that the walk is for a terminal and why this isn't one, how many matches have no
+  # alibi, and the command line of `alibi add` for the first, so that an agent or a script goes
+  # one match at a time. Nothing was asked or written. It is an Error, so a caller that only
+  # prints its line and answers 2 needs no more.
+  #
+  # === Examples
+  #
+  #   Alibi::Unwalkable.new("todo.kdl", 2, "lib/a.rb:2:5", "standard input isn't a terminal").message
+  #   # => "alibi add walks each match with no alibi only at a terminal, and standard input isn't a terminal: todo.kdl has 2 matches with no alibi, so add them one at a time, starting with the first: alibi add todo.kdl lib/a.rb:2:5"
+  class Unwalkable < Error
+    # The error for the alibi file named +name+, as the command line gave it, which has +count+
+    # matches with no alibi, the first of which, in the order of the check, has the match
+    # address +first+, for the +cause+ that no one can answer, such as `standard input isn't a
+    # terminal`. +windows+ is whether to write the command line for a Windows shell, as FileWord
+    # takes it.
+    def initialize: (String name, Integer count, String first, String cause, ?windows: bool) -> void
+  end
+end

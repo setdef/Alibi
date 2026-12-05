@@ -11,7 +11,7 @@ module Alibi
     end
 
     def unexcused
-      @before.unexcused_matches
+      UnexcusedMatches.new(@before.unexcused_matches)
     end
 
     def match(address)

@@ -1,0 +1,28 @@
+module Alibi
+  # The matches of an alibi file that no alibi excuses, in the order the check prints them, as
+  # a walk goes through them: each with how many are left, itself included, and, when no one
+  # can answer, the refusal that gives the first.
+  #
+  # === Examples
+  #
+  #   matches = Alibi::UnexcusedMatches.new([first, second])
+  #   matches.map { |match, left| [match.address, left] }
+  #   # => [["lib/a.rb:2:5", 2], ["lib/a.rb:7:1", 1]]
+  class UnexcusedMatches
+    @matches: Array[Match]
+
+    # The matches that no alibi excuses, in the order of the check.
+    def initialize: (Array[Match] matches) -> void
+
+    # Whether every match has an alibi.
+    def none?: () -> bool
+
+    # Yields each match with how many matches are left, counting it, and answers what each
+    # yield answered, in order.
+    def map: [T] () { (Match match, Integer left) -> T } -> Array[T]
+
+    # The Unwalkable for the alibi file named +name+, as the command line gave it, when +cause+
+    # says why no one can answer. The matches are not none.
+    def refusal: (String name, String cause) -> Unwalkable
+  end
+end

@@ -2,8 +2,9 @@
 
 module Alibi
   class AddRequest
-    def initialize(parsed)
+    def initialize(parsed, match: nil)
       @parsed = parsed
+      @match = match
       freeze
     end
 
@@ -12,6 +13,8 @@ module Alibi
     end
 
     def writing(locating:, asking:, out:)
+      return Walking.new(self, locating:, asking:, out:) if walk?
+
       Adding.new(self, locating:, asking:, out:)
     end
 
@@ -21,7 +24,7 @@ module Alibi
       # clig.dev asks for concise help when a command that needs arguments gets none, and a fault would hide it.
       raise(BareCommand, "add") if @parsed.bare?
 
-      fault = unnamed_file || unnamed_match || address.refusal
+      fault = unnamed_file || (walk? ? AnswerFlags.new(@parsed).refusal(alibi_file) : address.refusal)
       raise(UsageError, fault) if fault
     end
 
@@ -30,7 +33,15 @@ module Alibi
     end
 
     def address
-      MatchAddress.new(@parsed.values("match").first.to_s)
+      MatchAddress.new(@match || @parsed.values("match").first.to_s)
+    end
+
+    def walk?
+      !@match && @parsed.values("match").empty?
+    end
+
+    def at(match)
+      AddRequest.new(@parsed, match:)
     end
 
     def option(name)
@@ -44,14 +55,8 @@ module Alibi
     private def unnamed_file
       return unless @parsed.alibi_files.empty?
 
-      "alibi add needs the alibi file and the match to write an alibi for: write alibi add FILE.kdl PATH:LINE"
-    end
-
-    private def unnamed_match
-      return unless @parsed.values("match").empty?
-
-      "alibi add needs the match to write an alibi for: write alibi add #{FileWord.new(alibi_file)} PATH:LINE, with " \
-        "the path and the line that alibi #{FileWord.new(alibi_file)} prints for the match"
+      "alibi add needs the alibi file to add alibis to: write alibi add FILE.kdl PATH:LINE for one match, or " \
+        "alibi add FILE.kdl to walk each match with no alibi"
     end
   end
 end

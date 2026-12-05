@@ -1,0 +1,36 @@
+module Alibi
+  # One match of a walk: what `alibi add FILE.kdl` says before it asks about the match, and
+  # after. It shows the match as the check prints it, `PATH:LINE: TEXT`, and how many matches
+  # are left, itself included, with the match address that tells two matches on one line
+  # apart; has Adding write the alibi; and says what was added. When an answer has nothing in
+  # it, it says that nothing was written for the match and that it is left for a fix of the
+  # code.
+  #
+  # === Examples
+  #
+  #   Alibi::WalkStep.new(match, 3, adding, out: $stdout).take
+  #   # prints "lib/invoice.rb:2: def total(lines) # TODO", "3 matches left; this one starts at lib/invoice.rb:2:20",
+  #   # and "added the alibi 0a916d4 for lib/invoice.rb:2:20 to todo.kdl"
+  #   # => true
+  class WalkStep
+    @match: Match
+    @left: Integer
+    @adding: Adding
+    @out: IO | StringIO
+
+    # The step for +match+, with +left+ matches left including it, which +adding+ writes an
+    # alibi for. It writes its lines to +out+.
+    def initialize: (Match match, Integer left, Adding adding, out: IO | StringIO) -> void
+
+    # Shows the match, has +adding+ write its alibi, and says what was added; answers true. For
+    # an answer with nothing in it, writes nothing and says so, and answers false. Raises
+    # what Adding raises otherwise.
+    def take: () -> bool
+
+    private def show: () -> void
+
+    private def declined: () -> String
+
+    private def say: (_ToS text) -> void
+  end
+end

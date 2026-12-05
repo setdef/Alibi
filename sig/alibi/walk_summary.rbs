@@ -1,0 +1,25 @@
+module Alibi
+  # What a walk says when it has gone through every match: how many alibis it wrote and how
+  # many matches it left for a fix of the code, and the command that checks the alibi file,
+  # written as FileWord writes the alibi file.
+  #
+  # === Examples
+  #
+  #   Alibi::WalkSummary.new("todo.kdl", [true, false, true]).to_s
+  #   # => "wrote 2 alibis and left 1 match for a fix of the code; to check it, run alibi todo.kdl"
+  class WalkSummary
+    @name: String
+    @written: Integer
+    @left: Integer
+
+    # The summary of a walk through the alibi file named +name+, in which each of +steps+ is
+    # true for a match that got an alibi, and false for one that was left.
+    def initialize: (String name, Array[bool] steps) -> void
+
+    # The line, which says `wrote no alibi` when none was written, and nothing about matches
+    # left when none was.
+    def to_s: () -> String
+
+    private def outcome: () -> String
+  end
+end
