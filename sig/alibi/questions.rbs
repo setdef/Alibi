@@ -25,6 +25,11 @@ module Alibi
 
     @questions: Array[Question]
 
+    # The flag of each of the four questions, `--tried-file`, `--evidence-file`,
+    # `--unfixable-file`, and `--reason-file`, in the order they are asked, for a message that
+    # names them where no command has asked a question yet.
+    def self.flags: () -> Array[String]
+
     # The four questions, each of which, when its answer has nothing in it, says to do
     # +instead+, as Question#stopped words it, and each of which starts an editor's file from
     # its answer in +answers+, by its name, when there is one, and shows +subject+, which is

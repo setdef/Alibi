@@ -61,8 +61,9 @@ class AmendmentTest < Minitest::Test
     error = assert_raises(Alibi::Error) { amendment(ANSWERS).alibi_file }
 
     assert_equal(
-      "no answer of the alibi #{AlibiIds.id('a')} changed, so nothing was written: give an answer that differs from " \
-        "the one it has, or leave the alibi as it is",
+      "no answer of the alibi #{AlibiIds.id('a')} changed, so nothing was written: give one of --tried-file, " \
+        "--evidence-file, --unfixable-file, or --reason-file a file with an answer that differs from the one it has, " \
+        "or leave the alibi as it is",
       error.message
     )
   end

@@ -27,6 +27,11 @@ module Alibi
     }.freeze
     private_constant(:TEXTS)
 
+    def self.flags
+      # The flags don't depend on the words that stop a question, so any words will do.
+      new(instead: "").map(&:flag)
+    end
+
     def initialize(instead:, answers: {}, subject: "")
       @questions = TEXTS.map do |name, text|
         Question.new(name.to_s, text.chomp, instead:, answer: answers.fetch(name, ""), subject:)

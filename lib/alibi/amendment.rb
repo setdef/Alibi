@@ -26,7 +26,7 @@ module Alibi
     end
 
     def alibi_file
-      raise(Error, unchanged) if changed_names.empty?
+      raise(UnchangedAnswers, said) if changed_names.empty?
 
       @alibi_file.amending(@id, @answers)
     end
@@ -54,11 +54,6 @@ module Alibi
 
     private def listed
       @alibi_file.listed_among(Set.new([@id])).first
-    end
-
-    private def unchanged
-      "no answer of #{said} changed, so nothing was written: give an answer that differs from the one it has, or " \
-        "leave the alibi as it is"
     end
   end
 end

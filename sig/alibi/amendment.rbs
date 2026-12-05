@@ -59,7 +59,5 @@ module Alibi
     private def shown: () -> String
 
     private def listed: () -> ListedAlibi::facts
-
-    private def unchanged: () -> String
   end
 end

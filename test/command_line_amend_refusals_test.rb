@@ -60,8 +60,9 @@ class CommandLineAmendRefusalsTest < Minitest::Test
 
     assert_equal(2, amend(*new_answer_flags(ANSWERS)))
     assert_equal(
-      "alibi: no answer of the alibi #{total_id} changed, so nothing was written: give an answer that differs from " \
-        "the one it has, or leave the alibi as it is\n",
+      "alibi: no answer of the alibi #{total_id} changed, so nothing was written: give one of --tried-file, " \
+        "--evidence-file, --unfixable-file, or --reason-file a file with an answer that differs from the one it has, " \
+        "or leave the alibi as it is\n",
       @err.string
     )
     assert_equal(before, written)

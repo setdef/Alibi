@@ -303,7 +303,7 @@ An answer with nothing in it stops the command, with nothing written, and says t
 
 ```console
 $ alibi amend .config/alibi/rubocop-disable-never.kdl a533552 --reason-file reason2.txt
-alibi: no answer of the alibi a533552 changed, so nothing was written: give an answer that differs from the one it has, or leave the alibi as it is
+alibi: no answer of the alibi a533552 changed, so nothing was written: give one of --tried-file, --evidence-file, --unfixable-file, or --reason-file a file with an answer that differs from the one it has, or leave the alibi as it is
 ```
 
 Before it asks, `alibi amend` refuses, with exit status 2 and nothing written:

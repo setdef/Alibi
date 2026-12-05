@@ -9,14 +9,18 @@ module Alibi
   #   # => "a and b"
   #   Alibi::Series.new(%w[a b c]).to_s
   #   # => "a, b, and c"
+  #   Alibi::Series.new(%w[a b c], conjunction: "or").to_s
+  #   # => "a, b, or c"
   class Series
     @items: Array[String]
+    @conjunction: String
 
-    # The series of +items+, each shown as its +to_s+, in order. A series of none is
-    # empty text.
-    def initialize: (Array[_ToS] items) -> void
+    # The series of +items+, each shown as its +to_s+, in order, with +conjunction+ before
+    # the last. A series of none is empty text.
+    def initialize: (Array[_ToS] items, ?conjunction: String) -> void
 
-    # The items as `a`, `a and b`, or `a, b, and c`.
+    # The items as `a`, `a and b`, or `a, b, and c`, with the conjunction it was given in
+    # place of `and`.
     def to_s: () -> String
   end
 end

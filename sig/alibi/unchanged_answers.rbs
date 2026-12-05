@@ -1,0 +1,17 @@
+module Alibi
+  # What stops `alibi amend` when each answer it was given is as the alibi had it: nothing
+  # would change, so nothing is written. It says which alibi, and how to give an answer that
+  # differs, by naming the four flags that take a file of answers, since a run with no terminal
+  # and no flag changes nothing. It is an Error, so a command that only prints its line and
+  # answers 2 needs no more.
+  #
+  # === Examples
+  #
+  #   Alibi::UnchangedAnswers.new("the alibi 0a916d4").message
+  #   # => "no answer of the alibi 0a916d4 changed, so nothing was written: give one of --tried-file, --evidence-file, --unfixable-file, or --reason-file a file with an answer that differs from the one it has, or leave the alibi as it is"
+  class UnchangedAnswers < Error
+    # The error for the alibi that +said+ names, as Amendment#said words it, such as `the
+    # alibi 0a916d4`.
+    def initialize: (String said) -> void
+  end
+end

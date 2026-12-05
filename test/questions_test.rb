@@ -55,6 +55,10 @@ class QuestionsTest < Minitest::Test
     assert_equal([%w[tried reason], ["t.txt", "-"]], [files.keys.map(&:to_s), files.values])
   end
 
+  def test_gives_the_flags_of_the_four_in_the_order_they_are_asked_without_asking_for_the_words_that_stop_them
+    assert_equal(%w[--tried-file --evidence-file --unfixable-file --reason-file], Alibi::Questions.flags)
+  end
+
   def test_there_are_four
     assert_equal(4, Alibi::Questions.new(instead: INSTEAD).count)
   end

@@ -2,16 +2,17 @@
 
 module Alibi
   class Series
-    def initialize(items)
+    def initialize(items, conjunction: "and")
       @items = items.map(&:to_s)
+      @conjunction = conjunction
       freeze
     end
 
     def to_s
       *leading, last = @items
-      return "#{leading.join(', ')}, and #{last}" if leading.size > 1
+      return "#{leading.join(', ')}, #{@conjunction} #{last}" if leading.size > 1
 
-      @items.join(" and ")
+      @items.join(" #{@conjunction} ")
     end
   end
 end

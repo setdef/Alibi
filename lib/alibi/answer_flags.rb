@@ -16,8 +16,7 @@ module Alibi
     end
 
     private def flags_given
-      flags = Questions.new(instead: "fix the code").map(&:flag)
-      flags.select { |flag| @parsed.flag?(flag.delete_prefix("--")) }
+      Questions.flags.select { |flag| @parsed.flag?(flag.delete_prefix("--")) }
     end
   end
 end
