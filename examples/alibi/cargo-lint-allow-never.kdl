@@ -10,6 +10,7 @@
 // has to fix the code.
 //
 // This file finds any setting whose value is "allow", in any table, since a
-// manifest holds few other settings with that value.
+// manifest holds few other settings with that value. A lint set to warn, deny,
+// or forbid is left alone.
 files "**/Cargo.toml"
 pattern #"^[ \t]*(?:[\w:-]+|"[\w:-]+")[ \t]*=[ \t]*(?:"allow"|\{[^}\n]*\blevel[ \t]*=[ \t]*"allow")"#

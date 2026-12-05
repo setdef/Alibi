@@ -5,9 +5,8 @@
 //
 // RuboCop reports a violation so that someone fixes the code. A directive
 // makes it stop reporting, and a reviewer reading the change sees a comment,
-// not a check that no longer holds at that line. Ban it everywhere, so that
-// no one can quiet a cop without the change showing up in this check. Copy
-// this file, and the pattern, to keep the ban at this bar.
+// not a cop that no longer holds at that line. Ban it everywhere, so that
+// no one can quiet a cop without the change showing up in this check.
 //
 // The glob leaves out Ruby scripts with no extension, such as those in bin/
 // and exe/, since such a folder can hold programs that are not text. Add their
