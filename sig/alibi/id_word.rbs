@@ -9,7 +9,8 @@ module Alibi
   # nothing when it starts no ID, and when it starts the IDs of several alibis, since more
   # digits would tell them apart. Alibis that share one ID, because they are for the same
   # path, snippet, and occurrence, have one ID that no digits tell apart, so a word that
-  # starts it picks all of them.
+  # starts it picks all of them. A word that isn't seven to 64 hexadecimal digits is no start
+  # of an ID, and picks nothing, however it compares: an empty one would start every ID.
   #
   # === Examples
   #
@@ -19,6 +20,9 @@ module Alibi
   #   Alibi::IdWord.new("0000000", alibi_file.identified).fault("todos.kdl")
   #   # => "todos.kdl: no alibi has an ID that starts with 0000000: run alibi list todos.kdl to see the ID of each"
   class IdWord
+    # What the start of an ID looks like: seven to 64 hexadecimal digits, in either case.
+    DIGITS: Regexp
+
     @digits: String
     @candidates: Hash[Id, String]
 
@@ -29,11 +33,16 @@ module Alibi
     def picks: () -> Array[Id]
 
     # What is wrong with the word, or nil when it picks an alibi, as a line that starts with
-    # +name+, the name of the alibi file as the command line gave it. A word that starts no
-    # ID says so, and says which command shows the ID of each alibi in the file. A word that
-    # starts several IDs says how many, and gives each of them with the digits that tell it
-    # apart from the others, which are more than the word has.
+    # +name+, the name of the alibi file as the command line gave it. A word that isn't the
+    # start of an ID says what one is. A word that starts no ID says so, and says which
+    # command shows the ID of each alibi in the file. A word that starts several IDs says how
+    # many, and gives each of them with the digits that tell it apart from the others, which
+    # are more than the word has.
     def fault: (String name) -> String?
+
+    private def well_formed?: () -> bool
+
+    private def malformed: (String name) -> String
 
     private def missing: (String name) -> String
 

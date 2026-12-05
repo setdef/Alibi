@@ -47,10 +47,13 @@ module Alibi
     #
     # Raises UsageError, with each fault that usage-lib found as its message, for a command
     # line the spec refuses: an option it doesn't have or that is only part of a name, an alibi file or
-    # `list` beside `--help` or `--version`, or an option after `list` other than `--help`. Raises Error for a
+    # `list` beside `--help` or `--version`, `--id` without a value, or an option after `list` other
+    # than `--help` and `--id`. Raises Error for a
     # failure inside usage-lib itself, with its message.
     #
-    # usage reads `--help=1` as `--help`, and drops the value.
+    # usage reads `--help=1` as `--help`, and drops the value. It reads `--id` after `list`,
+    # as many times as it is written, and `--id=VALUE` as `--id VALUE`, into the values of the
+    # flag `id`; whether a value is the start of an ID is for IdWord to say.
     def read: (Array[String] arguments) -> ParsedCommandLine
 
     # The page `--help` prints: the short one that usage writes in plain text, with no

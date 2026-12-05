@@ -69,6 +69,45 @@ class UsageSpecListTest < Minitest::Test
     assert_raises(Alibi::UsageError) { read("list", "-h") }
   end
 
+  def test_the_id_flag_after_list_has_each_value_it_is_written_with_in_order
+    parsed = read("list", "a.kdl", "--id", "0a916d4", "--id=3716f88", "--id", "0a916d4")
+
+    assert(parsed.flag?("id"))
+    assert_equal(%w[0a916d4 3716f88 0a916d4], parsed.values("id"))
+    assert_equal(["a.kdl"], parsed.alibi_files)
+  end
+
+  def test_the_id_flag_may_come_before_the_alibi_file
+    parsed = read("list", "--id", "0a916d4", "a.kdl")
+
+    assert_equal(["0a916d4"], parsed.values("id"))
+    assert_equal(["a.kdl"], parsed.alibi_files)
+  end
+
+  def test_a_command_line_without_the_id_flag_gives_no_id
+    refute(read("list", "a.kdl").flag?("id"))
+    assert_empty(read("list", "a.kdl").values("id"))
+  end
+
+  def test_an_id_flag_without_a_value_is_an_error
+    error = assert_raises(Alibi::UsageError) { read("list", "a.kdl", "--id") }
+
+    assert_equal("Invalid flag `--id`: requires an argument", error.message)
+  end
+
+  def test_the_id_flag_is_only_the_flag_of_list
+    error = assert_raises(Alibi::UsageError) { read("--id", "0a916d4") }
+
+    assert_equal("Invalid flag `--id`: no such flag", error.message)
+  end
+
+  def test_the_id_flag_after_a_separator_is_an_alibi_file
+    parsed = read("list", "a.kdl", "--", "--id")
+
+    assert_empty(parsed.values("id"))
+    assert_equal(["a.kdl", "--id"], parsed.alibi_files)
+  end
+
   private def read(*arguments)
     SPEC.read(arguments)
   end

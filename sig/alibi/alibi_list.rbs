@@ -11,13 +11,20 @@ module Alibi
   #   #     "  reason:",
   #   #     "  `total` mirrors the tax authority's worksheet."]
   class AlibiList
-    @files: Enumerable[[String, AlibiFile]]
+    # What AlibiList lists: an AlibiFile, or an IdSelection of the alibis that some IDs pick
+    # in one.
+    interface _Listing
+      # What a list shows of each alibi, as AlibiFile#listed gives it.
+      def listed: () -> Array[ListedAlibi::facts]
+    end
+
+    @files: Enumerable[[String, _Listing]]
     @headed: bool
 
     # The list of +files+, each an alibi file that was read and its name, as the command
     # line gave it. When there is more than one, an alibi file's name is a line before its
     # first alibi, so that a reader can tell the alibi files apart.
-    def initialize: (Enumerable[[String, AlibiFile]] files) -> void
+    def initialize: (Enumerable[[String, _Listing]] files) -> void
 
     # Writes the lines to +out+, which takes anything with a +puts+ method.
     def write: (IO | StringIO out) -> nil
@@ -32,7 +39,7 @@ module Alibi
 
     private def blocks: () -> Array[Array[String]]
 
-    private def listing: (String name, AlibiFile file) -> Array[Array[String]]
+    private def listing: (String name, _Listing file) -> Array[Array[String]]
 
     private def headed: (String name, Array[Array[String]] listing) -> Array[Array[String]]
   end

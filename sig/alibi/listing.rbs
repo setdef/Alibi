@@ -1,26 +1,42 @@
 module Alibi
   # What `alibi list` does for the alibi files a command line names: reads them, writes the
   # alibis of each one it could read, and answers the exit status, as Checking does for a
-  # check.
+  # check. With IDs, it writes only the alibis they pick.
   #
   # === Examples
   #
   #   files = Alibi::AlibiFiles.new([".config/alibi/todos.kdl"], folder: ".", err: $stderr)
-  #   Alibi::Listing.new(files, out: $stdout).run
+  #   Alibi::Listing.new(files, ids: [], out: $stdout, err: $stderr).run
   #   # prints "alibi b819d75 lib/a.rb" and the lines of that alibi
   #   # => 0
+  #   Alibi::Listing.new(files, ids: ["0000000"], out: $stdout, err: $stderr).run
+  #   # prints ".config/alibi/todos.kdl: no alibi has an ID that starts with 0000000: ..." on stderr
+  #   # => 2
   class Listing
     @files: AlibiFiles
+    @ids: Array[String]
     @out: IO | StringIO
+    @err: IO | StringIO
 
-    # The listing of +files+, whose alibis are written to +out+, which takes anything with a
-    # +puts+ method.
-    def initialize: (AlibiFiles files, out: IO | StringIO) -> void
+    # The listing of +files+, whose alibis are written to +out+ and whose faults are written
+    # to +err+, both anything that takes +puts+. +ids+ are the values of `--id`, each meant
+    # as the start of an alibi's ID, or none, and then every alibi is listed.
+    def initialize: (AlibiFiles files, ids: Array[String], out: IO | StringIO, err: IO | StringIO) -> void
 
     # Writes the alibis as Alibi::AlibiList has them, with the name of each alibi file before
     # its alibis when there is more than one, and returns 0 when every alibi file could be
-    # read, and 2 when one couldn't, after the others are listed. AlibiFiles has written the
-    # error line of each alibi file that couldn't be read.
+    # read and every ID picked an alibi, and 2 otherwise, after the others are listed.
+    # AlibiFiles has written the error line of each alibi file that couldn't be read.
+    #
+    # With IDs, it writes only the alibis that Alibi::IdSelection says they pick, in the order
+    # the alibi file lists them and with no line for its name, then a line for each ID that
+    # picks no alibi, as IdSelection#faults gives them.
     def run: () -> Integer
+
+    private def selections: (ReadAlibiFiles read) -> Array[[String, IdSelection]]
+
+    # Writes the alibis the selections pick, then the faults of the IDs that pick none, and
+    # returns the faults.
+    private def write: (Array[[String, IdSelection]] selections) -> Array[String]
   end
 end

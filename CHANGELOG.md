@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `alibi list FILE.kdl --id ID` prints only the alibi whose ID starts with `ID`, as `alibi list` prints it, with no line
+  for the alibi file's name. An ID is seven to 64 hexadecimal digits. Give `--id` again for more alibis of the same
+  alibi file: they come in the order the file lists them, each once. `--id` needs exactly one alibi file. An ID that
+  starts no alibi's ID, or the IDs of several alibis, is an error with exit status 2 that says so, and the alibis that
+  the other IDs pick are still listed.
+
 ## [0.4.5] - 2026-12-04
 
 ### Changed

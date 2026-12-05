@@ -5,6 +5,7 @@ module Alibi
     def initialize(parsed)
       @parsed = parsed
       parsed.unseparated_files.each { |argument| file_named(argument) }
+      one_file_for_ids
     end
 
     def answers(usage_spec)
@@ -13,6 +14,10 @@ module Alibi
 
     def list?
       @parsed.list?
+    end
+
+    def ids
+      @parsed.values("id")
     end
 
     def alibi_files
@@ -32,6 +37,15 @@ module Alibi
 
     private def only_first(command)
       "#{command} is a command only as the first argument: to check a file of that name, write ./#{command}"
+    end
+
+    private def one_file_for_ids
+      files = @parsed.alibi_files
+      return if files.one? || ids.empty?
+
+      named = Count.new(files.size, "alibi file", "alibi files")
+      why = "--id lists from exactly one alibi file, and this command line names #{named}"
+      raise(UsageError, "#{why}: write alibi list FILE.kdl --id ID")
     end
   end
 end

@@ -60,8 +60,12 @@ class UsageSpecHelpTest < Minitest::Test
     help = SPEC.help("list")
 
     assert_equal("Print every alibi in the alibi files, with its ID", help.lines.first.chomp)
-    assert_includes(help, "Usage: alibi list [--help] [FILE]")
-    assert_includes(help, "--help  Print how to use alibi list, and exit")
+    assert_includes(help, "Usage: alibi list [--help] [--id <ID>] [FILE]")
+    assert_includes(help, "--help     Print how to use alibi list, and exit")
+  end
+
+  def test_the_help_of_list_says_what_the_id_flag_does_and_that_it_may_be_repeated
+    assert_includes(SPEC.help("list"), "--id <ID>  List only the alibi whose ID starts with ID; may be repeated")
   end
 
   def test_the_help_of_list_is_not_the_help_of_alibi

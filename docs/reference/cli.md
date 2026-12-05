@@ -53,6 +53,14 @@ alibi list
 alibi list a.kdl b.kdl
 ```
 
+**List one alibi by its ID**
+
+Give --id again for more alibis in the same alibi file.
+
+```sh
+alibi list .config/alibi/rubocop-disable-never.kdl --id 0a916d4
+```
+
 **Print the version**
 
 ```sh
@@ -79,15 +87,16 @@ alibi --version
 
 ## `alibi list`
 
-- **Usage:** `alibi list [--help] [FILE]…`
+- **Usage:** `alibi list [--help] [--id <ID>] [FILE]…`
 
-Prints each alibi in the alibi files it is given, or in every *.kdl file directly in .config/alibi/ when it is given none: a line with the alibi's ID and path, then its snippet and its reason, indented. It reads only the alibi files, and exits with 2 when any one can't be read. It works as the textconv driver of a version-control diff, so that a diff shows each alibi's ID.
+Prints each alibi in the alibi files it is given, or in every *.kdl file directly in .config/alibi/ when it is given none: a line with the alibi's ID and path, then its snippet and its reason, indented. With --id, it prints only the alibis whose IDs start with the digits given, from one alibi file. It reads only the alibi files, and exits with 2 when any one can't be read. It works as the textconv driver of a version-control diff, so that a diff shows each alibi's ID.
 
 ### Arguments
 - **`[FILE]…`** — An alibi file to list, such as `.config/alibi/rubocop-disable-never.kdl`. A word with a `.` or a `/` in it is an alibi file, and so is every word after `--`, which ends the options.
 
 ### Flags
 - **`--help`** — Prints how to use alibi list on standard output, and exits with 0, without reading any alibi file.
+- **`--id <ID>`** — Lists only the alibi whose ID starts with ID, which is 7 to 64 hexadecimal digits, from the one alibi file given, as alibi list prints it. Give --id again for more alibis: they are listed in the order the alibi file lists them, each once. An ID that starts no alibi's ID, or starts the IDs of several, is an error, and the other alibis are still listed.
 
 ### Exit Status
 
@@ -95,5 +104,5 @@ Prints each alibi in the alibi files it is given, or in every *.kdl file directl
 | ---- | ------- |
 | `0` | Every alibi file was read and listed, or the command line was list --help. |
 | `1` | Not used: a list checks no alibi file. |
-| `2` | An error: a command line Alibi can't use, such as an option other than --help or a word with no `.` or `/` in it; an alibi file that is missing, unreadable, or isn't valid; or no `*.kdl` file in `.config/alibi/`. The alibi files that could be read are still listed. |
+| `2` | An error: a command line Alibi can't use, such as an option other than --help and --id, an --id with no alibi file or several, or a word with no `.` or `/` in it; an alibi file that is missing, unreadable, or isn't valid; an --id that isn't 7 to 64 hexadecimal digits, or that starts no alibi's ID or the IDs of several alibis; or no `*.kdl` file in `.config/alibi/`. The alibis that could be listed still are. |
 | `130` | Someone interrupted Alibi with Ctrl-C. Alibi writes `alibi: interrupted` on standard error, with no backtrace, and stops. On Unix, it ends by SIGINT, which a shell shows as 130; on Windows, it exits with 130. |

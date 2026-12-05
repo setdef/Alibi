@@ -27,8 +27,11 @@ class IdSelectionTest < Minitest::Test
     assert_equal(%w[lib/c.rb lib/b.rb], paths(selection))
   end
 
-  def test_no_id_picks_no_alibi
-    assert_empty(paths(selection(%w[a b], [])))
+  def test_with_no_id_every_alibi_is_picked_in_the_order_the_alibi_file_lists_them_and_none_is_a_fault
+    selection = selection(%w[b a], [])
+
+    assert_equal(%w[lib/b.rb lib/a.rb], paths(selection))
+    assert_empty(selection.faults("a.kdl"))
   end
 
   def test_each_alibi_that_is_picked_is_listed_as_a_list_shows_it
@@ -82,6 +85,19 @@ class IdSelectionTest < Minitest::Test
 
     assert_equal([[["reason", ["Why one."]]], [["reason", ["Why two."]]]], selection.listed.map(&:last))
     assert_empty(selection.faults("a.kdl"))
+  end
+
+  def test_a_word_that_is_not_seven_to_sixty_four_hexadecimal_digits_picks_none_and_is_a_fault_that_says_what_one_is
+    ["0a916d", "0a916dg", "f" * 65, "", "0a916d4 ", "-0a916d4"].each do |word|
+      selection = selection(%w[a], [word])
+
+      assert_empty(selection.listed, word)
+      assert_equal(
+        ["a.kdl: #{word.inspect} isn't the start of an ID: write 7 to 64 hexadecimal digits, as alibi list shows them"],
+        selection.faults("a.kdl"),
+        word
+      )
+    end
   end
 
   def test_the_same_id_given_twice_is_one_fault

@@ -225,7 +225,7 @@ lib/invoice.rb: the alibi 44fea2a for "def total(lines) # rubocop:disable Metric
 lib/invoice.rb: the alibi 75901f5 for "def total(lines) # rubocop:disable Metrics/AbcSize" matches nothing: remove it, or bring its path and snippet up to date
 ```
 
-The ID is the first seven lowercase hexadecimal digits of the SHA-256 digest of the alibi's path, a NUL byte, its snippet's lines without their indent joined with LF, a NUL byte, and its occurrence as a decimal number, which is empty when the alibi has none. An alibi file doesn't hold it: Alibi works it out each time, so it changes when the path, the snippet, or the occurrence does. When two alibis in one alibi file share their first seven digits, Alibi shows each with as many digits as tell it apart from the other, as Git lengthens a short commit hash.
+The ID is the first seven lowercase hexadecimal digits of the SHA-256 digest of the alibi's path, a NUL byte, its snippet's lines without their indent joined with LF, a NUL byte, and its occurrence as a decimal number, which is empty when the alibi has none. An alibi file doesn't hold it: Alibi works it out each time, so it changes when the path, the snippet, or the occurrence does. When two alibis in one alibi file share their first seven digits, Alibi shows each with as many digits as tell it apart from the other, as Git lengthens a short commit hash. [Listing the alibis](#listing-the-alibis) shows how to read one alibi by its ID.
 
 ### Listing the alibis
 
@@ -270,7 +270,48 @@ The alibis come in the order the alibi file lists them, with a blank line betwee
 
 When you name several alibi files, or `.config/alibi/` holds several, the name of each alibi file is a line before its first alibi, and a blank line sets one file's alibis apart from the next. For one alibi file, there is no name line.
 
-`alibi list` reads only the alibi files. It doesn't look at the project, so it runs without `git`, and an alibi file whose glob matches no file is listed, though a check refuses it. Its one option is `--help`, which prints how to use `alibi list` and takes no alibi file beside it. An alibi file that is missing, unreadable, or isn't valid is an error on standard error, as in a check, and `alibi list` still lists the others and exits with 2; otherwise it exits with 0.
+To read one alibi, name its alibi file and give `--id` the start of its ID: seven to 64 of its hexadecimal digits, such as the seven that a failure line shows. `alibi list` prints that alibi as it prints it among the others, with no line for the alibi file's name:
+
+```console
+$ alibi list .config/alibi/rubocop-disable-never.kdl --id 3716f88
+alibi 3716f88 lib/invoice.rb
+  def tax(lines) # rubocop:todo Metrics/MethodLength
+  reason:
+  The rate table is still being agreed with the auditor.
+```
+
+Give `--id` again to list more alibis of the same alibi file. They come in the order the alibi file lists them, each once, whatever the order of the `--id` options:
+
+```console
+$ alibi list .config/alibi/rubocop-disable-never.kdl --id 3716f88 --id 0a916d4
+alibi 0a916d4 lib/invoice.rb
+  def total(lines) # rubocop:disable Metrics/AbcSize
+  reason:
+  `total` follows the tax authority's worksheet line by line, and an
+  auditor checks it against that worksheet. Splitting it into methods
+  would break the correspondence.
+
+alibi 3716f88 lib/invoice.rb
+  def tax(lines) # rubocop:todo Metrics/MethodLength
+  reason:
+  The rate table is still being agreed with the auditor.
+```
+
+`--id` lists from exactly one alibi file, so `alibi list --id 3716f88` and `alibi list a.kdl b.kdl --id 3716f88` are errors. An ID that starts no alibi's ID in the alibi file is an error that says so, and `alibi list` still lists the alibis that the other IDs pick:
+
+```console
+$ alibi list .config/alibi/rubocop-disable-never.kdl --id 0000000
+alibi: .config/alibi/rubocop-disable-never.kdl: no alibi has an ID that starts with 0000000: run alibi list .config/alibi/rubocop-disable-never.kdl to see the ID of each
+```
+
+When two alibis in one alibi file share their first seven digits, Alibi shows each with more digits, and an ID that starts both is an error that gives the longer IDs, as Git does for an ambiguous short hash:
+
+```console
+$ alibi list .config/alibi/todo-never.kdl --id ba95a1b
+alibi: .config/alibi/todo-never.kdl: ba95a1b starts the IDs of 2 alibis, ba95a1bd and ba95a1b9: write more of the ID you mean
+```
+
+`alibi list` reads only the alibi files. It doesn't look at the project, so it runs without `git`, and an alibi file whose glob matches no file is listed, though a check refuses it. Its options are `--help`, which prints how to use `alibi list` and takes no alibi file beside it, and `--id`. An alibi file that is missing, unreadable, or isn't valid is an error on standard error, as in a check, and `alibi list` still lists the others and exits with 2. An `--id` that isn't seven to 64 hexadecimal digits, or that starts no alibi's ID or the IDs of several alibis, is an error too, with exit status 2. Otherwise `alibi list` exits with 0.
 
 ### Reviewing what a change did to the alibis
 

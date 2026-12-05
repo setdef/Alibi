@@ -35,7 +35,9 @@ module Alibi
     private def perform(request)
       names = request.alibi_files { AlibiFolder.new(@folder).names }
       files = AlibiFiles.new(names, folder: @folder, err: @err)
-      request.list? ? Listing.new(files, out: @out).run : Checking.new(files, projects: @projects, out: @out).run
+      return Checking.new(files, projects: @projects, out: @out).run unless request.list?
+
+      Listing.new(files, ids: request.ids, out: @out, err: @err).run
     end
 
     private def interrupted

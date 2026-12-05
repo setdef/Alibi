@@ -45,6 +45,13 @@ module Alibi
     # writes the same line to +err+ as in a check and makes the status 2, and the others
     # are still listed.
     #
+    # With `--id` and one alibi file, `list` lists only the alibis whose IDs the values
+    # start, as Alibi::Listing does: in the order the alibi file lists them, each once,
+    # with no line for the alibi file's name. A value that picks no alibi writes a line to
+    # +err+ that says why and makes the status 2, and the alibis that the other values pick
+    # are still listed. `--id` with no alibi file or several is a command line that Alibi
+    # can't use.
+    #
     # `--version` writes the version on a line, and `--help` writes the help that
     # UsageSpec renders from `alibi.usage.kdl`, each returning 0. With both, the version
     # comes first. A command line that Alibi can't use, such as an option Alibi doesn't

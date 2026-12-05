@@ -13,15 +13,16 @@ module Alibi
   class IdSelection
     @identified: Array[[Id, String, ListedAlibi::facts]]
     @words: Array[IdWord]
+    @unrestricted: bool
 
     # The selection of the alibis of +alibi_file+ that +words+, each the start of an ID,
-    # pick.
+    # pick. With no words, every alibi is picked, as a list with no `--id` lists them all.
     def initialize: (AlibiFile alibi_file, Array[String] words) -> void
 
     # What a list shows of each alibi that a word picks, in the order the alibi file lists
     # them, each once however many words pick it, as AlibiFile#listed gives it. A word
-    # that picks none, or that starts several IDs, adds no alibi. Empty when there are no
-    # words.
+    # that picks none, or that starts several IDs, adds no alibi. Every alibi when there
+    # are no words.
     def listed: () -> Array[ListedAlibi::facts]
 
     # A line for each word, given once however many times it was written, that picks no

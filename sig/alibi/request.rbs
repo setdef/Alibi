@@ -2,11 +2,12 @@ module Alibi
   # What a command line asks Alibi to do: print the version or the help, check alibi
   # files, or, with the command `list`, list them.
   #
-  # A request holds two refusals that the usage spec doesn't make. An argument before a
+  # A request holds refusals that the usage spec doesn't make. An argument before a
   # `--` that holds a `.` or a `/` is an alibi file, and any other argument, such as
   # `unsafe`, is an error, so that a command added later can't change what an existing
   # command line does. The word `list` is a command only as the first argument, and a
-  # `list` anywhere else is such an argument.
+  # `list` anywhere else is such an argument. A request refuses `--id`, which `list` takes,
+  # without exactly one alibi file too.
   #
   # === Examples
   #
@@ -20,6 +21,9 @@ module Alibi
   #   # => [".config/alibi/todos.kdl"]
   #   Alibi::Request.new(Alibi::ParsedCommandLine.new(command: "list")).list?
   #   # => true
+  #   parsed = Alibi::ParsedCommandLine.new(command: "list", flags: { id: ["0a916d4"] }, files_before_separator: ["todos.kdl"])
+  #   Alibi::Request.new(parsed).ids
+  #   # => ["0a916d4"]
   class Request
     # What writes the help for `--help`: UsageSpec.
     interface _Help
@@ -34,6 +38,10 @@ module Alibi
     # says that the word isn't an Alibi command, and that a file of that name is written
     # `./NAME`. Raises UsageError too for the word `list` there, and says that it is a
     # command only as the first argument.
+    #
+    # Raises UsageError when `--id` is given and the command line doesn't name exactly one
+    # alibi file, since the alibis it names are those of that one file. The message says how
+    # many it names, and how to write the command line.
     def initialize: (ParsedCommandLine parsed) -> void
 
     # What the command line asks Alibi to print: the version for `--version`, then the help
@@ -45,6 +53,11 @@ module Alibi
     # files instead of checking them.
     def list?: () -> bool
 
+    # The values of `--id`, in the order written and as written, each meant as the start of
+    # an alibi's ID, though whether one is is for IdWord to say. Empty when the command line
+    # doesn't use the flag, and then `list` lists every alibi.
+    def ids: () -> Array[String]
+
     # The names of the alibi files to check, or to list for the command `list`, as the
     # command line gives them. A bare `alibi` or `alibi list` gives none, and then the names
     # are what the block returns.
@@ -53,5 +66,7 @@ module Alibi
     private def file_named: (String argument) -> void
 
     private def only_first: (String command) -> String
+
+    private def one_file_for_ids: () -> void
   end
 end
