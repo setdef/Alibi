@@ -42,6 +42,10 @@ class HelpAnywhereTest < Minitest::Test
     assert_equal(%w[list --help], arguments("list", "--version", "--help"))
   end
 
+  def test_version_written_with_a_value_is_version_as_usage_reads_it
+    assert_equal(%w[--help --version], arguments("a.kdl", "--version=1", "--help"))
+  end
+
   def test_help_written_with_a_value_is_help_as_usage_reads_it
     assert_equal(%w[list --help], arguments("list", "a.kdl", "--help=1"))
   end

@@ -16,6 +16,8 @@ module Alibi
   class HelpAnywhere
     HELP: Regexp
 
+    VERSION: Regexp
+
     @arguments: Array[String]
     @options: Array[String]
 
@@ -24,8 +26,8 @@ module Alibi
 
     # The words that a command line is read as: the +arguments+ when none before a `--` is
     # `--help` (or `--help=VALUE`, which usage reads as `--help`), and otherwise the command
-    # it starts with, if any, then `--help`, then `--version` if it was given and no command
-    # comes first.
+    # it starts with, if any, then `--help`, then `--version` (or `--version=VALUE`, which usage reads as `--version`) if it
+    # was given and no command comes first.
     def arguments: () -> Array[String]
 
     private def command: () -> Array[String]

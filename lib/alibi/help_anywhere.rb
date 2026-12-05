@@ -3,7 +3,8 @@
 module Alibi
   class HelpAnywhere
     HELP = /\A--help(=|\z)/
-    private_constant(:HELP)
+    VERSION = /\A--version(=|\z)/
+    private_constant(:HELP, :VERSION)
 
     def initialize(arguments)
       @arguments = arguments
@@ -23,7 +24,7 @@ module Alibi
 
     private def version
       # `--version` is the program's flag alone, so it stays only where no command comes first.
-      command.empty? ? @options & ["--version"] : []
+      (command.empty? && @options.any?(VERSION)) ? ["--version"] : []
     end
   end
 end
