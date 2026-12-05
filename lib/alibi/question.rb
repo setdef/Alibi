@@ -2,9 +2,10 @@
 
 module Alibi
   class Question
-    def initialize(name, text)
+    def initialize(name, text, instead: "fix the code instead")
       @name = name
       @text = text
+      @instead = instead
       freeze
     end
 
@@ -21,7 +22,7 @@ module Alibi
     end
 
     def stopped
-      Stopped.new("nothing was written, since `#{@name}` has no answer: fix the code instead")
+      Stopped.new("nothing was written, since `#{@name}` has no answer: #{@instead}")
     end
 
     def missing(cause, *remedies)

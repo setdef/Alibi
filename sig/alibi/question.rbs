@@ -14,10 +14,13 @@ module Alibi
   class Question
     @name: String
     @text: String
+    @instead: String
 
     # The question named +name+, such as `reason`, that asks +text+, one or more lines. The
-    # name is lowercase letters and hyphens, since it makes a flag.
-    def initialize: (String name, String text) -> void
+    # name is lowercase letters and hyphens, since it makes a flag. +instead+ says what to
+    # do when the answer has nothing in it, which is to fix the code unless the command that
+    # asks has other words for it.
+    def initialize: (String name, String text, ?instead: String) -> void
 
     # The name.
     def to_s: () -> String
@@ -30,7 +33,8 @@ module Alibi
     def template: () -> Template
 
     # The Stopped error for a question whose answer has nothing in it: it says that nothing
-    # was written and to fix the code instead.
+    # was written, and then what to do instead, which is to fix the code unless the question
+    # was given other words.
     def stopped: () -> Stopped
 
     # The Error for a question that has no answer to take, because of +cause+, a phrase that
