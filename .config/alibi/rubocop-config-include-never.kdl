@@ -1,29 +1,36 @@
-// A cop checks every file in the project that it applies to, so that someone
-// fixes the code wherever the cop finds a fault. With an Include list in its
-// configuration, RuboCop runs the cop only on the files that the list matches,
-// and every other file escapes the cop, so a reviewer reading the change sees a
-// list of paths, not code that one cop no longer checks. A project bans it so
-// that each cop that checks fewer files than RuboCop gives it has a reason on
-// the record, where whoever answers for the code can read it.
-//
-// This finds Include as the key of a setting under a cop or a department
-// (RuboCop 1.93.0, RuboCop::Cop::Base#relevant_file? and
-// RuboCop::Config#for_badge), in a block mapping and in a flow mapping
-// ({ Include: ["lib/**/*.rb"] }), plain or in quotes, with any spaces around
-// the colon. Include under AllCops does the opposite, since it adds files to
-// the ones RuboCop reads (RuboCop::TargetFinder), so the pattern leaves it
-// alone. It tells the two apart by the line that opens the mapping: it starts
-// at a line in the first column that isn't AllCops, and reads the indented
-// lines below it, up to the first Include. A match therefore runs from that
-// line to the Include, so an alibi's snippet has to cover both. The pattern
-// leaves an Include after an AllCops line in the first column alone, and so it
-// does a comment, a setting with another name, such as Includes, and the word
-// Include in a list, such as the one inherit_mode takes. It finds each mapping
-// once, at its first Include.
-//
-// The glob covers the files RuboCop looks for (.rubocop.yml in any folder,
-// .config/.rubocop.yml, and .config/rubocop/config.yml, per ConfigFinder in
-// RuboCop 1.93.0), and every other file whose name starts with .rubocop and
-// ends with .yml, such as .rubocop_todo.yml.
+// Alibi wrote this file. Change it only with alibi init, add, amend, or remove: an edit by hand breaks its seal.
+format 1
+
+about #"""
+    A cop checks every file in the project that it applies to, so that someone
+    fixes the code wherever the cop finds a fault. With an Include list in its
+    configuration, RuboCop runs the cop only on the files that the list matches,
+    and every other file escapes the cop, so a reviewer reading the change sees a
+    list of paths, not code that one cop no longer checks. A project bans it so
+    that each cop that checks fewer files than RuboCop gives it has a reason on
+    the record, where whoever answers for the code can read it.
+
+    This finds Include as the key of a setting under a cop or a department
+    (RuboCop 1.93.0, RuboCop::Cop::Base#relevant_file? and
+    RuboCop::Config#for_badge), in a block mapping and in a flow mapping
+    ({ Include: ["lib/**/*.rb"] }), plain or in quotes, with any spaces around
+    the colon. Include under AllCops does the opposite, since it adds files to
+    the ones RuboCop reads (RuboCop::TargetFinder), so the pattern leaves it
+    alone. It tells the two apart by the line that opens the mapping: it starts
+    at a line in the first column that isn't AllCops, and reads the indented
+    lines below it, up to the first Include. A match therefore runs from that
+    line to the Include, so an alibi's snippet has to cover both. The pattern
+    leaves an Include after an AllCops line in the first column alone, and so it
+    does a comment, a setting with another name, such as Includes, and the word
+    Include in a list, such as the one inherit_mode takes. It finds each mapping
+    once, at its first Include.
+
+    The glob covers the files RuboCop looks for (.rubocop.yml in any folder,
+    .config/.rubocop.yml, and .config/rubocop/config.yml, per ConfigFinder in
+    RuboCop 1.93.0), and every other file whose name starts with .rubocop and
+    ends with .yml, such as .rubocop_todo.yml.
+    """#
 files "{**/.rubocop*.yml,.config/rubocop/config.yml}"
 pattern #"^(?![ \t\n#-])(?!AllCops|"AllCops"|'AllCops')(?:[^\n#]*?(?<![\w/.-])(?:Include|"Include"|'Include')[ \t]*:|[^\n]*+\n(?:(?:[ \t#][^\n]*+)?\n)*?[ \t]++(?!#)[^#\n]*?(?<![\w/.-])(?:Include|"Include"|'Include')[ \t]*:)"#
+
+seal "sha256:7479370b41587c559b8f463adb61f0ba9ef0cb4c012bf924bc9bd7aeafcaa004"

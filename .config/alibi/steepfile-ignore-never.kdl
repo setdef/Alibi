@@ -1,21 +1,28 @@
-// Steep checks every Ruby file that a target's check lists, and every
-// signature file that its signature lists, so that someone fixes the code or its
-// signature where Steep finds a fault. A call of ignore in the Steepfile takes
-// files out of the first check, and a call of ignore_signature takes files out
-// of the second: Steep reads none of the files they list, and the build has
-// nothing to say about them. A project bans them so that each file that Steep
-// doesn't check has a reason on the record, where whoever answers for the code
-// can read it.
-//
-// This finds a call of ignore or of ignore_signature in a target or a group
-// (Steep 2.1.0, Steep::Project::DSL::WithPattern#ignore and #ignore_signature):
-// with parentheses or without, with one path or several, with a list of paths
-// (ignore %w[a b]), and with the inline: keyword of ignore, as a bare call or on
-// a receiver (target.ignore). It also finds either call after a semicolon or
-// inside a block on one line. A comment, a method that only starts with one of
-// the names, such as ignore_list, and a name that contains one, such as
-// :ignore_me, are left alone.
-//
-// The glob covers Steepfile, the name Steep looks for in a project's folder.
+// Alibi wrote this file. Change it only with alibi init, add, amend, or remove: an edit by hand breaks its seal.
+format 1
+
+about #"""
+    Steep checks every Ruby file that a target's check lists, and every
+    signature file that its signature lists, so that someone fixes the code or its
+    signature where Steep finds a fault. A call of ignore in the Steepfile takes
+    files out of the first check, and a call of ignore_signature takes files out
+    of the second: Steep reads none of the files they list, and the build has
+    nothing to say about them. A project bans them so that each file that Steep
+    doesn't check has a reason on the record, where whoever answers for the code
+    can read it.
+
+    This finds a call of ignore or of ignore_signature in a target or a group
+    (Steep 2.1.0, Steep::Project::DSL::WithPattern#ignore and #ignore_signature):
+    with parentheses or without, with one path or several, with a list of paths
+    (ignore %w[a b]), and with the inline: keyword of ignore, as a bare call or on
+    a receiver (target.ignore). It also finds either call after a semicolon or
+    inside a block on one line. A comment, a method that only starts with one of
+    the names, such as ignore_list, and a name that contains one, such as
+    :ignore_me, are left alone.
+
+    The glob covers Steepfile, the name Steep looks for in a project's folder.
+    """#
 files "**/Steepfile"
 pattern #"^[ \t]*+(?!#)[^#\n]*?(?<![\w@$:/"'-])ignore(?:_signature)?(?![\w?!:])"#
+
+seal "sha256:cb96caba5e6ff31e8c7714f54806c91fc309b158ca0bc8fd91e4c7b21ed6bb16"

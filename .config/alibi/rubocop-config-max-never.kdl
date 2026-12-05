@@ -1,19 +1,26 @@
-// A Metrics cop and Layout/LineLength hold code to a limit, and the limit
-// is the cop's Max setting. Raising Max above the cop's default lets code
-// that the cop reported pass, with no change to the code and no mark on it, so
-// a reviewer reading the change sees a number, not a check that holds less.
-// A project bans every Max in RuboCop's configuration, so that each cop that
-// has a looser limit than RuboCop gives it has a reason on the record, where
-// whoever answers for the code can read it.
-//
-// This finds Max as the key of a setting, in a block mapping and in a flow
-// mapping ({ Max: 25 }), plain or in quotes, with any spaces around the
-// colon. A comment, a setting with another name, such as MaxLineLength, and
-// the word Max in a list, such as the one inherit_mode takes, are left alone.
-//
-// The glob covers the files RuboCop looks for (.rubocop.yml in any folder,
-// .config/.rubocop.yml, and .config/rubocop/config.yml, per ConfigFinder in
-// RuboCop 1.93.0), and every other file whose name starts with .rubocop and
-// ends with .yml, such as .rubocop_todo.yml.
+// Alibi wrote this file. Change it only with alibi init, add, amend, or remove: an edit by hand breaks its seal.
+format 1
+
+about #"""
+    A Metrics cop and Layout/LineLength hold code to a limit, and the limit
+    is the cop's Max setting. Raising Max above the cop's default lets code
+    that the cop reported pass, with no change to the code and no mark on it, so
+    a reviewer reading the change sees a number, not a check that holds less.
+    A project bans every Max in RuboCop's configuration, so that each cop that
+    has a looser limit than RuboCop gives it has a reason on the record, where
+    whoever answers for the code can read it.
+
+    This finds Max as the key of a setting, in a block mapping and in a flow
+    mapping ({ Max: 25 }), plain or in quotes, with any spaces around the
+    colon. A comment, a setting with another name, such as MaxLineLength, and
+    the word Max in a list, such as the one inherit_mode takes, are left alone.
+
+    The glob covers the files RuboCop looks for (.rubocop.yml in any folder,
+    .config/.rubocop.yml, and .config/rubocop/config.yml, per ConfigFinder in
+    RuboCop 1.93.0), and every other file whose name starts with .rubocop and
+    ends with .yml, such as .rubocop_todo.yml.
+    """#
 files "{**/.rubocop*.yml,.config/rubocop/config.yml}"
 pattern #"^[ \t]*+(?!#)[^#\n]*?(?<![\w/.-])(?:Max|"Max"|'Max')[ \t]*:"#
+
+seal "sha256:475dde78ef94a2ff04135f85d7d6c3daea23ef2bc9edc0c0b4b8d88286f4ebab"

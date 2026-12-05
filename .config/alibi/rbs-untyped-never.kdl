@@ -1,6 +1,13 @@
-// Every value in Alibi's signatures has a type, with no exception: name the
-// type, or write a type alias for it, instead of untyped, which Steep accepts
-// anywhere and checks nowhere. This covers the RBS files under sig/ and
-// tasks/sig/, and the inline annotations a Ruby file can carry.
+// Alibi wrote this file. Change it only with alibi init, add, amend, or remove: an edit by hand breaks its seal.
+format 1
+
+about #"""
+    Every value in Alibi's signatures has a type, with no exception: name the
+    type, or write a type alias for it, instead of untyped, which Steep accepts
+    anywhere and checks nowhere. This covers the RBS files under sig/ and
+    tasks/sig/, and the inline annotations a Ruby file can carry.
+    """#
 files "{**/*.{rbs,rb,rake},Rakefile,Steepfile,exe/*}"
 pattern #"\buntyped\b"#
+
+seal "sha256:a0990e8e65071853af348d705e500e6ade678da7d5ecd8077822b4cc9b2ffcd5"

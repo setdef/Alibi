@@ -1,7 +1,14 @@
-// Steep checks every call in Alibi, with no exception: fix the code or its
-// signature instead of telling Steep to look away. This bans its ignore
-// comments (steep:ignore, steep:ignore:start, steep:ignore:end) and its
-// @dynamic annotation, which tells Steep a method exists that it can't see,
-// so it stops checking that the method is defined.
+// Alibi wrote this file. Change it only with alibi init, add, amend, or remove: an edit by hand breaks its seal.
+format 1
+
+about #"""
+    Steep checks every call in Alibi, with no exception: fix the code or its
+    signature instead of telling Steep to look away. This bans its ignore
+    comments (steep:ignore, steep:ignore:start, steep:ignore:end) and its
+    @dynamic annotation, which tells Steep a method exists that it can't see,
+    so it stops checking that the method is defined.
+    """#
 files "{**/*.{rb,rake,gemspec},**/Gemfile,Rakefile,Steepfile,exe/*}"
 pattern #"#\s*(steep:ignore|@dynamic)\b"#
+
+seal "sha256:8f1282c70e9cfd2609637a135ceb3eca79258a0df7163ce6fe01ce582863035f"

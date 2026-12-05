@@ -1,7 +1,14 @@
-// RuboCop's checks hold everywhere in Alibi, with no exception: fix the
-// code instead of switching a cop off. This bans every directive comment
-// RuboCop reads (disable, todo, enable, push, pop, and their -next forms),
-// with any spaces around the colon, as RuboCop allows. Markdown is left out,
-// since its prose and examples name these directives.
+// Alibi wrote this file. Change it only with alibi init, add, amend, or remove: an edit by hand breaks its seal.
+format 1
+
+about #"""
+    RuboCop's checks hold everywhere in Alibi, with no exception: fix the
+    code instead of switching a cop off. This bans every directive comment
+    RuboCop reads (disable, todo, enable, push, pop, and their -next forms),
+    with any spaces around the colon, as RuboCop allows. Markdown is left out,
+    since its prose and examples name these directives.
+    """#
 files "{**/*.{rb,rbs,rake,gemspec},**/Gemfile,Rakefile,Steepfile,exe/*}"
 pattern #"#\s*rubocop\s*:"#
+
+seal "sha256:3e3bf3090cbba976a64122b9894b829a040e57354c2c282bb3ff7fdb1e8ea7b3"

@@ -1,18 +1,25 @@
-// A smell detector reports a smell so that someone fixes the code. Reek leaves
-// a smell alone, or loosens a detector, for one class, module, or method that
-// has a :reek: comment above it, with the reason, if there is one, only in a
-// commit message. A project bans it so that each smell that stays has a reason on the
-// record, where whoever answers for the code can read it.
-//
-// This bans the marker itself, :reek: and the first character of a detector's
-// name, as Reek reads it (Reek 6.5.0, Reek::CodeComment::CONFIGURATION_REGEX).
-// Reek takes the marker anywhere in a comment above a definition, with or
-// without a space after the #, so the pattern doesn't require either. It also
-// finds the marker in a string or in a block comment, which Reek reads from
-// the same place in the code, and in an RBS file, so that a copy of the comment
-// can't move there.
-//
-// A comment that names a detector without the marker, and one that mentions
-// the marker without a detector after it, are left alone.
+// Alibi wrote this file. Change it only with alibi init, add, amend, or remove: an edit by hand breaks its seal.
+format 1
+
+about #"""
+    A smell detector reports a smell so that someone fixes the code. Reek leaves
+    a smell alone, or loosens a detector, for one class, module, or method that
+    has a :reek: comment above it, with the reason, if there is one, only in a
+    commit message. A project bans it so that each smell that stays has a reason on the
+    record, where whoever answers for the code can read it.
+
+    This bans the marker itself, :reek: and the first character of a detector's
+    name, as Reek reads it (Reek 6.5.0, Reek::CodeComment::CONFIGURATION_REGEX).
+    Reek takes the marker anywhere in a comment above a definition, with or
+    without a space after the #, so the pattern doesn't require either. It also
+    finds the marker in a string or in a block comment, which Reek reads from
+    the same place in the code, and in an RBS file, so that a copy of the comment
+    can't move there.
+
+    A comment that names a detector without the marker, and one that mentions
+    the marker without a detector after it, are left alone.
+    """#
 files "{**/*.{rbs,rb,rake,gemspec},**/Gemfile,Rakefile,Steepfile,exe/*}"
 pattern #":reek:\w"#
+
+seal "sha256:10fef9a4ddf8b1e7182451e1021ee768b2d4588e448447910d8e0f3b502f77ad"

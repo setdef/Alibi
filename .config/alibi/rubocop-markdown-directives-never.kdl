@@ -1,29 +1,36 @@
-// RuboCop's checks hold everywhere in Alibi, in the Ruby code blocks of its
-// Markdown too, which rubocop-md reads and RuboCop checks like any Ruby file.
-// A directive comment in such a block switches a cop off for the example, and
-// a reader copies the example with the directive. A project bans it so that
-// each cop that stays off has a reason on the record, where whoever answers
-// for the code can read it. The alibi file that bans the directives in Ruby
-// files leaves Markdown out, since its prose names them; this one reads only
-// inside a block.
-//
-// This finds a RuboCop directive comment (disable, todo, enable, push, pop,
-// and their -next forms, with any spaces around the colon) inside a fenced
-// code block whose first word is one of the languages rubocop-md reads as Ruby
-// (rubocop-md 3.0.0, RuboCop::Markdown::Preprocess::RUBY_TYPES: ruby, jruby,
-// macruby, rake, rb, rbx). The fence is three or more backticks or tildes, with
-// up to three spaces of indent, and any text after the language, such as a
-// title. The block ends at the next line that starts like a fence. The match
-// starts at the fence, so an alibi's snippet runs from the fence to the
-// directive. A block in another language, such as kdl or sh, a directive in
-// prose, and a directive after the block's closing fence are left alone.
-//
-// No pattern can tell a closing fence from an opening one without counting
-// fences, which Ruby can't match in linear time, so this pattern reads only a
-// block that gives its language after the fence. It leaves alone a block with no language,
-// which rubocop-md reads when it parses as Ruby, and an indented code block.
-//
-// The glob covers each extension rubocop-md reads as Markdown
-// (RuboCop::Markdown::MARKDOWN_EXTENSIONS).
+// Alibi wrote this file. Change it only with alibi init, add, amend, or remove: an edit by hand breaks its seal.
+format 1
+
+about #"""
+    RuboCop's checks hold everywhere in Alibi, in the Ruby code blocks of its
+    Markdown too, which rubocop-md reads and RuboCop checks like any Ruby file.
+    A directive comment in such a block switches a cop off for the example, and
+    a reader copies the example with the directive. A project bans it so that
+    each cop that stays off has a reason on the record, where whoever answers
+    for the code can read it. The alibi file that bans the directives in Ruby
+    files leaves Markdown out, since its prose names them; this one reads only
+    inside a block.
+
+    This finds a RuboCop directive comment (disable, todo, enable, push, pop,
+    and their -next forms, with any spaces around the colon) inside a fenced
+    code block whose first word is one of the languages rubocop-md reads as Ruby
+    (rubocop-md 3.0.0, RuboCop::Markdown::Preprocess::RUBY_TYPES: ruby, jruby,
+    macruby, rake, rb, rbx). The fence is three or more backticks or tildes, with
+    up to three spaces of indent, and any text after the language, such as a
+    title. The block ends at the next line that starts like a fence. The match
+    starts at the fence, so an alibi's snippet runs from the fence to the
+    directive. A block in another language, such as kdl or sh, a directive in
+    prose, and a directive after the block's closing fence are left alone.
+
+    No pattern can tell a closing fence from an opening one without counting
+    fences, which Ruby can't match in linear time, so this pattern reads only a
+    block that gives its language after the fence. It leaves alone a block with no language,
+    which rubocop-md reads when it parses as Ruby, and an indented code block.
+
+    The glob covers each extension rubocop-md reads as Markdown
+    (RuboCop::Markdown::MARKDOWN_EXTENSIONS).
+    """#
 files "**/*.{md,livemd,markdown,mdown,mdwn,mkd,mkdn,mkdown,ronn,scd,workbook}"
 pattern #"^[ ]{0,3}+(?:`{3,}|~{3,})[ \t]*+(?:ruby|jruby|macruby|rake|rb|rbx)\b[^\n]*+\n(?:(?![ ]{0,3}+(?:`{3}|~{3}))[^\n]*+\n)*?[^\n]*#[ \t]*rubocop[ \t]*:"#
+
+seal "sha256:e0149c4e3cf7956802a4e37331057ccfb4d161d0612a6f605a68f73587d2e622"

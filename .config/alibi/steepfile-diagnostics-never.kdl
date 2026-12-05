@@ -1,22 +1,29 @@
-// A target whose code diagnostics are all_error makes Steep fail on each fault
-// it finds. Any other level, or a change to the level of one diagnostic, lets
-// Steep report a fault as a warning, a hint, or not at all, so a fault that
-// stopped the build before stops it no longer. A project bans every setting below all_error, so that
-// each diagnostic that is not an error has a reason on the record, where
-// whoever answers for the code can read it.
-//
-// This finds a call of configure_code_diagnostics (Steep 2.1.0,
-// Steep::Project::DSL::TargetDSL and GroupDSL), in a target or a group, as a
-// bare call or on a receiver, unless the only thing on the line after it is
-// Steep::Diagnostic::Ruby.all_error, with or without parentheses and with or
-// without a leading ::, and a comment. That leaves the call with the default,
-// strict, lenient, or silent level, a hash of levels, a block, a call with no
-// argument, and a call whose argument or block comes after all_error, such as
-// all_error.merge(levels). A call that spans lines is found too, since its
-// first line doesn't end with all_error.
-//
-// A Steepfile that never calls it gets Steep's default level, which isn't
-// all_error, and no pattern can find a call that isn't there. Every target
-// of this project's Steepfile calls it.
+// Alibi wrote this file. Change it only with alibi init, add, amend, or remove: an edit by hand breaks its seal.
+format 1
+
+about #"""
+    A target whose code diagnostics are all_error makes Steep fail on each fault
+    it finds. Any other level, or a change to the level of one diagnostic, lets
+    Steep report a fault as a warning, a hint, or not at all, so a fault that
+    stopped the build before stops it no longer. A project bans every setting below all_error, so that
+    each diagnostic that is not an error has a reason on the record, where
+    whoever answers for the code can read it.
+
+    This finds a call of configure_code_diagnostics (Steep 2.1.0,
+    Steep::Project::DSL::TargetDSL and GroupDSL), in a target or a group, as a
+    bare call or on a receiver, unless the only thing on the line after it is
+    Steep::Diagnostic::Ruby.all_error, with or without parentheses and with or
+    without a leading ::, and a comment. That leaves the call with the default,
+    strict, lenient, or silent level, a hash of levels, a block, a call with no
+    argument, and a call whose argument or block comes after all_error, such as
+    all_error.merge(levels). A call that spans lines is found too, since its
+    first line doesn't end with all_error.
+
+    A Steepfile that never calls it gets Steep's default level, which isn't
+    all_error, and no pattern can find a call that isn't there. Every target
+    of this project's Steepfile calls it.
+    """#
 files "**/Steepfile"
 pattern #"^[ \t]*+(?!#)[^#\n]*?\bconfigure_code_diagnostics\b(?!(?:\(|[ \t])(?:::)?Steep::Diagnostic::Ruby\.all_error\)?(?:[ \t]#[^\n]*)?$)"#
+
+seal "sha256:a205d9109f473da96c62ffe104857d81d80b10c3cbb9a47ddc64d60be6dac3ee"

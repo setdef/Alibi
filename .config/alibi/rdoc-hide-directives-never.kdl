@@ -1,27 +1,34 @@
-// RDoc's coverage check fails on a public class, module, constant, or method
-// that has no documentation, so that someone documents it. RDoc leaves code
-// that carries a :nodoc: directive out of its output and out of that count, and
-// so does the code after a :stopdoc: directive, up to a :startdoc: directive,
-// or after an :enddoc: directive, up to the end of the file or of the class or
-// module. A reviewer reading the change sees a comment, not a method that went
-// without documentation. A project bans them so that each place that stays
-// undocumented has a reason on the record, where whoever answers for the code
-// can read it.
-//
-// This finds each of the three directives in each form RDoc 8.1.0 reads
-// (RDoc::Comment#parse, RDoc::Markup::PreProcess#handle_directive, and
-// RDoc::Parser::Ruby#apply_document_control_directive): alone on a comment
-// line, with any number of # signs and any spaces or tabs after them, and
-// after a definition on the same line (def helper # :nodoc:), with or without
-// the all that hides what a class or module holds after :nodoc:. RDoc reads a
-// directive in any case, so :NODOC: is found too. It also finds the directive
-// at the start of a line with no # sign, where a =begin block holds it. A
-// comment that mentions a directive inside a sentence, one with the directive's
-// colon escaped, one that names another directive, and :startdoc:, which only
-// turns documentation back on, are left alone.
-//
-// The glob covers the files RDoc reads as Ruby, and the RBS files it reads for
-// the declarations that document this project, with the files that Bundler,
-// Rake, and Steep read.
+// Alibi wrote this file. Change it only with alibi init, add, amend, or remove: an edit by hand breaks its seal.
+format 1
+
+about #"""
+    RDoc's coverage check fails on a public class, module, constant, or method
+    that has no documentation, so that someone documents it. RDoc leaves code
+    that carries a :nodoc: directive out of its output and out of that count, and
+    so does the code after a :stopdoc: directive, up to a :startdoc: directive,
+    or after an :enddoc: directive, up to the end of the file or of the class or
+    module. A reviewer reading the change sees a comment, not a method that went
+    without documentation. A project bans them so that each place that stays
+    undocumented has a reason on the record, where whoever answers for the code
+    can read it.
+
+    This finds each of the three directives in each form RDoc 8.1.0 reads
+    (RDoc::Comment#parse, RDoc::Markup::PreProcess#handle_directive, and
+    RDoc::Parser::Ruby#apply_document_control_directive): alone on a comment
+    line, with any number of # signs and any spaces or tabs after them, and
+    after a definition on the same line (def helper # :nodoc:), with or without
+    the all that hides what a class or module holds after :nodoc:. RDoc reads a
+    directive in any case, so :NODOC: is found too. It also finds the directive
+    at the start of a line with no # sign, where a =begin block holds it. A
+    comment that mentions a directive inside a sentence, one with the directive's
+    colon escaped, one that names another directive, and :startdoc:, which only
+    turns documentation back on, are left alone.
+
+    The glob covers the files RDoc reads as Ruby, and the RBS files it reads for
+    the declarations that document this project, with the files that Bundler,
+    Rake, and Steep read.
+    """#
 files "{**/*.{rbs,rb,rbw,rake,gemspec},**/Gemfile,Rakefile,Steepfile,exe/*}"
 pattern #"(?i)(?:#|^)[ \t]*:(?:nodoc|stopdoc|enddoc):"#
+
+seal "sha256:04d63588d60b4a7399cfc474b38808a9bce7f4c843abdc557fa55022fa9653b8"
