@@ -2,9 +2,10 @@
 
 module Alibi
   class Initializing
-    def initialize(request, surroundings:, out:)
+    def initialize(request, locating:, asking:, out:)
       @request = request
-      @surroundings = surroundings
+      @locating = locating
+      @asking = asking
       @out = out
       freeze
     end
@@ -17,7 +18,7 @@ module Alibi
     end
 
     private def write(name)
-      file = @surroundings.new_file(name)
+      file = @locating.new_file(name)
       # Everything that a check would refuse, and a file that exists, comes before the first question, so that no one
       # answers for an alibi file that can't be written.
       file.refuse_taken
@@ -25,10 +26,10 @@ module Alibi
     end
 
     private def alibi_file(name)
-      starting = Starting.new(@request, @surroundings)
+      starting = Starting.new(@request, Examples.new)
       glob = starting.glob
       pattern = starting.pattern
-      AlibiFile.new(glob:, pattern:).files_in(@surroundings.project_of(name))
+      AlibiFile.new(glob:, pattern:).files_in(@locating.project_of(name))
       AlibiFile.new(glob:, pattern:, about: starting.about || ask)
     end
 
@@ -41,7 +42,7 @@ module Alibi
       )
       path = @request.option("about-file")
       files = path ? { question => path } : {} #: Hash[Question, String]
-      @surroundings.answers(files, input: @request.input?).ask(question)
+      @asking.answers(files, input: @request.input?).ask(question)
     end
   end
 end

@@ -15,7 +15,8 @@ module Alibi
   class CommandLine
     @out: IO | StringIO
     @err: IO | StringIO
-    @surroundings: Surroundings
+    @locating: Locating
+    @asking: Asking
 
     # A command that writes its output to +out+ and its errors to +err+, which take
     # anything with a +puts+ method, such as +$stdout+ and +$stderr+. It reads the alibi

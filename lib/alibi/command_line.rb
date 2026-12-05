@@ -5,7 +5,8 @@ module Alibi
     def initialize(out:, err:, folder: Dir.pwd, projects: Projects.new(folder), asking: Asking.new)
       @out = out
       @err = err
-      @surroundings = Surroundings.new(folder:, projects:, asking:)
+      @locating = Locating.new(folder:, projects:)
+      @asking = asking.in(folder)
     end
 
     def run(arguments)
@@ -32,13 +33,13 @@ module Alibi
     end
 
     private def perform(request)
-      writing = request.writing(@surroundings, @out)
+      writing = request.writing(@locating, @asking, @out)
       writing ? writing.run : check_or_list(request)
     end
 
     private def check_or_list(request)
-      files = @surroundings.alibi_files(request, err: @err)
-      return Checking.new(files, projects: @surroundings, out: @out).run unless request.list?
+      files = @locating.alibi_files(request, err: @err)
+      return Checking.new(files, projects: @locating, out: @out).run unless request.list?
 
       Listing.new(files, ids: request.ids, out: @out, err: @err).run
     end

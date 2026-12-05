@@ -34,10 +34,10 @@ module Alibi
       AddRequest.new(@parsed)
     end
 
-    def writing(surroundings, out)
-      return Initializing.new(init, surroundings:, out:) if init?
+    def writing(locating, asking, out)
+      return Initializing.new(init, locating:, asking:, out:) if init?
 
-      Adding.new(add, surroundings:, out:) if add?
+      Adding.new(add, locating:, asking:, out:) if add?
     end
 
     def ids

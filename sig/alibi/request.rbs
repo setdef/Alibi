@@ -74,9 +74,9 @@ module Alibi
     def add: () -> AddRequest
 
     # The command that writes an alibi file, which the command line asks for: Initializing
-    # for `init`, Adding for `add`, each with +surroundings+ and writing its line to +out+,
+    # for `init`, Adding for `add`, each with +locating+ and +asking+ and writing its line to +out+,
     # or nil for a check or a list.
-    def writing: (Surroundings surroundings, IO | StringIO out) -> (Initializing | Adding)?
+    def writing: (Locating locating, Asking asking, IO | StringIO out) -> (Initializing | Adding)?
 
     # The values of `--id`, in the order written and as written, each meant as the start of
     # an alibi's ID, though whether one is is for IdStart to say. Empty when the command line

@@ -2,19 +2,20 @@
 
 module Alibi
   class Adding
-    def initialize(request, surroundings:, out:)
+    def initialize(request, locating:, asking:, out:)
       @request = request
-      @surroundings = surroundings
+      @locating = locating
+      @asking = asking
       @out = out
       freeze
     end
 
     def run
       name = @request.alibi_file
-      file = @surroundings.existing_file(name)
+      file = @locating.existing_file(name)
       # The match, and everything a check would refuse, comes before the first question, so that no one answers for
       # an alibi that can't be written.
-      added, said = added_to(Excusing.new(file.alibi_file, @surroundings.project_of(name), name))
+      added, said = added_to(Excusing.new(file.alibi_file, @locating.project_of(name), name))
       file.write(Formats.one.write(added))
       tell(said)
     end
@@ -29,7 +30,7 @@ module Alibi
 
     private def answered
       interview = Interview.new(@request)
-      interview.answers(@surroundings.answers(interview.files, input: @request.input?))
+      interview.answers(@asking.answers(interview.files, input: @request.input?))
     end
 
     private def tell(said)

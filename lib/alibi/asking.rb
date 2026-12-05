@@ -5,17 +5,23 @@ module Alibi
     def initialize(
       stdin: $stdin,
       editor: Editor.new(env: ENV, launch: Launch.new, tmpdir: Dir.tmpdir),
-      terminal: stdin.tty?
+      terminal: stdin.tty?,
+      folder: Dir.pwd
     )
       @stdin = stdin
       @editor = editor
       @terminal = terminal
+      @folder = folder
       freeze
     end
 
-    def answers(files, folder:, input:)
+    def in(folder)
+      Asking.new(stdin: @stdin, editor: @editor, terminal: @terminal, folder:)
+    end
+
+    def answers(files, input:)
       otherwise = Interactive.new(terminal: @terminal, input:, editor: @editor)
-      Answers.new(files:, stdin: @stdin, folder:, otherwise:)
+      Answers.new(files:, stdin: @stdin, folder: @folder, otherwise:)
     end
   end
 end

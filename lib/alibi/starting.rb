@@ -2,10 +2,10 @@
 
 module Alibi
   class Starting
-    def initialize(request, surroundings)
+    def initialize(request, examples)
       @request = request
       name = request.option("example")
-      @example = surroundings.example(name) if name
+      @example = examples.named(name) if name
       freeze
     end
 

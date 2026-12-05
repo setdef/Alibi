@@ -10,7 +10,7 @@ module Alibi
   # === Examples
   #
   #   interview = Alibi::Interview.new(request)
-  #   interview.answers(surroundings.answers(interview.files, input: request.input?))
+  #   interview.answers(asking.answers(interview.files, input: request.input?))
   #   # => { tried: "...", evidence: "...", unfixable: "...", reason: "..." }
   class Interview
     # The text of each question, by its name, in the order #57 asks them, so that the person

@@ -8,7 +8,7 @@ module Alibi
   # === Examples
   #
   #   parsed = Alibi::UsageSpec.new.read(%w[init todo.kdl --example ts-ignore-never --files src/**/*.ts])
-  #   starting = Alibi::Starting.new(Alibi::Request.new(parsed).init, surroundings)
+  #   starting = Alibi::Starting.new(Alibi::Request.new(parsed).init, Alibi::Examples.new)
   #   starting.glob.to_s
   #   # => "src/**/*.ts"
   #   starting.about
@@ -18,8 +18,8 @@ module Alibi
     @example: Example?
 
     # The beginning that +request+ describes. Raises Error when the request names an example
-    # that +surroundings+ doesn't have, and says which names there are.
-    def initialize: (InitRequest request, Surroundings surroundings) -> void
+    # that +examples+ doesn't have, and says which names there are.
+    def initialize: (InitRequest request, Examples examples) -> void
 
     # The Glob of the files the alibi file applies to: `--files` when the command line has
     # it, and otherwise the example's. Raises Error as Glob.new does for a glob that is

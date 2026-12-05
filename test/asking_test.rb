@@ -17,8 +17,8 @@ class AskingTest < Minitest::Test
     require "alibi"
     about = Alibi::Question.new("about", "What does the alibi file ban?")
     asking = Alibi::Asking.new(terminal: true)
-    puts(asking.answers({ about => "-" }, folder: Dir.pwd, input: true).ask(about))
-    puts(asking.answers({}, folder: Dir.pwd, input: true).ask(about))
+    puts(asking.answers({ about => "-" }, input: true).ask(about))
+    puts(asking.answers({}, input: true).ask(about))
   RUBY
   private_constant(:ABOUT, :LIB, :ASK_TWICE)
 
@@ -34,6 +34,13 @@ class AskingTest < Minitest::Test
     File.write(File.join(@folder, "why.txt"), "It bans X.\n")
 
     assert_equal("It bans X.", answers({ ABOUT => "why.txt" }).ask(ABOUT))
+  end
+
+  def test_takes_an_answer_from_the_file_in_the_folder_it_is_moved_to
+    File.write(File.join(@folder, "why.txt"), "It bans Y.\n")
+    asking = Alibi::Asking.new(stdin: StringIO.new, terminal: false).in(@folder)
+
+    assert_equal("It bans Y.", asking.answers({ ABOUT => "why.txt" }, input: true).ask(ABOUT))
   end
 
   def test_takes_an_answer_from_standard_input_for_a_dash
@@ -80,8 +87,8 @@ class AskingTest < Minitest::Test
 
   private def answers(files, stdin: StringIO.new, terminal: false, input: true, launch: RecordingLaunch.new)
     editor = Alibi::Editor.new(env: Variables.new(visual: "vim"), launch:, tmpdir: @folder)
-    options = { stdin:, editor: }
+    options = { stdin:, editor:, folder: @folder }
     options[:terminal] = terminal unless terminal.nil?
-    Alibi::Asking.new(**options).answers(files, folder: @folder, input:)
+    Alibi::Asking.new(**options).answers(files, input:)
   end
 end

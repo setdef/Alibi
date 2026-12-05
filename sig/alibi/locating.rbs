@@ -1,0 +1,42 @@
+module Alibi
+  # Finds what a command's names stand for, from the folder where Alibi runs, which is
+  # where a relative name is: the alibi files a command line names, an alibi file to write
+  # or to change, and the project that holds a folder or an alibi file. A command takes
+  # each from here, so that it holds one object where it would hold the folder and the
+  # projects.
+  #
+  # === Examples
+  #
+  #   locating = Alibi::Locating.new(folder: Dir.pwd, projects: Alibi::Projects.new(Dir.pwd))
+  #   locating.containing(Dir.pwd).paths
+  #   # => ["lib/a.rb"]
+  #   locating.new_file(".config/alibi/todo.kdl").refuse_taken
+  class Locating
+    @folder: String
+    @projects: _Projects
+
+    # What finds names for a command that runs in +folder+, with +projects+, which finds the
+    # project that holds a folder.
+    def initialize: (folder: String, projects: _Projects) -> void
+
+    # The alibi files that +request+ names, as the command line gave their names, or each
+    # `*.kdl` file directly in `.config/alibi/` of the folder when it names none, which
+    # raises Error when there is none. A file that can't be read writes its error line to
+    # +err+ when it is reached.
+    def alibi_files: (Request request, err: IO | StringIO) -> AlibiFiles
+
+    # The project that holds +folder+, as +projects+ finds it.
+    def containing: (String folder) -> _Project
+
+    # The NewFile for the alibi file named +name+, which is relative to the folder.
+    def new_file: (String name) -> NewFile
+
+    # The ExistingFile for the alibi file named +name+, which is relative to the folder,
+    # read now. Raises Error as ExistingFile.read does.
+    def existing_file: (String name) -> ExistingFile
+
+    # The project that would hold the alibi file named +name+, found from the nearest folder
+    # above it that exists, since the folders above a file that isn't written yet may not.
+    def project_of: (String name) -> _Project
+  end
+end

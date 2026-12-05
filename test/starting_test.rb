@@ -10,15 +10,15 @@ class StartingTest < Minitest::Test
   KDL
   private_constant(:EXAMPLE)
 
-  # Has the one example that a test of Starting needs, as Surroundings has the examples that come with Alibi.
-  class Surroundings
-    def example(name)
+  # Has the one example that a test of Starting needs, as Examples has the examples that come with Alibi.
+  class Examples
+    def named(name)
       raise(Alibi::Error, "no example is named #{name}") unless name == "todo-never"
 
       Alibi::Example.new(name, EXAMPLE)
     end
   end
-  private_constant(:Surroundings)
+  private_constant(:Examples)
 
   def test_begins_with_the_glob_and_the_pattern_of_the_flags_and_has_no_about_when_there_is_no_example
     starting = starting(files: ["src/*"], pattern: ["x"])
@@ -39,7 +39,7 @@ class StartingTest < Minitest::Test
     assert_equal(["test/**/*.rb", "TODO"], [starting.glob.to_s, starting.pattern.source])
   end
 
-  def test_an_example_that_the_surroundings_do_not_have_is_an_error
+  def test_an_example_that_the_examples_do_not_have_is_an_error
     error = assert_raises(Alibi::Error) { starting(example: ["nope"]) }
 
     assert_equal("no example is named nope", error.message)
@@ -54,6 +54,6 @@ class StartingTest < Minitest::Test
 
   private def starting(**flags)
     parsed = Alibi::ParsedCommandLine.new(command: "init", flags:, files_before_separator: ["a.kdl"])
-    Alibi::Starting.new(Alibi::InitRequest.new(parsed), Surroundings.new)
+    Alibi::Starting.new(Alibi::InitRequest.new(parsed), Examples.new)
   end
 end
