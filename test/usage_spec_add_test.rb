@@ -36,6 +36,14 @@ class UsageSpecAddTest < Minitest::Test
     assert_equal(["unexpected word: lib/a.rb:3"], error.faults)
   end
 
+  def test_a_flag_that_takes_a_value_is_a_fault_when_it_is_given_twice_and_names_the_flag
+    %w[--tried-file --evidence-file --unfixable-file --reason-file].each do |flag|
+      error = assert_raises(Alibi::UsageError) { SPEC.read(["add", "a.kdl", "lib/a.rb:2", flag, "x", flag, "y"]) }
+
+      assert_equal(["#{flag} was given 2 times: give it once"], error.faults)
+    end
+  end
+
   def test_the_hint_for_a_command_line_that_starts_with_add_is_the_help_of_add
     assert_equal("run alibi add --help to see how to use alibi add", SPEC.hint(%w[add a.kdl --bogus]))
   end

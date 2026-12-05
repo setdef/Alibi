@@ -75,6 +75,15 @@ class UsageSpecInitTest < Minitest::Test
     assert_equal(["--files was given 3 times: give it once"], error.faults)
   end
 
+  def test_each_of_several_faults_is_in_its_own_words
+    arguments = %w[init a.kdl --example e --example f --pattern p --pattern q]
+    error = assert_raises(Alibi::UsageError) { read(*arguments) }
+    faults = error.faults
+
+    assert_equal("Invalid flag `--example`: conflicts with --pattern", faults.first)
+    assert_equal(%w[--example --pattern].map { |flag| "#{flag} was given 2 times: give it once" }, faults.drop(1))
+  end
+
   # The wording of that fault says to give the flag once, which is right only while no flag of the spec takes more.
   def test_every_flag_that_the_spec_limits_takes_at_most_one_value
     root = Ferro::UsageLib::Spec.parse_file(File.expand_path("../alibi.usage.kdl", __dir__)).cmd
