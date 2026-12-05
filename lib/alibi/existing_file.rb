@@ -56,7 +56,7 @@ module Alibi
     end
 
     private def changed
-      "#{@name} changed while the questions were asked, so nothing was written: run the command again"
+      "#{@name} changed since Alibi read it, so nothing was written: run the command again"
     end
   end
 end

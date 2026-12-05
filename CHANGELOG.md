@@ -21,6 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   gave it, when a match has no alibi. 0.4.15 said to write an alibi, which an edit by hand to such a file can't do,
   since it breaks the seal. For an alibi file written by hand, which `alibi add` refuses, the line still says
   `fix the code, or write an alibi for each match with no alibi`. The line for each match is still `PATH:LINE: TEXT`.
+- When `alibi add` finds its alibi file changed since it read it, it writes
+  `alibi: todo.kdl changed since Alibi read it, so nothing was written: run the command again`, where 0.4.16 said it
+  changed `while the questions were asked`. The exit status, 2, and the refusal to write anything are as in 0.4.16.
 
 ## [0.4.16] - 2026-12-05
 

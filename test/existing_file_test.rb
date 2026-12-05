@@ -43,7 +43,7 @@ class ExistingFileTest < Minitest::Test
     error = assert_raises(Alibi::Error) { file.write("new\n") }
 
     assert_equal(
-      "todos.kdl changed while the questions were asked, so nothing was written: run the command again",
+      "todos.kdl changed since Alibi read it, so nothing was written: run the command again",
       error.message
     )
     assert_equal("someone else's\n", File.binread(File.join(@folder, "todos.kdl")))

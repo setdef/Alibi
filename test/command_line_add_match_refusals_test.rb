@@ -48,7 +48,7 @@ class CommandLineAddMatchRefusalsTest < Minitest::Test
 
     assert_equal(2, run_with("add", "todo.kdl", "lib/a.rb:1", *flags, terminal: true, launch:))
     assert_equal(
-      "alibi: todo.kdl changed while the questions were asked, so nothing was written: run the command again\n",
+      "alibi: todo.kdl changed since Alibi read it, so nothing was written: run the command again\n",
       @err.string
     )
   end
