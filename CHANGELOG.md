@@ -9,11 +9,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `alibi list FILE.kdl --id ID` prints only the alibi whose ID starts with `ID`, as `alibi list` prints it, with no line
-  for the alibi file's name. An ID is seven to 64 hexadecimal digits. Give `--id` again for more alibis of the same
-  alibi file: they come in the order the file lists them, each once. `--id` needs exactly one alibi file. An ID that
-  starts no alibi's ID, or the IDs of several alibis, is an error with exit status 2 that says so, and the alibis that
-  the other IDs pick are still listed.
 - The check reads an alibi file in format 1, which no Alibi command writes yet. Such a file opens with a comment and
   `format 1`, has an `about` that says what it bans and why, gives each alibi an `id` and four answers, `tried`,
   `evidence`, `unfixable`, and `reason`, and ends with a seal. Alibi reaches its verdict on it as on any alibi file.
@@ -29,6 +24,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A line about one alibi that excuses no match ends with the command that lists it,
   `; to see it, run alibi list FILE.kdl --id ID`, with the alibi file's name as you gave it and the digits of the ID
   that the line shows. The line for a match is still `PATH:LINE: TEXT`.
+
+## [0.4.6] - 2026-12-05
+
+### Added
+
+- `alibi list FILE.kdl --id ID` prints only the alibi whose ID starts with `ID`, as `alibi list` prints it, with no line
+  for the alibi file's name. An ID is seven to 64 hexadecimal digits. Give `--id` again for more alibis of the same
+  alibi file: they come in the order the file lists them, each once. `--id` needs exactly one alibi file. An ID that
+  starts no alibi's ID, or the IDs of several alibis, is an error with exit status 2 that says so, and the alibis that
+  the other IDs pick are still listed.
 
 ## [0.4.5] - 2026-12-04
 
@@ -204,7 +209,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   file, a pattern it refuses, an alibi file outside a git working tree, a matched file that isn't UTF-8 text, or a
   bare `alibi` with no `*.kdl` file in `.config/alibi/`.
 
-[Unreleased]: https://github.com/setdef/Alibi/compare/v0.4.5...HEAD
+[Unreleased]: https://github.com/setdef/Alibi/compare/v0.4.6...HEAD
+[0.4.6]: https://github.com/setdef/Alibi/releases/tag/v0.4.6
 [0.4.5]: https://github.com/setdef/Alibi/releases/tag/v0.4.5
 [0.4.4]: https://github.com/setdef/Alibi/releases/tag/v0.4.4
 [0.4.3]: https://github.com/setdef/Alibi/releases/tag/v0.4.3
