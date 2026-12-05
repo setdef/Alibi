@@ -34,6 +34,8 @@ jobs:
       # With watch, each step starts within minutes of the last run ending,
       # where the schedule alone takes up to half an hour a step.
       watch: true
-      # Alibi has no release branches before 1.0.0, so the build cop guards
-      # trunk alone.
-      branches: trunk
+      # From 1.0.0 on, Cutter cuts a release/X.Y branch for each release line,
+      # and the build cop keeps each one releasable as it keeps trunk. CI runs
+      # on pushes to release/**, so the build cop has runs to judge there. `*`
+      # matches no slash, so release/* is each line's branch and no deeper.
+      branches: trunk release/*

@@ -1,5 +1,5 @@
 # The gate (`bundle exec rake`) on Linux, macOS, and Windows, for every push to
-# trunk and every pushed version tag.
+# trunk or a release/X.Y branch and every pushed version tag.
 #
 # A run first asks setdef/Cutter's version workflow which version the run
 # would release. When the changelog lists something new, the run also builds
@@ -14,10 +14,10 @@ name: CI
 
 on:
   push:
-    branches: [trunk]
+    branches: [trunk, "release/**"]
     tags: ["v*"]
   # Cutter's release workflow starts this workflow on the commit that records
-  # a release in trunk's changelog, since GitHub starts none for a push made
+  # a release in a branch's changelog, since GitHub starts none for a push made
   # with a run's token, and Cutter's record step fails when this workflow has
   # no such trigger. Cutter's build cop starts it after a revert and on its
   # bisect branches.
@@ -26,9 +26,10 @@ on:
 permissions:
   contents: read
 
-# A push to trunk waits behind the run in progress for trunk, and a newer push
-# replaces a push that is still waiting, so one run tests every commit pushed
-# meanwhile and the runners are never asked for more runs than they can serve.
+# A push to a branch, trunk or a release/X.Y branch, waits behind the run in
+# progress for that branch, and a newer push replaces a push that is still
+# waiting, so one run tests every commit pushed meanwhile and the runners are
+# never asked for more runs than they can serve.
 # A run is never canceled while it runs. A tag has a group of its own, so its
 # run never waits for trunk's. A rerun of a run's failed jobs and a run
 # started by workflow_dispatch each get a group of their own too, so that no
