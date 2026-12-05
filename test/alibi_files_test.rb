@@ -15,8 +15,8 @@ class AlibiFilesTest < Minitest::Test
     end
   end
 
-  def test_each_alibi_file_opens_with_a_comment
-    AlibiSamples.all.each { |samples| assert_match(%r{\A(?://[^\n]*\n){3,}}, samples.source, samples.name) }
+  def test_each_alibi_file_says_what_it_bans_and_why_in_at_least_three_lines
+    AlibiSamples.all.each { |samples| assert_operator(samples.about.lines.size, :>=, 3, samples.name) }
   end
 
   def test_each_glob_matches_each_of_its_paths

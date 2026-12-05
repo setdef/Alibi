@@ -50,10 +50,15 @@ class AlibiSamples
     File.binread(File.join(@alibi_folder, "#{@name}.kdl"))
   end
 
+  # What the alibi file says it bans, and why: its `about` when it has one, and otherwise the comment that opens it.
+  def about
+    parsed.values.text(:about) || Alibi::Example.new(@name, source).about
+  end
+
   # The alibi file without its alibis. An alibi excuses a match in one of the project's own files, which a sample's
   # project doesn't hold, so with its alibis the alibi file would fail each sample as holding stale alibis.
   def alibi_file
-    @alibi_file ||= Alibi::AlibiFile.parse(source.split(/^alibi /, 2).first)
+    @alibi_file ||= Alibi::AlibiFile.new(glob: Alibi::Glob.new(text(:files)), pattern: Alibi::Pattern.new(text(:pattern)))
   end
 
   def paths
@@ -75,6 +80,14 @@ class AlibiSamples
   # The verdict on a project that holds one file at path, with the given text.
   def check(path, text)
     alibi_file.check(MemoryProject.new([path, text]))
+  end
+
+  private def parsed
+    @parsed ||= Alibi::AlibiFile.parse(source)
+  end
+
+  private def text(name)
+    parsed.values.text(name).to_s
   end
 
   private def lines(file)
