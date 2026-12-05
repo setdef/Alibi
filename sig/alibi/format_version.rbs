@@ -26,7 +26,7 @@ module Alibi
     # when its format is below 1; and, for format 1, when its seal doesn't match, isn't the
     # last line, or is missing, or the file has two seals, since something other than
     # Alibi changed it.
-    def format: () -> (Format | SealedFormat)
+    def format: () -> Format
 
     private def vet_version: () -> void
 

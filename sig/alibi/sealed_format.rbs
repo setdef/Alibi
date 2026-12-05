@@ -1,14 +1,14 @@
 module Alibi
-  # A format that Alibi writes whole and seals: a comment that says Alibi wrote the file,
-  # the `format` node with its version, the nodes its Format has, and the seal last, in
-  # the canonical form. Alibi reads a file in this format through the same object, so the
+  # A Format that Alibi writes whole and seals: a comment that says Alibi wrote the file,
+  # the `format` node with its version, the format's nodes, and the seal last, in the
+  # canonical form. Alibi reads a file in this format through the same object, so the
   # reader and the writer share one description of its nodes.
   #
   # === Examples
   #
   #   Alibi::Formats.one.write(alibi_file)
   #   # => "// Alibi wrote this file. ...\nformat 1\n\nabout #\"\"\"\n ... seal \"sha256:…\"\n"
-  class SealedFormat
+  class SealedFormat < Format
     # The comment that opens every file Alibi writes.
     HEADER: String
 
@@ -21,17 +21,11 @@ module Alibi
     CHANGED: String
 
     @version: Integer
-    @format: Format
 
-    # The format whose version is +version+, and whose nodes are +format+'s.
-    def initialize: (Integer version, Format format) -> void
-
-    # Raises Error as Format#vet does, with the `format` node and the seal among the nodes
-    # the top of the file may have.
-    def vet: (AlibiFile::Nodes nodes) -> void
-
-    # The `alibi` nodes, as Format#alibi_nodes reads them.
-    def alibi_nodes: (AlibiFile::Nodes nodes) -> AlibiFile::AlibiNodes
+    # The format whose version is +version+, with +top+ and +alibi+ as Format.new takes
+    # them, and the `format` node and the seal among the nodes the top of the file may
+    # have.
+    def initialize: (Integer version, FormatNodes top, FormatNodes alibi) -> void
 
     # The whole text of +alibi_file+ in this format, sealed, from the values it gives, with
     # each alibi's ID worked out afresh. It writes no file: the commands that change alibi

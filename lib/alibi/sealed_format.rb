@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Alibi
-  class SealedFormat
+  class SealedFormat < Format
     HEADER = "Alibi wrote this file. Change it only with alibi init, add, amend, or remove: " \
       "an edit by hand breaks its seal."
     FRAME = { format: "the format version", seal: "the seal" }.freeze
@@ -9,23 +9,14 @@ module Alibi
     CHANGED = "something other than Alibi changed the alibi file; undo that change"
     public_constant(:CHANGED)
 
-    def initialize(version, format)
+    def initialize(version, top, alibi)
       @version = version
-      @format = format
-      freeze
-    end
-
-    def vet(nodes)
-      @format.vet(nodes, FRAME)
-    end
-
-    def alibi_nodes(nodes)
-      @format.alibi_nodes(nodes)
+      super(top, alibi, FRAME)
     end
 
     def write(alibi_file)
       header = [CanonicalForm::Comment.new(HEADER), CanonicalForm::Node.new("format", [CanonicalForm::Number.new(@version)])]
-      CanonicalForm.new([header, *@format.blocks(alibi_file)]).sealed
+      CanonicalForm.new([header, *blocks(alibi_file)]).sealed
     end
   end
 end

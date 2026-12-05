@@ -10,7 +10,7 @@ module Alibi
     end
 
     def self.one
-      SealedFormat.new(WRITTEN, Format.new(FormatNodes.new([about, files, pattern]), FormatNodes.new(answered)))
+      SealedFormat.new(WRITTEN, FormatNodes.new([about, files, pattern]), FormatNodes.new(answered))
     end
 
     def self.about
