@@ -55,8 +55,8 @@ class RequestInitTest < Minitest::Test
   def test_the_glob_and_the_pattern_are_the_values_of_the_flags
     request = request(command: "init", flags: FLAGS, files_before_separator: ["a.kdl"])
 
-    assert_equal("**/*.rb", request.init.flag_value("files"))
-    assert_equal("#\\s*rubocop", request.init.flag_value("pattern"))
+    assert_equal("**/*.rb", request.init.option("files"))
+    assert_equal("#\\s*rubocop", request.init.option("pattern"))
   end
 
   def test_a_flag_the_command_line_leaves_out_has_no_option

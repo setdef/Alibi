@@ -9,7 +9,7 @@ module Alibi
   #   init = Alibi::InitRequest.new(parsed)
   #   init.new_file
   #   # => "todo.kdl"
-  #   init.flag_value("files")
+  #   init.option("files")
   #   # => "**/*.rb"
   #   init.input?
   #   # => true
@@ -34,10 +34,6 @@ module Alibi
     # The first value of the flag called +name+, or +nil+ when the command line doesn't use
     # it.
     def option: (String name) -> String?
-
-    # The first value of the flag called +name+, which the command line has to use: the
-    # refusal of an incomplete command line comes first.
-    def flag_value: (String name) -> String
 
     # Whether the command may open an editor to ask a question: not after `--no-input`.
     def input?: () -> bool

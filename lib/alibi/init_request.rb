@@ -29,10 +29,6 @@ module Alibi
       @parsed.values(name).first
     end
 
-    def flag_value(name)
-      @parsed.values(name).first.to_s
-    end
-
     def input?
       !@parsed.flag?("no-input")
     end

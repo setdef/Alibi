@@ -1,7 +1,10 @@
 # frozen_string_literal: true
 
 require "fileutils"
+require "open3"
+require "rbconfig"
 require "recording_launch"
+require "shellwords"
 require "stringio"
 require "test_helper"
 require "tmpdir"
@@ -9,7 +12,15 @@ require "variables"
 
 class AskingTest < Minitest::Test
   ABOUT = Alibi::Question.new("about", "What does the alibi file ban?")
-  private_constant(:ABOUT)
+  LIB = File.expand_path("../lib", __dir__)
+  ASK_TWICE = <<~RUBY
+    require "alibi"
+    about = Alibi::Question.new("about", "What does the alibi file ban?")
+    asking = Alibi::Asking.new(terminal: true)
+    puts(asking.answers({ about => "-" }, folder: Dir.pwd, input: true).ask(about))
+    puts(asking.answers({}, folder: Dir.pwd, input: true).ask(about))
+  RUBY
+  private_constant(:ABOUT, :LIB, :ASK_TWICE)
 
   def setup
     @folder = Dir.mktmpdir("alibi-asking-")
@@ -53,6 +64,18 @@ class AskingTest < Minitest::Test
     error = assert_raises(Alibi::Error) { answers({}, terminal: nil).ask(ABOUT) }
 
     assert_includes(error.message, "standard input isn't a terminal")
+  end
+
+  # A process of its own has what a run of Alibi has: its standard input, the editor that its environment names, started
+  # as a real program, and the system's temporary folder. A test can't give this process those without changing its
+  # environment.
+  def test_takes_standard_input_the_editor_and_the_temporary_folder_of_the_program_when_it_is_given_none
+    script = File.join(@folder, "editor.rb")
+    File.write(script, "File.write(ARGV.last, %(Written by a program.\\n) + File.read(ARGV.last))\n")
+    env = { VISUAL: Shellwords.join([RbConfig.ruby, script]) }.transform_keys(&:to_s)
+    out, status = Open3.capture2(env, RbConfig.ruby, "-I", LIB, "-e", ASK_TWICE, stdin_data: "Piped in.\n")
+
+    assert_equal(["Piped in.\nWritten by a program.\n", 0], [out.delete("\r"), status.exitstatus])
   end
 
   private def answers(files, stdin: StringIO.new, terminal: false, input: true, launch: RecordingLaunch.new)
