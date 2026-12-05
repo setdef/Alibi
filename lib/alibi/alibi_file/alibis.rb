@@ -3,17 +3,11 @@
 module Alibi
   class AlibiFile
     class Alibis
-      include Enumerable
-
       def initialize(alibis)
         @alibis = alibis
         @ids = Ids.new(alibis.map(&:id))
         freeze
         Reasons.new(alibis).refuse_shared(@ids)
-      end
-
-      def each(&)
-        @alibis.each(&)
       end
 
       def values
@@ -48,13 +42,7 @@ module Alibi
       end
 
       def verdict(files, matches, name)
-        checked = CheckedFiles.new(files, matches, self)
-        claim(checked, Excuses.new(name)).verdict(paths: files.keys, matches: matches.values.flat_map(&:itself))
-      end
-
-      private def claim(files, excuses)
-        @alibis.each { |alibi| alibi.claim(files, excuses, @ids) }
-        excuses
+        Claims.new(@alibis, @ids).verdict(files, matches, name)
       end
 
       private def list(alibis)

@@ -233,8 +233,6 @@ module Alibi
 
     # The alibis of an alibi file, in the order the file lists them.
     class Alibis
-      include Enumerable[Alibi]
-
       @alibis: Array[Alibi]
       @ids: Ids
 
@@ -243,9 +241,6 @@ module Alibi
       # Raises Error when two or more of them have the same reason, as Reasons#refuse_shared
       # says.
       def initialize: (Array[Alibi] alibis) -> void
-
-      # Yields each alibi, in order.
-      def each: () { (Alibi alibi) -> void } -> Array[Alibi]
 
       # What SealedFormat writes for each alibi, in order, as Alibi#values gives it, with
       # the digits of its ID that tell it apart from the others.
@@ -279,8 +274,6 @@ module Alibi
       # the others, and ending a line about itself with the command line that lists it when
       # +name+, the name of the alibi file as the command line gave it, isn't nil.
       def verdict: (Hash[String, ProjectFile] files, Hash[String, Array[Match]] matches, String? name) -> Verdict
-
-      private def claim: (CheckedFiles files, Excuses excuses) -> Excuses
 
       private def list: (Array[Alibi] alibis) -> Array[ListedAlibi::facts]
     end
@@ -325,6 +318,29 @@ module Alibi
       private def ambiguous: (Range[Integer] lines, Range[Integer] again) -> String
 
       private def none: (Range[Integer] lines, String why) -> String
+    end
+
+    # What an alibi file's alibis claim in the files its glob matched, gathered into the
+    # verdict: each alibi tells the match it excuses, or why it excuses none.
+    #
+    # === Examples
+    #
+    #   claims = Alibi::AlibiFile::Claims.new(alibis, Alibi::Ids.new(alibis.map(&:id)))
+    #   claims.verdict(files, matches, "todos.kdl").passed?
+    #   # => true
+    class Claims
+      @alibis: Array[Alibi]
+      @ids: Ids
+
+      # The claims of +alibis+, each calling itself by enough digits of its ID, among +ids+,
+      # to tell it apart from the others.
+      def initialize: (Array[Alibi] alibis, Ids ids) -> void
+
+      # The verdict on the files at the paths of +files+, which hold +matches+ by path: each
+      # alibi, in the order given, tells the match it excuses, or why it excuses none, and
+      # ends a line about itself with the command line that lists it when +name+, the name of
+      # the alibi file as the command line gave it, isn't nil.
+      def verdict: (Hash[String, ProjectFile] files, Hash[String, Array[Match]] matches, String? name) -> Verdict
     end
 
     # Reads the text of an alibi file as KDL 2, and gives the nodes at its top.
