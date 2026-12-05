@@ -276,7 +276,7 @@ After someone changes the line to `def total(lines, rate) # rubocop:disable Metr
 ```console
 $ alibi
 .config/alibi/rubocop-disable-never.kdl: failed: 1 match and 2 alibis in 1 file: fix the code, or write an alibi for each match with no alibi
-lib/invoice.rb:2:   def total(lines) # rubocop:disable Metrics/AbcSize
+lib/invoice.rb:2:   def total(lines, rate) # rubocop:disable Metrics/AbcSize
 lib/invoice.rb: the alibi 44fea2a for "def total(lines) # rubocop:disable Metrics/AbcSize" matches nothing: remove it, or bring its path and snippet up to date; to see it, run alibi list .config/alibi/rubocop-disable-never.kdl --id 44fea2a
 lib/invoice.rb: the alibi 75901f5 for "def total(lines) # rubocop:disable Metrics/AbcSize" matches nothing: remove it, or bring its path and snippet up to date; to see it, run alibi list .config/alibi/rubocop-disable-never.kdl --id 75901f5
 ```
