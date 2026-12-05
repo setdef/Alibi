@@ -6,7 +6,7 @@ module Alibi
       # Not `File.expand_path`, which reads `~x` as the home folder of a user, and fails when no user has that name.
       path = File.absolute_path(name, folder)
       # A plain rename, since the file is replaced on purpose, once it is as it was read.
-      new(name, path, File.binread(path), WholeWrite.new(path, rename:))
+      new(name, path, File.binread(path), WholeWrite.new(path, naming: rename))
     rescue SystemCallError => e
       raise(Error, unread(name, e))
     end

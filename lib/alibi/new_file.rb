@@ -9,8 +9,8 @@ module Alibi
       @name = name
       # Not `File.expand_path`, which reads `~x` as the home folder of a user, and fails when no user has that name.
       @path = File.absolute_path(name, folder)
-      # WholeWrite gives the file its name through what it calls its rename, which here never replaces a file.
-      @whole = WholeWrite.new(@path, rename: Linking.new(taken: method(:taken), link:, rename:), random:)
+      # Linking gives the file its name here, and never replaces a file.
+      @whole = WholeWrite.new(@path, naming: Linking.new(taken: method(:taken), link:, rename:), random:)
       freeze
     end
 
@@ -19,8 +19,6 @@ module Alibi
     end
 
     def write(text)
-      # Asked again, since the person may have spent minutes in an editor since the first time.
-      refuse_taken
       FileUtils.mkdir_p(File.dirname(@path))
       @whole.write(text)
     rescue SystemCallError => e

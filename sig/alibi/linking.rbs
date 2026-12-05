@@ -34,14 +34,14 @@ module Alibi
 
     @taken: _Taken
     @link: _Link
-    @rename: WholeWrite::_Rename
+    @rename: WholeWrite::_Naming
 
     # A way to give a name that is taken the error +taken+ makes. +link+ links a file to a
     # name, as File.link does, and a test gives one that fails with the error of a system
     # that has no links, or puts a file at the name first. +rename+ renames a file, as
     # File.rename does, and is what a test gives to see that no rename happens where links
     # work.
-    def initialize: (taken: _Taken, ?link: _Link, ?rename: WholeWrite::_Rename) -> void
+    def initialize: (taken: _Taken, ?link: _Link, ?rename: WholeWrite::_Naming) -> void
 
     # Gives the file at +from+ the name +to+, and leaves the file at +from+ as it is, so that
     # the caller removes it. Raises the error that +taken+ makes when something is at +to+,

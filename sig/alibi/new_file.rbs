@@ -25,7 +25,7 @@ module Alibi
     # first. +rename+ renames a file, as File.rename does, and is what a test gives to see
     # that no rename happens where links work. +random+ gives the digits of the temporary
     # file's name, and a test gives ones that it can put a file at.
-    def initialize: (String name, folder: String, ?link: Linking::_Link, ?rename: WholeWrite::_Rename, ?random: WholeWrite::_Random) -> void
+    def initialize: (String name, folder: String, ?link: Linking::_Link, ?rename: WholeWrite::_Naming, ?random: WholeWrite::_Random) -> void
 
     # Raises Error when something is at the file's path already: a file, a folder, or a
     # symlink, whatever it points at. A command asks before it asks its questions, so that

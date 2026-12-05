@@ -5,17 +5,18 @@ require "securerandom"
 
 module Alibi
   class WholeWrite
-    def initialize(path, rename: File.method(:rename), random: SecureRandom)
+    def initialize(path, naming: File.method(:rename), random: SecureRandom)
       @path = path
-      @rename = rename
+      @naming = naming
       @random = random
       freeze
     end
 
     def write(text)
-      # The temporary file is in the folder of the file, so that the rename stays on one file system and replaces
-      # the file whole. Its name starts with a dot and ends in .tmp, so that no check of a folder reads it, and it
-      # holds nothing of the file's name, so that it is no longer than a name the system allows when the file's is.
+      # The temporary file is in the folder of the file, so that giving it the file's name stays on one file system
+      # and the file appears whole. Its name starts with a dot and ends in .tmp, so that no check of a folder reads
+      # it, and it holds nothing of the file's name, so that it is no longer than a name the system allows when the
+      # file's is.
       through(File.join(File.dirname(@path), ".#{@random.hex(8)}.tmp"), text)
     end
 
@@ -23,12 +24,12 @@ module Alibi
       made = false #: bool
       begin
         # File::EXCL makes the system refuse a name that is taken, a symlink included, so that the write never goes
-        # through one. The block closes the file before the rename, which Windows needs, and before the removal.
+        # through one. The block closes the file before the naming, which Windows needs, and before the removal.
         File.open(temporary, File::WRONLY | File::CREAT | File::EXCL | File::BINARY, 0o666) do |file|
           made = true
           file.write(text)
         end
-        @rename.call(temporary, @path)
+        @naming.call(temporary, @path)
       ensure
         # Only a file that this made, never one that was in the way.
         FileUtils.rm_f(temporary) if made
