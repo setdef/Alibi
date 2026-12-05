@@ -47,7 +47,7 @@ module Alibi
   # === Examples
   #
   #   alibi_file = Alibi::AlibiFile.parse(File.binread(".config/alibi/todos.kdl"))
-  #   alibi_file.check(Alibi::Projects.new.containing(".config/alibi")).passed?
+  #   alibi_file.check(Alibi::Projects.new(Dir.pwd).containing(".config/alibi")).passed?
   #   # => true
   class AlibiFile
     @glob: Glob
@@ -623,8 +623,8 @@ module Alibi
       @children: Nodes
       @format: FormatNodes
 
-      # The alibi node +node+, whose children are +format+'s: in an alibi file written by
-      # hand, a `snippet` and a `reason`, each once, and an `occurrence`, at most once.
+      # The alibi node +node+, whose children are +format+'s: in format 1, an `id`, a
+      # `snippet`, an `occurrence` at most once, and the four answers, each once.
       def initialize: (Node node, FormatNodes format) -> void
 
       # The alibi the node writes.

@@ -13,7 +13,7 @@ module Alibi
   #   # => true
   #   parsed.alibi_files
   #   # => ["a.kdl"]
-  #   Alibi::ParsedCommandLine.new(flags: ["help"]).flag?("help")
+  #   Alibi::ParsedCommandLine.new(flags: { help: [] }).flag?("help")
   #   # => true
   class ParsedCommandLine
     # The words that are commands, when one is the first argument.

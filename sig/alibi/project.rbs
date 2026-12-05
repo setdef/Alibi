@@ -13,10 +13,10 @@ module Alibi
   #
   # === Examples
   #
-  #   project = Alibi::Projects.new.containing(".config/alibi")
+  #   project = Alibi::Projects.new(Dir.pwd).containing(".config/alibi")
   #   project.paths
   #   # => [".gitignore", "lib/alibi.rb", "lib/alibi/glob.rb"]
-  #   project.file("lib/alibi.rb").text
+  #   project.file("lib/alibi.rb").line_texts.first
   class Project
     @root: String
     @listing: _Listing

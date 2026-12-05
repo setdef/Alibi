@@ -4,7 +4,7 @@ module Alibi
   # === Examples
   #
   #   verdict = Alibi::Verdict.new(paths: ["lib/a.rb"], matches: [])
-  #   Alibi::Report.new("todos.kdl", verdict, Alibi::Advice.new(alibi_file, "todos.kdl")).write($stdout)
+  #   Alibi::Report.new("todos.kdl", verdict, Alibi::Advice.new("todos.kdl")).write($stdout)
   #   # prints "todos.kdl: passed: no matches in 1 file"
   class Report
     @name: String

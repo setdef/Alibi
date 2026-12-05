@@ -8,7 +8,7 @@ module Alibi
   # === Examples
   #
   #   file = Alibi::ProjectFile.new("lib/a.rb", "x # TODO\n")
-  #   alibi = Alibi::AlibiFile::Alibi.new(path: "lib/a.rb", snippet: Alibi::Snippet.new("x # TODO"), reason: "r")
+  #   alibi = Alibi::AlibiFile::Alibi.new(path: "lib/a.rb", snippet: Alibi::Snippet.new("x # TODO"), answers: { reason: "r" })
   #   files = Alibi::CheckedFiles.new({ "lib/a.rb" => file }, { "lib/a.rb" => file.matches(/TODO/) }, [alibi])
   #   files.at("lib/a.rb").places(Alibi::Snippet.new("x # TODO"))
   #   # => [1..1]

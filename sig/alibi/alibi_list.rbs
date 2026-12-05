@@ -4,8 +4,8 @@ module Alibi
   #
   # === Examples
   #
-  #   file = Alibi::AlibiFileReader.new(".config/alibi/rubocop-disable-never.kdl").alibi_file
-  #   Alibi::AlibiList.new([["rubocop-disable-never.kdl", file]]).lines
+  #   file = Alibi::AlibiFileReader.new("todos.kdl", "todos.kdl").alibi_file
+  #   Alibi::AlibiList.new([["todos.kdl", file]]).lines
   #   # => ["alibi 0a916d4 src/invoice.c",
   #   #     "  total = sum(lines) // NOLINT",
   #   #     "  reason:",

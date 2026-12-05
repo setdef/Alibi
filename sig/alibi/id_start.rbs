@@ -14,7 +14,7 @@ module Alibi
   #
   # === Examples
   #
-  #   alibi_file = Alibi::AlibiFileReader.new(".config/alibi/todos.kdl").alibi_file
+  #   alibi_file = Alibi::AlibiFileReader.new(".config/alibi/todos.kdl", ".config/alibi/todos.kdl").alibi_file
   #   Alibi::IdStart.new("0a916d4", alibi_file).picks.map(&:to_s)
   #   # => ["0a916d4"]
   #   Alibi::IdStart.new("0000000", alibi_file).fault("todos.kdl")
