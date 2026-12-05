@@ -72,6 +72,9 @@ cmd "list" help="Print every alibi in the alibi files, with its ID" {
   arg "[FILE]..." help="An alibi file to list; without one, every *.kdl file in .config/alibi/" {
     long_help "An alibi file to list, such as `.config/alibi/rubocop-disable-never.kdl`. A word with a `.` or a `/` in it is an alibi file, and so is every word after `--`, which ends the options."
   }
+  // https://usage.jdx.dev/spec/reference/#examples: a command's help page shows its own examples, so that `alibi list --help`
+  // shows how to give `--id`, as the root's page does.
+  example "alibi list .config/alibi/rubocop-disable-never.kdl --id 0a916d4" lang="sh" header="List one alibi by its ID" help="Give --id again for more alibis in the same alibi file."
   after_help #"""
 Report a problem: https://github.com/setdef/Alibi/issues
 Documentation: https://github.com/setdef/Alibi/blob/trunk/README.md#listing-the-alibis

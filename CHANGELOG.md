@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `alibi list --help` shows an example of `--id`, as `alibi --help` does.
+
 ### Fixed
 
 - An alibi file whose name starts with a tilde, such as `alibi ~x.kdl`, is a file of that name. Alibi read `~x` as the

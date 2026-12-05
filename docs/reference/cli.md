@@ -106,3 +106,13 @@ Prints each alibi in the alibi files it is given, or in every *.kdl file directl
 | `1` | Not used: a list checks no alibi file. |
 | `2` | An error: a command line Alibi can't use, such as an option other than --help and --id, an --id with no alibi file or several, or a word with no `.` or `/` in it; an alibi file that is missing, unreadable, or isn't valid; an --id that isn't 7 to 64 hexadecimal digits, or that starts no alibi's ID or the IDs of several alibis; or no `*.kdl` file in `.config/alibi/`. The alibis that could be listed still are. |
 | `130` | Someone interrupted Alibi with Ctrl-C. Alibi writes `alibi: interrupted` on standard error, with no backtrace, and stops. On Unix, it ends by SIGINT, which a shell shows as 130; on Windows, it exits with 130. |
+
+### Examples
+
+**List one alibi by its ID**
+
+Give --id again for more alibis in the same alibi file.
+
+```sh
+alibi list .config/alibi/rubocop-disable-never.kdl --id 0a916d4
+```

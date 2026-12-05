@@ -68,6 +68,10 @@ class UsageSpecHelpTest < Minitest::Test
     assert_includes(SPEC.help("list"), "--id <ID>  List only the alibi whose ID starts with ID; may be repeated")
   end
 
+  def test_the_help_of_list_has_an_example_of_the_id_flag
+    assert_includes(SPEC.help("list"), "    $ alibi list .config/alibi/rubocop-disable-never.kdl --id 0a916d4\n")
+  end
+
   def test_the_help_of_list_is_not_the_help_of_alibi
     refute_equal(SPEC.help, SPEC.help("list"))
     refute_includes(SPEC.help("list"), "--version")
