@@ -1,11 +1,9 @@
 module Alibi
   # The name of an alibi file as someone writes it in a command line, so that a shell reads it
   # as that name: with a `./` before a name that an option or a command could be mistaken
-  # for, which is one that starts with a dash, or has no `.` and no `/`. A POSIX shell
-  # reads a backslash before a character as that character, so the word has one before
-  # each character that the shell reads. On Windows, PowerShell and cmd.exe don't, so the
-  # word is bare only when it holds nothing but letters, digits, and `_`, `-`, `.`, `:`,
-  # `+`, and `/`, and is otherwise in double quotes.
+  # for, which is one that starts with a dash, or has no `.` and no `/`, and then quoted as
+  # a ShellWord: escaped for a POSIX shell, or in double quotes on Windows when it holds
+  # more than a bare word may.
   #
   # === Examples
   #
@@ -18,10 +16,6 @@ module Alibi
   #   Alibi::FileWord.new("-a.kdl").to_s
   #   # => "./-a.kdl"
   class FileWord
-    # What a Windows shell reads as itself in a bare word: letters, digits, and `_`, `-`,
-    # `.`, `:`, `+`, and `/`.
-    PLAIN: Regexp
-
     @name: String
     @windows: bool
 

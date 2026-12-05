@@ -1,0 +1,32 @@
+module Alibi
+  # A word of a command line as someone writes it, so that a shell reads it as that word.
+  # A POSIX shell reads a backslash before a character as that character, so the word has
+  # one before each character that the shell reads. On Windows, PowerShell and cmd.exe
+  # don't, so the word is bare only when it holds nothing but letters, digits, and `_`,
+  # `-`, `.`, `:`, `+`, and `/`, and is otherwise in double quotes. FileWord writes the name
+  # of an alibi file with it.
+  #
+  # === Examples
+  #
+  #   Alibi::ShellWord.new("lib/invoice.rb:2").to_s
+  #   # => "lib/invoice.rb:2"
+  #   Alibi::ShellWord.new("it's mine.txt", windows: false).to_s
+  #   # => "it\\'s\\ mine.txt"
+  #   Alibi::ShellWord.new("it's mine.txt", windows: true).to_s
+  #   # => "\"it's mine.txt\""
+  class ShellWord
+    # What a Windows shell reads as itself in a bare word: letters, digits, and `_`, `-`,
+    # `.`, `:`, `+`, and `/`.
+    PLAIN: Regexp
+
+    @text: String
+    @windows: bool
+
+    # The word for +text+. +windows+ says which shells read it: those of Windows, or the
+    # POSIX shells. It is whether Ruby runs on Windows unless given.
+    def initialize: (String text, ?windows: bool) -> void
+
+    # The word, ready to paste into a shell. An empty word is a pair of quotes.
+    def to_s: () -> String
+  end
+end
