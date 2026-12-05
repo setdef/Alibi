@@ -8,7 +8,7 @@ module Alibi
     def initialize(text)
       @text = text
       freeze
-      reason = ProjectPath.new(text).refusal
+      reason = ProjectPath.new(text).refusal || Braces.new(text).refusal
       raise(Error, "the glob #{text.inspect} #{reason}") if reason
     end
 

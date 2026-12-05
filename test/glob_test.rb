@@ -44,6 +44,17 @@ class GlobTest < Minitest::Test
     assert_equal("the glob \"lib/a\\u0000b\" has a null character: remove it", error.message)
   end
 
+  def test_a_glob_whose_braces_stand_for_too_many_globs_is_an_error
+    text = "{a,b}" * 9
+    error = assert_raises(Alibi::Error) { Alibi::Glob.new(text) }
+
+    assert_equal(
+      "the glob #{text.inspect} has braces that stand for 512 globs, which Alibi tries against every path one by " \
+        "one: write braces that stand for at most 256",
+      error.message
+    )
+  end
+
   def test_two_dots_inside_a_name_are_allowed
     assert_equal(["docs/a..b/x.md"], select("docs/a..b/*.md", "docs/a..b/x.md"))
   end
