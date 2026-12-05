@@ -40,6 +40,17 @@ class AlibiIdTest < Minitest::Test
     assert_nil({ id(SNIPPET) => 1 }[id(SNIPPET, occurrence: 1)])
   end
 
+  def test_is_eql_to_the_id_of_an_alibi_for_the_same_path_snippet_and_occurrence_and_to_no_other
+    assert_operator(id(SNIPPET), :eql?, id("  #{SNIPPET}"))
+    refute_operator(id(SNIPPET), :eql?, id(SNIPPET, occurrence: 1))
+    refute_operator(id(SNIPPET), :eql?, id(SNIPPET, path: "lib/b.rb"))
+  end
+
+  def test_is_not_eql_to_an_id_that_starts_with_the_same_seven_digits
+    # These snippets' IDs for lib/a.rb share seven digits, as test/alibi_id_lengths_test.rb has them.
+    refute_operator(id("x46196", path: "lib/a.rb"), :eql?, id("x61974", path: "lib/a.rb"))
+  end
+
   def test_starts_with_the_digits_it_begins_with_in_either_case
     digest = AlibiIds.digest(SNIPPET, path: "lib/invoice.rb")
 

@@ -88,7 +88,7 @@ class IdSelectionTest < Minitest::Test
   end
 
   def test_a_word_that_is_not_seven_to_sixty_four_hexadecimal_digits_picks_none_and_is_a_fault_that_says_what_one_is
-    ["0a916d", "0a916dg", "f" * 65, "", "0a916d4 ", "-0a916d4"].each do |word|
+    ["0a916d", "0a916dg", "f" * 65, "", "0a916d4 ", "-0a916d4", "0a916d4\n", "\n0a916d4"].each do |word|
       selection = selection(%w[a], [word])
 
       assert_empty(selection.listed, word)
