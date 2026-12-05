@@ -9,6 +9,9 @@ require "test_helper"
 class FormatOneRefusalsTest < Minitest::Test
   include FormatOneFile
 
+  STORED_ID = /^    id "(\h+)"$/
+  private_constant(:STORED_ID)
+
   def test_a_seal_that_does_not_match_is_an_error
     assert_error("the seal doesn't match the text above it: #{CHANGED}", written.sub("Issue #12.", "Issue #13."))
   end
@@ -45,6 +48,37 @@ class FormatOneRefusalsTest < Minitest::Test
     assert_raises(Alibi::Error) { Alibi::AlibiFile.parse(text) }
   end
 
+  def test_the_id_of_each_alibi_is_checked_not_only_the_first
+    written.scan(STORED_ID).flatten.each { |id| assert_id_refused(written, id, "0000000") }
+  end
+
+  def test_an_id_in_capitals_is_not_the_alibis_id
+    id = AlibiIds.id("x # TODO")
+    text = resealed(written) { |above| above.sub(%(id "#{id}"), %(id "#{id.upcase}")) }
+
+    assert_error(%(alibi "lib/a.rb": its `id` is "#{id.upcase}", where Alibi writes "#{id}": #{CHANGED}), text)
+  end
+
+  def test_an_id_that_a_collision_lengthened_is_checked_at_the_length_the_check_shows
+    ids = collided.scan(STORED_ID).flatten
+
+    assert_equal([8, 8], ids.map(&:size))
+    ids.each { |id| assert_id_refused(collided, id, id[0, 7]) }
+    Alibi::AlibiFile.parse(collided)
+  end
+
+  def test_an_alibi_with_no_id_is_an_error_that_names_the_alibi_by_its_path
+    text = resealed(written) { |above| above.sub(/^    id "\h+"\n/, "") }
+
+    assert_error(%(alibi "lib/a.rb": no `id` node: add one, with the alibi's ID), text)
+  end
+
+  def test_an_alibi_with_two_ids_is_an_error_that_names_the_alibi_by_its_path
+    text = resealed(written) { |above| above.sub(/^    id "\h+"\n/) { |line| "#{line}#{line}" } }
+
+    assert_error(%(alibi "lib/a.rb": more than one `id` node: keep one), text)
+  end
+
   def test_a_blank_answer_is_an_error_whichever_answer_it_is
     ANSWERS.each do |name, text|
       blanked = resealed(written) { |above| above.sub(text, "  ") }
@@ -71,5 +105,19 @@ class FormatOneRefusalsTest < Minitest::Test
 
   def test_a_second_format_node_is_an_error
     assert_error("more than one `format` node: keep one", "format 1\nformat 1\n")
+  end
+
+  # The text with the ID +id+ of one of its alibis written as +instead+, and sealed again.
+  private def assert_id_refused(text, id, instead)
+    sealed = resealed(text) { |above| above.sub(id, instead) }
+
+    assert_error(%(alibi "lib/a.rb": its `id` is "#{instead}", where Alibi writes "#{id}": #{CHANGED}), sealed)
+  end
+
+  # Two alibis whose IDs share their first seven digits, as test/alibi_id_lengths_test.rb has them.
+  private def collided
+    alibis = %w[x46196 x61974].map { |snippet| alibi(snippet, ANSWERS.merge(reason: "Why #{snippet}.")) }
+    glob = Alibi::Glob.new("lib/**/*.rb")
+    Alibi::Formats.one.write(Alibi::AlibiFile.new(glob:, pattern: Alibi::Pattern.new("TODO"), alibis:, about: "A"))
   end
 end
