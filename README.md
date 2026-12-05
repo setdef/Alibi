@@ -14,7 +14,7 @@ Alibi is for a developer, or an AI agent working for one, in a project whose che
 
 ## A first example
 
-A Ruby project in a git repository has a nine-line `lib/invoice.rb`, with two comments that switch a RuboCop cop off:
+A Ruby project in a git repository has a `Gemfile` and a nine-line `lib/invoice.rb`, with two comments that switch a RuboCop cop off:
 
 ```console
 $ cat lib/invoice.rb
@@ -40,7 +40,7 @@ lib/invoice.rb:2:   def total(lines) # rubocop:disable Metrics/AbcSize
 lib/invoice.rb:7:     issued_on + 30 # rubocop:disable Style/NumericLiterals
 ```
 
-Alibi exits with status 1, so the build fails. The second comment needs no alibi: `30` breaks no rule of `Style/NumericLiterals`, so delete the comment. The first one keeps the formula in the shape of a tax worksheet, so write an alibi for it. At a terminal, `alibi add` opens your editor for each of its four questions in turn; here the answers come from four files, as they would for an agent:
+Alibi exits with status 1, so the build fails. The second comment needs no alibi: `30` breaks no rule of `Style/NumericLiterals`, so delete the comment, and one match is left. That one keeps the formula in the shape of a tax worksheet, so write an alibi for it. At a terminal, `alibi add` opens your editor for each of its four questions in turn; here the answers come from four files, as they would for an agent:
 
 ```console
 $ alibi add .config/alibi/rubocop-disable-never.kdl lib/invoice.rb:2 --tried-file tried.txt --evidence-file evidence.txt --unfixable-file unfixable.txt --reason-file reason.txt
@@ -113,6 +113,8 @@ Without mise, download the archive for your platform from the [releases](https:/
 
 An alibi file bans one pattern in some of a project's files, and holds an alibi for each match the project keeps. Keep alibi files in `.config/alibi/` at the top of the project, one for each thing you ban. Alibi writes and changes them: `alibi init` writes a new one, `alibi add` adds an alibi, `alibi amend` changes one, and `alibi remove` takes alibis out. `alibi --help`, and `--help` after a command, print how to use each.
 
+The examples in this section come from two projects: the invoice project of the first example, and a ledger project whose `lib/` holds `ledger.rb`, `entry.rb`, and `period.rb`, with a RuboCop disable comment on lines 2 and 6 of `ledger.rb`.
+
 ### Running Alibi
 
 `alibi` with no arguments checks each `*.kdl` file directly in `.config/alibi/`, in order of name. `alibi FILE.kdl ...` checks the alibi files you name. Run it in CI, in a pre-commit hook, or in your build task: any status but 0 fails it.
@@ -120,8 +122,9 @@ An alibi file bans one pattern in some of a project's files, and holds an alibi 
 ```console
 $ alibi
 .config/alibi/breakpoint-never.kdl: passed: no matches in 3 files
-.config/alibi/rubocop-disable-never.kdl: failed: 1 match in 3 files: fix the code, or run alibi add .config/alibi/rubocop-disable-never.kdl PATH:LINE for each match with no alibi
+.config/alibi/rubocop-disable-never.kdl: failed: 2 matches in 3 files: fix the code, or run alibi add .config/alibi/rubocop-disable-never.kdl PATH:LINE for each match with no alibi
 lib/ledger.rb:2:   def post(entry) # rubocop:disable Metrics/MethodLength
+lib/ledger.rb:6:   def close(period) # rubocop:disable Naming/PredicateMethod
 ```
 
 An argument with a `.` or a `/` in it is an alibi file, and so is every argument after `--`. An argument with neither, such as `alibi unsafe`, is an error that says to write `./unsafe` for a file of that name. `add`, `amend`, `init`, `list`, and `remove` are commands only as the first argument, so no command added later can change what a command line with a file in it does.
@@ -266,7 +269,7 @@ $ alibi add .config/alibi/rubocop-disable-never.kdl lib/invoice.rb:2
 alibi: the match at lib/invoice.rb:2 has an alibi already, the alibi 0a916d4 for "def total(lines) # rubocop:disable Metrics/AbcSize" on line 2: run alibi list .config/alibi/rubocop-disable-never.kdl to read it
 ```
 
-After the questions, it writes nothing when the reason is one that another alibi in the alibi file has, since each reason argues for one place, or when the alibi file changed while you answered: run the command again.
+After the questions, it writes nothing when the reason is one that another alibi in the alibi file has, since each reason is written for one place, or when the alibi file changed while you answered: run the command again.
 
 #### How an alibi excuses its match
 
