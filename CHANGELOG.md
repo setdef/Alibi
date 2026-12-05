@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   prints it on standard output, and exits with 2, where 0.4.12 wrote a line for each thing the command line leaves out,
   then the hint. Any other `alibi init` command line that is incomplete still gets those lines and the hint.
 
+## [0.4.13] - 2026-12-05
+
 ### Fixed
 
 - `alibi init` never replaces a file. 0.4.12 checked that the alibi file didn't exist, and then replaced whatever stood at
@@ -290,7 +292,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   file, a pattern it refuses, an alibi file outside a git working tree, a matched file that isn't UTF-8 text, or a
   bare `alibi` with no `*.kdl` file in `.config/alibi/`.
 
-[Unreleased]: https://github.com/setdef/Alibi/compare/v0.4.12...HEAD
+[Unreleased]: https://github.com/setdef/Alibi/compare/v0.4.13...HEAD
+[0.4.13]: https://github.com/setdef/Alibi/releases/tag/v0.4.13
 [0.4.12]: https://github.com/setdef/Alibi/releases/tag/v0.4.12
 [0.4.11]: https://github.com/setdef/Alibi/releases/tag/v0.4.11
 [0.4.10]: https://github.com/setdef/Alibi/releases/tag/v0.4.10
