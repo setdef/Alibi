@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `alibi list --id ID --help` prints how to use `alibi list` and exits with 0. It was an error that said `--id` needs
+  an alibi file, though `--help` on the end of a command line shows help.
+- On Windows, the command that a line about an alibi ends with, `alibi list FILE.kdl --id ID`, runs in PowerShell and
+  cmd.exe when the alibi file's name holds a space, a parenthesis, or an ampersand. Alibi wrote a backslash before
+  each such character, which a POSIX shell reads and PowerShell does not. A name that holds anything but letters,
+  digits, and `_ - . : + /` is now in double quotes, which PowerShell, cmd.exe, and bash read as one word.
+
+## [0.4.8] - 2026-12-05
+
 ### Added
 
 - The check reads an alibi file in format 1, which no Alibi command writes yet. Such a file opens with a comment and
@@ -17,15 +28,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   an alibi's four answers is blank once whitespace is trimmed. A file in
   a newer format is an error that says the Alibi that wrote it reads it. An alibi file with no `format` node is read
   as before.
-
-### Fixed
-
-- `alibi list --id ID --help` prints how to use `alibi list` and exits with 0. It was an error that said `--id` needs
-  an alibi file, though `--help` on the end of a command line shows help.
-- On Windows, the command that a line about an alibi ends with, `alibi list FILE.kdl --id ID`, runs in PowerShell and
-  cmd.exe when the alibi file's name holds a space, a parenthesis, or an ampersand. Alibi wrote a backslash before
-  each such character, which a POSIX shell reads and PowerShell does not. A name that holds anything but letters,
-  digits, and `_ - . : + /` is now in double quotes, which PowerShell, cmd.exe, and bash read as one word.
 
 ## [0.4.7] - 2026-12-05
 
@@ -231,7 +233,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   file, a pattern it refuses, an alibi file outside a git working tree, a matched file that isn't UTF-8 text, or a
   bare `alibi` with no `*.kdl` file in `.config/alibi/`.
 
-[Unreleased]: https://github.com/setdef/Alibi/compare/v0.4.7...HEAD
+[Unreleased]: https://github.com/setdef/Alibi/compare/v0.4.8...HEAD
+[0.4.8]: https://github.com/setdef/Alibi/releases/tag/v0.4.8
 [0.4.7]: https://github.com/setdef/Alibi/releases/tag/v0.4.7
 [0.4.6]: https://github.com/setdef/Alibi/releases/tag/v0.4.6
 [0.4.5]: https://github.com/setdef/Alibi/releases/tag/v0.4.5
