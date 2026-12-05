@@ -57,10 +57,10 @@ class FormatOneReadingTest < Minitest::Test
       tried: "what was tried, to fix the code instead",
       evidence: "what shows that the match is necessary there",
       unfixable: "why a fix is impossible",
-    }.each do |name, hint|
+    }.each do |name, holds|
       text = resealed(written) { |above| above.sub(/^    #{name} #"""\n.*?"""#\n/m, "") }
 
-      assert_error(%(alibi "lib/a.rb": no `#{name}` node: add one, with #{hint}), text)
+      assert_error(%(alibi "lib/a.rb": no `#{name}` node: add one, with #{holds}), text)
     end
   end
 
