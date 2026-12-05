@@ -2,11 +2,22 @@
 
 module Alibi
   class WalkSummary
-    def initialize(name, steps)
+    def initialize(name, steps = [])
       @name = name
-      @written = steps.count(true)
-      @left = steps.count(false)
+      @steps = steps
       freeze
+    end
+
+    def through(matches)
+      summary = self #: WalkSummary
+      matches.each { |match, left| summary = summary.step(match) { yield(match, left) } }
+      summary
+    end
+
+    def step(match)
+      WalkSummary.new(@name, [*@steps, yield ? true : false])
+    rescue EditorStopped => e
+      raise(e.in_walk(match.address, kept))
     end
 
     def to_s
@@ -14,10 +25,21 @@ module Alibi
     end
 
     private def outcome
-      wrote = @written.zero? ? "wrote no alibi" : "wrote #{Count.new(@written, 'alibi', 'alibis')}"
-      return wrote if @left.zero?
+      wrote = written.zero? ? "wrote no alibi" : "wrote #{Count.new(written, 'alibi', 'alibis')}"
+      left = @steps.count(false)
+      return wrote if left.zero?
 
-      "#{wrote} and left #{Count.new(@left, 'match', 'matches')} for a fix of the code"
+      "#{wrote} and left #{Count.new(left, 'match', 'matches')} for a fix of the code"
+    end
+
+    private def kept
+      return "this walk had added no alibi before it" if written.zero?
+
+      "#{@name} keeps the #{Count.new(written, 'alibi', 'alibis')} that this walk added before it"
+    end
+
+    private def written
+      @steps.count(true)
     end
   end
 end

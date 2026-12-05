@@ -24,10 +24,40 @@ class CommandLineAddWalkStopsTest < Minitest::Test
     assert_equal(written_for(1), written)
   end
 
-  def test_an_editor_that_fails_says_that_nothing_was_written_for_the_question_it_failed_at
+  def test_an_editor_that_fails_says_that_nothing_was_written_for_its_match_and_that_the_alibi_before_it_stays
     walk(launch: EditorFailingAfter.new(texts(1)))
 
-    assert_equal("alibi: nothing was written, since the editor `vim` ended with status 1\n", @err.string)
+    assert_equal(
+      "alibi: nothing was written for lib/a.rb:5:11, since the editor `vim` ended with status 1; " \
+        "todo.kdl keeps the 1 alibi that this walk added before it\n",
+      @err.string
+    )
+  end
+
+  def test_an_editor_that_fails_after_two_alibis_says_that_both_stay
+    walk(launch: EditorFailingAfter.new([*texts(1), *texts(2)]))
+
+    assert_equal(
+      "alibi: nothing was written for lib/a.rb:5:18, since the editor `vim` ended with status 1; " \
+        "todo.kdl keeps the 2 alibis that this walk added before it\n",
+      @err.string
+    )
+  end
+
+  def test_an_editor_that_fails_at_the_first_match_says_that_the_walk_had_added_no_alibi
+    assert_equal(2, walk(launch: EditorFailingAfter.new([])))
+    assert_equal(
+      "alibi: nothing was written for lib/a.rb:1:20, since the editor `vim` ended with status 1; " \
+        "this walk had added no alibi before it\n",
+      @err.string
+    )
+  end
+
+  def test_an_editor_that_fails_in_a_walk_names_the_alibi_file_as_the_command_line_gave_it
+    write("sub dir/todo.kdl", written)
+    run_with("add", "sub dir/todo.kdl", terminal: true, launch: EditorFailingAfter.new(texts(1)))
+
+    assert_includes(@err.string, "sub dir/todo.kdl keeps the 1 alibi that this walk added before it")
   end
 
   def test_with_no_editor_the_first_question_of_the_first_match_is_the_next_question

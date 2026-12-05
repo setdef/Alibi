@@ -1,0 +1,28 @@
+module Alibi
+  # What stops a command that asks questions when the editor ends with a status other than
+  # 0, as a person who quits `vim` with `:cq` does, who meant to stop the command. It is a
+  # Stopped, so a command that only prints its line and answers 2 needs no more, and it
+  # keeps which editor ended and with what status, so that a walk can say the same in its
+  # own words, with how many alibis it had added.
+  #
+  # === Examples
+  #
+  #   Alibi::EditorStopped.new("vim", 1).faults
+  #   # => ["nothing was written, since the editor `vim` ended with status 1"]
+  #   Alibi::EditorStopped.new("vim", 1).in_walk("lib/a.rb:5:11", "todo.kdl keeps the 2 alibis that this walk added").faults
+  #   # => ["nothing was written for lib/a.rb:5:11, since the editor `vim` ended with status 1; todo.kdl keeps the 2 alibis that this walk added"]
+  class EditorStopped < Stopped
+    @program: String
+    @status: Integer
+
+    # The stop for the editor +program+, which ended with +status+.
+    def initialize: (String program, Integer status) -> void
+
+    # The Stopped for the same editor, in a walk that has gone through some matches: nothing
+    # was written for the match at +address+, and +kept+ says what the walk had written before
+    # it, which stays.
+    def in_walk: (String address, String kept) -> Stopped
+
+    private def ended: () -> String
+  end
+end

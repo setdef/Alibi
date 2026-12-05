@@ -1,7 +1,8 @@
 module Alibi
-  # What a walk says when it has gone through every match: how many alibis it wrote and how
-  # many matches it left for a fix of the code, and the command that checks the alibi file,
-  # written as FileWord writes the alibi file.
+  # What a walk has done so far, and what it says when it has gone through every match: how
+  # many alibis it wrote and how many matches it left for a fix of the code, and the command
+  # that checks the alibi file, written as FileWord writes the alibi file. It starts with no
+  # step, and a step at a time makes another summary.
   #
   # === Examples
   #
@@ -9,17 +10,33 @@ module Alibi
   #   # => "wrote 2 alibis and left 1 match for a fix of the code; to check it, run alibi todo.kdl"
   class WalkSummary
     @name: String
-    @written: Integer
-    @left: Integer
+    @steps: Array[bool]
 
     # The summary of a walk through the alibi file named +name+, in which each of +steps+ is
-    # true for a match that got an alibi, and false for one that was left.
-    def initialize: (String name, Array[bool] steps) -> void
+    # true for a match that got an alibi, and false for one that was left. A walk that has
+    # taken no step has none.
+    def initialize: (String name, ?Array[bool] steps) -> void
+
+    # The summary after a step for each of +matches+, an UnexcusedMatches: the block gets each
+    # match and how many are left, does the step, and answers true for a match that got an
+    # alibi, and false for one that was left. See #step for the step that ends the walk.
+    def through: (UnexcusedMatches matches) { (Match match, Integer left) -> boolish } -> WalkSummary
+
+    # The summary after one more step, at +match+, which the block does: it answers true for a
+    # match that got an alibi, and false for one that was left. When an editor ended
+    # with a status other than 0, the step raises EditorStopped, and this raises what
+    # EditorStopped#in_walk makes of it: nothing was written for +match+, and the alibis the
+    # walk had added so far stay in the alibi file. Any other error is the step's, as it is.
+    def step: (Match match) { () -> boolish } -> WalkSummary
 
     # The line, which says `wrote no alibi` when none was written, and nothing about matches
     # left when none was.
     def to_s: () -> String
 
     private def outcome: () -> String
+
+    private def kept: () -> String
+
+    private def written: () -> Integer
   end
 end

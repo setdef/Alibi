@@ -2,6 +2,8 @@
 
 module Alibi
   class UnexcusedMatches
+    include Enumerable
+
     def initialize(matches)
       @matches = matches
       freeze
@@ -11,8 +13,8 @@ module Alibi
       @matches.empty?
     end
 
-    def map
-      @matches.each_with_index.map { |match, index| yield(match, @matches.size - index) }
+    def each
+      @matches.each_with_index { |match, index| yield([match, @matches.size - index]) }
     end
 
     def refusal(name, cause)

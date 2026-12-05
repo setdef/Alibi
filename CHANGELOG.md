@@ -28,7 +28,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   writes nothing for that match, says the match is left for a fix of the code, and goes on to the next. At the end it
   says how many alibis it wrote and how many matches it left, and the command that checks the alibi file. With no
   terminal, or with `--no-input`, it asks nothing and writes nothing, and exits with 2 with the command line of
-  `alibi add` for the first match with no alibi and how many there are. An alibi file with no match that lacks an alibi
+  `alibi add` for the first match with no alibi and how many there are. An editor that ends with a status other than 0,
+  such as `:cq` in vim, ends the walk with exit status 2 and says that nothing was written for that match, and how many
+  alibis the walk had added before it, which stay in the alibi file. An alibi file with no match that lacks an alibi
   gets a line that says so and exit status 0, with or without a terminal. `--tried-file`, `--evidence-file`,
   `--unfixable-file`, and `--reason-file` with no match address are an error, since one file of answers is for one
   match. The editor's file of each question shows the match, as for `alibi add FILE.kdl PATH:LINE` below. Before this,

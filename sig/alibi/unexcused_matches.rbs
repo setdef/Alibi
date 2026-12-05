@@ -9,6 +9,8 @@ module Alibi
   #   matches.map { |match, left| [match.address, left] }
   #   # => [["lib/a.rb:2:5", 2], ["lib/a.rb:7:1", 1]]
   class UnexcusedMatches
+    include Enumerable[[Match, Integer]]
+
     @matches: Array[Match]
 
     # The matches that no alibi excuses, in the order of the check.
@@ -17,9 +19,9 @@ module Alibi
     # Whether every match has an alibi.
     def none?: () -> bool
 
-    # Yields each match with how many matches are left, counting it, and answers what each
-    # yield answered, in order.
-    def map: [T] () { (Match match, Integer left) -> T } -> Array[T]
+    # Yields each match with how many matches are left, counting it, in order. It is
+    # Enumerable, each element a match and how many are left.
+    def each: () { ([Match, Integer]) -> void } -> void
 
     # The Unwalkable for the alibi file named +name+, as the command line gave it, when +cause+
     # says why no one can answer. The matches are not none.

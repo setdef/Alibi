@@ -25,13 +25,13 @@ module Alibi
     def initialize: (env: Editor::_Env, question: Question) -> void
 
     # Starts the editor with +launch+, with the file at +path+ as its last word, and waits.
-    # Raises Stopped, saying nothing was written, when the editor ends with a status other
+    # Raises EditorStopped, saying nothing was written, when the editor ends with a status other
     # than 0. Raises Error, as Question#missing words it, when the editor can't be started.
     def run: (Editor::_Launch launch, String path) -> void
 
     private def named_in: (Editor::_Env env) -> String
 
-    private def stopped_by: (Integer status) -> Stopped
+    private def stopped_by: (Integer status) -> EditorStopped
 
     private def cant_start: (SystemCallError error) -> Error
 

@@ -427,7 +427,7 @@ $ alibi
 lib/invoice.rb:6:   def tax(lines) # rubocop:todo Metrics/MethodLength
 ```
 
-`alibi add` writes the alibi file whole after each match, so Ctrl-C keeps the alibis already written, leaves none half written, and the next run goes on where Ctrl-C stopped. An editor that quits with a status other than 0, such as `:cq` in vim, ends the walk the same way, and so does a question that no editor can ask, such as a `$VISUAL` and `$EDITOR` that aren't set. When no match lacks an alibi, `alibi add` says so, writes nothing, and exits with 0:
+`alibi add` writes the alibi file whole after each match, so Ctrl-C keeps the alibis already written, leaves none half written, and the next run goes on where Ctrl-C stopped. An editor that quits with a status other than 0, such as `:cq` in vim, ends the walk the same way: the alibis written before it stay, and the line it prints says so, with how many there are, as ``alibi: nothing was written for lib/invoice.rb:6:18, since the editor `vim` ended with status 1; .config/alibi/rubocop-disable-never.kdl keeps the 1 alibi that this walk added before it``, with exit status 2. A question that no editor can ask, such as a `$VISUAL` and `$EDITOR` that aren't set, ends the walk too. When no match lacks an alibi, `alibi add` says so, writes nothing, and exits with 0:
 
 ```console
 $ alibi add .config/alibi/rubocop-disable-never.kdl

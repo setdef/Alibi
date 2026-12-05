@@ -15,7 +15,7 @@ module Alibi
       return nothing_to_add if matches.none?
 
       refuse(matches)
-      finish(matches.map { |match, left| step(match, left) })
+      finish(go_through(matches))
     end
 
     private def unexcused
@@ -29,13 +29,17 @@ module Alibi
       raise(matches.refusal(@request.alibi_file, cause)) if cause
     end
 
+    private def go_through(matches)
+      WalkSummary.new(@request.alibi_file).through(matches) { |match, left| step(match, left) }
+    end
+
     private def step(match, left)
       adding = Adding.new(@request.at(match.address), locating: @locating, asking: @asking, out: @out)
       WalkStep.new(match, left, adding, out: @out).take
     end
 
-    private def finish(steps)
-      @out.puts(Escaped.new(WalkSummary.new(@request.alibi_file, steps).to_s))
+    private def finish(summary)
+      @out.puts(Escaped.new(summary.to_s))
       ExitStatus::PASSED
     end
 

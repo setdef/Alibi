@@ -16,7 +16,7 @@ class UnexcusedMatchesTest < Minitest::Test
   end
 
   def test_takes_each_match_in_order_with_how_many_are_left_counting_it
-    taken = Alibi::UnexcusedMatches.new([FIRST, SECOND]).map { |match, left| [match.address, left] }
+    taken = Alibi::UnexcusedMatches.new([FIRST, SECOND]).to_enum(:each).map { |match, left| [match.address, left] }
 
     assert_equal([["lib/a.rb:2:5", 2], ["lib/a.rb:7:1", 1]], taken)
   end

@@ -41,17 +41,21 @@ module Alibi
     # when the alibi file is missing, was written by hand, or isn't valid, as Adding does,
     # and Unwalkable when no editor can ask. Raises what Adding raises for a match, other than
     # the stop of an answer with nothing in it, which ends the match and not the walk, and
-    # leaves the alibis already written: an editor that failed, a question that no editor can
-    # ask, an alibi file that changed. Raises Interrupt on Ctrl-C.
+    # leaves the alibis already written: a question that no editor can ask, an alibi file
+    # that changed. Raises a Stopped, from EditorStopped#in_walk, for an editor that failed,
+    # which says that nothing was written for that match and how many alibis the walk
+    # had added, which stay. Raises Interrupt on Ctrl-C.
     def run: () -> Integer
 
     private def unexcused: () -> UnexcusedMatches
 
     private def refuse: (UnexcusedMatches matches) -> void
 
+    private def go_through: (UnexcusedMatches matches) -> WalkSummary
+
     private def step: (Match match, Integer left) -> bool
 
-    private def finish: (Array[bool] steps) -> Integer
+    private def finish: (WalkSummary summary) -> Integer
 
     private def nothing_to_add: () -> Integer
   end

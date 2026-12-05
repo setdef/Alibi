@@ -28,7 +28,7 @@ module Alibi
     end
 
     private def stopped_by(status)
-      Stopped.new("nothing was written, since the editor `#{@program}` ended with status #{status}")
+      EditorStopped.new(@program, status)
     end
 
     private def cant_start(error)
