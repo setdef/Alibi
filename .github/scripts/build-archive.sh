@@ -6,7 +6,8 @@
 #   build-archive.sh PLATFORM VERSION OUTPUT_DIR
 #
 # PLATFORM is the one Fledge builds for here: arm64-darwin, x86_64-linux,
-# aarch64-linux, or x64-mingw-ucrt. VERSION is 0.X.Y. Run it from a fresh checkout of the
+# aarch64-linux, x86_64-linux-musl, aarch64-linux-musl, or x64-mingw-ucrt.
+# VERSION is 0.X.Y. Run it from a fresh checkout of the
 # commit, with the Ruby that mise.toml pins on PATH: Fledge packs the whole
 # project folder, so a folder that ran the tests would carry coverage/
 # into the archive. The script refuses to build when
@@ -21,7 +22,7 @@ platform=${1:?usage: build-archive.sh PLATFORM VERSION OUTPUT_DIR}
 version=${2:?usage: build-archive.sh PLATFORM VERSION OUTPUT_DIR}
 output=${3:?usage: build-archive.sh PLATFORM VERSION OUTPUT_DIR}
 case "$platform" in
-  arm64-darwin | x86_64-linux | aarch64-linux) extension=tar.gz ;;
+  arm64-darwin | x86_64-linux | aarch64-linux | x86_64-linux-musl | aarch64-linux-musl) extension=tar.gz ;;
   x64-mingw-ucrt) extension=zip ;;
   *) echo "build-archive.sh: unknown platform $platform" >&2; exit 2 ;;
 esac
