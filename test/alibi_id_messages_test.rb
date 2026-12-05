@@ -62,7 +62,7 @@ class AlibiIdMessagesTest < Minitest::Test
   private def about_alibis
     out = StringIO.new
     verdict = check(*KINDS.map { |snippet, occurrence| alibi(snippet, occurrence:) })
-    Alibi::Report.new("t.kdl", verdict).write(out)
+    Alibi::Report.new("t.kdl", verdict, "fix the code").write(out)
     out.string.lines.drop(1).grep_v(MATCH_LINE)
   end
 end

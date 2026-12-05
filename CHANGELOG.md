@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The first line of a failed check, for an alibi file that `alibi init` wrote, ends with
+  `fix the code, or run alibi add FILE.kdl PATH:LINE for each match with no alibi`, with the alibi file's name as you
+  gave it, when a match has no alibi. 0.4.15 said to write an alibi, which an edit by hand to such a file can't do,
+  since it breaks the seal. For an alibi file written by hand, which `alibi add` refuses, the line still says
+  `fix the code, or write an alibi for each match with no alibi`. The line for each match is still `PATH:LINE: TEXT`.
 - When the command line of `alibi init` has `--files`, `--pattern`, `--example`, or `--about-file` more than once,
   Alibi writes `alibi: --files was given 2 times: give it once`, which names the flag and says how many times it was
   given, where 0.4.14 wrote `alibi: Variadic flag --files accepts at most 1 value(s), got 2`. The hint, exit status 2,

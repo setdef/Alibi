@@ -1,0 +1,26 @@
+module Alibi
+  # What a failed check says to do about the matches with no alibi in an alibi file, once
+  # for them all, at the end of its first line: fix the code, or excuse each match. An
+  # alibi file that Alibi wrote takes its alibis from `alibi add`, since an edit by hand
+  # breaks its seal, so the advice names that command, with the alibi file's name written
+  # for a shell as a FileWord and `PATH:LINE` for the reader to copy from the match's line.
+  # An alibi file written by hand, which `alibi add` refuses, keeps the advice to write an
+  # alibi.
+  #
+  # === Examples
+  #
+  #   Alibi::Advice.new(alibi_file, ".config/alibi/todos.kdl").to_s
+  #   # => "fix the code, or run alibi add .config/alibi/todos.kdl PATH:LINE for each match with no alibi"
+  class Advice
+    @alibi_file: AlibiFile
+    @name: String
+
+    # The advice for a failed check of +alibi_file+, which the command line named +name+.
+    def initialize: (AlibiFile alibi_file, String name) -> void
+
+    # The advice, as the end of a failed check's first line shows it, before it is escaped.
+    def to_s: () -> String
+
+    private def excuse: () -> String
+  end
+end

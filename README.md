@@ -15,11 +15,11 @@ $ alibi init .config/alibi/rubocop-disable-never.kdl --files '**/*.rb' --pattern
 wrote .config/alibi/rubocop-disable-never.kdl; to check it, run alibi .config/alibi/rubocop-disable-never.kdl
 ```
 
-With one such comment in `lib/invoice.rb`, Alibi fails and prints the name of the alibi file and the line with the match:
+With one such comment in `lib/invoice.rb`, Alibi fails, and prints the name of the alibi file, what to do about the match, and the line with the match:
 
 ```console
 $ alibi
-.config/alibi/rubocop-disable-never.kdl: failed: 1 match in 1 file: fix the code, or write an alibi for each match with no alibi
+.config/alibi/rubocop-disable-never.kdl: failed: 1 match in 1 file: fix the code, or run alibi add .config/alibi/rubocop-disable-never.kdl PATH:LINE for each match with no alibi
 lib/invoice.rb:2:   def total(lines) # rubocop:disable Metrics/AbcSize
 ```
 
@@ -30,7 +30,7 @@ $ alibi
 .config/alibi/rubocop-disable-never.kdl: passed: no matches in 1 file
 ```
 
-When the comment is necessary, keep it, and excuse it with `alibi add`: name the alibi file, and the match as the start of the line the check printed, `lib/invoice.rb:2`. Before it writes the alibi, `alibi add` asks four questions, one at a time: what you tried, to fix the code instead; what shows that the match is necessary; why no change to the code can remove it; and why the match is necessary at its place. Here each answer is in a file:
+When the comment is necessary, keep it, and excuse it with `alibi add`, as the first line says: name the alibi file, and the match as the start of the line the check printed, `lib/invoice.rb:2`. Before it writes the alibi, `alibi add` asks four questions, one at a time: what you tried, to fix the code instead; what shows that the match is necessary; why no change to the code can remove it; and why the match is necessary at its place. Here each answer is in a file:
 
 ```console
 $ alibi add .config/alibi/rubocop-disable-never.kdl lib/invoice.rb:2 --tried-file tried.txt --evidence-file evidence.txt --unfixable-file unfixable.txt --reason-file reason.txt
@@ -80,7 +80,7 @@ Alibi runs `git` to tell whether a folder is in a git working tree and to list t
 
 An argument with a `.` or a `/` in it is an alibi file, and so is every argument after a `--`, which ends the options. An argument with neither, such as `alibi unsafe`, is an error: it isn't an Alibi command, and a file of that name is written `./unsafe` or `-- unsafe`. `add`, `init`, and `list` are Alibi's commands, and each is a command only as the first argument, as [Writing an alibi file](#writing-an-alibi-file), [Adding an alibi](#adding-an-alibi), and [Listing the alibis](#listing-the-alibis) say. No command has a `.` or a `/` in its name, so a command line that names a file with either keeps its meaning when a command is added.
 
-For each alibi file, Alibi prints one line on standard output with the alibi file's name, whether it passed, and how many files it checked. A failure that includes a match with no alibi ends that line with what to do about it, once for all such matches: fix the code, or write an alibi for each. After a failure, it prints a line for each match that has no alibi as `PATH:LINE: TEXT`, with the path from the project root and the whole line where the match starts, then a line for each other failure, which says what is wrong and what to do about it: a match that has several alibis, and an alibi that excuses no match. Each line about an alibi shows its ID, as [How an alibi excuses a match](#how-an-alibi-excuses-a-match) says, except an error about an alibi that Alibi can't read: it has no snippet to work an ID out from, so Alibi writes its path instead. A line about one alibi that excuses no match ends with the command line that lists that alibi, `alibi list FILE.kdl --id ID` with the alibi file's name as you gave it, so that you can paste it and read the alibi with its reason. Alibi prints no color. It shows a control character from a file, other than a tab, as an escape such as `\x1B`, and does the same for each character that changes the order of the text around it or breaks the line: a bidirectional override or isolate, and the line and paragraph separators.
+For each alibi file, Alibi prints one line on standard output with the alibi file's name, whether it passed, and how many files it checked. A failure that includes a match with no alibi ends that line with what to do about it, once for all such matches: fix the code, or excuse each match. For an alibi file that Alibi wrote, that is `run alibi add FILE.kdl PATH:LINE`, with the alibi file's name as you gave it, and `PATH:LINE` to copy from the line of the match, as [Adding an alibi](#adding-an-alibi) says. For an alibi file written by hand, it is `write an alibi`. After a failure, it prints a line for each match that has no alibi as `PATH:LINE: TEXT`, with the path from the project root and the whole line where the match starts, then a line for each other failure, which says what is wrong and what to do about it: a match that has several alibis, and an alibi that excuses no match. Each line about an alibi shows its ID, as [How an alibi excuses a match](#how-an-alibi-excuses-a-match) says, except an error about an alibi that Alibi can't read: it has no snippet to work an ID out from, so Alibi writes its path instead. A line about one alibi that excuses no match ends with the command line that lists that alibi, `alibi list FILE.kdl --id ID` with the alibi file's name as you gave it, so that you can paste it and read the alibi with its reason. Alibi prints no color. It shows a control character from a file, other than a tab, as an escape such as `\x1B`, and does the same for each character that changes the order of the text around it or breaks the line: a bidirectional override or isolate, and the line and paragraph separators.
 
 Errors go to standard error, one line each, starting with `alibi:` and the alibi file's name. After an error in one alibi file, Alibi still checks the rest. A command line that Alibi can't use gets a line for each fault in it, then a last line that says which help to run:
 
@@ -153,11 +153,11 @@ pattern #"#\s*rubocop\s*:\s*(disable|todo)\b"#
 seal "sha256:15714145678af313ed516f26a375cd940c19ffd5ca5489574c8976979ce77825"
 ```
 
-With one RuboCop comment in `lib/invoice.rb`, a check of it fails on that match:
+With one RuboCop comment in `lib/invoice.rb`, a check of it fails on that match, and says to fix the code or to run `alibi add`:
 
 ```console
 $ alibi .config/alibi/rubocop-disable-never.kdl
-.config/alibi/rubocop-disable-never.kdl: failed: 1 match in 1 file: fix the code, or write an alibi for each match with no alibi
+.config/alibi/rubocop-disable-never.kdl: failed: 1 match in 1 file: fix the code, or run alibi add .config/alibi/rubocop-disable-never.kdl PATH:LINE for each match with no alibi
 lib/invoice.rb:2:   def total(lines) # rubocop:disable Metrics/AbcSize
 ```
 
@@ -198,7 +198,7 @@ Alibi reads each file as UTF-8 and reads each CRLF line break as LF, so a Window
 
 ### Adding an alibi
 
-`alibi add` writes an alibi for one match into an alibi file that `alibi init` wrote. Name the alibi file, and the match as `PATH:LINE`, the start of the line that the check prints for it, such as `lib/invoice.rb:2` for `lib/invoice.rb:2:   def total(lines) # rubocop:disable Metrics/AbcSize`. When several matches start on that line, add the column where the one you mean starts, as `lib/invoice.rb:2:20`.
+`alibi add` writes an alibi for one match into an alibi file that `alibi init` wrote, as a failed check of such a file says. Name the alibi file, and the match as `PATH:LINE`, the start of the line that the check prints for it, such as `lib/invoice.rb:2` for `lib/invoice.rb:2:   def total(lines) # rubocop:disable Metrics/AbcSize`. When several matches start on that line, add the column where the one you mean starts, as `lib/invoice.rb:2:20`.
 
 Before it writes, `alibi add` asks four questions, one at a time, in this order: what was tried, to fix the code instead (`tried`); what shows that the match is necessary (`evidence`); why no change to the code can remove it (`unfixable`); and the reason the match is necessary at its place (`reason`). Each says how to stop: an answer with nothing in it stops the command, nothing is written, and the line it prints says to fix the code instead.
 

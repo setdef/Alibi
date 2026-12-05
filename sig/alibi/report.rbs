@@ -3,14 +3,17 @@ module Alibi
   #
   # === Examples
   #
-  #   Alibi::Report.new("todos.kdl", Alibi::Verdict.new(paths: ["lib/a.rb"], matches: [])).write($stdout)
+  #   verdict = Alibi::Verdict.new(paths: ["lib/a.rb"], matches: [])
+  #   Alibi::Report.new("todos.kdl", verdict, Alibi::Advice.new(alibi_file, "todos.kdl")).write($stdout)
   #   # prints "todos.kdl: passed: no matches in 1 file"
   class Report
     @name: String
     @verdict: Verdict
+    @advice: _ToS
 
-    # The report of +verdict+ on the alibi file named +name+.
-    def initialize: (String name, Verdict verdict) -> void
+    # The report of +verdict+ on the alibi file named +name+. +advice+, shown as its +to_s+,
+    # says what to do about a match with no alibi, as Advice says it for the alibi file.
+    def initialize: (String name, Verdict verdict, _ToS advice) -> void
 
     # Writes the report to +out+, which takes anything with a +puts+ method.
     #
@@ -20,15 +23,17 @@ module Alibi
     # alibis that fail, as `todos.kdl: failed: 1 match and 2 alibis in 14 files`, leaving
     # out a count of none, then one line for each, as Verdict#each yields them: an
     # unexcused match as `PATH:LINE: TEXT`, and the rest as a line that says what is wrong
-    # and what to do. The first line ends with what to do about an unexcused match, once
-    # for them all, as `todos.kdl: failed: 3 matches in 14 files: fix the code, or write
-    # an alibi for each match with no alibi`, so no match line repeats it and each stays
-    # a line that editors and `grep` can follow. Every other line names its alibi by its
+    # and what to do. The first line ends with the advice, what to do about an unexcused
+    # match, once for them all, as `todos.kdl: failed: 3 matches in 14 files: fix the code,
+    # or run alibi add todos.kdl PATH:LINE for each match with no alibi`, so no match line
+    # repeats it and each stays a line that editors and `grep` can follow. A failure with
+    # no unexcused match has no advice. Every other line names its alibi by its
     # ID and the first line of its snippet, as `the alibi b819d75 for "x # TODO"`, so
     # that two alibis whose snippets begin with the same line can be told apart.
     #
     # A control character from a file's path or text, or from the alibi file's name or
-    # text, other than a tab, shows as an escape such as `\x1B`, as Escaped does.
+    # text, or from the advice, other than a tab, shows as an escape such as `\x1B`, as
+    # Escaped does.
     def write: (IO | StringIO out) -> void
 
     private def summary: () -> String

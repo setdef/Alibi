@@ -2,9 +2,10 @@
 
 module Alibi
   class Report
-    def initialize(name, verdict)
+    def initialize(name, verdict, advice)
       @name = name
       @verdict = verdict
+      @advice = advice
       freeze
     end
 
@@ -30,7 +31,7 @@ module Alibi
 
     private def advice
       # A match with several alibis has a line of its own that says what to do, so only a match with none is advised.
-      @verdict.matches_without_alibi.zero? ? "" : ": fix the code, or write an alibi for each match with no alibi"
+      @verdict.matches_without_alibi.zero? ? "" : ": #{Escaped.new(@advice.to_s)}"
     end
 
     private def scope

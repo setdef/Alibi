@@ -11,8 +11,9 @@ class ReportTest < Minitest::Test
     a.rb: the alibi for "x" matches nothing
     a.rb:9: the alibi for "y" excuses no match
   OUT
-  REMEDY = ": fix the code, or write an alibi for each match with no alibi"
-  private_constant(:FAILED, :REMEDY)
+  ADVICE = "fix the code, or write an alibi for each match with no alibi"
+  REMEDY = ": #{ADVICE}".freeze
+  private_constant(:FAILED, :ADVICE, :REMEDY)
 
   def setup
     @out = StringIO.new
@@ -33,6 +34,23 @@ class ReportTest < Minitest::Test
     assert_equal(out, @out.string)
   end
 
+  def test_a_failure_with_a_match_with_no_alibi_ends_its_first_line_with_the_advice_it_is_given
+    verdict = Alibi::Verdict.new(paths: ["a.rb"], matches: [match("a.rb", 1, "TODO")])
+    Alibi::Report.new("t.kdl", verdict, "fix the code, or run alibi add t.kdl PATH:LINE for each match").write(@out)
+
+    assert_equal(
+      "t.kdl: failed: 1 match in 1 file: fix the code, or run alibi add t.kdl PATH:LINE for each match\n",
+      @out.string.lines.first
+    )
+  end
+
+  def test_shows_control_characters_in_the_advice_as_escapes
+    verdict = Alibi::Verdict.new(paths: ["a.rb"], matches: [match("a.rb", 1, "TODO")])
+    Alibi::Report.new("t.kdl", verdict, "run alibi add a\e[2J.kdl PATH:LINE").write(@out)
+
+    assert_includes(@out.string, "run alibi add a\\x1B[2J.kdl PATH:LINE")
+  end
+
   def test_counts_one_file_and_one_match_in_the_singular
     report(Alibi::Verdict.new(paths: ["a.rb"], matches: [match("a.rb", 1, "TODO")]))
 
@@ -46,7 +64,7 @@ class ReportTest < Minitest::Test
   end
 
   def test_shows_control_characters_in_the_name_of_the_alibi_file_as_escapes
-    Alibi::Report.new("a\e]0;x\a.kdl", Alibi::Verdict.new(paths: [], matches: [])).write(@out)
+    Alibi::Report.new("a\e]0;x\a.kdl", Alibi::Verdict.new(paths: [], matches: []), ADVICE).write(@out)
 
     assert_equal("a\\x1B]0;x\\x07.kdl: passed: no matches in 0 files\n", @out.string)
   end
@@ -94,6 +112,6 @@ class ReportTest < Minitest::Test
   end
 
   private def report(verdict)
-    Alibi::Report.new("todos.kdl", verdict).write(@out)
+    Alibi::Report.new("todos.kdl", verdict, ADVICE).write(@out)
   end
 end

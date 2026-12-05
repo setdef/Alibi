@@ -10,8 +10,8 @@ module Alibi
     end
 
     def run
-      passes = Verdicts.new(@files, projects: @projects).map do |name, verdict|
-        Report.new(name, verdict).write(@out)
+      passes = Verdicts.new(@files, projects: @projects).map do |name, verdict, advice|
+        Report.new(name, verdict, advice).write(@out)
         verdict.passed?
       end
       ExitStatus.of(passes, named: @files.size)

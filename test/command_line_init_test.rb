@@ -68,7 +68,8 @@ class CommandLineInitTest < Minitest::Test
 
     assert_equal(1, run_with("todo.kdl"))
     assert_equal(
-      "todo.kdl: failed: 1 match in 2 files: fix the code, or write an alibi for each match with no alibi\n" \
+      "todo.kdl: failed: 1 match in 2 files: fix the code, or run alibi add todo.kdl PATH:LINE for each match with " \
+        "no alibi\n" \
         "lib/b.rb:1: x # TODO\n",
       @out.string
     )
