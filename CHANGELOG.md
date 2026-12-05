@@ -36,20 +36,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   match. The editor's file of each question shows the match, as for `alibi add FILE.kdl PATH:LINE` below. Before this,
   `alibi add FILE.kdl` was an error that asked for a match address.
 
-- `alibi remove FILE.kdl ID ...` takes the alibis whose IDs it is given out of an alibi file that `alibi init` wrote,
-  writes the alibi file whole, sealed, and says which alibis it removed, by their IDs, and the command that checks the
-  alibi file. An ID is an ID start, as `alibi list --id` takes it: seven to 64 hexadecimal digits that an alibi's ID
-  starts with. It asks no question and reads no project, so it needs no `git`. It refuses, with exit status 2 and
-  nothing written, an alibi file that is missing, written by hand, or not valid, a command line with no ID, and any ID
-  that picks no alibi, or several, or isn't seven to 64 hexadecimal digits, with a line for each, in the words of
-  `alibi list --id`. Alibis with the same path, snippet, and occurrence share an ID, and `alibi remove` takes out
-  every one that has it, and says so.
-- `alibi remove FILE.kdl --stale` takes out every alibi of an alibi file that `alibi init` wrote that matches nothing, the
-  ones a check calls stale: its snippet occurs nowhere in its file, or the glob doesn't match its file. It finds them
-  by checking the alibi file against its project, as `alibi FILE.kdl` does, so it needs `git`. It says which alibis it
-  removed, by their IDs, and refuses, with exit status 2 and nothing written, an alibi file with no stale alibi, and a
-  command line that has both `--stale` and an ID, or neither.
-
 ### Changed
 
 - The file that the editor opens for a question of `alibi add FILE.kdl PATH:LINE` shows the match as the check prints
@@ -71,15 +57,68 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   with the alibi file's name as you gave it and the alibi's ID, where 0.4.16 said
   `matches nothing: remove it, or bring its path and snippet up to date`. Nobody can bring the snippet of an alibi in
   an alibi file that `alibi init` wrote up to date, since an edit by hand breaks its seal.
-- When `alibi add` finds its alibi file changed since it read it, it writes
-  `alibi: todo.kdl changed since Alibi read it, so nothing was written: run the command again`, where 0.4.16 said it
-  changed `while the questions were asked`. The exit status, 2, and the refusal to write anything are as in 0.4.16.
 - `--help` anywhere on a command line prints how to use the command that the command line starts with, or Alibi, and
   exits with 0, whatever else is on it: an alibi file, other options, or a mistake such as an unknown option or an
   option with no value. `alibi add todo.kdl lib/invoice.rb:2 --help`, `alibi list a.kdl --help`, and
   `alibi todo.kdl --help` printed ``alibi: Invalid flag `FILE`: conflicts with --help`` and exited with 2 in 0.4.17,
   and `alibi add todo.kdl --bogus --help` printed the fault for `--bogus`. A word after `--` is still a file, and
   `--version` beside an alibi file without `--help` is still an error.
+
+### Fixed
+
+- `alibi init --help --files a --files b`, and `alibi add --help --tried-file a --tried-file b`, print how to use the
+  command and exit with 0, as `alibi list --id ID --help` does, where they said the flag was given 2 times and exited
+  with 2. A command line with a flag given twice and no `--help` is as it was.
+
+## [0.4.18] - 2026-12-05
+
+### Added
+
+- `alibi amend FILE.kdl ID` asks the four questions of one alibi in an alibi file that `alibi init` wrote again, and
+  writes the answers in its place, whole, sealed, and says which alibi it amended, by its ID, which answers changed, and
+  the command that checks the alibi file. Each answer comes from the file given to `--tried-file`, `--evidence-file`,
+  `--unfixable-file`, or `--reason-file`, `-` for standard input, or, at a terminal, from the editor, which starts with
+  the old answer. With no terminal, or with `--no-input`, an answer that no flag gives stays as it was. The alibi keeps
+  its ID, since its path, snippet, and occurrence stay. It reads no project, so it needs no `git`. It refuses, with
+  exit status 2 and nothing written, an alibi file that is missing, written by hand, or not valid, a command line
+  with no ID, an ID that picks no alibi, or several, or that several alibis share, an answer with nothing in it, answers
+  that are all as they were, and a reason that another alibi has.
+- `alibi add FILE.kdl`, with no match address, goes through each match of an alibi file that `alibi init` wrote that has
+  no alibi, in the order the check prints them, when standard input is a terminal. For each match it shows
+  `PATH:LINE: TEXT` and how many matches are left, asks the four questions of `alibi add` in the editor, and writes the
+  alibi as soon as its four answers are in, so Ctrl-C keeps the alibis already written. An answer with nothing in it
+  writes nothing for that match, says the match is left for a fix of the code, and goes on to the next. At the end it
+  says how many alibis it wrote and how many matches it left, and the command that checks the alibi file. With no
+  terminal, or with `--no-input`, it asks nothing and writes nothing, and exits with 2 with the command line of
+  `alibi add` for the first match with no alibi and how many there are. An alibi file with no match that lacks an alibi
+  gets a line that says so and exit status 0, with or without a terminal. `--tried-file`, `--evidence-file`,
+  `--unfixable-file`, and `--reason-file` with no match address are an error, since one file of answers is for one
+  match. Before this, `alibi add FILE.kdl` was an error that asked for a match address.
+- `alibi remove FILE.kdl ID ...` takes the alibis whose IDs it is given out of an alibi file that `alibi init` wrote,
+  writes the alibi file whole, sealed, and says which alibis it removed, by their IDs, and the command that checks the
+  alibi file. An ID is an ID start, as `alibi list --id` takes it: seven to 64 hexadecimal digits that an alibi's ID
+  starts with. It asks no question and reads no project, so it needs no `git`. It refuses, with exit status 2 and
+  nothing written, an alibi file that is missing, written by hand, or not valid, a command line with no ID, and any ID
+  that picks no alibi, or several, or isn't seven to 64 hexadecimal digits, with a line for each, in the words of
+  `alibi list --id`. Alibis with the same path, snippet, and occurrence share an ID, and `alibi remove` takes out
+  every one that has it, and says so.
+- `alibi remove FILE.kdl --stale` takes out every alibi of an alibi file that `alibi init` wrote that matches nothing, the
+  ones a check calls stale: its snippet occurs nowhere in its file, or the glob doesn't match its file. It finds them
+  by checking the alibi file against its project, as `alibi FILE.kdl` does, so it needs `git`. It says which alibis it
+  removed, by their IDs, and refuses, with exit status 2 and nothing written, an alibi file with no stale alibi, and a
+  command line that has both `--stale` and an ID, or neither.
+
+### Changed
+
+- The line of a failed check about a stale alibi, in an alibi file that `alibi init` wrote, says
+  `matches nothing: run alibi remove FILE.kdl ID, and, if its match is still there, alibi add FILE.kdl PATH:LINE for it`,
+  with the alibi file's name as you gave it and the alibi's ID, where 0.4.16 said
+  `matches nothing: remove it, or bring its path and snippet up to date`. Nobody can bring the snippet of an alibi in
+  such a file up to date, since an edit by hand breaks its seal. For an alibi file written by hand, the line is as it
+  was.
+- When `alibi add` finds its alibi file changed since it read it, it writes
+  `alibi: todo.kdl changed since Alibi read it, so nothing was written: run the command again`, where 0.4.16 said it
+  changed `while the questions were asked`. The exit status, 2, and the refusal to write anything are as in 0.4.16.
 
 ### Fixed
 
@@ -94,7 +133,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the symlink with a copy of the alibi file that held the new alibi, and left the file it linked to as it was.
 - `alibi init --help --files a --files b`, and `alibi add --help --tried-file a --tried-file b`, print how to use the
   command and exit with 0, as `alibi list --id ID --help` does, where they said the flag was given 2 times and exited
-  with 2. A command line with a flag given twice and no `--help` is as it was.
+  with 2. `--help` beside an alibi file is still an error, and a command line with a flag given twice and no `--help`
+  is as it was.
 
 ## [0.4.17] - 2026-12-05
 
@@ -426,7 +466,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   file, a pattern it refuses, an alibi file outside a git working tree, a matched file that isn't UTF-8 text, or a
   bare `alibi` with no `*.kdl` file in `.config/alibi/`.
 
-[Unreleased]: https://github.com/setdef/Alibi/compare/v0.4.17...HEAD
+[Unreleased]: https://github.com/setdef/Alibi/compare/v0.4.18...HEAD
+[0.4.18]: https://github.com/setdef/Alibi/releases/tag/v0.4.18
 [0.4.17]: https://github.com/setdef/Alibi/releases/tag/v0.4.17
 [0.4.16]: https://github.com/setdef/Alibi/releases/tag/v0.4.16
 [0.4.15]: https://github.com/setdef/Alibi/releases/tag/v0.4.15
