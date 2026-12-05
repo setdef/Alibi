@@ -5,7 +5,7 @@ module Alibi
   # dot, sixteen random digits, and `.tmp`, and the system refuses it when something is at
   # that name already, a symlink included, so the write never goes through one. The
   # temporary file is removed on every path, and only when this made it. NewFile writes an
-  # alibi file through it.
+  # alibi file through it, and gives it a rename that never replaces a file.
   #
   # === Examples
   #
@@ -28,8 +28,9 @@ module Alibi
     @random: _Random
 
     # The write of the file at +path+, whose folder exists. +rename+ renames a file, as
-    # File.rename does, and a test gives one that fails. +random+ gives the digits of the
-    # temporary file's name, and a test gives ones that it can put a file at.
+    # File.rename does, which replaces a file that is there, and a test gives one that
+    # fails. +random+ gives the digits of the temporary file's name, and a test gives ones
+    # that it can put a file at.
     def initialize: (String path, ?rename: _Rename, ?random: _Random) -> void
 
     # Writes +text+ as it is, with no line ending changed. Raises SystemCallError when the

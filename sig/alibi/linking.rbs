@@ -1,0 +1,54 @@
+module Alibi
+  # Gives a file its name, as a rename does, but never replaces a file: it makes the name a
+  # hard link to the file, which the system refuses, at the step that gives the name, when
+  # something is there already, a file, a folder, or a symlink that points nowhere. Only
+  # where the file system says it has no hard links does it rename, after one more look at
+  # the name, so a file that appears in the instant between that look and the rename is
+  # replaced there. WholeWrite takes it as its rename.
+  #
+  # === Examples
+  #
+  #   taken = -> { Alibi::Error.new("todos.kdl exists already") }
+  #   linking = Alibi::Linking.new(taken: taken)
+  #   linking.call("/work/.1f3a.tmp", "/work/todos.kdl")
+  #   linking.call("/work/.9c2b.tmp", "/work/todos.kdl")
+  #   # raises Alibi::Error, "todos.kdl exists already"
+  class Linking
+    # What links a file to a name: File.link, which `File.method(:link)` is.
+    interface _Link
+      # Makes the name +to+ a second name of the file at +from+, and raises Errno::EEXIST,
+      # changing nothing, when +to+ is taken.
+      def call: (String from, String to) -> void
+    end
+
+    # What makes the error for a name that is taken.
+    interface _Taken
+      # The error to raise.
+      def call: () -> Error
+    end
+
+    # The errors that say a file system has no hard links, or none between two names: the
+    # ones that Ruby raises for the system's refusals of a link, which differ by system. A
+    # refusal for another reason is the error it is.
+    NO_LINKS: Array[singleton(SystemCallError)]
+
+    @taken: _Taken
+    @link: _Link
+    @rename: WholeWrite::_Rename
+
+    # A way to give a name that is taken the error +taken+ makes. +link+ links a file to a
+    # name, as File.link does, and a test gives one that fails with the error of a system
+    # that has no links, or puts a file at the name first. +rename+ renames a file, as
+    # File.rename does, and is what a test gives to see that no rename happens where links
+    # work.
+    def initialize: (taken: _Taken, ?link: _Link, ?rename: WholeWrite::_Rename) -> void
+
+    # Gives the file at +from+ the name +to+, and leaves the file at +from+ as it is, so that
+    # the caller removes it. Raises the error that +taken+ makes when something is at +to+,
+    # and leaves it as it is, except where the file system has no hard links, in the instant
+    # after the last look. Any other SystemCallError of the link is raised as it is.
+    def call: (String from, String to) -> void
+
+    private def rename: (String from, String to) -> void
+  end
+end

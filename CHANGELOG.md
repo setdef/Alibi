@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `alibi init` never replaces a file. 0.4.12 checked that the alibi file didn't exist, and then replaced whatever stood at
+  its name when it finished writing, so a file that appeared in between was lost. Now the system refuses a name that is
+  taken, at the step that gives the alibi file its name, and `alibi init` says the file exists already and leaves it as
+  it is. On a file system that has no hard links, it still checks once more and then replaces, so a file that appears in
+  that instant is lost there.
+
 ## [0.4.12] - 2026-12-05
 
 ### Fixed

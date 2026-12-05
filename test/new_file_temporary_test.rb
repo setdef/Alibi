@@ -4,8 +4,8 @@ require "fileutils"
 require "test_helper"
 require "tmpdir"
 
-# The temporary file that NewFile writes to before it renames it: where it is, what it is called, how it is made, and
-# that it is removed on every path.
+# The temporary file that NewFile writes to before it links it to the file's name: where it is, what it is called, how
+# it is made, and that it is removed on every path.
 class NewFileTemporaryTest < Minitest::Test
   # Gives the same digits every time, so that a test can put a file where the temporary file will go.
   class FixedRandom
@@ -28,13 +28,13 @@ class NewFileTemporaryTest < Minitest::Test
     FileUtils.remove_entry(@folder)
   end
 
-  def test_writes_to_a_temporary_file_in_the_folder_of_the_file_and_renames_it
+  def test_writes_to_a_temporary_file_in_the_folder_of_the_file_and_links_it
     seen = []
-    rename = lambda do |from, to|
+    link = lambda do |from, to|
       seen << [File.dirname(from), File.read(from), to]
-      File.rename(from, to)
+      File.link(from, to)
     end
-    Alibi::NewFile.new("alibi/todos.kdl", folder: @folder, rename:).write("whole\n")
+    Alibi::NewFile.new("alibi/todos.kdl", folder: @folder, link:).write("whole\n")
     folder = File.join(@folder, "alibi")
 
     assert_equal([[folder, "whole\n", File.join(folder, "todos.kdl")]], seen)
@@ -49,11 +49,11 @@ class NewFileTemporaryTest < Minitest::Test
 
   def test_the_temporary_file_has_a_short_name_whatever_the_name_of_the_file_is
     seen = []
-    rename = lambda do |from, to|
+    link = lambda do |from, to|
       seen << File.basename(from).size
-      File.rename(from, to)
+      File.link(from, to)
     end
-    new_file("#{'a' * 200}.kdl", rename:).write("x\n")
+    new_file("#{'a' * 200}.kdl", link:).write("x\n")
 
     assert_operator(seen.first, :<, 40)
   end
@@ -75,12 +75,27 @@ class NewFileTemporaryTest < Minitest::Test
     assert_equal("someone else's\n", File.read(File.join(@folder, ".fixed.tmp")))
   end
 
-  def test_removes_the_temporary_file_when_the_rename_fails
-    rename = -> (_from, _to) { raise(Errno::EACCES) }
-    error = assert_raises(Alibi::Error) { new_file("todos.kdl", rename:).write("x\n") }
+  def test_removes_the_temporary_file_when_the_link_fails
+    link = -> (_from, _to) { raise(Errno::EACCES) }
+    error = assert_raises(Alibi::Error) { new_file("todos.kdl", link:).write("x\n") }
 
     assert_equal("can't write todos.kdl: permission denied", error.message)
     assert_empty(Dir.children(@folder))
+  end
+
+  def test_removes_the_temporary_file_when_the_link_fails_and_so_does_the_rename
+    link = -> (_from, _to) { raise(Errno::EPERM) }
+    rename = -> (_from, _to) { raise(Errno::EACCES) }
+    error = assert_raises(Alibi::Error) { new_file("todos.kdl", link:, rename:).write("x\n") }
+
+    assert_equal("can't write todos.kdl: permission denied", error.message)
+    assert_empty(Dir.children(@folder))
+  end
+
+  def test_removes_the_temporary_file_after_the_link_made_the_file
+    new_file("todos.kdl").write("x\n")
+
+    assert_equal(["todos.kdl"], Dir.children(@folder))
   end
 
   def test_removes_the_temporary_file_when_the_write_fails_half_way
@@ -93,9 +108,9 @@ class NewFileTemporaryTest < Minitest::Test
   end
 
   def test_removes_the_temporary_file_when_someone_presses_ctrl_c
-    rename = -> (_from, _to) { raise(Interrupt) }
+    link = -> (_from, _to) { raise(Interrupt) }
 
-    assert_raises(Interrupt) { new_file("todos.kdl", rename:).write("x\n") }
+    assert_raises(Interrupt) { new_file("todos.kdl", link:).write("x\n") }
     assert_empty(Dir.children(@folder))
   end
 

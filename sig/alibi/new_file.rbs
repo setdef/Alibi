@@ -1,8 +1,10 @@
 module Alibi
   # A file that Alibi writes whole, and only when it doesn't exist: an alibi file that
   # `alibi init` creates. It writes through WholeWrite, so that no one, and no Ctrl-C or
-  # crash, sees half a file or leaves one. The folders above the file are made when they
-  # don't exist.
+  # crash, sees half a file or leaves one, and it gives the temporary file the file's name
+  # through Linking, so that the system refuses a name that is taken at any instant: a file
+  # that appears is never replaced, except on a file system that has no hard links, where
+  # Linking renames. The folders above the file are made when they don't exist.
   #
   # === Examples
   #
@@ -18,10 +20,12 @@ module Alibi
 
     # The file named +name+, which is relative to +folder+ unless it is absolute. A leading
     # `~` is a name like any other, as it is in a check, and never a home folder. +name+ is
-    # how messages call it. +rename+ renames a file, as File.rename does, and a test gives
-    # one that fails. +random+ gives the digits of the temporary file's name, and a test
-    # gives ones that it can put a file at.
-    def initialize: (String name, folder: String, ?rename: WholeWrite::_Rename, ?random: WholeWrite::_Random) -> void
+    # how messages call it. +link+ links a file to a name, as File.link does, and a test gives
+    # one that fails with the error of a system that has no links, or puts a file at the name
+    # first. +rename+ renames a file, as File.rename does, and is what a test gives to see
+    # that no rename happens where links work. +random+ gives the digits of the temporary
+    # file's name, and a test gives ones that it can put a file at.
+    def initialize: (String name, folder: String, ?link: Linking::_Link, ?rename: WholeWrite::_Rename, ?random: WholeWrite::_Random) -> void
 
     # Raises Error when something is at the file's path already: a file, a folder, or a
     # symlink, whatever it points at. A command asks before it asks its questions, so that
@@ -30,9 +34,13 @@ module Alibi
 
     # Writes +text+ as it is, with no line ending changed, to the file, after making the
     # folders above it. Raises Error when something is there already, as #refuse_taken does,
-    # and leaves it as it is, or when a folder can't be made or the file can't be written,
-    # which says why in the system's words. Ctrl-C raises Interrupt as it does anywhere.
-    # Nothing is left in the folder but the file, on every path.
+    # and leaves it as it is: when it appears in the instant before the file is given its
+    # name too, except on a file system that has no hard links. Raises Error when a folder
+    # can't be made or the file can't be written, which says why in the system's words.
+    # Ctrl-C raises Interrupt as it does anywhere. Nothing is left in the folder but the
+    # file, on every path.
     def write: (String text) -> void
+
+    private def taken: () -> Error
   end
 end
