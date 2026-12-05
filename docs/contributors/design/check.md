@@ -42,6 +42,7 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `IdSelection` | The alibis of one alibi file that the ID starts written on a command line pick, in the order the file lists them, or every alibi when there are none, and a fault for each ID start that picks none. | No |
 | `IdStart` | An ID start: what someone writes after `--id` to name an alibi by its ID, the start of it, compared with all 64 digits of each ID in the alibi file. It picks an alibi when it starts the ID of that alibi and of no other, and says what is wrong when it isn't the start of an ID, or starts none or several. | No |
 | `Reason` | An alibi's reason: whether another has the same words, whatever the whitespace between them. | No |
+| `Reasons` | The reasons of an alibi file's alibis, which `Alibis` asks to refuse two that are the same, naming each. | No |
 | `AlibiFile::Refusal` | What `Alibi.new` refuses in one alibi's own parts: a path outside the project root, a blank answer, an occurrence below 1. | No |
 | `BlankAnswers` | An alibi's answers: which one is blank, and what to write instead. | No |
 | `Glob` | Chooses, among a project's paths, the ones the alibi file applies to. | No |

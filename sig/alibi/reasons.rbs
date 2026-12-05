@@ -1,0 +1,24 @@
+module Alibi
+  # The reasons of an alibi file's alibis, which Alibi refuses when two are the same, since
+  # each reason argues for its own place. Two reasons are the same when Reason says so:
+  # the same words, whatever the whitespace between them.
+  #
+  # === Examples
+  #
+  #   Alibi::Reasons.new(alibis).refuse_shared(Alibi::Ids.new(alibis.map(&:id)))
+  #   # raises Alibi::Error, "the alibi 3f2a9c1 for \"def b\" in lib/a.rb and ... share a reason, ..."
+  class Reasons
+    # What the refusal says after the alibis it names.
+    SHARED: String
+
+    @alibis: Array[AlibiFile::Alibi]
+
+    # The reasons of +alibis+, in the order the alibi file lists them.
+    def initialize: (Array[AlibiFile::Alibi] alibis) -> void
+
+    # Raises Error when two or more of the alibis have the same reason. The message names
+    # each of the first group that shares one, by the digits of its ID that +ids+ gives it
+    # among the alibis of its alibi file, and where it is.
+    def refuse_shared: (Ids ids) -> void
+  end
+end

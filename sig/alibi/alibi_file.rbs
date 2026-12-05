@@ -212,17 +212,13 @@ module Alibi
     class Alibis
       include Enumerable[Alibi]
 
-      SHARED: String
-
       @alibis: Array[Alibi]
       @ids: Ids
 
       # The alibis +alibis+.
       #
-      # Raises Error when two or more of them have the same reason, once whitespace is
-      # collapsed, since each reason argues for its own place. The message names each of
-      # the first group that shares one, by the digits of its ID that tell it apart from
-      # the other alibis.
+      # Raises Error when two or more of them have the same reason, as Reasons#refuse_shared
+      # says.
       def initialize: (Array[Alibi] alibis) -> void
 
       # Yields each alibi, in order.

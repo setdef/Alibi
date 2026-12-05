@@ -5,18 +5,11 @@ module Alibi
     class Alibis
       include Enumerable
 
-      SHARED = "share a reason, whitespace aside: give each its own, since a reason argues for one place"
-      private_constant(:SHARED)
-
       def initialize(alibis)
         @alibis = alibis
         @ids = Ids.new(alibis.map(&:id))
         freeze
-        shared = alibis.map(&:reasoned).group_by(&:first).values.find { |group| group.size > 1 }
-        return unless shared
-
-        names = Series.new(shared.map { |_reason, alibi| alibi.located(@ids) })
-        raise(Error, "#{names} #{SHARED}")
+        Reasons.new(alibis).refuse_shared(@ids)
       end
 
       def each(&)
