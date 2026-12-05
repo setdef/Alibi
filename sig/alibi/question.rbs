@@ -28,6 +28,10 @@ module Alibi
     # The flag that names a file to take the answer from: `--NAME-file`.
     def flag: () -> String
 
+    # The flag and the file that gives the answer, as a command line that runs again writes them:
+    # the path as a shell reads it, or PATH for +path+ of `-`, since standard input is read once.
+    def given: (String path) -> String
+
     # The Template of the file an editor opens for the question, which has the question's
     # text in it as comment lines.
     def template: () -> Template

@@ -214,7 +214,7 @@ alibi: to answer it, write the answer in a file and run alibi add .config/alibi/
 alibi: to stop instead, and write nothing: fix the code so that lib/invoice.rb:2 no longer matches, and run alibi .config/alibi/rubocop-disable-never.kdl to check it
 ```
 
-Write the answer in a file, and run the command line that it shows, with the file in place of `PATH`. That run shows the second question, with a command line that has both flags, and so on until the fourth. `--no-input` never opens an editor, so each question is shown in the same way at a terminal. With an answer to each question, `alibi add` writes the alibi and says which one it added, by its ID and the match address of its match:
+Write the answer in a file, and run the command line that it shows, with the file in place of `PATH`. An answer that came from standard input shows as `PATH` too, since standard input is read once. That run shows the second question, with a command line that has both flags, and so on until the fourth. `--no-input` never opens an editor, so each question is shown in the same way at a terminal. With an answer to each question, `alibi add` writes the alibi and says which one it added, by its ID and the match address of its match:
 
 ```console
 $ alibi add .config/alibi/rubocop-disable-never.kdl lib/invoice.rb:2 --tried-file tried.txt --evidence-file evidence.txt --unfixable-file unfixable.txt --reason-file reason.txt

@@ -56,6 +56,30 @@ class CommandLineAddQuestionsTest < Minitest::Test
     assert_includes(@err.string, "alibi:   Why is the match necessary at its place?\n")
   end
 
+  def test_the_command_line_of_the_next_question_asks_again_for_an_answer_that_came_from_standard_input
+    run_with("add", "todo.kdl", "lib/a.rb:1", "--tried-file", "-", stdin: "Tried.\n")
+
+    assert_includes(
+      @err.string.lines(chomp: true),
+      "alibi: to answer it, write the answer in a file and run alibi add todo.kdl lib/a.rb:1 --tried-file PATH " \
+        "--evidence-file PATH, with - for standard input"
+    )
+  end
+
+  def test_the_command_line_of_the_next_question_writes_the_alibi_file_and_the_match_address_for_a_shell
+    @projects = MemoryProject.new(["lib/a b.rb", CODE])
+    write("my todo.kdl", written)
+    run_with("add", "my todo.kdl", "lib/a b.rb:1", *answer_flags(ANSWERS.slice(:tried)))
+    file = Alibi::FileWord.new("my todo.kdl")
+    address = Alibi::ShellWord.new("lib/a b.rb:1")
+
+    assert_includes(
+      @err.string.lines(chomp: true),
+      "alibi: to answer it, write the answer in a file and run alibi add #{file} #{address} --tried-file tried.txt " \
+        "--evidence-file PATH, with - for standard input"
+    )
+  end
+
   def test_with_no_input_shows_the_question_too
     assert_equal(2, run_with("add", "todo.kdl", "lib/a.rb:1", "--no-input", terminal: true))
     assert_includes(@err.string, "Question 1 of 4, `tried`, has no answer yet, since --no-input was passed:")
