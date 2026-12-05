@@ -121,7 +121,7 @@ For a command line that starts with `init` or `list`, that line names the comman
 | --- | --- |
 | 0 | Every alibi file passed, or the command line was `--version` or `--help`. |
 | 1 | An alibi file failed, and none had an error. |
-| 2 | An error: a command line Alibi can't use, such as an unknown option or a word with no `.` or `/` in it; an alibi file that is missing, unreadable, or isn't valid, such as one in format 1 that something other than Alibi changed, or one in a newer format; a glob that matches no file; a pattern Alibi refuses; a matched file that isn't UTF-8 text; no `git` on the `PATH`; a bare `alibi` with no `*.kdl` file in `.config/alibi/`; or an `alibi init` that has no alibi file to write, `--files`, or `--pattern`, whose alibi file exists, or whose about has no text. |
+| 2 | An error: a command line Alibi can't use, such as an unknown option or a word with no `.` or `/` in it; an alibi file that is missing, unreadable, or isn't valid, such as one in format 1 that something other than Alibi changed, or one in a newer format; a glob that matches no file; a pattern Alibi refuses; a matched file that isn't UTF-8 text; no `git` on the `PATH`; a bare `alibi` with no `*.kdl` file in `.config/alibi/`; or an `alibi init` that has no alibi file to write, `--files`, or `--pattern`, that gives one of its flags twice, whose alibi file exists, or whose about has no text. |
 | 130 | Someone interrupted Alibi with Ctrl-C. Alibi writes `alibi: interrupted` on standard error, with no backtrace, and stops. On Unix, it ends by SIGINT, which a shell shows as 130 and acts on, so a loop or an `&&` chain stops. On Windows, it exits with 130. It leaves nothing half written: a check and a list only read, and `alibi init` removes its temporary file and writes no alibi file. |
 
 `alibi --help` prints how to use Alibi on standard output: what it is for, its usage, the `init` and `list` commands, the alibi files it takes, its options, examples, the exit statuses above, and where to report a problem and read the documentation. `alibi list --help` prints how to use `alibi list`, with an example of `--id`, and ends with the same support lines, with its documentation link to [Listing the alibis](#listing-the-alibis). `alibi init --help` prints how to use `alibi init`, with an example of each way to start an alibi file, and ends with the same support lines, with its documentation link to [Writing an alibi file](#writing-an-alibi-file). [`docs/reference/cli.md`](docs/reference/cli.md) has the same facts for reading on the web. Alibi has no `-h`, and `alibi help` is an error, as any word with no `.` or `/` is.
@@ -150,7 +150,15 @@ $ alibi init todo.kdl --files 'src/**/*.ts' --pattern 'x' --about-file why.txt
 alibi: the glob "src/**/*.ts" matches no file in the project: check it for a typo, or delete the alibi file
 ```
 
-A command line with no `--files` or no `--pattern`, and no `--example`, is an error that names the flag, ends with the hint, and writes nothing. The command makes the folders above the alibi file, such as `.config/alibi/`, writes the alibi file whole or not at all, so that Ctrl-C or a crash never leaves half of one, and prints one line that says which alibi file it wrote and the command that checks it. The alibi file it wrote here:
+A command line with no `--files` or no `--pattern`, and no `--example`, is an error that names the flag, ends with the hint, and writes nothing. So is a `--files`, `--pattern`, `--example`, or `--about-file` that the command line gives twice, since Alibi would otherwise keep the last and ignore the first without a word:
+
+```console
+$ alibi init todo.kdl --files 'lib/**/*.rb' --files 'src/**/*.rb' --pattern 'x' --about-file why.txt
+alibi: Variadic flag --files accepts at most 1 value(s), got 2
+alibi: run alibi init --help to see how to use alibi init
+```
+
+The command makes the folders above the alibi file, such as `.config/alibi/`, writes the alibi file whole or not at all, so that Ctrl-C or a crash never leaves half of one, and prints one line that says which alibi file it wrote and the command that checks it. The alibi file it wrote here:
 
 ```kdl
 // Alibi wrote this file. Change it only with alibi init, add, amend, or remove: an edit by hand breaks its seal.

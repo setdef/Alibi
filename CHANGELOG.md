@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `alibi init` refuses a `--files`, `--pattern`, `--example`, or `--about-file` that the command line gives twice, as a
+  command line it can't use: it writes `alibi: Variadic flag --files accepts at most 1 value(s), got 2`, naming the
+  flag, then the hint, exits with 2, and writes nothing. 0.4.12 kept the last and ignored the first without a word.
+
 ### Fixed
 
 - `alibi init` never replaces a file. 0.4.12 checked that the alibi file didn't exist, and then replaced whatever stood at

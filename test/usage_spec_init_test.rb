@@ -55,6 +55,20 @@ class UsageSpecInitTest < Minitest::Test
     assert_equal(["src/**/*.ts"], parsed.values("files"))
   end
 
+  def test_a_flag_that_takes_a_value_is_a_fault_when_it_is_given_twice_and_names_the_flag
+    %w[--files --pattern --example --about-file].each do |flag|
+      error = assert_raises(Alibi::UsageError) { read("init", "a.kdl", flag, "x", flag, "y") }
+
+      assert_equal(["Variadic flag #{flag} accepts at most 1 value(s), got 2"], error.faults)
+    end
+  end
+
+  def test_a_flag_given_twice_is_a_fault_with_an_equals_sign_too
+    error = assert_raises(Alibi::UsageError) { read("init", "a.kdl", "--files=x", "--files=y") }
+
+    assert_equal(["Variadic flag --files accepts at most 1 value(s), got 2"], error.faults)
+  end
+
   def test_a_second_alibi_file_is_a_fault
     error = assert_raises(Alibi::UsageError) { read("init", "a.kdl", "b.kdl") }
 

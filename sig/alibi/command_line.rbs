@@ -60,7 +60,8 @@ module Alibi
     # checks it, and returns 0. It writes nothing, and returns 2 after a line to +err+ that
     # says why, when the alibi file exists, when its glob or pattern is one that a check
     # refuses, when its glob matches no file of the project, or when the question about it
-    # has no answer. A command line that leaves out the alibi file, `--files`, or `--pattern`
+    # has no answer. A command line that leaves out the alibi file, `--files`, or `--pattern`,
+    # or that gives `--files`, `--pattern`, `--example`, or `--about-file` twice,
     # is one that Alibi can't use, so it ends with the hint, `alibi: run alibi init --help to
     # see how to use alibi init`.
     #
