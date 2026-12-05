@@ -39,6 +39,15 @@ class FormatOneRefusalsTest < Minitest::Test
     assert_raises(Alibi::Error) { Alibi::AlibiFile.parse(text) }
   end
 
+  def test_a_blank_answer_is_an_error_whichever_answer_it_is
+    ANSWERS.each do |name, text|
+      blanked = resealed(written) { |above| above.sub(text, "  ") }
+      error = assert_raises(Alibi::Error) { Alibi::AlibiFile.parse(blanked) }
+
+      assert_includes(error.message, "#{AlibiIds.called('x # TODO')} has a blank #{name}:")
+    end
+  end
+
   def test_a_newer_format_is_an_error_that_says_which_alibi_reads_it
     assert_error(
       "the alibi file is in format 2, newer than Alibi #{Alibi::VERSION} reads, which is format 1: read it with the " \

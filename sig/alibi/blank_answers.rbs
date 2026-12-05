@@ -1,0 +1,26 @@
+module Alibi
+  # An alibi's answers, for the refusal of one that is blank. An answer is blank when
+  # it is empty, or only whitespace as Unicode counts it, as an answer to a question is
+  # when a command asks. Every answer an alibi holds is required, so a file in format 1
+  # holds four and a file written by hand holds the reason alone.
+  #
+  # === Examples
+  #
+  #   Alibi::BlankAnswers.new({ tried: "A.", reason: " " }).refusal
+  #   # => "has a blank reason: say why its match is necessary here, for a reader who wasn't there"
+  #   Alibi::BlankAnswers.new({ reason: "Waits on #12." }).refusal
+  #   # => nil
+  class BlankAnswers
+    ADVICE: Hash[Symbol, String]
+
+    @answers: Hash[Symbol, String]
+
+    # The answers of an alibi: the text of each, by the name of its question.
+    def initialize: (Hash[Symbol, String] answers) -> void
+
+    # What is wrong with the first blank answer, such as `has a blank tried: say what was
+    # tried, to fix the code instead`, which an alibi puts after how a message calls it;
+    # or +nil+ when no answer is blank.
+    def refusal: () -> String?
+  end
+end

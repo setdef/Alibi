@@ -128,8 +128,6 @@ module Alibi
     #   Alibi::AlibiFile::Alibi.new(path: "lib/a.rb", snippet:, answers: { reason: "Waits on #12." }).to_s
     #   # => "the alibi b819d75 for \"x # TODO\""
     class Alibi
-      BLANK: String
-
       @path: String
       @snippet: Snippet
       @answers: Hash[Symbol, String]
@@ -138,12 +136,13 @@ module Alibi
       # The alibi for the file at +path+, from the project root, whose snippet is
       # +snippet+ and whose +answers+ are each the text of an answer by the name of its
       # question, in order, with the reason as `:reason`. Alibi checks nothing in an answer
-      # but the reason. +occurrence+, counting from 1, picks one of the matches in the
-      # snippet.
+      # but that it isn't blank. +occurrence+, counting from 1, picks one of the matches in
+      # the snippet.
       #
       # Raises Error when +path+ is absolute or has a `..` segment or a null character, as
-      # a glob can't; when the reason is blank, which is empty or only whitespace as
-      # Unicode counts it; and when +occurrence+ is less than 1.
+      # a glob can't; when an answer is blank, which is empty or only whitespace as Unicode
+      # counts it, and the message names the answer and says what to write; and when
+      # +occurrence+ is less than 1.
       def initialize: (path: String, snippet: Snippet, answers: Hash[Symbol, String], ?occurrence: Integer?) -> void
 
       # The alibi's ID, derived from its path, snippet, and occurrence each time it is
@@ -194,8 +193,6 @@ module Alibi
       private def reason: () -> Reason
 
       private def called: (Ids ids) -> String
-
-      private def refusal: () -> String?
     end
 
     # The alibis of an alibi file, in the order the file lists them.
@@ -339,6 +336,30 @@ module Alibi
       private def place: (Integer offset) -> String
     end
 
+    # What Alibi refuses in the parts of one alibi, whatever file it is in: a path that
+    # leaves the project root, a blank answer, and an occurrence below 1.
+    #
+    # === Examples
+    #
+    #   Alibi::AlibiFile::Refusal.new(path: "lib/a.rb", answers: { reason: " " }, occurrence: nil).message
+    #   # => "has a blank reason: say why its match is necessary here, for a reader who wasn't there"
+    class Refusal
+      @path: String
+      @answers: Hash[Symbol, String]
+      @occurrence: Integer?
+
+      # The refusal of an alibi for the file at +path+ with +answers+, the text of each by
+      # the name of its question, and +occurrence+, which may be +nil+.
+      def initialize: (path: String, answers: Hash[Symbol, String], occurrence: Integer?) -> void
+
+      # What is wrong with the alibi, which Alibi.new puts after how a message calls it,
+      # or +nil+ when nothing is. The path comes first, then the first blank answer, then
+      # the occurrence.
+      def message: () -> String?
+
+      private def occurrence: () -> String?
+    end
+
     # Reads the KDL of an alibi file into an AlibiFile, through the Format it is in.
     class Parser
       @source: String
@@ -470,7 +491,7 @@ module Alibi
       # argument, a property, or a type annotation, or lacks or repeats a child, or has a
       # child of another name, or when a child has anything but its one string (an
       # integer for `occurrence`) and nothing else, or when the snippet is empty. Raises
-      # Error as Alibi.new does for a path outside the project root, a blank reason, and
+      # Error as Alibi.new does for a path outside the project root, a blank answer, and
       # an occurrence below 1.
       def alibi: () -> Alibi
 

@@ -3,16 +3,13 @@
 module Alibi
   class AlibiFile
     class Alibi
-      BLANK = "has a blank reason: say why its match is necessary here, for a reader who wasn't there"
-      private_constant(:BLANK)
-
       def initialize(path:, snippet:, answers:, occurrence: nil)
         @path = path
         @snippet = snippet
         @answers = answers
         @occurrence = occurrence
         freeze
-        problem = refusal
+        problem = Refusal.new(path:, answers:, occurrence:).message
         raise(Error, "#{self} #{problem}") if problem
       end
 
@@ -60,14 +57,6 @@ module Alibi
 
       private def called(ids)
         "the alibi #{ids.name(id)} for #{@snippet}"
-      end
-
-      private def refusal
-        path = ProjectPath.new(@path).refusal
-        return "has the path #{@path.inspect}, which #{path}" if path
-        return BLANK if reason.blank?
-
-        "has occurrence #{@occurrence}: count the matches in its snippet from 1" if @occurrence&.<(1)
       end
     end
   end

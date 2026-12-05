@@ -3,14 +3,9 @@
 module Alibi
   class Reason
     def initialize(text)
-      # Whitespace is anything Unicode calls it, so a reason of only a no-break
-      # space is as blank as one of only spaces.
+      # Whitespace is anything Unicode calls it, so a no-break space between words counts as any other.
       @words = text.split(/[[:space:]]+/).reject(&:empty?).freeze
       freeze
-    end
-
-    def blank?
-      @words.empty?
     end
 
     def eql?(other)

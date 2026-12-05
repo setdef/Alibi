@@ -282,7 +282,7 @@ $ alibi
 alibi: .config/alibi/rubocop-disable-never.kdl: the seal doesn't match the text above it: something other than Alibi changed the alibi file; undo that change
 ```
 
-A seal that isn't the last line, or no seal at all, is the same error. So is an `id` that isn't its alibi's ID, a node of format 1 that is missing, and any node that format 1 doesn't have. The seal has no key: Alibi catches an edit made in an editor, and not a seal written to match by someone who has read Alibi's source.
+A seal that isn't the last line, or no seal at all, is the same error. So is an `id` that isn't its alibi's ID, a node of format 1 that is missing, and any node that format 1 doesn't have. Each of the four answers is required, and one that is blank once whitespace is trimmed is an error that names the answer, as a blank `reason` is. The seal has no key: Alibi catches an edit made in an editor, and not a seal written to match by someone who has read Alibi's source.
 
 A `format` node with a higher number is an error that says the file is newer than this Alibi reads, and that the Alibi that wrote it reads it. An alibi file with no `format` node was written by hand, and Alibi reads it with no seal and no `id`.
 

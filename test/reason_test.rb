@@ -3,16 +3,6 @@
 require "test_helper"
 
 class ReasonTest < Minitest::Test
-  def test_a_reason_with_a_word_is_not_blank
-    refute_predicate(Alibi::Reason.new("  Waits on #12.\n"), :blank?)
-  end
-
-  def test_a_reason_of_whitespace_alone_is_blank
-    ["", " ", "\n\t \r\n", "\u00A0\u3000", "\u2028"].each do |text|
-      assert_predicate(Alibi::Reason.new(text), :blank?, text.inspect)
-    end
-  end
-
   def test_reasons_that_differ_only_in_whitespace_are_equal
     reason = Alibi::Reason.new("Waits on #12,\n    which ships in 2027.")
 

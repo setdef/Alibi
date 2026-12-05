@@ -1,24 +1,19 @@
 module Alibi
   # An alibi's reason: the text that says why its match is necessary at its place.
-  # Alibi checks nothing in it but that it isn't blank and that no other alibi in the
-  # alibi file has the same one. Two reasons are the same when they have the same words,
-  # whatever the whitespace between them: a line break, a tab, or a run of spaces.
+  # Alibi checks nothing in it but that no other alibi in the alibi file has the same
+  # one, and, as for every answer, that it isn't blank. Two reasons are the same when
+  # they have the same words, whatever the whitespace between them: a line break, a tab,
+  # or a run of spaces.
   #
   # === Examples
   #
   #   Alibi::Reason.new("Waits on #12,\n  which ships soon.").eql?(Alibi::Reason.new("Waits on #12, which ships soon."))
-  #   # => true
-  #   Alibi::Reason.new(" \n").blank?
   #   # => true
   class Reason
     @words: Array[String]
 
     # The reason whose text is +text+.
     def initialize: (String text) -> void
-
-    # Whether the reason has no word: it is empty, or only whitespace, as Unicode counts
-    # it.
-    def blank?: () -> bool
 
     # Whether +other+, a Reason, has the same words in the same order, so that reasons
     # work as the keys of a Hash.

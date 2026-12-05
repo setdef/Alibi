@@ -41,7 +41,9 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `Ids` | An alibi file's IDs, and how many digits of each a message shows: seven, or as many as tell it apart from the others that start with the same seven. | No |
 | `IdSelection` | The alibis of one alibi file that the IDs written on a command line pick, in the order the file lists them, or every alibi when there are no IDs, and a fault for each ID that picks none. | No |
 | `IdWord` | What someone writes to name an alibi by its ID: the start of it, compared with all 64 digits of each ID in the alibi file. It picks an alibi when it starts the ID of that alibi and of no other, and says what is wrong when it isn't the start of an ID, or starts none or several. | No |
-| `Reason` | An alibi's reason: whether it is blank, and whether another has the same words, whatever the whitespace between them. | No |
+| `Reason` | An alibi's reason: whether another has the same words, whatever the whitespace between them. | No |
+| `AlibiFile::Refusal` | What `Alibi.new` refuses in one alibi's own parts: a path outside the project root, a blank answer, an occurrence below 1. | No |
+| `BlankAnswers` | An alibi's answers: which one is blank, and what to write instead. | No |
 | `Glob` | Chooses, among a project's paths, the ones the alibi file applies to. | No |
 | `ProjectPath` | Refuses a path or glob that leaves the project root: an absolute one, or one with a `..` segment. | No |
 | `Pattern` | Compiles and vets the regexp: it refuses one that can match empty text or can't match in linear time. | No |
@@ -235,7 +237,10 @@ The modulus, `2**31 - 1`, keeps every product under `2**62`, so the arithmetic n
 
 **An alibi excuses one place, or none.** An ambiguous alibi excuses none of its places, and a snippet with several matches and no occurrence excuses none of them, so a reason is never stretched over places it wasn't written for, as #7 decided. The matches it leaves are reported as unexcused, beside the alibi's failure.
 
-**Each reason argues for one place.** `AlibiFile.new` refuses alibis that share a reason, so the rule holds however an alibi file is built, as #11 decided. Reasons are compared as words, since a reason rewrapped across lines, or indented by a multi-line string, is still the same reason. A reason that is blank is refused by `Alibi.new` itself, as an occurrence below 1 is, since neither says anything about the alibi file around it.
+**Each reason argues for one place.** `AlibiFile.new` refuses alibis that share a reason, so the rule holds however an alibi file is built, as #11 decided. Reasons are compared as words, since a reason rewrapped across lines, or indented by a multi-line string, is still the same reason. A blank answer is refused by `Alibi.new` itself, as an occurrence below 1 is, since neither says anything about the alibi file around it. It is every answer the alibi holds, so a file in format 1 refuses a blank `tried`, `evidence`, or `unfixable` as it refuses a blank `reason`, because [#57](https://github.com/setdef/Alibi/issues/57) requires all four. `BlankAnswers` asks an `Answer` whether it is empty, which is the rule that stops a command that asks questions, so one rule says what has nothing in it: whitespace as Unicode counts it, trimmed. The options weighed:
+
+- **Checking in `Format`, only for a format with four answers,** lost because a file written by hand holds a `reason` and no other answer, so `Alibi` would be told which answers to expect, which the alibi already knows from the answers it holds.
+- **Keeping `Reason#blank?` and a second check for the other three** lost because two rules for blank would drift, and a `reason` is one answer among four.
 
 **A parse error names the alibi by its path, and any other message by its ID.** An alibi that Alibi can't read has no snippet yet, and no ID, and its path is what a reader finds in the file. Once it is read, its ID is how a reader tells the alibis of one file apart, so `Alibi#to_s` and every failure line use that, beside the first line of the snippet, which is what a reader looks for in the file.
 
