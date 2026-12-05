@@ -25,18 +25,16 @@ module Alibi
     end
 
     private def go_through(matches, excusing)
-      WalkSummary.new(@request.alibi_file, excusing).through(matches) do |match, left, from|
-        step(match, left, from)
-      end
+      Walk.new(@request.alibi_file, excusing).through(matches) { |match, left, walk| step(match, left, walk) }
     end
 
-    private def step(match, left, excusing)
+    private def step(match, left, walk)
       adding = AddingMatch.new(@request.at(match.address), asking: @asking)
-      WalkStep.new(match, left, adding, out: @out).take(excusing)
+      WalkStep.new(match, left, adding, out: @out).take(walk)
     end
 
-    private def finish(summary)
-      @out.puts(Escaped.new(summary.to_s))
+    private def finish(walk)
+      @out.puts(Escaped.new(walk.to_s))
       ExitStatus::PASSED
     end
 

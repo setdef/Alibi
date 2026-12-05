@@ -1,0 +1,56 @@
+module Alibi
+  # A walk as far as it has gone: the Excusing of the alibi file as the walk has written it,
+  # which the next step starts from, and, for each step taken, whether it wrote an alibi or
+  # left its match for a fix of the code. It says what the walk did when it has gone through
+  # every match: how many alibis it wrote and how many matches it left, and the command that
+  # checks the alibi file, written as FileWord writes the alibi file. It starts with no step,
+  # and each step makes another walk; it reads and writes nothing itself.
+  #
+  # === Examples
+  #
+  #   walk = Alibi::Walk.new("todo.kdl", excusing)
+  #   walk = walk.adding { |excusing| excusing.write(addition) }
+  #   walk.leaving.to_s
+  #   # => "wrote 1 alibi and left 1 match for a fix of the code; to check it, run alibi todo.kdl"
+  class Walk
+    @name: String
+    @excusing: Excusing
+    @steps: Array[bool]
+
+    # The walk through the alibi file named +name+, which has come to +excusing+: the alibi
+    # file as written so far, and the check of it. Each of +steps+ is true for a match that
+    # got an alibi, and false for one that was left. A walk that has taken no step has none.
+    def initialize: (String name, Excusing excusing, ?Array[bool] steps) -> void
+
+    # The walk after a step for each of +matches+, an UnexcusedMatches, in order, each as
+    # #step takes it.
+    def through: (UnexcusedMatches matches) { (Match match, Integer left, Walk walk) -> Walk } -> Walk
+
+    # The walk after one more step, at +match+, with +left+ matches left, which the block
+    # takes: it gets the match, how many are left, and this walk, and answers the walk after
+    # it, from #adding or #leaving. When an editor ended with a status other than 0, the step
+    # raises EditorStopped, and this raises what EditorStopped#in_walk makes of it: nothing
+    # was written for +match+, and the alibis the walk had added so far stay in the alibi
+    # file. Any other error is the step's, as it is.
+    def step: (Match match, Integer left) { (Match match, Integer left, Walk walk) -> Walk } -> Walk
+
+    # The walk after a step that wrote an alibi: the block gets the Excusing the walk has come
+    # to, writes the alibi through it, and answers the Excusing of the alibi file as written,
+    # which the next step starts from. This walk stays as it was.
+    def adding: () { (Excusing excusing) -> Excusing } -> Walk
+
+    # The walk after a step that left its match for a fix of the code, with the Excusing this
+    # walk has come to, since nothing was written.
+    def leaving: () -> Walk
+
+    # The line, which says `wrote no alibi` when none was written, and nothing about matches
+    # left when none was.
+    def to_s: () -> String
+
+    private def outcome: () -> String
+
+    private def kept: () -> String
+
+    private def written: () -> Integer
+  end
+end

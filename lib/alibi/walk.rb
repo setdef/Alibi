@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Alibi
-  class WalkSummary
+  class Walk
     def initialize(name, excusing, steps = [])
       @name = name
       @excusing = excusing
@@ -10,16 +10,23 @@ module Alibi
     end
 
     def through(matches, &)
-      summary = self #: WalkSummary
-      matches.each { |match, left| summary = summary.step(match, left, &) }
-      summary
+      walk = self #: Walk
+      matches.each { |match, left| walk = walk.step(match, left, &) }
+      walk
     end
 
     def step(match, left)
-      wrote, following = yield(match, left, @excusing)
-      WalkSummary.new(@name, following, [*@steps, wrote])
+      yield(match, left, self)
     rescue EditorStopped => e
       raise(e.in_walk(match.address, kept))
+    end
+
+    def adding
+      Walk.new(@name, yield(@excusing), [*@steps, true])
+    end
+
+    def leaving
+      Walk.new(@name, @excusing, [*@steps, false])
     end
 
     def to_s

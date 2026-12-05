@@ -10,19 +10,19 @@ module Alibi
       freeze
     end
 
-    def take(excusing)
+    def take(walk)
       show
-      add(excusing)
+      walk.adding { |excusing| add(excusing) }
     rescue StoppedAtQuestion
       say(declined)
-      [false, excusing]
+      walk.leaving
     end
 
     private def add(excusing)
       addition = @adding.addition(excusing)
       following = excusing.write(addition)
       say("added #{addition.said}")
-      [true, following]
+      following
     end
 
     private def show

@@ -8,28 +8,28 @@ module Alibi
   #
   # === Examples
   #
-  #   Alibi::WalkStep.new(match, 3, adding, out: $stdout).take(excusing)
+  #   Alibi::WalkStep.new(match, 3, adding, out: $stdout).take(walk)
   #   # prints "lib/invoice.rb:2: def total(lines) # TODO", "3 matches left; this one starts at lib/invoice.rb:2:20",
   #   # and "added the alibi 0a916d4 for lib/invoice.rb:2:20 to todo.kdl"
-  #   # => [true, following_excusing]
+  #   # => the walk after it, with one more alibi written
   class WalkStep
     @match: Match
     @left: Integer
     @adding: AddingMatch
     @out: IO | StringIO
 
-    # The step for +match+, with +left+ matches left including it, which +adding+ writes an
-    # alibi for. It writes its lines to +out+.
+    # The step for +match+, with +left+ matches left including it, whose alibi +adding+ gives
+    # the Addition of. It writes its lines to +out+.
     def initialize: (Match match, Integer left, AddingMatch adding, out: IO | StringIO) -> void
 
-    # Shows the match, writes the Addition that +adding+ gives into the alibi file that
-    # +excusing+ holds, and says what was added; answers true and the Excusing of the alibi
-    # file as written. For an answer with nothing in it, writes nothing and says so, and
-    # answers false and +excusing+ as it was, since nothing changed. Raises what AddingMatch
-    # and Excusing#write raise otherwise.
-    def take: (Excusing excusing) -> [bool, Excusing]
+    # Shows the match, writes the Addition that +adding+ gives into the alibi file that +walk+
+    # has come to, and says what was added; answers the walk after it, as Walk#adding gives
+    # it. For an answer with nothing in it, writes nothing and says so, and answers the walk
+    # as Walk#leaving gives it, since nothing changed. Raises what AddingMatch and
+    # Excusing#write raise otherwise.
+    def take: (Walk walk) -> Walk
 
-    private def add: (Excusing excusing) -> [bool, Excusing]
+    private def add: (Excusing excusing) -> Excusing
 
     private def show: () -> void
 

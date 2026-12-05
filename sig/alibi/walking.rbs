@@ -8,7 +8,7 @@ module Alibi
   # TEXT`, and how many matches are left, has AddingMatch ask the four questions in the
   # editor, and writes the alibi as soon as the four have answers. An answer with nothing in it
   # stops that match: nothing is written for it, it is left for a fix of the code, and the
-  # walk goes on to the next. At the end a WalkSummary says how many alibis it wrote and how
+  # walk goes on to the next. At the end the Walk says how many alibis it wrote and how
   # many matches it left, and the command that checks the alibi file. Ctrl-C ends it, and the
   # alibis already written stay, since each was written whole before the next question.
   #
@@ -49,11 +49,11 @@ module Alibi
 
     private def refuse: (UnexcusedMatches matches) -> void
 
-    private def go_through: (UnexcusedMatches matches, Excusing excusing) -> WalkSummary
+    private def go_through: (UnexcusedMatches matches, Excusing excusing) -> Walk
 
-    private def step: (Match match, Integer left, Excusing excusing) -> [bool, Excusing]
+    private def step: (Match match, Integer left, Walk walk) -> Walk
 
-    private def finish: (WalkSummary summary) -> Integer
+    private def finish: (Walk walk) -> Integer
 
     private def nothing_to_add: () -> Integer
   end
