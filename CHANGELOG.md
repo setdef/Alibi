@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.10] - 2026-12-05
+
 ### Changed
 
 - `alibi list --help` shows an example of `--id`, as `alibi --help` does.
@@ -244,7 +246,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   file, a pattern it refuses, an alibi file outside a git working tree, a matched file that isn't UTF-8 text, or a
   bare `alibi` with no `*.kdl` file in `.config/alibi/`.
 
-[Unreleased]: https://github.com/setdef/Alibi/compare/v0.4.9...HEAD
+[Unreleased]: https://github.com/setdef/Alibi/compare/v0.4.10...HEAD
+[0.4.10]: https://github.com/setdef/Alibi/releases/tag/v0.4.10
 [0.4.9]: https://github.com/setdef/Alibi/releases/tag/v0.4.9
 [0.4.8]: https://github.com/setdef/Alibi/releases/tag/v0.4.8
 [0.4.7]: https://github.com/setdef/Alibi/releases/tag/v0.4.7
