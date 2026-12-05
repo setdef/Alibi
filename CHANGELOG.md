@@ -15,6 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   starts no alibi's ID, or the IDs of several alibis, is an error with exit status 2 that says so, and the alibis that
   the other IDs pick are still listed.
 
+### Changed
+
+- A line about one alibi that excuses no match ends with the command that lists it,
+  `; to see it, run alibi list FILE.kdl --id ID`, with the alibi file's name as you gave it and the digits of the ID
+  that the line shows. The line for a match is still `PATH:LINE: TEXT`.
+
 ## [0.4.5] - 2026-12-04
 
 ### Changed

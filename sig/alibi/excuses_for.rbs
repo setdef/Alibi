@@ -1,0 +1,31 @@
+module Alibi
+  # Excuses as one alibi tells them: records what the alibi excuses as Excuses does, and ends
+  # a line about the alibi that excuses no match with what to run to see it, such as
+  # `; to see it, run alibi list todos.kdl --id b819d75`, so that whoever reads the line can
+  # read the alibi, with its reason, without finding it in the alibi file. An alibi's
+  # excuses with no command, because the check has no name for the alibi file, end it with
+  # nothing.
+  #
+  # === Examples
+  #
+  #   excuses = Alibi::Excuses.new("todos.kdl")
+  #   excuses.for("b819d75").failed("lib/a.rb: the alibi b819d75 for \"x\" matches nothing: remove it")
+  #   excuses.verdict(paths: [], matches: []).map(&:to_s)
+  #   # => ["lib/a.rb: the alibi b819d75 for \"x\" matches nothing: remove it; to see it, run alibi list todos.kdl --id b819d75"]
+  class ExcusesFor
+    @excuses: Excuses
+    @command: ListCommand?
+
+    # The excuses of one alibi, recorded in +excuses+, whose failure lines end with
+    # +command+, or with nothing when there is none.
+    def initialize: (Excuses excuses, ListCommand? command) -> void
+
+    # Records that +alibi+, which a report shows as its +to_s+, excuses +match+, and returns
+    # these excuses.
+    def excused: (Match match, _ToS alibi) -> ExcusesFor
+
+    # Records +failure+ with the command that lists the alibi, when there is one, and
+    # returns these excuses.
+    def failed: (String failure) -> ExcusesFor
+  end
+end

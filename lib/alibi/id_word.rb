@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require "shellwords"
-
 module Alibi
   class IdWord
     DIGITS = /\A\h{7,64}\z/
@@ -37,8 +35,7 @@ module Alibi
     end
 
     private def missing(name)
-      "#{name}: no alibi has an ID that starts with #{@digits}: run alibi list #{Shellwords.escape(name)} to see the " \
-        "ID of each"
+      "#{name}: no alibi has an ID that starts with #{@digits}: run #{ListCommand.new(name)} to see the ID of each"
     end
 
     private def several(name)

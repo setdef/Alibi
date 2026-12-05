@@ -30,14 +30,14 @@ module Alibi
       @alibis.identified
     end
 
-    def check(project)
+    def check(project, name: nil)
       files = files_in(project).to_h { |path| [path, project.file(path)] }
-      hear(files, files.transform_values { |file| @pattern.matches(file) })
+      hear(files, files.transform_values { |file| @pattern.matches(file) }, name)
     end
 
-    private def hear(files, matches)
+    private def hear(files, matches, name)
       checked = CheckedFiles.new(files, matches, @alibis)
-      @alibis.claim(checked, Excuses.new).verdict(paths: files.keys, matches: matches.values.flat_map(&:itself))
+      @alibis.claim(checked, Excuses.new(name)).verdict(paths: files.keys, matches: matches.values.flat_map(&:itself))
     end
 
     private def files_in(project)

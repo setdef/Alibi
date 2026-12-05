@@ -36,10 +36,11 @@ module AlibiCheck
     ]
   end
 
-  # The verdict on an alibi file whose glob is lib/**/*.rb and whose pattern is TODO, with the given alibis.
-  def check(*alibis, file: CODE)
+  # The verdict on an alibi file whose glob is lib/**/*.rb and whose pattern is TODO, with the given alibis, which the
+  # check names by the name of the alibi file when it is given.
+  def check(*alibis, file: CODE, name: nil)
     glob = Alibi::Glob.new("lib/**/*.rb")
     alibi_file = Alibi::AlibiFile.new(glob:, pattern: Alibi::Pattern.new("TODO"), alibis:)
-    alibi_file.check(MemoryProject.new(["lib/a.rb", file], ["test/a.rb", "x # TODO\n"]))
+    alibi_file.check(MemoryProject.new(["lib/a.rb", file], ["test/a.rb", "x # TODO\n"]), name:)
   end
 end

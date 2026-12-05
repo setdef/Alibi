@@ -89,9 +89,15 @@ module Alibi
     # checks nothing most likely has a mistyped glob. Raises Error when a file the glob
     # matches isn't UTF-8 text, or when the pattern runs over one for longer than its
     # timeout.
-    def check: (_Project project) -> Verdict
+    #
+    # +name+ is the name of the alibi file as the command line gave it, when the caller
+    # has one. With it, each line about one alibi that fails ends with the command that
+    # lists the alibi, such as `; to see it, run alibi list todos.kdl --id b819d75`, which
+    # Alibi::ListCommand writes. Without it, the lines say nothing of a command, since
+    # nothing says which alibi file to name.
+    def check: (_Project project, ?name: String?) -> Verdict
 
-    private def hear: (Hash[String, ProjectFile] files, Hash[String, Array[Match]] matches) -> Verdict
+    private def hear: (Hash[String, ProjectFile] files, Hash[String, Array[Match]] matches, String? name) -> Verdict
 
     private def files_in: (_Project project) -> Array[String]
 
@@ -168,8 +174,9 @@ module Alibi
       # and with the first line the snippet covers when it covers any once, as
       # `lib/a.rb:3: the alibi b819d75 for "x # TODO" excuses no match, since its snippet
       # holds none: ...`. The alibi calls itself by the digits of its ID that +ids+ gives
-      # it among the alibis of its alibi file.
-      def claim: (CheckedFiles files, Excuses excuses, Ids ids) -> Excuses
+      # it among the alibis of its alibi file, and +excuses+ ends a line about it with the
+      # command that lists it, with those digits, when it knows the name of the alibi file.
+      def claim: (CheckedFiles files, Excuses excuses, Ids ids) -> _Excuses
 
       # The alibi as a report shows it when it has no others to be told apart from: `the
       # alibi`, the first seven digits of its ID, `for`, and the first line of its
@@ -255,9 +262,9 @@ module Alibi
       # starts with the path, and with the first line the snippet covers when it covers
       # any once, as `lib/a.rb:3: the alibi b819d75 for "x # TODO" excuses no match,
       # since its snippet holds none: ...`. Returns +excuses+.
-      def on: (CheckedFile file, Excuses excuses) -> Excuses
+      def on: (CheckedFile file, _Excuses excuses) -> _Excuses
 
-      private def hold: (CheckedFile file, Range[Integer] lines, Excuses excuses) -> Excuses
+      private def hold: (CheckedFile file, Range[Integer] lines, _Excuses excuses) -> _Excuses
 
       private def ambiguous: (Range[Integer] lines, Range[Integer] again) -> String
 

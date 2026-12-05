@@ -1,0 +1,26 @@
+module Alibi
+  # What someone runs to list the alibis of an alibi file, or one alibi of it by its ID, as
+  # a failure line tells them to: `alibi list FILE.kdl --id ID`. The alibi file is written
+  # as a shell reads it, with a `./` before a name that an option or a command could be
+  # mistaken for: one that starts with a dash, or has no `.` and no `/`.
+  #
+  # === Examples
+  #
+  #   Alibi::ListCommand.new(".config/alibi/todos.kdl").to_s
+  #   # => "alibi list .config/alibi/todos.kdl"
+  #   Alibi::ListCommand.new("my todos.kdl", id: "b819d75").to_s
+  #   # => "alibi list my\\ todos.kdl --id b819d75"
+  class ListCommand
+    @name: String
+    @id: String?
+
+    # The command for the alibi file named +name+, as the command line gave it, which lists
+    # the alibi whose ID starts with +id+ when it has one, and every alibi when it hasn't.
+    def initialize: (String name, ?id: String?) -> void
+
+    # The command, ready to paste into a shell.
+    def to_s: () -> String
+
+    private def path: () -> String
+  end
+end

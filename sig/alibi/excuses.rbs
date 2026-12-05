@@ -1,4 +1,14 @@
 module Alibi
+  # What an alibi tells the verdict about the match it excuses, or why it excuses none:
+  # Excuses, or ExcusesFor, which is Excuses as one alibi tells it.
+  interface _Excuses
+    # Records that +alibi+, which a report shows as its +to_s+, excuses +match+.
+    def excused: (Match match, _ToS alibi) -> _Excuses
+
+    # Records +failure+, a line that says why an alibi excuses no match and what to do.
+    def failed: (String failure) -> _Excuses
+  end
+
   # The match that each of an alibi file's alibis excuses, and, for each alibi that
   # excuses none, a line saying why, gathered for the verdict one alibi at a time.
   #
@@ -9,11 +19,18 @@ module Alibi
   #   excuses.verdict(paths: ["lib/a.rb", "lib/b.rb"], matches: [match]).alibis_failed
   #   # => 1
   class Excuses
+    @name: String?
     @excused: Hash[Match, Array[_ToS]]
     @failures: Array[String]
 
-    # No excuses yet.
-    def initialize: () -> void
+    # No excuses yet. +name+ is the name of the alibi file as the command line gave it, when
+    # the caller has one, for the command that each line about an alibi ends with.
+    def initialize: (?String? name) -> void
+
+    # These excuses as the alibi whose ID a message shows as +shown+, the digits of it that
+    # tell it apart from the others in its alibi file, tells them. When these excuses have
+    # a name, each failure that the alibi records ends with the command that lists it.
+    def for: (String shown) -> ExcusesFor
 
     # Records that +alibi+, which a report shows as its +to_s+, excuses +match+, and
     # returns the excuses.

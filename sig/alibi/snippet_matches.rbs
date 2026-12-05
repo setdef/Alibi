@@ -25,7 +25,7 @@ module Alibi
     # as `its snippet holds none: remove it, or bring its snippet up to date`, and tells
     # +excuses+ the line the block returns. Returns +excuses+. +alibi+ is the alibi that
     # excuses the match, which +excuses+ keeps with it.
-    def claim: (Excuses excuses, _ToS alibi) { (String why) -> String } -> Excuses
+    def claim: (_Excuses excuses, _ToS alibi) { (String why) -> String } -> _Excuses
 
     private def excused: () -> Match?
 

@@ -2,9 +2,15 @@
 
 module Alibi
   class Excuses
-    def initialize
+    def initialize(name = nil)
+      @name = name
       @excused = {} #: Hash[Match, Array[_ToS]]
       @failures = [] #: Array[String]
+    end
+
+    def for(shown)
+      name = @name
+      ExcusesFor.new(self, (ListCommand.new(name, id: shown) if name))
     end
 
     def excused(match, alibi)
