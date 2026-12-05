@@ -37,7 +37,9 @@ module Alibi
     # +alibis+, in the order the file lists them, and whose about is +about+: what it bans
     # and why the project bans it, which an alibi file written by hand doesn't have.
     #
-    # Raises Error when two of the alibis have the same reason, as Alibis.new does.
+    # Raises Error when two of the alibis have the same reason, as Alibis.new does, and when
+    # +about+ is blank, which is empty or only whitespace as Unicode counts it: it is `nil`
+    # for a file written by hand, which has none.
     def initialize: (glob: Glob, pattern: Pattern, ?alibis: Array[Alibi], ?about: String?) -> void
 
     # What SealedFormat writes in the nodes at the top of the file, by their names:

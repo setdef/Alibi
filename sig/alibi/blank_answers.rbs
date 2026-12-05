@@ -1,8 +1,9 @@
 module Alibi
-  # An alibi's answers, for the refusal of one that is blank. An answer is blank when
+  # An alibi's answers, or an alibi file's about, for the refusal of one that is blank. An answer is blank when
   # it is empty, or only whitespace as Unicode counts it, as an answer to a question is
   # when a command asks. Every answer an alibi holds is required, so a file in format 1
-  # holds four and a file written by hand holds the reason alone.
+  # holds four and a file written by hand holds the reason alone. An alibi file's `about` is
+  # one more, which a file in format 1 requires.
   #
   # === Examples
   #

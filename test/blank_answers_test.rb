@@ -3,9 +3,10 @@
 require "test_helper"
 
 class BlankAnswersTest < Minitest::Test
-  ANSWERS = { tried: "A.", evidence: "B.", unfixable: "C.", reason: "D." }.freeze
+  ANSWERS = { about: "Z.", tried: "A.", evidence: "B.", unfixable: "C.", reason: "D." }.freeze
   BLANKS = ["", " ", "\n  \t\n", " 　", " "].freeze
   ADVICE = {
+    about: "say what the alibi file bans, and why the project bans it",
     tried: "say what was tried, to fix the code instead",
     evidence: "say what shows that the match is necessary here",
     unfixable: "say why no fix of the code can remove the match",

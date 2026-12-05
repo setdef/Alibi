@@ -3,6 +3,7 @@
 module Alibi
   class BlankAnswers
     ADVICE = {
+      about: "say what the alibi file bans, and why the project bans it",
       tried: "say what was tried, to fix the code instead",
       evidence: "say what shows that the match is necessary here",
       unfixable: "say why no fix of the code can remove the match",

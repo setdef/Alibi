@@ -36,10 +36,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `format 1`, has an `about` that says what it bans and why, gives each alibi an `id` and four answers, `tried`,
   `evidence`, `unfixable`, and `reason`, and ends with a seal. Alibi reaches its verdict on it as on any alibi file.
   It is an error, with exit status 2, when its seal doesn't match the text above it, isn't its last line, or is
-  missing, which means something other than Alibi changed the file, when an `id` isn't its alibi's ID, and when any of
-  an alibi's four answers is blank once whitespace is trimmed. A file in
-  a newer format is an error that says the Alibi that wrote it reads it. An alibi file with no `format` node is read
-  as before.
+  missing, which means something other than Alibi changed the file, when an `id` isn't its alibi's ID, and when an
+  `about` or any of an alibi's four answers is blank once whitespace is trimmed. A file in a newer format is an error
+  that says the Alibi that wrote it reads it. An alibi file with no `format` node is read as before.
 
 ## [0.4.7] - 2026-12-05
 

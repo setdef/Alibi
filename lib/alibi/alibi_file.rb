@@ -12,6 +12,8 @@ module Alibi
       @alibis = Alibis.new(alibis)
       @about = about
       freeze
+      problem = BlankAnswers.new({ about: }.compact).refusal
+      raise(Error, "the alibi file #{problem}") if problem
     end
 
     def values
