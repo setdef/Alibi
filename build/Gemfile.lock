@@ -11,9 +11,11 @@ GEM
 
 PLATFORMS
   aarch64-linux
+  aarch64-linux-musl
   arm64-darwin
   x64-mingw-ucrt
   x86_64-linux
+  x86_64-linux-musl
 
 DEPENDENCIES
   fledge!

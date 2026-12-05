@@ -57,13 +57,17 @@ GEM
     erb (6.0.7)
     erubi (1.13.1)
     ferro-kdl (0.3.0-aarch64-linux-gnu)
+    ferro-kdl (0.3.0-aarch64-linux-musl)
     ferro-kdl (0.3.0-arm64-darwin)
     ferro-kdl (0.3.0-x64-mingw-ucrt)
     ferro-kdl (0.3.0-x86_64-linux-gnu)
+    ferro-kdl (0.3.0-x86_64-linux-musl)
     ferro-usage_lib (0.10.3-aarch64-linux-gnu)
+    ferro-usage_lib (0.10.3-aarch64-linux-musl)
     ferro-usage_lib (0.10.3-arm64-darwin)
     ferro-usage_lib (0.10.3-x64-mingw-ucrt)
     ferro-usage_lib (0.10.3-x86_64-linux-gnu)
+    ferro-usage_lib (0.10.3-x86_64-linux-musl)
     ffi (1.17.4)
     fileutils (1.8.1)
     flay (2.13.3)
@@ -224,9 +228,11 @@ GEM
 
 PLATFORMS
   aarch64-linux
+  aarch64-linux-musl
   arm64-darwin
   x64-mingw-ucrt
   x86_64-linux
+  x86_64-linux-musl
 
 DEPENDENCIES
   alibi!
@@ -271,13 +277,17 @@ CHECKSUMS
   erb (6.0.7) sha256=c5ca6dc25b0ef974a44dc8f59fe847577122483b1968a38dec305c60bf91ee92
   erubi (1.13.1) sha256=a082103b0885dbc5ecf1172fede897f9ebdb745a4b97a5e8dc63953db1ee4ad9
   ferro-kdl (0.3.0-aarch64-linux-gnu) sha256=44fe6b6eef0d25ac1d3180fa55647050ecd16810c1d43e3603457dbce731140c
+  ferro-kdl (0.3.0-aarch64-linux-musl) sha256=75aa43b359b1616ab65fbfdd253e9a626ab58156b6ee8ed4b180d5a78860a540
   ferro-kdl (0.3.0-arm64-darwin) sha256=b39f0d5daf8d510d3b929a27e0b71d8c905df4015212dc787195ec3319395431
   ferro-kdl (0.3.0-x64-mingw-ucrt) sha256=0d4af0134cdc9356c1d99c6d7921d5b7b258e90b45ac3adaea1f1f6ba94f3aa0
   ferro-kdl (0.3.0-x86_64-linux-gnu) sha256=8c3132421fcc036360486620bdb48ce22fe647ef4bd582648df2a377440c7028
+  ferro-kdl (0.3.0-x86_64-linux-musl) sha256=d00f022b9e84b5c0fd16ee44ecac1016386498e38d86cb242bf487b703746e42
   ferro-usage_lib (0.10.3-aarch64-linux-gnu) sha256=864322d8be15e124d81916c6b9beceb8f4627bc406bb50b5c070226e93c0a1fe
+  ferro-usage_lib (0.10.3-aarch64-linux-musl) sha256=e487910b6bfbf427ef9a04842fdf18d0105a7fa7f12d80c93bcb3ac28d382dae
   ferro-usage_lib (0.10.3-arm64-darwin) sha256=2415fc5ed9e1ad58c786dcb6089847ed9a922a07b6d6de369e1ed4a6a23019f9
   ferro-usage_lib (0.10.3-x64-mingw-ucrt) sha256=90316066da89a14fe2b9ae2571d5c272006f235e6d2f33ec423cfedc1286d6e0
   ferro-usage_lib (0.10.3-x86_64-linux-gnu) sha256=9191530710e38e244553276790bc9de5e5f05023f4acb608f3458fbb73b4bbec
+  ferro-usage_lib (0.10.3-x86_64-linux-musl) sha256=2bd48a2f6637ed9f836df701f1c39a46598f03bd3a2742bbd6fd8ff91cfb28d2
   ffi (1.17.4) sha256=bcd1642e06f0d16fc9e09ac6d49c3a7298b9789bcb58127302f934e437d60acf
   fileutils (1.8.1) sha256=2d541a1ee34a9ed5c4f054be8fb819a26b5d654488a31dc8806917cf448b9cc3
   flay (2.13.3) sha256=664cea795a61a8bff71b9a3e4d5fca50f70308c99f6be93b522fc75ff25dd289
