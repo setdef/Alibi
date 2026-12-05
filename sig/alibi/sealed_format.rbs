@@ -1,7 +1,8 @@
 module Alibi
   # A format that Alibi writes whole and seals: a comment that says Alibi wrote the file,
   # the `format` node with its version, the nodes its Format has, and the seal last, in
-  # the canonical form.
+  # the canonical form. Alibi reads a file in this format through the same object, so the
+  # reader and the writer share one description of its nodes.
   #
   # === Examples
   #
@@ -11,11 +12,30 @@ module Alibi
     # The comment that opens every file Alibi writes.
     HEADER: String
 
+    # The nodes around the format's own: the `format` node and the seal, each with what it
+    # holds.
+    FRAME: Hash[Symbol, String]
+
+    # What an error says when an alibi file in a sealed format holds what Alibi wouldn't
+    # write.
+    CHANGED: String
+
     @version: Integer
     @format: Format
 
     # The format whose version is +version+, and whose nodes are +format+'s.
     def initialize: (Integer version, Format format) -> void
+
+    # Raises Error as Format#vet does, with the `format` node and the seal among the nodes
+    # the top of the file may have.
+    def vet: (AlibiFile::Nodes nodes) -> void
+
+    # The alibis, as Format#alibis reads them.
+    def alibis: (AlibiFile::Nodes nodes) -> Array[AlibiFile::Alibi]
+
+    # Raises Error as Format#check does, when a node that holds a copy of what Alibi works
+    # out, such as an alibi's `id`, isn't what Alibi would write.
+    def check: (AlibiFile::Nodes nodes, AlibiFile alibi_file) -> void
 
     # The whole text of +alibi_file+ in this format, sealed, from the values it gives, with
     # each alibi's ID worked out afresh. It writes no file: the commands that change alibi

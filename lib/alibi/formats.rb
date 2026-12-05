@@ -2,12 +2,15 @@
 
 module Alibi
   module Formats
+    WRITTEN = 1
+    public_constant(:WRITTEN)
+
     def self.by_hand
       Format.new(FormatNodes.new([files, pattern]), FormatNodes.new([snippet, reason, occurrence]))
     end
 
     def self.one
-      SealedFormat.new(1, Format.new(FormatNodes.new([about, files, pattern]), FormatNodes.new(answered)))
+      SealedFormat.new(WRITTEN, Format.new(FormatNodes.new([about, files, pattern]), FormatNodes.new(answered)))
     end
 
     def self.about
@@ -16,7 +19,7 @@ module Alibi
 
     def self.answered
       [
-        FormatNode.new(:id, CanonicalForm::Quoted, "the alibi's ID"),
+        FormatCopy.new(:id, CanonicalForm::Quoted, "the alibi's ID"),
         snippet,
         occurrence,
         FormatNode.new(:tried, CanonicalForm::Text, "what was tried, to fix the code instead"),

@@ -20,5 +20,7 @@ module Alibi
       number = values.number(@name)
       CanonicalForm::Node.new(@name.to_s, [CanonicalForm::Number.new(number)]) if number
     end
+
+    def check(_nodes, _values); end
   end
 end

@@ -1,19 +1,28 @@
 module Alibi
-  # The formats Alibi reads alibi files in.
+  # The formats Alibi reads alibi files in, each described once for the reader and the
+  # writer. FormatVersion says which one a file is in.
+  #
+  # === Examples
+  #
+  #   Alibi::Formats.one.write(alibi_file)
+  #   # => the text of +alibi_file+ in format 1, sealed
   module Formats
+    # The format version that Alibi writes, and the newest it reads.
+    WRITTEN: Integer
+
     # The format of an alibi file written by hand, with no `format` node: a `files` node
     # and a `pattern` node, and `alibi` nodes, each with a `snippet` and a `reason`, and
     # an `occurrence` at most once.
     def self.by_hand: () -> Format
 
-    # Format 1, which Alibi writes: at the top an `about`, `files`, and `pattern`, and in
-    # each `alibi` node its `id`, `snippet`, `occurrence` at most once, and its four
-    # answers, `tried`, `evidence`, `unfixable`, and `reason`, in that order.
+    # Format 1, which Alibi writes and reads: at the top an `about`, `files`, and
+    # `pattern`, and in each `alibi` node its `id`, `snippet`, `occurrence` at most once,
+    # and its four answers, `tried`, `evidence`, `unfixable`, and `reason`, in that order.
     def self.one: () -> SealedFormat
 
     def self.about: () -> FormatNode
 
-    def self.answered: () -> Array[FormatNode | FormatNumber]
+    def self.answered: () -> Array[FormatNode | FormatCopy | FormatNumber]
 
     def self.files: () -> FormatNode
 

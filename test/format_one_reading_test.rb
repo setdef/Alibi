@@ -1,0 +1,78 @@
+# frozen_string_literal: true
+
+require "format_one_file"
+require "memory_project"
+require "test_helper"
+
+# What the check makes of an alibi file in format 1 that Alibi wrote: the same parts, and the verdict it reaches on any
+# alibi file.
+class FormatOneReadingTest < Minitest::Test
+  include FormatOneFile
+
+  CODE = "def a\n  x # TODO\n  y # TODO # TODO\nend\n"
+  LISTED = [
+    "  x # TODO",
+    "  tried:",
+    "  Moved the call into a job.",
+    "  evidence:",
+    "  Issue #12.",
+    "  unfixable:",
+    "  The gem has no other entry point.",
+    "  reason:",
+    "  Waits on #12.",
+  ].freeze
+  private_constant(:CODE, :LISTED)
+
+  def test_reads_what_alibi_wrote_back_to_the_same_parts
+    text = written
+
+    assert_equal(text, Alibi::Formats.one.write(Alibi::AlibiFile.parse(text)))
+    assert_equal(alibi_file.listed, Alibi::AlibiFile.parse(text).listed)
+  end
+
+  def test_reaches_its_verdict_as_for_a_file_written_by_hand
+    verdict = Alibi::AlibiFile.parse(written).check(MemoryProject.new(["lib/a.rb", CODE]))
+
+    assert_predicate(verdict, :passed?)
+    assert_equal(3, verdict.matches_found)
+  end
+
+  def test_lists_the_four_answers_in_order_after_the_snippet
+    lines = Alibi::AlibiList.new([["a.kdl", Alibi::AlibiFile.parse(written)]]).lines
+
+    assert_equal(LISTED, lines.drop(1).take(9))
+  end
+
+  def test_each_node_of_format_one_is_required
+    {
+      about: "no `about` node: add one, with what the alibi file bans, and why the project bans it",
+      files: "no `files` node: add one, with the glob of the files to check",
+    }.each do |name, message|
+      assert_error(message, resealed(written) { |above| above.sub(/^#{name} .*\n(?:    .*\n)*(?:    """#\n)?/, "") })
+    end
+  end
+
+  def test_each_answer_is_required
+    text = resealed(written) { |above| above.sub(/^    tried #"""\n.*?"""#\n/m, "") }
+
+    assert_error('alibi "lib/a.rb": no `tried` node: add one, with what was tried, to fix the code instead', text)
+  end
+
+  def test_an_unknown_node_is_an_error_that_names_the_nodes_of_format_one
+    assert_error(
+      "unknown node `glob`: an alibi file has only `about`, `files`, `pattern`, `alibi`, `format`, and `seal`",
+      resealed(written) { |above| above.sub("files ", "glob \"a\"\nfiles ") }
+    )
+  end
+
+  def test_a_file_with_no_format_node_holds_none_of_the_nodes_of_format_one
+    assert_error(
+      "unknown node `about`: an alibi file has only `files`, `pattern`, and `alibi`",
+      %(about "x"\nfiles "a"\npattern "x"\n)
+    )
+    assert_error(
+      'alibi "a": unknown node `id`: an `alibi` node has only `snippet`, `reason`, and `occurrence`',
+      %(files "a"\npattern "x"\nalibi "a" {\n  id "x"\n  snippet "x"\n  reason "r"\n}\n)
+    )
+  end
+end

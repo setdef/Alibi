@@ -1,7 +1,7 @@
 module Alibi
   # The bytes of an alibi file, read for its seal: whether the seal is there, where it
-  # is, and whether it matches the text above it. It doesn't parse the KDL. Nothing
-  # reaches it yet.
+  # is, and whether it matches the text above it. It doesn't parse the KDL.
+  # FormatVersion reads it for a file in format 1.
   #
   # === Examples
   #

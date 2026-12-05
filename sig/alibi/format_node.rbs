@@ -31,5 +31,9 @@ module Alibi
     # The node, with the text that +values+ has for its name as its string. Raises Error,
     # with the hint, when +values+ has none, since the format requires the node.
     def node: (Values values) -> CanonicalForm::Node
+
+    # Checks nothing: only a FormatCopy holds what Alibi works out from the rest of the
+    # file.
+    def check: (AlibiFile::Nodes nodes, Values values) -> void
   end
 end

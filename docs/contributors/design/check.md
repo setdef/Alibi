@@ -1,12 +1,12 @@
 # The check
 
-How Alibi reaches a verdict on an alibi file, and why it is built this way, for the people who change it. The words are the [glossary](../../glossary.md)'s: alibi file, glob, pattern, project root, project file, match, verdict, alibi, snippet, occurrence, ID, reason, unexcused match, stale alibi, ambiguous alibi, canonical form, seal, command, list, usage spec, hint, interruption, question, answer, template, and editor.
+How Alibi reaches a verdict on an alibi file, and why it is built this way, for the people who change it. The words are the [glossary](../../glossary.md)'s: alibi file, glob, pattern, project root, project file, match, verdict, alibi, snippet, occurrence, ID, reason, about, tried, evidence, unfixable, format version, unexcused match, stale alibi, ambiguous alibi, canonical form, seal, command, list, usage spec, hint, interruption, question, answer, template, and editor.
 
 ## What the check does
 
 For each alibi file it is given, Alibi:
 
-1. reads the file's bytes and parses them as KDL 2 into a glob, a pattern, and alibis, refusing anything else;
+1. reads the file's bytes, parses them as KDL 2, finds its format version, checks the seal of a file in format 1, and reads a glob, a pattern, and alibis, refusing anything else;
 2. finds the project root and the project files: in a git working tree, git gives the top of the tree that holds the alibi file, which is the root, and lists the files; anywhere else, the root is the folder where Alibi runs, and the files are every regular file found by walking it;
 3. keeps the project files the glob matches, reads each one as UTF-8 with LF line breaks, and runs the pattern over its whole text;
 4. reaches a verdict: a pass when every match has exactly one alibi and every alibi excuses one match, a failure otherwise, and an error when the glob matched no file;
@@ -31,8 +31,9 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `AlibiFile` | Holds a glob, a pattern, and alibis, and checks a project against them, refusing a project the glob matches no file in. | No |
 | `AlibiFile::KdlReader`, `AlibiFile::Diagnostic` | Read an alibi file's text as KDL 2 with ferro-kdl, and give the nodes at its top, and say a syntax error by the message of its first fault and where it starts. | No |
 | `AlibiFile::Parser`, `AlibiFile::AlibiNode`, `AlibiFile::Nodes`, `AlibiFile::Node`, `AlibiFile::Argument` | Turn an alibi file's KDL into an `AlibiFile`, refusing anything else in it. `Nodes` holds the checks that apply to the nodes at one level: each is known, and a required one appears once. `Argument` reads a node's one string or integer. | No |
-| `Format`, `FormatNodes`, `FormatNode`, `FormatNumber`, `Formats` | Which nodes an alibi file holds in one format, at its top and in each `alibi` node, each once or at most once, in order, and how Alibi writes each, so that the parser refuses any other node and the writer writes these. `Formats` gives each format Alibi reads or writes. | No |
-| `SealedFormat` | Writes a whole alibi file in a format Alibi seals: the comment that says Alibi wrote it, the `format` node, its `Format`'s nodes, and the seal. Nothing calls it yet. | No |
+| `Format`, `FormatNodes`, `FormatNode`, `FormatCopy`, `FormatNumber`, `Formats` | Which nodes an alibi file holds in one format, at its top and in each `alibi` node, each once or at most once, in order, and how Alibi writes each, so that the parser refuses any other node and the writer writes these. A `FormatCopy`, an alibi's `id`, holds what Alibi works out, and reading checks it. `Formats` gives each format Alibi reads or writes. | No |
+| `FormatVersion` | Reads an alibi file's `format` node and gives the format to read the file in: written by hand, with no `format` node, or format 1, whose seal has to match. | No |
+| `SealedFormat` | Writes a whole alibi file in a format Alibi seals: the comment that says Alibi wrote it, the `format` node, its `Format`'s nodes, and the seal. The parser reads a file in that format through it too. No command writes one yet. | No |
 | `Values` | The value of each node Alibi writes at one level, by the node's name, as an `AlibiFile` or an alibi gives them. | No |
 | `AlibiFile::Alibi`, `AlibiFile::Alibis` | One alibi, which asks its claim to say which match it excuses or why it excuses none, and an alibi file's alibis, which refuse two of them with the same reason and give each alibi the ID digits it shows. Each also gives what a list shows of an alibi, with no layout. | No |
 | `AlibiFile::Claim` | What one alibi claims in a file: where its snippet occurs, and the match it excuses there, or the line that says why it excuses none, with the alibi named as a message names it. | No |
@@ -64,7 +65,7 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `Report` | Writes a verdict for a person or a log. | Writes to the stream it is given |
 | `Listing` | Lists each alibi file a command line names that could be read, with `AlibiList`, only the alibis that the IDs pick when it has some, and answers the exit status: 2 when one could not be read or an ID picks no alibi, as `Checking` does for a check. | Writes to the stream it is given |
 | `AlibiList` | The lines of `alibi list`: each alibi laid out by `ListedAlibi`, escaped, a blank line between alibis, and each alibi file's name when there are several. | Writes to the stream it is given |
-| `ListedAlibi` | One alibi as `alibi list` lays it out: a line with its ID and path, then its snippet and its reason, indented. | No |
+| `ListedAlibi` | One alibi as `alibi list` lays it out: a line with its ID and path, then its snippet and its answers, each after a line with its name, indented. | No |
 | `Count` | A number with the word for one thing or several, as a report writes it. | No |
 | `Series`, `LineSpan` | Items as a list in a sentence, and a range of line numbers as `line 3` or `lines 2 to 3`, as a failure line writes them. | No |
 | `Interruption` | Ends the process by SIGINT after Ctrl-C, on a system that has the signal, once `CommandLine` has written its line and answered 130. | Flushes standard output and signals the process |
@@ -75,7 +76,7 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `CanonicalForm`, `CanonicalForm::Block`, `CanonicalForm::Comment`, `CanonicalForm::Node`, `CanonicalForm::Number`, `CanonicalForm::Quoted`, `CanonicalForm::Raw`, `CanonicalForm::Text` | Write comments and nodes as an alibi file's KDL in the canonical form, and read the text back with the reader of alibi files before returning it. | No |
 | `CanonicalForm::Hashes`, `CanonicalForm::Escaping`, `CanonicalForm::Unicode` | The `#` fence of a raw string, the escapes of a string, and the refusal of text that isn't UTF-8. | No |
 | `Seal` | The seal of the text above an alibi file's seal line: its digest, and its node. | No |
-| `SealedFile` | Says whether an alibi file's seal matches, doesn't match, isn't the last line, or is missing. Nothing calls it yet. | No |
+| `SealedFile` | Says whether an alibi file's seal matches, doesn't match, isn't the last line, or is missing. | No |
 | `Question` | A question a command asks before it writes an alibi: its name, which gives its flag, its text, its `Template`, and the words of each way it stops. Nothing calls it yet. | No |
 | `Template` | The text of the file an editor opens for a question, and the reading of the file the editor leaves into an `Answer`, with the comment lines dropped. Nothing calls it yet. | No |
 | `Answer` | The answer to a question, from the bytes of a file: UTF-8, each CRLF read as LF, the whitespace that ends the whole text trimmed, and, for an editor's file, the comment lines left out. Nothing calls it yet. | No |
@@ -238,9 +239,9 @@ The modulus, `2**31 - 1`, keeps every product under `2**62`, so the arithmetic n
 
 **A parse error names the alibi by its path, and any other message by its ID.** An alibi that Alibi can't read has no snippet yet, and no ID, and its path is what a reader finds in the file. Once it is read, its ID is how a reader tells the alibis of one file apart, so `Alibi#to_s` and every failure line use that, beside the first line of the snippet, which is what a reader looks for in the file.
 
-**An ID is derived each time and stored nowhere.** No alibi file holds one, so the format of an alibi file is the same, and an ID can never disagree with the alibi it names. It changes when the alibi's path, snippet, or occurrence does, as it should: those are what say which match an alibi excuses. The reason is left out, since rewording a reason excuses the same match. The digest covers the snippet's lines without their indent, as the snippet's comparison with the file ignores it, so reindenting the code changes no ID. The weighed options and why each lost:
+**An ID is derived each time.** An alibi file written by hand holds none, and an alibi file in format 1 holds a copy in each alibi's `id`, which the writer writes afresh and the check compares with the ID it works out, so an ID can never disagree with the alibi it names. It changes when the alibi's path, snippet, or occurrence does, as it should: those are what say which match an alibi excuses. The reason is left out, since rewording a reason excuses the same match. The digest covers the snippet's lines without their indent, as the snippet's comparison with the file ignores it, so reindenting the code changes no ID. The weighed options and why each lost:
 
-- **A number the alibi file holds** needs a field the format doesn't have, and a number that stays unique when several people add alibis at once.
+- **A number the alibi file holds** needs a number that stays unique when several people add alibis at once, which a digest is without anyone keeping count.
 - **The alibi's place in the file, or a line number** changes when someone adds, removes, or reorders alibis, or edits the code above a match, so a message pasted into a review would name another alibi the next day.
 - **The first line of the snippet alone,** which is what a message showed before, gives one name to two alibis whose snippets begin with the same line, such as `def total(lines) # rubocop:disable Metrics/AbcSize`.
 - **A short checksum such as CRC-32** needs a library or code for nothing: SHA-256 is in Ruby's standard library, and `Seal` already uses it.
@@ -289,7 +290,7 @@ The modulus, `2**31 - 1`, keeps every product under `2**62`, so the arithmetic n
 
 The options weighed:
 
-- **An `alibi diff` command** lost because git already compares two versions of a file, and an `alibi diff` that paired the alibis of two versions would have to guess which new alibi is which old one when its snippet or reason changed, since an alibi file holds no name for an alibi and an ID changes with the snippet.
+- **An `alibi diff` command** lost because git already compares two versions of a file, and an `alibi diff` that paired the alibis of two versions would have to guess which new alibi is which old one when its snippet or reason changed, since an alibi file written by hand holds no name for an alibi, and an ID changes with the snippet.
 - **Printing the alibi files with `cat`** lost because it shows no IDs, which every message about an alibi uses, and a reader would need them to match a failure line with an alibi.
 - **`--json`** lost because an alibi file is KDL, which programs read already. A second format would be a second contract to keep, and the issue accepted none.
 - **Always writing the name of the alibi file** lost because git's temporary file for each side of a diff has a folder name of its own, so the name would make every textconv diff differ on its first line.
@@ -348,7 +349,7 @@ Two things differ from git or are left out. Git's documentation for `GIT_EDITOR`
 
 ## The writer and the seal
 
-`SealedFormat` writes a whole alibi file in format 1 through `CanonicalForm` and `Seal`, from an `AlibiFile`, so that the commands that write alibi files ([#57](https://github.com/setdef/Alibi/issues/57), [#58](https://github.com/setdef/Alibi/issues/58), [#59](https://github.com/setdef/Alibi/issues/59), and [#63](https://github.com/setdef/Alibi/issues/63)) write through it. No command calls it yet, and it writes no file to disk: writing the file, and replacing it whole, are the commands' work. Nothing reaches `SealedFile` yet. None of `CanonicalForm`, `Seal`, and `SealedFile` refers to a node by name: `Format` says which nodes there are, in which order, and how to write each argument.
+`SealedFormat` writes a whole alibi file in format 1 through `CanonicalForm` and `Seal`, from an `AlibiFile`, so that the commands that write alibi files ([#57](https://github.com/setdef/Alibi/issues/57), [#58](https://github.com/setdef/Alibi/issues/58), [#59](https://github.com/setdef/Alibi/issues/59), and [#63](https://github.com/setdef/Alibi/issues/63)) write through it. No command calls it yet, and it writes no file to disk: writing the file, and replacing it whole, are the commands' work. The check reads a file in format 1 through the same `SealedFormat`, and `FormatVersion` asks `SealedFile` whether its seal matches. None of `CanonicalForm`, `Seal`, and `SealedFile` refers to a node by name: `Format` says which nodes there are, in which order, and how to write each argument.
 
 ### Format 1
 
@@ -364,6 +365,32 @@ Alibi writes format 1, in the canonical form, in this order: a one-line comment 
 **A snippet is written as it was copied, indent and all.** `Snippet#as_copied` keeps the text it was made from, so a reviewer reads the code as it is in its file. The ID, and the comparison with the file, still ignore each line's indent, so the indent changes nothing else.
 
 **A value missing for a node the format requires is an `Error`,** such as an alibi file read from a file written by hand, which has no `about`, or an alibi with no `tried`. The commands that write alibi files ask for each before they write.
+
+### Reading either kind of file
+
+The check reads two kinds of alibi file: one written by hand, with no `format` node, which it reads as it did before format 1, with no seal and no `id`; and one in format 1. `FormatVersion` looks at the `format` node once and gives the parser a format: `Formats.by_hand`, or `Formats.one`, after it has checked that a file in format 1 has one seal, on its last line, and that the seal matches. A `format` node with a number above 1 is an error that says the file is newer than this Alibi reads, and that the Alibi that wrote it reads it. Any other value is an error. [#61](https://github.com/setdef/Alibi/issues/61)'s rule that a file written by hand is an error waits until the commands that write alibi files exist.
+
+The parser then does the same for both: the format vets the nodes at the top and in each `alibi` node, the alibis and the `AlibiFile` are built from the same values, and the format checks the copies it holds. The verdict is reached as it was. A file written by hand has no `about` and no answers but the reason, so those are nil, and `Alibi` keeps the answers it was given, in order, so `alibi list` shows one answer or four with no test of the kind of file.
+
+**An alibi file of either kind is one `AlibiFile`, and the kind is a `Format`.** The options weighed for the representation:
+
+- **Checks of the format version in the parser, `AlibiNode`, and the list,** each asking whether the file is in format 1, lost because each new format would add a branch to each of them, and a branch missed in one would read a node the format doesn't have.
+- **Two classes of alibi file and of alibi,** one for each kind, lost because the check is the same for both: the two would share the glob, the pattern, the matching, and the verdict, and differ only in what they hold and how they are written, which is data.
+- **One `AlibiFile` and one `Alibi`, with the differences in the `Format` the file is read in,** won. What a file holds is a list of `FormatNode`s for each level, so a format is data, and the parser, the writer, and the list run the same code for either kind.
+
+**The stored ID is checked by the format, against what the writer would write.** `id` is a `FormatCopy`: once the `AlibiFile` is built, so that `Ids` has every alibi's ID and how many digits each needs, `Format#check` gives each `alibi` node the values the writer would write for its alibi, and the copy compares its string with them. An `id` that isn't the ID, at the length the check shows, is an error that names the alibi by its path, as an error in an `alibi` node does, and shows the ID that Alibi writes. The options weighed:
+
+- **An `id` that `Alibi` holds, checked in `Alibis.new`,** as `Alibis.new` refuses two alibis with one reason, lost because the stored ID is a copy that only format 1 has, and an `Alibi` would carry a field that is nil for every alibi written by hand, and that the ID it works out makes redundant.
+- **Writing the parsed file again and comparing the bytes** would check the IDs, the order, and the canonical form at once, but it ties every version of Alibi to one canonical form, as the seal's digest of the bytes does not, and it can say only that the file differs, not what differs.
+- **A failure in the verdict** lost because a wrong `id` says nothing about the project: the file is wrong, so it is an error, as a broken seal is.
+- **A copy checked by the format that writes it** won: the comparison uses the writer's values, so the reader can't expect an ID that the writer wouldn't write.
+
+**The reader and the writer share one description of format 1.** `Formats.one` builds the `SealedFormat` that `SealedFormat#write` writes with and that the parser reads with, and its `Format` lists each node once: its name, what it holds, how it is written, and whether it is required. The parser refuses what isn't on the list, and the writer writes what is, in its order. The comment, the `format` node, and the seal are the `SealedFormat`'s, and `FormatVersion` reads them. `test/format_one_reading_test.rb` writes a file, reads it, and writes it again, and the two texts have to be the same. The options weighed:
+
+- **A separate list of nodes for the reader and for the writer** lost because nothing but a test would keep the two lists the same.
+- **A schema in KDL that both read** lost because Alibi would carry a reader for a second format to describe its first, and the kinds of string are Ruby classes that a schema would have to name anyway.
+- **Writing the parsed file again to check it** lost, as above.
+- **One list of nodes in Ruby, which both use,** won.
 
 ### Writing the canonical form
 
@@ -409,9 +436,9 @@ Its traps:
 - **`alibi seal` and a line break come first in the digest,** so the `sha256sum` of the text alone isn't a seal. The prefix is in Alibi's source, so the seal catches an edit made in an editor and not someone who reads that source. It has no key, since anyone who can run Alibi would have the key.
 - **The seal is the last node,** a node and not a comment, so the reader that parses an alibi file sees it. The text above it ends with the blank line that sets it apart from the last block, and the digest covers that line.
 - **`SealedFile` finds a seal by its line,** not by parsing: the last line has to be `seal`, one string, and a line break. Any other line that starts with `seal` and a space or a tab makes the state `:misplaced`. A file that Alibi wrote can't hold one inside a multi-line string, since every line of such a string is indented.
-- **A file with two seals** holds the first among the text above the second, so its state says nothing about the first. The reader that parses the file has to refuse a second `seal` node, as it refuses any other node in the wrong place. Nothing does yet.
+- **A file with two seals** holds the first among the text above the second, so its state says nothing about the first. `FormatVersion` refuses a second `seal` node, as the parser refuses any other node given twice.
 
-The check will say what each state means and which exit status it returns. It doesn't read seals yet.
+For a file in format 1, every state but `:matches` is an error with exit status 2: the seal doesn't match the text above it, isn't the last line, or is missing, and each message says that something other than Alibi changed the alibi file. A file written by hand has no seal, and the check doesn't look for one.
 
 ## Traps
 
@@ -439,5 +466,5 @@ The check will say what each state means and which exit status it returns. It do
 - **Take more than one glob or pattern in an alibi file,** or flags for the pattern outside the pattern itself.
 - **Guard against a document nested past about 41,000 levels.** ferro-kdl's parser calls itself once for each level of children, on a thread with a 256 MiB stack, and a document nested more deeply ends the process with `SIGSEGV`, which no rescue catches. About 160 KB of text can nest that deeply, and [#64](https://github.com/setdef/Alibi/issues/64) measured one that nests 100,000 levels. ferro-kdl's README ("Compatibility") and reference ("Limits") say so. An alibi file is two levels deep, and it is part of the project of whoever runs Alibi, so Alibi sets no limit on its size or depth.
 - **Read a file outside the project root,** a file that git ignores, a file inside a submodule, or a file through a symlink.
-- **Take an ID from an alibi file.** An ID is for naming an alibi in a message or a list, and Alibi works it out from the alibi. The command line takes the start of one, from `alibi list --id`, only to pick the alibis to list.
+- **Take an ID from an alibi file.** An ID is for naming an alibi in a message or a list, and Alibi works it out from the alibi. The command line takes the start of one, from `alibi list --id`, only to pick the alibis to list. The `id` of an alibi in format 1 is a copy, for `grep`, that the check compares with the ID it works out.
 - **Print color, or any format but lines of text,** whether it checks or lists.

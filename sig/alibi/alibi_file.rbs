@@ -59,6 +59,13 @@ module Alibi
     # one string, and an `occurrence` with one integer at most; AlibiNode#alibi says
     # which. Raises Error when Glob.new or Pattern.new refuses the glob or the pattern,
     # and as AlibiFile.new does.
+    #
+    # That is a file written by hand, with no `format` node. A file in format 1 holds a
+    # `format` node, an `about`, and a seal, and each alibi holds an `id` and four
+    # answers, `tried`, `evidence`, `unfixable`, and `reason`, each once. Raises Error as
+    # FormatVersion#format does for a `format` node that isn't 1 and a seal that doesn't
+    # match, and, naming the alibi by its path, when an `id` isn't the alibi's ID with the
+    # digits a message shows.
     def self.parse: (String source) -> AlibiFile
 
     # What `alibi list` shows of each alibi, in the order the file lists them: for each, its
@@ -334,6 +341,7 @@ module Alibi
 
     # Reads the KDL of an alibi file into an AlibiFile, through the Format it is in.
     class Parser
+      @source: String
       @nodes: Nodes
 
       # The parser of +source+. Raises Error as AlibiFile.parse does when +source+ isn't
@@ -342,6 +350,8 @@ module Alibi
 
       # The alibi file, or Error as AlibiFile.parse raises it.
       def alibi_file: () -> AlibiFile
+
+      private def built: (Array[Alibi] alibis) -> AlibiFile
     end
 
     # The nodes at one level of an alibi file's KDL: the top of the file, or inside an
@@ -444,14 +454,14 @@ module Alibi
     end
 
     # One `alibi` node: a path with children, which its format names. Reads the node into
-    # an Alibi.
+    # an Alibi, and checks the nodes that hold a copy of what Alibi works out.
     class AlibiNode
       @node: Node
       @children: Nodes
       @format: FormatNodes
 
-      # The alibi node +node+, whose children are +format+'s: a `snippet` and a `reason`,
-      # each once, and an `occurrence`, at most once, in an alibi file written by hand.
+      # The alibi node +node+, whose children are +format+'s: in an alibi file written by
+      # hand, a `snippet` and a `reason`, each once, and an `occurrence`, at most once.
       def initialize: (Node node, FormatNodes format) -> void
 
       # The alibi the node writes.
@@ -464,7 +474,14 @@ module Alibi
       # an occurrence below 1.
       def alibi: () -> Alibi
 
-      private def read: () -> [Snippet, String, Integer?]
+      # Raises Error, naming the alibi by its path, when a child that holds a copy of what
+      # Alibi works out, such as its `id`, doesn't hold what +values+, the values Alibi
+      # would write for the alibi, has for it.
+      def check: (Values values) -> void
+
+      private def read: () -> [Snippet, Hash[Symbol, String], Integer?]
+
+      private def answers: () -> Hash[Symbol, String]
 
       private def named_by: [T] (String path) { () -> T } -> T
     end

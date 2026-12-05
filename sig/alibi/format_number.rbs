@@ -24,5 +24,8 @@ module Alibi
 
     # The node, with the number that +values+ has for its name, or nil when it has none.
     def node: (Values values) -> CanonicalForm::Node?
+
+    # Checks nothing, since a number is no copy of what Alibi works out.
+    def check: (AlibiFile::Nodes nodes, Values values) -> void
   end
 end

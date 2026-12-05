@@ -1,0 +1,60 @@
+# frozen_string_literal: true
+
+require "alibi_ids"
+require "format_one_file"
+require "test_helper"
+
+# What the check refuses in an alibi file that says it is in a format: a seal that something other than Alibi broke, an
+# ID that isn't the alibi's, and a format that this Alibi doesn't read.
+class FormatOneRefusalsTest < Minitest::Test
+  include FormatOneFile
+
+  def test_a_seal_that_does_not_match_is_an_error
+    assert_error("the seal doesn't match the text above it: #{CHANGED}", written.sub("Issue #12.", "Issue #13."))
+  end
+
+  def test_a_seal_that_is_not_the_last_line_is_an_error
+    assert_error("the seal isn't the last line: #{CHANGED}", "#{written}// A comment.\n")
+  end
+
+  def test_a_file_in_format_one_with_no_seal_is_an_error
+    assert_error("the alibi file has `format 1` and no seal: #{CHANGED}", above(written))
+  end
+
+  def test_a_second_seal_is_an_error
+    assert_error("more than one `seal` node: keep one", resealed(written) { |text| "#{text}seal \"x\"\n\n" })
+  end
+
+  def test_an_id_that_is_not_the_alibis_id_is_an_error_that_names_the_alibi_by_its_path
+    id = AlibiIds.id("x # TODO")
+    text = resealed(written) { |above| above.sub(%(id "#{id}"), %(id "0000000")) }
+
+    assert_error(%(alibi "lib/a.rb": its `id` is "0000000", where Alibi writes "#{id}": #{CHANGED}), text)
+  end
+
+  def test_an_id_needs_the_digits_the_check_shows
+    id = AlibiIds.id("x # TODO")
+    text = resealed(written) { |above| above.sub(%(id "#{id}"), %(id "#{AlibiIds.digest('x # TODO')}")) }
+
+    assert_raises(Alibi::Error) { Alibi::AlibiFile.parse(text) }
+  end
+
+  def test_a_newer_format_is_an_error_that_says_which_alibi_reads_it
+    assert_error(
+      "the alibi file is in format 2, newer than Alibi #{Alibi::VERSION} reads, which is format 1: read it with the " \
+        "Alibi that wrote it, or a newer one",
+      written.sub("format 1", "format 2")
+    )
+  end
+
+  def test_a_format_that_is_not_a_positive_integer_is_an_error
+    assert_error("the alibi file is in format 0, and there is none: Alibi writes format 1", "format 0\n")
+    ['format "1"', "format 1.0", "format", "format 1 2"].each do |line|
+      assert_error("give the `format` node one integer argument and nothing else", "#{line}\n")
+    end
+  end
+
+  def test_a_second_format_node_is_an_error
+    assert_error("more than one `format` node: keep one", "format 1\nformat 1\n")
+  end
+end

@@ -121,20 +121,20 @@ For a command line that starts with `list`, that line is `alibi: run alibi list 
 | --- | --- |
 | 0 | Every alibi file passed, or the command line was `--version` or `--help`. |
 | 1 | An alibi file failed, and none had an error. |
-| 2 | An error: a command line Alibi can't use, such as an unknown option or a word with no `.` or `/` in it; an alibi file that is missing, unreadable, or isn't valid; a glob that matches no file; a pattern Alibi refuses; a matched file that isn't UTF-8 text; no `git` on the `PATH`; or a bare `alibi` with no `*.kdl` file in `.config/alibi/`. |
+| 2 | An error: a command line Alibi can't use, such as an unknown option or a word with no `.` or `/` in it; an alibi file that is missing, unreadable, or isn't valid, such as one in format 1 that something other than Alibi changed, or one in a newer format; a glob that matches no file; a pattern Alibi refuses; a matched file that isn't UTF-8 text; no `git` on the `PATH`; or a bare `alibi` with no `*.kdl` file in `.config/alibi/`. |
 | 130 | Someone interrupted Alibi with Ctrl-C. Alibi writes `alibi: interrupted` on standard error, with no backtrace, and stops. On Unix, it ends by SIGINT, which a shell shows as 130 and acts on, so a loop or an `&&` chain stops. On Windows, it exits with 130. It only reads, so it leaves nothing to clean up. |
 
 `alibi --help` prints how to use Alibi on standard output: what it is for, its usage, the `list` command, the alibi files it takes, its options, examples, the exit statuses above, and where to report a problem and read the documentation. `alibi list --help` prints how to use `alibi list`, and ends with the same support lines, with its documentation link to [Listing the alibis](#listing-the-alibis). [`docs/reference/cli.md`](docs/reference/cli.md) has the same facts for reading on the web. Alibi has no `-h`, and `alibi help` is an error, as any word with no `.` or `/` is.
 
 ### Writing an alibi file
 
-An alibi file is [KDL 2](https://kdl.dev/) with a `files` node and a `pattern` node, each once, with one string argument and nothing else, and an `alibi` node for each match it excuses:
+An alibi file that you write by hand is [KDL 2](https://kdl.dev/) with a `files` node and a `pattern` node, each once, with one string argument and nothing else, and an `alibi` node for each match it excuses:
 
 - `files` is a glob of the files the alibi file applies to.
 - `pattern` is a [Ruby regular expression](https://docs.ruby-lang.org/en/master/Regexp.html) that finds what the alibi file bans.
 - `alibi` excuses one match, as [Writing an alibi](#writing-an-alibi) says.
 
-Comments start with `//`. A raw string such as `#"\s*"#` takes no escapes, so a pattern can be written as Ruby would read it. Anything else in the file, such as another node, a second `files` node, an argument that isn't a string, a property, a child node of `files` or `pattern`, or a type annotation, is an error.
+Comments start with `//`. A raw string such as `#"\s*"#` takes no escapes, so a pattern can be written as Ruby would read it. Anything else in the file, such as another node, a second `files` node, an argument that isn't a string, a property, a child node of `files` or `pattern`, or a type annotation, is an error. An alibi file that Alibi writes holds more, as [Alibi files in format 1](#alibi-files-in-format-1) says.
 
 **The glob** starts from the project root. In a git working tree, that is the top of the tree that holds the alibi file, wherever the alibi file sits in it. Anywhere else, it is the folder where you run `alibi`. `*` matches any part of a name, `**/` matches any number of folders, and braces list alternatives, as in `{lib,test}/**/*.rb`. A `*` also matches a name that starts with a dot. Write `/` between folders on every system. A glob that is absolute, such as `/etc/*` or `C:/src/*`, or that has a `..` segment or a null character, is an error.
 
@@ -225,11 +225,70 @@ lib/invoice.rb: the alibi 44fea2a for "def total(lines) # rubocop:disable Metric
 lib/invoice.rb: the alibi 75901f5 for "def total(lines) # rubocop:disable Metrics/AbcSize" matches nothing: remove it, or bring its path and snippet up to date; to see it, run alibi list .config/alibi/rubocop-disable-never.kdl --id 75901f5
 ```
 
-The ID is the first seven lowercase hexadecimal digits of the SHA-256 digest of the alibi's path, a NUL byte, its snippet's lines without their indent joined with LF, a NUL byte, and its occurrence as a decimal number, which is empty when the alibi has none. An alibi file doesn't hold it: Alibi works it out each time, so it changes when the path, the snippet, or the occurrence does. When two alibis in one alibi file share their first seven digits, Alibi shows each with as many digits as tell it apart from the other, as Git lengthens a short commit hash. [Listing the alibis](#listing-the-alibis) shows how to read one alibi by its ID.
+The ID is the first seven lowercase hexadecimal digits of the SHA-256 digest of the alibi's path, a NUL byte, its snippet's lines without their indent joined with LF, a NUL byte, and its occurrence as a decimal number, which is empty when the alibi has none. An alibi file written by hand doesn't hold it: Alibi works it out each time, so it changes when the path, the snippet, or the occurrence does. When two alibis in one alibi file share their first seven digits, Alibi shows each with as many digits as tell it apart from the other, as Git lengthens a short commit hash. [Listing the alibis](#listing-the-alibis) shows how to read one alibi by its ID.
+
+### Alibi files in format 1
+
+Alibi reads alibi files in format 1, which Alibi seals so that an edit by hand shows. No Alibi command writes one yet. Beside the glob, the pattern, and the alibis, an alibi file in format 1 holds:
+
+- a comment that says Alibi wrote the file, and a `format 1` node;
+- `about`: what the alibi file bans, and why the project bans it;
+- in each alibi, its `id`, and four answers: what was tried, to fix the code instead (`tried`), the evidence that the match is necessary (`evidence`), why a fix is impossible (`unfixable`), and the reason (`reason`);
+- a seal on its last line: `sha256:` and a digest of every byte above it.
+
+This alibi file in format 1 has one alibi:
+
+```kdl
+// Alibi wrote this file. Change it only with alibi init, add, amend, or remove: an edit by hand breaks its seal.
+format 1
+
+about #"""
+    RuboCop's checks hold everywhere in this project: fix the code instead.
+    """#
+files "**/*.rb"
+pattern #"#\s*rubocop\s*:\s*(disable|todo)\b"#
+
+alibi "lib/invoice.rb" {
+    id "0a916d4"
+    snippet #"""
+        def total(lines) # rubocop:disable Metrics/AbcSize
+        """#
+    tried #"""
+        Split `total` into three methods. Each then covers part of two
+        worksheet lines, and the auditor's line-by-line check fails.
+        """#
+    evidence #"""
+        Worksheet 7, lines 12 to 31, which the 2026 audit report cites by
+        line number.
+        """#
+    unfixable #"""
+        The auditor reads `total` beside the worksheet, so its lines stay
+        in the worksheet's order.
+        """#
+    reason #"""
+        `total` follows the tax authority's worksheet line by line, and an
+        auditor checks it against that worksheet. Splitting it into methods
+        would break the correspondence.
+        """#
+}
+
+seal "sha256:4cfba1f1338c5df3b7935913039179a84f497a2e0f1bad8cc420ae7d466405e2"
+```
+
+`id` holds the alibi's ID with the digits the check shows, so that `grep` finds the alibi whose ID Alibi printed in a line of output. The check reads the file as it reads one written by hand, and reaches its verdict the same way. Before that, it checks the seal, so any edit by hand is an error with exit status 2. Here someone changed `Worksheet 7` to `Worksheet 8` in an editor:
+
+```console
+$ alibi
+alibi: .config/alibi/rubocop-disable-never.kdl: the seal doesn't match the text above it: something other than Alibi changed the alibi file; undo that change
+```
+
+A seal that isn't the last line, or no seal at all, is the same error. So is an `id` that isn't its alibi's ID, a node of format 1 that is missing, and any node that format 1 doesn't have. The seal has no key: Alibi catches an edit made in an editor, and not a seal written to match by someone who has read Alibi's source.
+
+A `format` node with a higher number is an error that says the file is newer than this Alibi reads, and that the Alibi that wrote it reads it. An alibi file with no `format` node was written by hand, and Alibi reads it with no seal and no `id`.
 
 ### Listing the alibis
 
-`alibi list` prints every alibi in the alibi files you name, or in every `*.kdl` file directly in `.config/alibi/` when you name none, so that you can read each alibi and its reason without reading the code around it. For each alibi, it prints a line that starts with `alibi`, then the alibi's ID and its path, then its snippet and its reason, indented by two spaces. This alibi file has two alibis:
+`alibi list` prints every alibi in the alibi files you name, or in every `*.kdl` file directly in `.config/alibi/` when you name none, so that you can read each alibi and its reason without reading the code around it. For each alibi, it prints a line that starts with `alibi`, then the alibi's ID and its path, then its snippet and its reason, indented by two spaces. For an alibi in format 1, the reason comes after the other three answers, `tried`, `evidence`, and `unfixable`, each after a line with its name. This alibi file has two alibis:
 
 ```kdl
 // RuboCop's checks hold everywhere in this project: fix the code instead.
@@ -266,7 +325,7 @@ alibi 3716f88 lib/invoice.rb
   The rate table is still being agreed with the auditor.
 ```
 
-The alibis come in the order the alibi file lists them, with a blank line between one and the next. The ID is the one [Writing an alibi](#writing-an-alibi) describes, which an alibi file doesn't hold, so this is where you read it before it appears in a failure line. The snippet is shown without the indent of its lines, and a blank line inside a snippet or a reason is written as the two spaces, so a blank line always ends an alibi. Alibi shows a control character as an escape, as it does in a check.
+The alibis come in the order the alibi file lists them, with a blank line between one and the next. The ID is the one [Writing an alibi](#writing-an-alibi) describes, which an alibi file written by hand doesn't hold, so this is where you read it before it appears in a failure line. The snippet is shown without the indent of its lines, and a blank line inside a snippet or a reason is written as the two spaces, so a blank line always ends an alibi. Alibi shows a control character as an escape, as it does in a check.
 
 When you name several alibi files, or `.config/alibi/` holds several, the name of each alibi file is a line before its first alibi, and a blank line sets one file's alibis apart from the next. For one alibi file, there is no name line.
 
@@ -339,7 +398,7 @@ index 7945cc7..877c57a 100644
 
 `-W` is short for `--function-context`. By default, Git starts a function at each line that begins with a letter, an underscore, or a dollar sign, and each `alibi` node begins with a letter, so Git shows a node from its first line to the line before the next. `git log -p -W -- .config/alibi/` and `git show -W` do the same for commits.
 
-That diff shows no IDs, since an alibi file doesn't hold them. To see them, make `alibi list` git's *textconv driver* for alibi files, which has git run it on each version of an alibi file and compare the two lists. Name the driver for the alibi files in `.gitattributes`, which is committed:
+That diff shows no IDs, since an alibi file written by hand doesn't hold them. To see them, make `alibi list` git's *textconv driver* for alibi files, which has git run it on each version of an alibi file and compare the two lists. Name the driver for the alibi files in `.gitattributes`, which is committed:
 
 ```gitattributes
 .config/alibi/*.kdl diff=alibi

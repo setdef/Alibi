@@ -2,7 +2,7 @@ module Alibi
   # The nodes a format has at one level of an alibi file, in the order Alibi writes them:
   # at the top, or inside an `alibi` node.
   class FormatNodes
-    # A node of a format: FormatNode or FormatNumber.
+    # A node of a format: FormatNode, FormatCopy, or FormatNumber.
     interface _Node
       # The node's name and hint.
       def pair: () -> [Symbol, String]
@@ -13,6 +13,10 @@ module Alibi
       # The node as Alibi writes it with +values+, or nil when it is optional and +values+
       # has nothing for it.
       def node: (Values values) -> CanonicalForm::Node?
+
+      # Raises Error when the node among +nodes+ is a copy of what Alibi works out, and
+      # doesn't hold what +values+ has for it.
+      def check: (AlibiFile::Nodes nodes, Values values) -> void
     end
 
     @nodes: Array[_Node]
@@ -25,6 +29,11 @@ module Alibi
     # +owner+ says whose nodes they are, as `an alibi file`, for the message, which lists
     # the names in order.
     def vet: (AlibiFile::Nodes nodes, String owner, ?Hash[Symbol, String] others) -> void
+
+    # Raises Error, as FormatCopy#check does, when a node among +nodes+ that holds a copy
+    # of what Alibi works out doesn't hold what +values+, the values Alibi would write
+    # there, has for it.
+    def check: (AlibiFile::Nodes nodes, Values values) -> void
 
     # The nodes as Alibi writes them with +values+, in order, leaving out an optional one
     # that +values+ has nothing for. Raises Error as FormatNode#node does.

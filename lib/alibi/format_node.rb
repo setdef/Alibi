@@ -21,5 +21,7 @@ module Alibi
       text = values.text(@name) || raise(Error, "no `#{@name}` to write: it holds #{@hint}")
       CanonicalForm::Node.new(@name.to_s, [@kind.new(text)])
     end
+
+    def check(_nodes, _values); end
   end
 end

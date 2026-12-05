@@ -3,8 +3,8 @@ module Alibi
   # hexadecimal SHA-256 digest of its path, a NUL byte, its snippet's lines without their
   # indent joined with LF, a NUL byte, and its occurrence as a decimal number, which is
   # empty when it has none. A message shows the first seven digits, or more when Ids finds
-  # that two alibis in one alibi file share them. Alibi derives an ID each time and stores
-  # it nowhere, so nothing in an alibi file holds it.
+  # that two alibis in one alibi file share them. Alibi derives an ID each time. An alibi
+  # file in format 1 holds a copy of each, which the check compares with the ID.
   #
   # === Examples
   #
