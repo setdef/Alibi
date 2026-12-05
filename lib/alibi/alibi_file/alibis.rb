@@ -47,7 +47,12 @@ module Alibi
         @ids.starting(digits)
       end
 
-      def claim(files, excuses)
+      def verdict(files, matches, name)
+        checked = CheckedFiles.new(files, matches, self)
+        claim(checked, Excuses.new(name)).verdict(paths: files.keys, matches: matches.values.flat_map(&:itself))
+      end
+
+      private def claim(files, excuses)
         @alibis.each { |alibi| alibi.claim(files, excuses, @ids) }
         excuses
       end

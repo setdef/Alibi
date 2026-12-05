@@ -138,8 +138,6 @@ module Alibi
     # so that a command that writes an alibi file refuses a glob that a check would refuse.
     def files_in: (_Project project) -> Array[String]
 
-    private def hear: (Hash[String, ProjectFile] files, Hash[String, Array[Match]] matches, String? name) -> Verdict
-
     # One alibi in an alibi file: the path of a file, from the project root; a snippet
     # copied from that file, which identifies the match the alibi excuses; the reason
     # that match is necessary there; and, when matches share a line, the occurrence that
@@ -275,10 +273,14 @@ module Alibi
       # tell it apart from the others, as Ids#starting gives them.
       def ids_starting: (String digits) -> Hash[Id, String]
 
-      # Has each alibi tell +excuses+ the match it excuses among +files+, or why it excuses
-      # none, in the order the alibis are listed, and returns +excuses+. Each alibi calls
-      # itself by enough digits of its ID to tell it apart from the others.
-      def claim: (CheckedFiles files, Excuses excuses) -> Excuses
+      # The verdict of these alibis on the files at the paths of +files+, which hold +matches+
+      # by path: each alibi tells the match it excuses, or why it excuses none, in the order
+      # the alibis are listed, calling itself by enough digits of its ID to tell it apart from
+      # the others, and ending a line about itself with the command line that lists it when
+      # +name+, the name of the alibi file as the command line gave it, isn't nil.
+      def verdict: (Hash[String, ProjectFile] files, Hash[String, Array[Match]] matches, String? name) -> Verdict
+
+      private def claim: (CheckedFiles files, Excuses excuses) -> Excuses
 
       private def list: (Array[Alibi] alibis) -> Array[ListedAlibi::facts]
     end
