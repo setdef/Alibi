@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- An alibi file whose name starts with a tilde, such as `alibi ~x.kdl`, is a file of that name. Alibi read `~x` as the
+  home folder of a user, and ended with a Ruby backtrace when no such user exists. A file of that name that is missing
+  is now the usual error for a missing alibi file.
 - `alibi list --id ID --help` prints how to use `alibi list` and exits with 0. It was an error that said `--id` needs
   an alibi file, though `--help` on the end of a command line shows help.
 - On Windows, the command that a line about an alibi ends with, `alibi list FILE.kdl --id ID`, runs in PowerShell and
