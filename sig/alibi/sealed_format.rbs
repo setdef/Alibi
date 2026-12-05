@@ -12,15 +12,12 @@ module Alibi
     # The comment that opens every file Alibi writes.
     HEADER: String
 
-    # The nodes around the format's own: the `format` node and the seal, each with what it
-    # holds.
-    FRAME: Hash[Symbol, String]
-
-    # What an error says when an alibi file in a sealed format holds what Alibi wouldn't
-    # write.
-    CHANGED: String
+    # The names of the nodes around the format's own: the `format` node and the seal.
+    FRAME: Array[Symbol]
 
     @version: Integer
+    @at_top: FormatNodes
+    @in_alibi: FormatNodes
 
     # The format whose version is +version+, with +top+ and +alibi+ as Format.new takes
     # them, and the `format` node and the seal among the nodes the top of the file may
@@ -34,5 +31,11 @@ module Alibi
     # Raises Error when +alibi_file+ or an alibi lacks a node the format requires, such as
     # an `about` or an answer, and as CanonicalForm#sealed does.
     def write: (AlibiFile alibi_file) -> String
+
+    # The blocks of nodes that #write puts after the header: the nodes at the top, then each
+    # alibi in a block of its own, in order. Raises Error as FormatNodes#nodes does.
+    private def blocks: (AlibiFile alibi_file) -> Array[Array[CanonicalForm::Node]]
+
+    private def alibi: (String path, NodeValues values) -> CanonicalForm::Node
   end
 end

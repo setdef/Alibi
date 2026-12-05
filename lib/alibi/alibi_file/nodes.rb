@@ -12,9 +12,9 @@ module Alibi
         @nodes.each { |node| node.known(names, owner) }
       end
 
-      def once(name, hint)
+      def once(name, holds)
         case @nodes.count { |node| node.named?(name) }
-        when 0 then raise(Error, "no `#{name}` node: add one, with #{hint}")
+        when 0 then raise(Error, "no `#{name}` node: add one, with #{holds}")
         when 1 then nil
         else more_than_one(name)
         end

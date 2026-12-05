@@ -4,8 +4,8 @@ module Alibi
   class FormatNodes
     # A node of a format: Format::RequiredText, Format::Copy, or Format::OptionalNumber.
     interface _Node
-      # The node's name and hint.
-      def pair: () -> [Symbol, String]
+      # The node's name.
+      def to_sym: () -> Symbol
 
       # Raises Error unless the nodes at its level have this node as the format says.
       def vet: (AlibiFile::Nodes nodes) -> void
@@ -24,11 +24,11 @@ module Alibi
     # The nodes +nodes+, in order.
     def initialize: (Array[_Node] nodes) -> void
 
-    # Raises Error unless +nodes+ have only the format's nodes and +others+, each a name
-    # and its hint, and each of the format's nodes as it says: once, or at most once.
-    # +owner+ says whose nodes they are, as `an alibi file`, for the message, which lists
-    # the names in order.
-    def vet: (AlibiFile::Nodes nodes, String owner, ?Hash[Symbol, String] others) -> void
+    # Raises Error unless +nodes+ have only the format's nodes and +others+, the names of
+    # nodes that the format allows without describing them, and each of the format's nodes
+    # as it says: once, or at most once. +owner+ says whose nodes they are, as `an alibi
+    # file`, for the message, which lists the names in order.
+    def vet: (AlibiFile::Nodes nodes, String owner, ?Array[Symbol] others) -> void
 
     # Raises Error, as Format::Copy#check does, when a node among +nodes+ that holds a copy
     # of what Alibi works out doesn't hold what +values+, the values Alibi would write

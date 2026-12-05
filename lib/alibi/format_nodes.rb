@@ -7,8 +7,8 @@ module Alibi
       freeze
     end
 
-    def vet(nodes, owner, others = {})
-      nodes.known(@nodes.to_h(&:pair).merge(others), owner)
+    def vet(nodes, owner, others = [])
+      nodes.known(@nodes.map(&:to_sym) + others, owner)
       @nodes.each { |node| node.vet(nodes) }
     end
 

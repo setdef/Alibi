@@ -16,9 +16,9 @@ module Alibi
 
       def known(names, owner)
         name = @node.name.value
-        return if names.key?(name.to_sym)
+        return if names.include?(name.to_sym)
 
-        allowed = Series.new(names.keys.map { |known| "`#{known}`" })
+        allowed = Series.new(names.map { |known| "`#{known}`" })
         raise(Error, "unknown node `#{name}`: #{owner} has only #{allowed}")
       end
 

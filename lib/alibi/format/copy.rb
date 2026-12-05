@@ -3,14 +3,14 @@
 module Alibi
   class Format
     class Copy
-      def initialize(name, kind, hint)
+      def initialize(name, kind, holds)
         @name = name
-        @node = RequiredText.new(name, kind, hint)
+        @node = RequiredText.new(name, kind, holds)
         freeze
       end
 
-      def pair
-        @node.pair
+      def to_sym
+        @node.to_sym
       end
 
       def vet(nodes)
@@ -26,9 +26,7 @@ module Alibi
         written = values.text(@name)
         return if stored == written
 
-        raise(
-          Error, "its `#{@name}` is #{stored.inspect}, where Alibi writes #{written.inspect}: #{SealedFormat::CHANGED}"
-        )
+        raise(Error, "its `#{@name}` is #{stored.inspect}, where Alibi writes #{written.inspect}: #{CHANGED}")
       end
     end
   end

@@ -42,7 +42,7 @@ module Alibi
 
     private def vet_seal
       seal = SEALS[SealedFile.new(@source).state]
-      raise(Error, "#{seal}: #{SealedFormat::CHANGED}") if seal
+      raise(Error, "#{seal}: #{Format::CHANGED}") if seal
 
       # A second seal sits in the text above the last one, so the digest says nothing about it.
       @nodes.once(:seal, "the seal")

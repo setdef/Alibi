@@ -435,11 +435,11 @@ module Alibi
 
       # Raises Error unless +names+, the nodes the level may have, has the name of each
       # node. +owner+ says whose nodes they are, as `an alibi file`, for the message.
-      def known: (Hash[Symbol, String] names, String owner) -> void
+      def known: (Array[Symbol] names, String owner) -> void
 
-      # Raises Error unless exactly one node is named +name+. +hint+ says what to put in
-      # the missing one: the message reads `no `files` node: add one, with +hint+`.
-      def once: (Symbol name, String hint) -> void
+      # Raises Error unless exactly one node is named +name+. +holds+ says what to put in
+      # the missing one: the message reads `no `files` node: add one, with +holds+`.
+      def once: (Symbol name, String holds) -> void
 
       # Raises Error when more than one node is named +name+.
       def at_most_once: (Symbol name) -> void
@@ -472,7 +472,7 @@ module Alibi
 
       # Raises Error unless +names+, the nodes its level may have, has the node's name.
       # +owner+ says whose nodes they are, as `an alibi file`, for the message.
-      def known: (Hash[Symbol, String] names, String owner) -> void
+      def known: (Array[Symbol] names, String owner) -> void
 
       # The node's one string argument when the node's name is +name+, and nil when it
       # isn't. Raises Error as #string does.

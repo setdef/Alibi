@@ -3,14 +3,13 @@
 module Alibi
   class Format
     class OptionalNumber
-      def initialize(name, hint)
+      def initialize(name)
         @name = name
-        @hint = hint
         freeze
       end
 
-      def pair
-        [@name, @hint]
+      def to_sym
+        @name
       end
 
       def vet(nodes)

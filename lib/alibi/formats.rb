@@ -46,7 +46,7 @@ module Alibi
     end
 
     def self.occurrence
-      Format::OptionalNumber.new(:occurrence, "which of the matches in the snippet, counting from 1")
+      Format::OptionalNumber.new(:occurrence)
     end
     private_class_method(:about, :answered, :files, :pattern, :snippet, :reason, :occurrence)
   end
