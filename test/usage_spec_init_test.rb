@@ -59,14 +59,28 @@ class UsageSpecInitTest < Minitest::Test
     %w[--files --pattern --example --about-file].each do |flag|
       error = assert_raises(Alibi::UsageError) { read("init", "a.kdl", flag, "x", flag, "y") }
 
-      assert_equal(["Variadic flag #{flag} accepts at most 1 value(s), got 2"], error.faults)
+      assert_equal(["#{flag} was given 2 times: give it once"], error.faults)
     end
   end
 
   def test_a_flag_given_twice_is_a_fault_with_an_equals_sign_too
     error = assert_raises(Alibi::UsageError) { read("init", "a.kdl", "--files=x", "--files=y") }
 
-    assert_equal(["Variadic flag --files accepts at most 1 value(s), got 2"], error.faults)
+    assert_equal(["--files was given 2 times: give it once"], error.faults)
+  end
+
+  def test_a_flag_given_three_times_says_how_many_times
+    error = assert_raises(Alibi::UsageError) { read("init", "a.kdl", "--files", "x", "--files", "y", "--files", "z") }
+
+    assert_equal(["--files was given 3 times: give it once"], error.faults)
+  end
+
+  # The wording of that fault says to give the flag once, which is right only while no flag of the spec takes more.
+  def test_every_flag_that_the_spec_limits_takes_at_most_one_value
+    root = Ferro::UsageLib::Spec.parse_file(File.expand_path("../alibi.usage.kdl", __dir__)).cmd
+    limits = [root, *root.subcommands.values].flat_map { |command| command.flags.filter_map(&:var_max) }
+
+    assert_equal([1, 1, 1, 1], limits)
   end
 
   def test_a_second_alibi_file_is_a_fault

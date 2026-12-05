@@ -48,7 +48,7 @@ class CommandLineInitRefusalsTest < Minitest::Test
   def test_a_flag_given_twice_is_an_error_that_names_it_and_ends_with_the_hint_and_writes_nothing
     assert_equal(2, run_with("init", "todo.kdl", *FLAGS, "--files", "test/**/*.rb", "--about-file", "-", stdin: ABOUT))
     assert_equal(
-      "alibi: Variadic flag --files accepts at most 1 value(s), got 2\n" \
+      "alibi: --files was given 2 times: give it once\n" \
         "alibi: run alibi init --help to see how to use alibi init\n",
       @err.string
     )

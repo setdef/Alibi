@@ -154,7 +154,7 @@ A command line with no `--files` or no `--pattern`, and no `--example`, is an er
 
 ```console
 $ alibi init todo.kdl --files 'lib/**/*.rb' --files 'src/**/*.rb' --pattern 'x' --about-file why.txt
-alibi: Variadic flag --files accepts at most 1 value(s), got 2
+alibi: --files was given 2 times: give it once
 alibi: run alibi init --help to see how to use alibi init
 $ alibi init
 Write a new alibi file that bans a pattern, with no alibis

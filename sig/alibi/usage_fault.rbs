@@ -1,0 +1,27 @@
+module Alibi
+  # One fault in a command line, as a line that says what is wrong, in the words Alibi
+  # gives it. The words are usage-lib's, except for a flag given more times than the spec
+  # allows, which is worded for a person: usage-lib calls it a "Variadic flag", which
+  # means nothing to someone who typed `--files` twice, and says nothing about what to do.
+  #
+  # Reads only the public API of ferro-usage_lib: the class of the error that
+  # Ferro::UsageLib::Parser#explain gives, and its +name+ and +got+.
+  #
+  # === Examples
+  #
+  #   error = Ferro::UsageLib::Error::UsageErr::VarFlagTooMany.new(name: "files", max: 1, got: 2)
+  #   Alibi::UsageFault.new(error).to_s
+  #   # => "--files was given 2 times: give it once"
+  class UsageFault
+    @error: Ferro::UsageLib::Error::UsageErr
+
+    # The fault that +error+ is, an error from the +errors+ of a parse's output.
+    def initialize: (Ferro::UsageLib::Error::UsageErr error) -> void
+
+    # The line that says what is wrong, with no `alibi:` before it. For a flag given more
+    # times than the spec allows, it is `--NAME was given N times: give it once`, which
+    # is right for each flag of Alibi's spec that has a limit, since each takes one value.
+    # For any other fault, it is the message of usage-lib.
+    def to_s: () -> String
+  end
+end

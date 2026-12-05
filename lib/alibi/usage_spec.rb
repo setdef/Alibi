@@ -39,7 +39,7 @@ module Alibi
 
     private def parse(arguments)
       output = explain(arguments)
-      faults = output.errors.map(&:message)
+      faults = output.errors.map { |error| UsageFault.new(error).to_s }
       raise(UsageError.new(*faults)) unless faults.empty?
 
       output
