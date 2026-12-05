@@ -12,6 +12,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - When an alibi file written by hand has the glob and the pattern of an example in `examples/alibi/`, whatever the
   file is called, the line that refuses it says to run `alibi init FILE.kdl --example NAME`, with that example's name,
   in place of `alibi init FILE.kdl --files GLOB --pattern REGEX`. 0.5.0 gave the second for a copy of an example too.
+- The line that refuses an alibi file written by hand says that Alibi reads only an alibi file that it wrote and sealed,
+  where 0.5.0 said that the file was written by hand, which Alibi no longer reads.
+- A walk of `alibi add FILE.kdl` checks the project once for each alibi it writes, where 0.5.0 checked it twice, so it
+  waits less on a project whose check is slow. When someone changes the alibi file between two alibis of a walk, the
+  walk refuses at the next write, with `FILE changed since Alibi read it, so nothing was written: run the command again`,
+  and the alibis written before stay, where 0.5.0 read the changed file and went on with it.
+
+### Fixed
+
+- `alibi --version=1 --help` prints the version first and then how to use Alibi, as `alibi --version --help` does.
+  0.5.0 printed how to use Alibi alone.
 
 ## [0.5.0] - 2026-12-05
 
