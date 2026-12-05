@@ -102,8 +102,8 @@ cmd "list" help="Print every alibi in the alibi files, with its ID" {
     long_help "Prints how to use alibi list on standard output, and exits with 0, without reading any alibi file."
   }
   // https://usage.jdx.dev/spec/reference/flag: `var` makes `--id` repeatable, and `--id=ID` works too. Request refuses
-  // `--id` without exactly one alibi file, unless there is a `--help`, which the spec can't say. An ID that isn't 7 to
-  // 64 hexadecimal digits is a fault of lib/alibi/id_word.rb, since it is a fact about the alibis of one alibi file.
+  // `--id` without exactly one alibi file, unless there is a `--help`, which the spec can't say. A value that isn't 7 to
+  // 64 hexadecimal digits is a fault of lib/alibi/id_start.rb, since it is a fact about the alibis of one alibi file.
   flag "--id <ID>" var=#true help="List only the alibi whose ID starts with ID; may be repeated" {
     long_help "Lists only the alibi whose ID starts with ID, which is 7 to 64 hexadecimal digits, from the one alibi file given, as alibi list prints it. Give --id again for more alibis: they are listed in the order the alibi file lists them, each once. An ID that starts no alibi's ID, or starts the IDs of several, is an error, and the other alibis are still listed."
   }
