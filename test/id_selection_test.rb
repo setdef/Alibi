@@ -43,7 +43,7 @@ class IdSelectionTest < Minitest::Test
     assert_equal([[id("a"), "lib/a.rb", ["a"], [["reason", ["Why a."]]]]], selection.listed)
   end
 
-  def test_an_id_that_starts_no_alibi_is_a_fault_that_says_which_command_shows_the_ids
+  def test_an_id_that_starts_no_alibi_is_a_fault_that_says_which_command_line_shows_the_ids
     selection = selection(%w[a b], [id("a"), "0000000"])
 
     assert_equal([[id("a"), "lib/a.rb", ["a"], [["reason", ["Why a."]]]]], selection.listed)

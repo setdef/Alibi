@@ -4,15 +4,15 @@ require "alibi_check"
 require "alibi_ids"
 require "test_helper"
 
-# A line about one alibi that fails ends with the command that lists it, once the check knows the name of the alibi file.
-class AlibiFailureCommandsTest < Minitest::Test
+# A line about one alibi that fails ends with the command line that lists it, once the check has the alibi file's name.
+class AlibiFailureCommandLinesTest < Minitest::Test
   include AlibiCheck
 
   # In order: stale, ambiguous, holds no match, holds several, and occurrence past them.
   KINDS = [["z # TODO"], ["end"], ["def b"], ["y # TODO # TODO"], ["y # TODO # TODO", 3]].freeze
   private_constant(:KINDS)
 
-  def test_each_line_about_an_alibi_that_fails_ends_with_the_command_that_lists_it
+  def test_each_line_about_an_alibi_that_fails_ends_with_the_command_line_that_lists_it
     lines = check_lines("a.kdl").grep_v(%r{\Alib/a\.rb:\d+: +[xy] # TODO})
 
     assert_equal(KINDS.size, lines.size)
@@ -23,13 +23,13 @@ class AlibiFailureCommandsTest < Minitest::Test
     end
   end
 
-  def test_the_command_names_the_alibi_file_as_given_in_the_way_a_shell_reads_it_the_same_on_every_system_for_a_path
+  def test_the_command_line_names_the_alibi_file_as_given_in_the_way_a_shell_reads_it_the_same_on_every_system
     line = check_lines("unsafe").find { |text| text.include?(STALE) }
 
     assert_operator(line, :end_with?, "run alibi list ./unsafe --id #{AlibiIds.id('z # TODO')}", line)
   end
 
-  def test_the_command_has_the_digits_of_the_id_that_tell_the_alibi_apart_from_the_others_in_its_file
+  def test_the_command_line_has_the_digits_of_the_id_that_tell_the_alibi_apart_from_the_others_in_its_file
     seven = %w[x46196 x61974]
     lines = check(*seven.map { alibi(it) }, file: "", name: "a.kdl").map(&:to_s)
 
@@ -53,7 +53,7 @@ class AlibiFailureCommandsTest < Minitest::Test
     refute_includes(line, "alibi list")
   end
 
-  def test_with_no_name_for_the_alibi_file_a_line_says_nothing_of_a_command
+  def test_with_no_name_for_the_alibi_file_a_line_says_nothing_of_a_command_line
     verdict = check(*KINDS.map { |snippet, occurrence| alibi(snippet, occurrence:) })
 
     refute_match(/alibi list/, verdict.to_a.join)

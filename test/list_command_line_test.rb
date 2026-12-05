@@ -8,9 +8,9 @@ class ListCommandLineTest < Minitest::Test
   end
 
   def test_with_an_id_is_the_command_line_that_lists_the_alibi_that_the_id_starts
-    command = Alibi::ListCommandLine.new(".config/alibi/todos.kdl", id: "0a916d4")
+    command_line = Alibi::ListCommandLine.new(".config/alibi/todos.kdl", id: "0a916d4")
 
-    assert_equal("alibi list .config/alibi/todos.kdl --id 0a916d4", command.to_s)
+    assert_equal("alibi list .config/alibi/todos.kdl --id 0a916d4", command_line.to_s)
   end
 
   def test_names_an_alibi_file_that_would_be_taken_for_an_option_or_a_command_as_a_path
