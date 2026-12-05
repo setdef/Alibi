@@ -18,14 +18,16 @@ module Alibi
 
     @paths: Array[String]
     @matches: Matches
-    @unexcused: Array[Match | String]
     @failures: Array[String]
+    @stale: Set[Id]
 
     # The verdict on the files at +paths+, which hold +matches+. +excused+ maps each match
     # to the alibis that excuse it, each shown as its +to_s+, so a match with two has two
     # alibis, and +failures+ holds a line for each alibi that excuses no match, saying
-    # why. With neither, every match is unexcused, as in an alibi file that has no alibis.
-    def initialize: (paths: Array[String], matches: Array[Match], ?excused: Hash[Match, Array[_ToS]], ?failures: Array[String]) -> void
+    # why. +stale+ holds the Id of each of those alibis that is stale: its snippet occurs
+    # nowhere in its file, or the glob doesn't match its file. With none of these, every
+    # match is unexcused, as in an alibi file that has no alibis.
+    def initialize: (paths: Array[String], matches: Array[Match], ?excused: Hash[Match, Array[_ToS]], ?failures: Array[String], ?stale: Set[Id]) -> void
 
     # Yields each failure: first each match that doesn't have exactly one alibi, in the
     # order of the files, then of their text; then each line of +failures+, in order. An
@@ -61,8 +63,15 @@ module Alibi
     # that `alibi add` is about to write.
     def alibis_at: (String address) -> Array[_ToS]
 
+    # The Id of each stale alibi, an alibi that matches nothing: the alibis that `alibi remove
+    # --stale` takes out. An alibi that excuses no match for another reason, such as an
+    # ambiguous one, isn't stale. Empty when no alibi is. A copy, which changes nothing here.
+    def stale: () -> Set[Id]
+
     # Whether the alibi file passed: true when every match has exactly one alibi and
     # every alibi excuses a match, as when there are neither matches nor alibis.
     def passed?: () -> bool
+
+    private def unexcused: () -> Array[Match | String]
   end
 end

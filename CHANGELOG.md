@@ -18,6 +18,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `alibi list --id`. Alibis with the same path, snippet, and occurrence share an ID, and `alibi remove` takes out
   every one that has it, and says so.
 
+- `alibi remove FILE.kdl --stale` takes out every alibi of an alibi file that `alibi init` wrote that matches nothing, the
+  ones a check calls stale: its snippet occurs nowhere in its file, or the glob doesn't match its file. It finds them
+  by checking the alibi file against its project, as `alibi FILE.kdl` does, so it needs `git`. It says which alibis it
+  removed, by their IDs, and refuses, with exit status 2 and nothing written, an alibi file with no stale alibi, and a
+  command line that has both `--stale` and an ID, or neither.
+
 ### Fixed
 
 - `alibi add` refuses a match that ends on a blank line that no line of text follows, such as a match of a pattern for

@@ -70,10 +70,12 @@ module Alibi
     # With `remove` as the first argument, it takes the alibis whose IDs follow the alibi
     # file out of that alibi file, which `alibi init` wrote, as Alibi::Removing does, writes
     # a line to +out+ that says which alibis it removed and the command that checks it, and
-    # returns 0. It asks no question and reads no project. It writes nothing, and returns 2
+    # returns 0. It asks no question, and reads no project unless it has `--stale`, which
+    # takes out every alibi that a check of the alibi file against its project calls stale,
+    # and is a command line that Alibi can't use beside an ID. It writes nothing, and returns 2
     # after lines to +err+ that say why, when the alibi file is missing, was written by hand,
-    # or isn't valid, or when an ID isn't the start of an ID, or starts no alibi's ID or the
-    # IDs of several. A bare `alibi remove` writes the help page of `remove` to +err+, and a
+    # or isn't valid, when an ID isn't the start of an ID, or starts no alibi's ID or the
+    # IDs of several, or when `--stale` finds no stale alibi. A bare `alibi remove` writes the help page of `remove` to +err+, and a
     # command line with no alibi file or no ID ends with the hint.
     #
     # With `init` as the first argument, it writes a new alibi file, as Alibi::Initializing

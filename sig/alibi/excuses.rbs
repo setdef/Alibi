@@ -22,15 +22,21 @@ module Alibi
     @name: String?
     @excused: Hash[Match, Array[_ToS]]
     @failures: Array[String]
+    @stale: Set[Id]
 
     # No excuses yet. +name+ is the name of the alibi file as the command line gave it, when
     # the caller has one, for the command line that each line about an alibi ends with.
     def initialize: (?String? name) -> void
 
-    # These excuses as the alibi whose ID a message shows as +shown+, the digits of it that
-    # tell it apart from the others in its alibi file, tells them. When these excuses have
-    # a name, each failure that the alibi records ends with the command line that lists it.
-    def for: (String shown) -> ExcusesFor
+    # These excuses as the alibi whose Id is +id+, and whose ID a message shows as +shown+,
+    # the digits of it that tell it apart from the others in its alibi file, tells them. When
+    # these excuses have a name, each failure that the alibi records ends with the command
+    # line that lists it.
+    def for: (String shown, Id id) -> ExcusesFor
+
+    # Records that the alibi whose Id is +id+ is stale, as its failure line says, and
+    # returns the excuses. The verdict gives the Ids of the stale alibis.
+    def stale: (Id id) -> Excuses
 
     # Records that +alibi+, which a report shows as its +to_s+, excuses +match+, and
     # returns the excuses.

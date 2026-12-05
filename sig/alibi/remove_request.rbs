@@ -1,7 +1,7 @@
 module Alibi
-  # What a command line asks of `alibi remove`: the alibi file to take alibis out of, and the
-  # IDs of the alibis to take out. It holds only what the command line says, and Removing
-  # does the work.
+  # What a command line asks of `alibi remove`: the alibi file to take alibis out of, and
+  # either the IDs of the alibis to take out, or `--stale`, for every alibi that matches
+  # nothing. It holds only what the command line says, and Removing does the work.
   #
   # === Examples
   #
@@ -27,8 +27,9 @@ module Alibi
 
     # Raises BareCommand for a bare `alibi remove`, which is answered with the help page of
     # `remove`. Raises UsageError when the command is `remove` and the command line leaves
-    # out the alibi file, or the IDs, which says to write the ID that a message about each
-    # alibi shows. `remove --help` needs neither, and a command line for another command has
+    # out the alibi file, or both the IDs and `--stale`, which says to write the ID that a
+    # message about each alibi shows, or `--stale`, and when it has both, that it takes one of
+    # the two. `remove --help` needs none of them, and a command line for another command has
     # nothing to refuse.
     def refuse_incomplete: () -> void
 
@@ -36,11 +37,16 @@ module Alibi
     def alibi_file: () -> String
 
     # The IDs of the alibis to remove, in the order written and as written, each meant as the
-    # start of an ID, though whether one is is for IdStart to say.
+    # start of an ID, though whether one is is for IdStart to say. None with `--stale`.
     def ids: () -> Array[String]
 
     private def unnamed_file: () -> String?
 
-    private def unnamed_ids: () -> String?
+    # Whether the command line has `--stale`, which asks for every alibi that matches nothing.
+    def stale?: () -> bool
+
+    private def unnamed_alibis: () -> String?
+
+    private def both: () -> String?
   end
 end

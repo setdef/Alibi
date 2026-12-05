@@ -16,7 +16,7 @@ module Alibi
 
       def on(file, excuses)
         lines, again = file.places(@snippet)
-        return excuses.failed("#{@path}: #{@name} #{STALE}") unless lines
+        return excuses.stale("#{@path}: #{@name} #{STALE}") unless lines
 
         # An alibi excuses one place, so it never picks one of several.
         again ? excuses.failed(ambiguous(lines, again)) : hold(file, lines, excuses)

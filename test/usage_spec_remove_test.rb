@@ -34,6 +34,13 @@ class UsageSpecRemoveTest < Minitest::Test
     assert_equal([["unsafe"], ["0a916d4"]], [parsed.alibi_files, parsed.values("id")])
   end
 
+  def test_stale_is_a_flag_that_takes_no_value_and_names_no_id
+    parsed = SPEC.read(%w[remove a.kdl --stale])
+
+    assert(parsed.flag?("stale"))
+    assert_equal([["a.kdl"], []], [parsed.alibi_files, parsed.values("id")])
+  end
+
   def test_an_option_that_remove_has_not_is_a_fault
     error = assert_raises(Alibi::UsageError) { SPEC.read(%w[remove a.kdl 0a916d4 --tried-file t.txt]) }
 

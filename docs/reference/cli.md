@@ -93,6 +93,14 @@ Writes the alibi file whole, without that alibi. Give more IDs to remove more.
 alibi remove .config/alibi/rubocop-disable-never.kdl 0a916d4
 ```
 
+**Remove every alibi that matches nothing**
+
+The alibis a check calls stale.
+
+```sh
+alibi remove .config/alibi/rubocop-disable-never.kdl --stale
+```
+
 **Print the version**
 
 ```sh
@@ -232,16 +240,17 @@ alibi list .config/alibi/rubocop-disable-never.kdl --id 0a916d4
 
 ## `alibi remove`
 
-- **Usage:** `alibi remove [--help] [FILE] [ID]…`
+- **Usage:** `alibi remove [--help] [--stale] [FILE] [ID]…`
 
-Takes each alibi whose ID it is given out of FILE, an alibi file that alibi init wrote, and writes the alibi file whole, sealed. An ID is an ID start, as alibi list --id takes it: 7 to 64 hexadecimal digits that an alibi's ID starts with. An ID that starts no alibi's ID, or the IDs of several, is an error, and nothing is written, as when the alibi file is missing, was written by hand, or isn't valid. Alibis with one path, snippet, and occurrence share an ID, and remove takes out every alibi that has it, and says so. It reads only the alibi file, so it needs no git and no project, and asks no question, since fixing the code is what leads to removing an alibi.
+Takes each alibi whose ID it is given out of FILE, an alibi file that alibi init wrote, and writes the alibi file whole, sealed. An ID is an ID start, as alibi list --id takes it: 7 to 64 hexadecimal digits that an alibi's ID starts with. An ID that starts no alibi's ID, or the IDs of several, is an error, and nothing is written, as when the alibi file is missing, was written by hand, or isn't valid. Alibis with one path, snippet, and occurrence share an ID, and remove takes out every alibi that has it, and says so. With --stale and no ID it takes out every alibi that matches nothing, the ones a check calls stale, and is an error when there is none. It asks no question, since fixing the code is what leads to removing an alibi. By ID it reads only the alibi file, so it needs no git and no project; with --stale it checks the alibi file against its project, as a check does, so it needs git too.
 
 ### Arguments
 - **`[FILE]`** — The alibi file to take the alibis out of, such as `.config/alibi/rubocop-disable-never.kdl`, in format 1, sealed, as alibi init writes it. A word with a `.` or a `/` in it is an alibi file, and so is every word after `--`. An alibi file written by hand is an error.
-- **`[ID]…`** — The ID of an alibi to remove, 7 to 64 hexadecimal digits in either case, such as 0a916d4, which every line about an alibi shows. Give more than one to remove several alibis at once. Every ID has to start the ID of an alibi, or nothing is removed.
+- **`[ID]…`** — The ID of an alibi to remove, 7 to 64 hexadecimal digits in either case, such as 0a916d4, which every line about an alibi shows. Give more than one to remove several alibis at once. Every ID has to start the ID of an alibi, or nothing is removed. Give no ID with --stale.
 
 ### Flags
 - **`--help`** — Prints how to use alibi remove on standard output, and exits with 0, without writing anything.
+- **`--stale`** — Takes out every alibi that matches nothing: its snippet occurs nowhere in its file, or the glob doesn't match its file. These are the alibis that a check calls stale. It runs the check of the alibi file against its project to find them, so it needs git, as a check does, and it is an error when no alibi is stale. It conflicts with an ID.
 
 ### Exit Status
 
@@ -249,7 +258,7 @@ Takes each alibi whose ID it is given out of FILE, an alibi file that alibi init
 | ---- | ------- |
 | `0` | The alibis were removed, or the command line was remove --help. |
 | `1` | Not used: remove checks no alibi file. |
-| `2` | An error, and nothing was written: a command line Alibi can't use, such as one with no argument, which prints the help of remove on standard error, no ID, or an unknown option; an alibi file that is missing, written by hand, or isn't valid; an ID that isn't 7 to 64 hexadecimal digits, or that starts no alibi's ID or the IDs of several alibis; or an alibi file that changed while remove ran. |
+| `2` | An error, and nothing was written: a command line Alibi can't use, such as one with no argument, which prints the help of remove on standard error, neither an ID nor --stale, both, or an unknown option; an alibi file that is missing, written by hand, or isn't valid; an ID that isn't 7 to 64 hexadecimal digits, or that starts no alibi's ID or the IDs of several alibis; with --stale, no alibi that is stale, a glob that matches no file, or no git on the PATH; or an alibi file that changed while remove ran. |
 | `130` | Someone interrupted Alibi with Ctrl-C. Alibi writes `alibi: interrupted` on standard error, with no backtrace, and stops, with nothing written and no temporary file left behind. On Unix, it ends by SIGINT, which a shell shows as 130; on Windows, it exits with 130. |
 
 ### Examples
@@ -260,4 +269,12 @@ Give more IDs to remove more alibis of the same alibi file.
 
 ```sh
 alibi remove .config/alibi/rubocop-disable-never.kdl 0a916d4
+```
+
+**Remove every alibi that matches nothing**
+
+The ones a check calls stale. It is an error when there are none.
+
+```sh
+alibi remove .config/alibi/rubocop-disable-never.kdl --stale
 ```

@@ -6,11 +6,17 @@ module Alibi
       @name = name
       @excused = {} #: Hash[Match, Array[_ToS]]
       @failures = [] #: Array[String]
+      @stale = Set.new #: Set[Id]
     end
 
-    def for(shown)
+    def for(shown, id)
       name = @name
-      ExcusesFor.new(self, (ListCommandLine.new(name, id: shown) if name))
+      ExcusesFor.new(self, (ListCommandLine.new(name, id: shown) if name), id)
+    end
+
+    def stale(id)
+      @stale << id
+      self
     end
 
     def excused(match, alibi)
@@ -24,7 +30,7 @@ module Alibi
     end
 
     def verdict(paths:, matches:)
-      Verdict.new(paths:, matches:, excused: @excused, failures: @failures)
+      Verdict.new(paths:, matches:, excused: @excused, failures: @failures, stale: @stale)
     end
   end
 end

@@ -298,7 +298,9 @@ module Alibi
     #   matches = file.matches(/TODO/)
     #   checked = Alibi::CheckedFile.new(file.snippet_index.places_of([snippet]), matches)
     #   claim = Alibi::AlibiFile::Claim.new("the alibi b819d75 for \"b # TODO\"", "lib/a.rb", snippet, nil)
-    #   excuses = claim.on(checked, Alibi::Excuses.new)
+    #   excuses = Alibi::Excuses.new
+    #   id = Alibi::Id.new(path: "lib/a.rb", snippet:, occurrence: nil)
+    #   claim.on(checked, excuses.for("b819d75", id))
     #   excuses.verdict(paths: ["lib/a.rb"], matches:).map(&:to_s)
     #   # => ["lib/a.rb:1: a # TODO"]
     class Claim
@@ -320,8 +322,9 @@ module Alibi
       # several and no occurrence, or fewer than the occurrence counts to. The line
       # starts with the path, and with the first line the snippet covers when it covers
       # any once, as `lib/a.rb:3: the alibi b819d75 for "x # TODO" excuses no match,
-      # since its snippet holds none: ...`. Returns +excuses+.
-      def on: (CheckedFile file, _Excuses excuses) -> _Excuses
+      # since its snippet holds none: ...`. Returns +excuses+. An alibi whose snippet occurs
+      # nowhere is a stale alibi, which +excuses+ also records as stale, by its Id.
+      def on: (CheckedFile file, ExcusesFor excuses) -> _Excuses
 
       private def hold: (CheckedFile file, Range[Integer] lines, _Excuses excuses) -> _Excuses
 

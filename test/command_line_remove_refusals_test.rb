@@ -91,7 +91,7 @@ class CommandLineRemoveRefusalsTest < Minitest::Test
     assert_equal(2, remove)
     assert_equal(
       "alibi: alibi remove needs the alibis to remove: write alibi remove todo.kdl ID, with the ID that a message " \
-        "about each alibi shows\n#{HINT}",
+        "about each alibi shows, or alibi remove todo.kdl --stale\n#{HINT}",
       @err.string
     )
   end

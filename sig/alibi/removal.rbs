@@ -13,15 +13,17 @@ module Alibi
   class Removal
     @alibi_file: AlibiFile
     @ids: Set[Id]
+    @adjective: String?
 
-    # The removal from +alibi_file+ of the alibis whose Id is among +ids+.
-    def initialize: (AlibiFile alibi_file, Set[Id] ids) -> void
+    # The removal from +alibi_file+ of the alibis whose Id is among +ids+, which +said+
+    # calls the alibis, with +adjective+ before it when there is one, such as `stale`.
+    def initialize: (AlibiFile alibi_file, Set[Id] ids, ?adjective: String?) -> void
 
     # The alibi file with those alibis taken out, as AlibiFile#removing gives it.
     def alibi_file: () -> AlibiFile
 
     # The alibis that go, as a sentence says them: `the alibi 0a916d4`, or `the alibis 0a916d4
-    # and 3716f88`, each by the digits of its ID that the alibi file showed for it before,
+    # and 3716f88`, or `the stale alibi 0a916d4` with the adjective `stale`, each by the digits of its ID that the alibi file showed for it before,
     # in the order the alibi file lists them. An ID that several alibis share is followed by
     # a note that says how many, and that all of them go.
     def said: () -> String

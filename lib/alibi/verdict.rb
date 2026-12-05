@@ -4,16 +4,16 @@ module Alibi
   class Verdict
     include Enumerable
 
-    def initialize(paths:, matches:, excused: {}, failures: [])
+    def initialize(paths:, matches:, excused: {}, failures: [], stale: Set.new)
       @paths = paths
+      @stale = stale
       @matches = Matches.new(matches, excused)
-      @unexcused = @matches.failures
       @failures = failures
       freeze
     end
 
     def each(&)
-      [*@unexcused, *@failures].each(&)
+      [*unexcused, *@failures].each(&)
     end
 
     def files_checked
@@ -25,7 +25,7 @@ module Alibi
     end
 
     def matches_failed
-      @unexcused.size
+      unexcused.size
     end
 
     def alibis_failed
@@ -48,8 +48,16 @@ module Alibi
       @matches.alibis_at(address)
     end
 
+    def stale
+      @stale.dup
+    end
+
     def passed?
-      @unexcused.empty? && @failures.empty?
+      unexcused.empty? && @failures.empty?
+    end
+
+    private def unexcused
+      @matches.failures
     end
   end
 end

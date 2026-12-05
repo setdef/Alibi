@@ -59,8 +59,8 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `AddRequest` | What a command line asks of `alibi add`, and whether it asks for it, and the `Adding` that does it: the alibi file, the match address, the files that hold answers, and whether an editor may open. It refuses a command line for `add` that leaves out the alibi file or the match address, or whose match address isn't one, and answers a bare one with a `BareCommand`. | No |
 | `Adding` | Writes an alibi for one match into an alibi file that `alibi init` wrote, after the questions, and says which alibi it added and how to check it. Everything that refuses the match comes before the first question. | Writes to the stream it is given, and through `ExistingFile` |
 | `Excusing` | One alibi file and the project it checks, for one new alibi: the verdict before, the match an address picks, the snippet chosen for it, and the alibi file with the alibi added, checked by `Addition`. | Reads the project's files |
-| `RemoveRequest` | What a command line asks of `alibi remove`: the alibi file and the IDs, and whether it asks for it, and the `Removing` that does it. It refuses a command line for `remove` that leaves out the alibi file or every ID, and answers a bare one with a `BareCommand`. | No |
-| `Removing` | Takes the alibis whose IDs it is given out of an alibi file that `alibi init` wrote, and says which it removed and how to check the alibi file. It reads no project. | Writes to the stream it is given, and through `ExistingFile` |
+| `RemoveRequest` | What a command line asks of `alibi remove`: the alibi file and the IDs, or `--stale`, and whether it asks for it, and the `Removing` that does it. It refuses a command line for `remove` that leaves out the alibi file, or has neither an ID nor `--stale`, or both, and answers a bare one with a `BareCommand`. | No |
+| `Removing` | Takes the alibis whose IDs it is given, or every stale alibi, out of an alibi file that `alibi init` wrote, and says which it removed and how to check the alibi file. It reads no project, except for `--stale`. | Writes to the stream it is given, and through `ExistingFile` |
 | `Removal` | Some alibis of an alibi file taken out, by their IDs, and the words that say which: each by its ID, and a note for an ID that several alibis share. | No |
 | `Interview` | The four questions of `alibi add`, in #57's order, each with how to stop and fix the code instead; it shows a question that no flag answers and no editor can ask as the next question. | No |
 | `ExistingFile` | An alibi file that a command changes, read once: the alibi file it holds, refused when written by hand, and a write that replaces it whole through `WholeWrite`, only when it is still as it was read. | Reads a file, and writes and renames one |
@@ -80,13 +80,13 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `RollingHash` | The hash of any run of numbers in a sequence, in constant time. | No |
 | `CheckedFiles`, `CheckedFile` | The files the glob matched, each with where each alibi's snippet occurs and its matches, indexed only when an alibi names one. | No |
 | `SnippetMatches` | The matches a snippet holds, and which one the occurrence picks. | No |
-| `Excuses` | Collects the match each alibi excuses, and why each other alibi excuses none. Given the name of the alibi file, it has each alibi's failure line end with the command line that lists the alibi. | No |
-| `ExcusesFor` | `Excuses` as one alibi tells them: records what the alibi excuses, and ends a failure line with the command line that lists the alibi. | No |
+| `Excuses` | Collects the match each alibi excuses, why each other alibi excuses none, and which alibis are stale. Given the name of the alibi file, it has each alibi's failure line end with the command line that lists the alibi. | No |
+| `ExcusesFor` | `Excuses` as one alibi tells them: records what the alibi excuses, and, when it is stale, its Id, and ends a failure line with the command line that lists the alibi. | No |
 | `ListCommandLine` | The command line that lists an alibi file's alibis, or one alibi by its ID, as a person pastes it into a shell: `alibi list FILE.kdl --id ID`. | No |
 | `FileWord` | A file word: the name of an alibi file as someone writes it in a command line, so that a shell reads it as that name: escaped, or in double quotes on Windows, with a `./` before a name that an option or a command could be mistaken for. | No |
 | `ShellWord` | Any word of a command line as someone writes it, so that a shell reads it as that word: escaped for a POSIX shell, or in double quotes on Windows. `FileWord` quotes with it, and so does a command line that holds a word that isn't the name of an alibi file. | No |
 | `Matches` | The matches found, each with the alibis that excuse it, and which fail. | No |
-| `Verdict` | The files checked, the matches in them, and what the alibis excuse; it fails on each match without exactly one alibi and each alibi without one match. | No |
+| `Verdict` | The files checked, the matches in them, and what the alibis excuse; it fails on each match without exactly one alibi and each alibi without one match, and says which alibis are stale. | No |
 | `Projects` | Chooses the project for an alibi file's folder: the git working tree that holds it, or else the folder where Alibi runs. | Through `GitListing` |
 | `Project` | Keeps the regular files among a listing's paths, and reads one. | Reads files |
 | `GitListing` | Finds the top of a git working tree, and lists its files. | Runs git |
@@ -603,6 +603,20 @@ Before it writes, `add` checks the project against the alibi file with the new a
 - **`--dry-run`** lost because `alibi list FILE.kdl --id ID` prints the alibis that the same IDs pick, and a second way to say the same would have to be kept equal.
 
 **It says what changed by ID, and what to run next.** `removed the alibi 0a916d4 from todo.kdl; to check it, run alibi todo.kdl`, as clig.dev's "If you change state, tell the user" and "Suggest commands the user should run" ask. Each ID is shown with the digits that the alibi file showed for it before, since those are the digits that a message or a list gave the person who typed them, and not the digits among the alibis that are left, which may be fewer. `Removal` holds the words, apart from `Removing`, which reads and writes, so that what is said and what is written come from the same alibis, and `AlibiFile#removing` holds none of them.
+
+### Removing every stale alibi
+
+`alibi remove FILE.kdl --stale` takes out every alibi that a check calls stale: its snippet occurs nowhere in its file, or the glob doesn't match its file, which is `AlibiFile::Claim`'s `matches nothing` line. A stale alibi is the one that fixing the code makes, and no alibi file Alibi wrote can be brought up to date by hand, so this is the one command that takes a changed project's alibis out together. It runs the check of the alibi file against its project, through `AlibiFile#check`, so it needs git as a check does, and it refuses what the check refuses, such as a glob that matches no file, before it writes anything. It refuses when no alibi is stale, since a command that was asked to remove something and found nothing has changed nothing, and saying so is the output, with the check's command line to see what is wrong. The options weighed:
+
+- **Reading the failure lines to find the stale alibis** lost because a line is words for a person, and a parser of the words of `matches nothing` would be a second statement of the rule, which breaks when someone rewords the line. `Claim` says that an alibi is stale where it decides it, through `ExcusesFor#stale`, which records the alibi's `Id` beside the line, and `Verdict#stale` gives them.
+- **Checking the snippet against the file in `Removing`** lost because `Claim` and `SnippetIndex` do that, and a second search would have to agree with the check about what occurs, indent and all.
+- **Taking out every alibi that fails a check** lost because an alibi whose snippet occurs twice, or holds no match, still matches code, and may need only a longer snippet. A person has to decide for each, so `remove` takes only the alibis that match nothing, and the others keep their lines.
+- **Asking the person to confirm the list** lost for the reason that `remove` by ID asks nothing, and because `alibi remove FILE.kdl --stale` cannot take out more than the check already failed.
+- **Taking an ID and `--stale` together, as the alibis of the IDs that are stale** lost because it asks which of two readings a person meant, and the error that says to write one is cheaper than a guess. The spec could state the conflict, but its message would call an ID a flag, as usage words `FILE` beside `--help`, so `RemoveRequest` words it, and says what to write.
+
+Alibis that share an ID are stale together, since an alibi's claim depends on its path, snippet, and occurrence alone, and the ID is worked out from those three. `Removal` takes out every alibi that has a stale ID, and says so, as it does for an ID someone wrote.
+
+`Excuses#for` takes the `Id` of the alibi as well as its shown digits, since the digits are the words of a line and the `Id` is the alibi, and `Claim#on` takes an `ExcusesFor`, which is the excuses of one alibi, and not any object that can record a failure.
 
 ## The writer and the seal
 

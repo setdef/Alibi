@@ -2,9 +2,10 @@
 
 module Alibi
   class Removal
-    def initialize(alibi_file, ids)
+    def initialize(alibi_file, ids, adjective: nil)
       @alibi_file = alibi_file
       @ids = ids
+      @adjective = adjective
       freeze
     end
 
@@ -14,7 +15,8 @@ module Alibi
 
     def said
       names = shown
-      "the #{(names.size == 1) ? 'alibi' : 'alibis'} #{Series.new(names)}"
+      noun = (names.size == 1) ? "alibi" : "alibis"
+      "the #{[@adjective, noun].compact.join(' ')} #{Series.new(names)}"
     end
 
     private def shown

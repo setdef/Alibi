@@ -245,7 +245,7 @@ After the questions, it writes nothing when an answer has nothing in it, when th
 
 ### Removing alibis
 
-`alibi remove` takes alibis out of an alibi file that `alibi init` wrote. Name the alibi file, then the ID of each alibi to take out, as a line about the alibi, or `alibi list`, shows it. An alibi stops excusing its match when the lines of its snippet change, and Alibi then fails it with a line that says `matches nothing: remove it`. An edit by hand breaks the seal of an alibi file that Alibi wrote, so the way to take the change is `alibi remove`, and then `alibi add` for the match as it is now. Here someone changed `def total(lines)` to `def total(lines, rate)`, after `alibi add` had written the alibi `0a916d4` for the line:
+`alibi remove` takes alibis out of an alibi file that `alibi init` wrote. Name the alibi file, then the ID of each alibi to take out, as a line about the alibi, or `alibi list`, shows it, or `--stale` for every alibi that matches nothing. An alibi stops excusing its match when the lines of its snippet change, and Alibi then fails it with a line that says `matches nothing: remove it`. An edit by hand breaks the seal of an alibi file that Alibi wrote, so the way to take the change is `alibi remove`, and then `alibi add` for the match as it is now. Here someone changed `def total(lines)` to `def total(lines, rate)`, after `alibi add` had written the alibi `0a916d4` for the line:
 
 ```console
 $ alibi
@@ -268,7 +268,7 @@ $ alibi
 .config/alibi/rubocop-disable-never.kdl: passed: 1 match in 1 file, each with its alibi
 ```
 
-`alibi remove` asks no question and no confirmation. Fixing the code is what makes an alibi stale, and an alibi that nobody needs any more costs nothing to remove. [`git diff`](#reviewing-what-a-change-did-to-the-alibis) shows each alibi that a change took out of an alibi file in version control, with its reason, and `alibi list FILE.kdl --id ID` prints an alibi before it goes. It reads only the alibi file, as `alibi list` does, so it runs without `git`.
+`alibi remove` asks no question and no confirmation. Fixing the code is what makes an alibi stale, and an alibi that nobody needs any more costs nothing to remove. [`git diff`](#reviewing-what-a-change-did-to-the-alibis) shows each alibi that a change took out of an alibi file in version control, with its reason, and `alibi list FILE.kdl --id ID` prints an alibi before it goes. By ID, it reads only the alibi file, as `alibi list` does, so it runs without `git`.
 
 Give more IDs to take out more alibis of the same alibi file. The command says each by its ID, in the order the alibi file listed them, and writes the alibi file whole:
 
@@ -284,6 +284,27 @@ $ alibi remove .config/alibi/rubocop-disable-never.kdl a533552 0000000
 alibi: .config/alibi/rubocop-disable-never.kdl: no alibi has an ID that starts with 0000000: run alibi list .config/alibi/rubocop-disable-never.kdl to see the ID of each
 ```
 
+`--stale` takes out every alibi that matches nothing, the alibis whose line says `matches nothing: remove it`, without naming each by its ID. It runs the check of the alibi file against the project, as `alibi` does, to find them, so it needs `git`, as a check does. Here someone changed `lib/invoice.rb` to `def total(lines, rate, tax)`, and the alibi `a533552` for the line before no longer matches anything, while the alibi `ed640cb` for `lib/tax.rb` still does:
+
+```console
+$ alibi
+.config/alibi/rubocop-disable-never.kdl: failed: 1 match and 1 alibi in 2 files: fix the code, or run alibi add .config/alibi/rubocop-disable-never.kdl PATH:LINE for each match with no alibi
+lib/invoice.rb:2:   def total(lines, rate, tax) # rubocop:disable Metrics/AbcSize
+lib/invoice.rb: the alibi a533552 for "def total(lines, rate) # rubocop:disable Metrics/AbcSize" matches nothing: remove it, or bring its path and snippet up to date; to see it, run alibi list .config/alibi/rubocop-disable-never.kdl --id a533552
+$ alibi remove .config/alibi/rubocop-disable-never.kdl --stale
+removed the stale alibi a533552 from .config/alibi/rubocop-disable-never.kdl; to check it, run alibi .config/alibi/rubocop-disable-never.kdl
+```
+
+The alibis that a check fails for another reason, such as one whose snippet occurs twice in its file, or holds no match, stay, since each of them has a snippet that occurs in its file, and its line says how to bring it up to date. `--stale` with an ID is an error, since each says which alibis to take out, and so is `--stale` when no alibi is stale:
+
+```console
+$ alibi remove .config/alibi/rubocop-disable-never.kdl ed640cb --stale
+alibi: alibi remove takes the IDs of the alibis to remove, or --stale, and this command line has both: write alibi remove .config/alibi/rubocop-disable-never.kdl ID, or alibi remove .config/alibi/rubocop-disable-never.kdl --stale
+alibi: run alibi remove --help to see how to use alibi remove
+$ alibi remove .config/alibi/rubocop-disable-never.kdl --stale
+alibi: no alibi in .config/alibi/rubocop-disable-never.kdl is stale, so nothing was removed: run alibi .config/alibi/rubocop-disable-never.kdl to see what the check finds
+```
+
 Two alibis with the same path, snippet, and occurrence have the same ID, as [How an alibi excuses a match](#how-an-alibi-excuses-a-match) says, and no check passes with both. `alibi remove` takes out every alibi that has the ID you give, since no ID tells them apart, and says so:
 
 ```console
@@ -295,7 +316,8 @@ Before it writes, `alibi remove` refuses, with exit status 2 and nothing written
 
 - an alibi file that doesn't exist, saying to write it first with `alibi init`;
 - an alibi file written by hand, since no command seals one as it stands, and an alibi file that isn't valid, such as one that something other than Alibi changed, in the check's words;
-- a command line with no ID, which says to write the ID that a message about each alibi shows, and an ID that picks no alibi, or several, or isn't seven to 64 hexadecimal digits.
+- a command line with neither an ID nor `--stale`, or with both, and an ID that picks no alibi, or several, or isn't seven to 64 hexadecimal digits;
+- with `--stale`, an alibi file that has no stale alibi, one that a check refuses, such as one whose glob matches no file of the project, and a computer with no `git` on the `PATH`.
 
 It writes nothing either when the alibi file changed after `alibi remove` read it. A bare `alibi remove` prints the help page of `remove`, on standard error, and exits with 2.
 
