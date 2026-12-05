@@ -28,8 +28,23 @@ module Alibi
       self
     end
 
+    def one(name)
+      # Without a fault, the one ID start picks one Id.
+      id = refuse(name).picked.first #: Id
+      return id if @alibi_file.listed_among(Set.new([id])).one?
+
+      raise(Error, shared(id, name))
+    end
+
     def faults(name)
       @starts.filter_map { |start| start.fault(name) }
+    end
+
+    private def shared(id, name)
+      # Alibis that share an Id are shown with its first seven digits, since no more digits tell them apart.
+      count = @alibi_file.listed_among(Set.new([id])).size
+      "#{count} alibis in #{name} share the ID #{id}, so no command can tell them apart: take them out with " \
+        "alibi remove #{FileWord.new(name)} #{id}, and write the alibi again with alibi add"
     end
   end
 end

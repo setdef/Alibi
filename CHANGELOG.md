@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `alibi amend FILE.kdl ID` asks the four questions of one alibi in an alibi file that `alibi init` wrote again, and
+  writes the answers in its place, whole, sealed, and says which alibi it amended, by its ID, which answers changed, and
+  the command that checks the alibi file. Each answer comes from the file given to `--tried-file`, `--evidence-file`,
+  `--unfixable-file`, or `--reason-file`, `-` for standard input, or, at a terminal, from the editor, which starts with
+  the old answer. With no terminal, or with `--no-input`, an answer that no flag gives stays as it was. The alibi keeps
+  its ID, since its path, snippet, and occurrence stay. It reads no project, so it needs no `git`. It refuses, with
+  exit status 2 and nothing written, an alibi file that is missing, written by hand, or not valid, a command line
+  with no ID, an ID that picks no alibi, or several, or that several alibis share, an answer with nothing in it, answers
+  that are all as they were, and a reason that another alibi has.
 - `alibi remove FILE.kdl ID ...` takes the alibis whose IDs it is given out of an alibi file that `alibi init` wrote,
   writes the alibi file whole, sealed, and says which alibis it removed, by their IDs, and the command that checks the
   alibi file. An ID is an ID start, as `alibi list --id` takes it: seven to 64 hexadecimal digits that an alibi's ID

@@ -1,0 +1,50 @@
+module Alibi
+  # What `alibi amend FILE.kdl ID` does: asks the four questions of one alibi in an alibi file
+  # that `alibi init` wrote again, writes the answers in the alibi's place, and says which
+  # alibi it amended, by its ID, which answers changed, and the command that checks the alibi
+  # file.
+  #
+  # Before it asks, it reads the alibi file, refuses one that is missing or was written by
+  # hand, and picks the alibi as `alibi list --id` does, refusing an ID that picks none or
+  # several, and an ID that several alibis share, which no command can tell apart. It asks
+  # the questions through the Reinterview, so that an answer that no flag gives stays as it
+  # was where no one can be asked. It refuses answers that are all as they were. It reads no
+  # project, since the alibi's path, snippet, and occurrence stay, so its claim does. It
+  # writes the alibi file whole, through the format-1 writer and WholeWrite, and only when the
+  # file is as it was read.
+  #
+  # === Examples
+  #
+  #   request = Alibi::Request.new(Alibi::UsageSpec.new.read(%w[amend todo.kdl 0a916d4 --reason-file r.txt]))
+  #   locating = Alibi::Locating.new(folder: Dir.pwd, projects: Alibi::Projects.new(Dir.pwd))
+  #   Alibi::Amending.new(request.amend, locating:, asking: Alibi::Asking.new, out: $stdout).run
+  #   # prints "amended the alibi 0a916d4 in todo.kdl, changing reason; to check it, run alibi todo.kdl"
+  #   # => 0
+  class Amending
+    @request: AmendRequest
+    @locating: Locating
+    @asking: Asking
+    @out: IO | StringIO
+
+    # The command of +request+. +locating+ gives the alibi file on disk. +asking+ takes the
+    # answers, which the request's answer flags and `--no-input` shape. +out+ gets the line
+    # that says what was amended.
+    def initialize: (AmendRequest request, locating: Locating, asking: Asking, out: IO | StringIO) -> void
+
+    # Amends the alibi and answers 0. Raises Error, with nothing written, when the alibi file
+    # is missing, was written by hand, or isn't valid, as a check would say, naming it; Faults,
+    # with the line that `alibi list --id` words for an ID that picks none or several; Error
+    # when several alibis share the ID, saying to take them out and add the alibi again; when
+    # an answer has nothing in it, as Stopped; when the answers are all as they were; when the
+    # alibi file with them is one that AlibiFile.new refuses, as when another alibi has the
+    # reason; and when the alibi file changed since it was read, or can't be written. Raises
+    # Interrupt on Ctrl-C, with nothing written and no temporary file left.
+    def run: () -> Integer
+
+    private def amendment_in: (AlibiFile alibi_file) -> Amendment
+
+    private def answered: (Hash[Symbol, String] old) -> Hash[Symbol, String]
+
+    private def tell: (Amendment amendment) -> Integer
+  end
+end

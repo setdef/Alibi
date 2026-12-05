@@ -40,7 +40,7 @@ class ParsedCommandLineTest < Minitest::Test
   end
 
   def test_each_command_alibi_has_is_named_by_a_word
-    assert_equal(%w[add init list remove], Alibi::ParsedCommandLine::COMMANDS.sort)
+    assert_equal(%w[add amend init list remove], Alibi::ParsedCommandLine::COMMANDS.sort)
   end
 
   def test_a_flag_is_one_that_the_command_line_names

@@ -14,16 +14,28 @@ module Alibi
   class Questions
     include Enumerable[Question]
 
+    # What has the flags of a command line: the value of the flag called +name+.
+    interface _Options
+      # The value of the flag called +name+, or +nil+ when the command line has none.
+      def option: (String name) -> String?
+    end
+
     # The text of each question, by its name, in order.
     TEXTS: Hash[Symbol, String]
 
     @questions: Array[Question]
 
     # The four questions, each of which, when its answer has nothing in it, says to do
-    # +instead+, as Question#stopped words it.
-    def initialize: (instead: String) -> void
+    # +instead+, as Question#stopped words it, and each of which starts an editor's file from
+    # its answer in +answers+, by its name, when there is one.
+    def initialize: (instead: String, ?answers: Hash[Symbol, String]) -> void
 
     # Yields each question, in order.
     def each: () { (Question question) -> void } -> Array[Question]
+
+    # Each question whose flag, `--NAME-file`, +request+ has, to the path that it names. +request+
+    # is any object with `option(name)`, such as AddRequest, which answers +nil+ for a flag that
+    # the command line doesn't use.
+    def files_in: (_Options request) -> Hash[Question, String]
   end
 end

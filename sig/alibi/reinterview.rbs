@@ -1,0 +1,33 @@
+module Alibi
+  # The four questions of `alibi amend`, asked again of an alibi that has answers. Each question
+  # takes its answer as Interview's do: from the file its flag names, or from the editor on a
+  # terminal, which starts from the old answer above the question. Where no one can answer, with
+  # no flag and no terminal, or after `--no-input`, the answer stays as it was, and no question
+  # is shown as the next question, since a person with no terminal changes the answers that they
+  # name and leaves the others.
+  #
+  # === Examples
+  #
+  #   reinterview = Alibi::Reinterview.new(request, alibi_file.answers_of(id))
+  #   reinterview.answers(asking.answers(reinterview.files, input: request.input?))
+  #   # => { tried: "...", evidence: "...", unfixable: "...", reason: "..." }
+  class Reinterview
+    @answers: Hash[Symbol, String]
+    @questions: Questions
+    @request: AmendRequest
+
+    # The questions of +request+, which names the alibi file, the ID, and the files that hold
+    # answers, for the alibi that has +answers+.
+    def initialize: (AmendRequest request, Hash[Symbol, String] answers) -> void
+
+    # Each question whose flag the command line gave, to the path the flag named.
+    def files: () -> Hash[Question, String]
+
+    # The answer to each question, by its name, in order, as +answers+ takes them, or the old
+    # answer for a question that no one can answer. Raises Stopped when an answer has nothing in
+    # it, saying how to keep the alibi or take it out.
+    def answers: (Answers answers) -> Hash[Symbol, String]
+
+    private def asked: (Answers answers, Question question) -> String
+  end
+end

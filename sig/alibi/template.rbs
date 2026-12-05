@@ -1,7 +1,8 @@
 module Alibi
   # The text of the file an editor opens for a question, and how to read the file the editor
-  # leaves: an empty first line for the answer, then the question's text as comment lines,
-  # then how to answer and how to stop. Each line after the first starts with `#`, so all of
+  # leaves: the answer, which is an empty first line for a question that is asked the first
+  # time and the old answer for one that is asked again, then the question's text as comment
+  # lines, then how to answer and how to stop. Each line after the first starts with `#`, so all of
   # them are dropped from the answer, as git drops its comment lines from a commit message.
   #
   # === Examples
@@ -14,12 +15,15 @@ module Alibi
   class Template
     @text: String
     @comment: String
+    @answer: String
 
     # The template for a question whose text, one line or more, is +text+. Each of its
-    # comment lines starts with +comment+, which is `#`, as git has it.
-    def initialize: (String text, ?comment: String) -> void
+    # comment lines starts with +comment+, which is `#`, as git has it. The file starts from
+    # +answer+, which is empty for a question that has no answer yet.
+    def initialize: (String text, ?comment: String, ?answer: String) -> void
 
-    # The text to write to the file: an empty first line for the answer, then each line of
+    # The text to write to the file: the answer, which is an empty first line when there is
+    # none, then each line of
     # the question's text as a comment line, a bare comment marker for a blank one, and then
     # the lines that say how to answer and how to stop.
     def to_s: () -> String

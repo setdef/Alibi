@@ -29,6 +29,12 @@ class QuestionTest < Minitest::Test
     assert_includes(template.to_s, "# Why is the match necessary here?\n# Say what a reader needs to know.\n")
   end
 
+  def test_its_template_starts_with_the_answer_it_was_given_to_start_from
+    question = Alibi::Question.new("reason", "Why?", answer: "Because.\nTwice.")
+
+    assert_operator(question.template.to_s, :start_with?, "Because.\nTwice.\n# Why?\n")
+  end
+
   def test_its_stop_says_nothing_was_written_and_to_fix_the_code_instead
     error = QUESTION.stopped
 

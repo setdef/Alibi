@@ -11,8 +11,7 @@ module Alibi
     end
 
     def files
-      @questions.to_h { |question| [question, @request.option("#{question}-file")] }
-        .compact
+      @questions.files_in(@request)
     end
 
     def answers(answers)

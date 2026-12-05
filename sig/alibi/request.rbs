@@ -1,17 +1,18 @@
 module Alibi
   # What a command line asks Alibi to do: print the version or the help, check alibi
   # files, or, with the command `list`, list them, with `init`, write a new alibi file,
-  # with `add`, write an alibi into one, or, with `remove`, take alibis out of one.
+  # with `add`, write an alibi into one, with `amend`, change the answers of one, or, with
+  # `remove`, take alibis out of one.
   #
   # A request holds refusals that the usage spec doesn't make. An argument before a
   # `--` that holds a `.` or a `/` is an alibi file, and any other argument, such as
   # `unsafe`, is an error, so that a command added later can't change what an existing
-  # command line does. The words `add`, `init`, `list`, and `remove` are commands only as
-  # the first argument, and one anywhere else is such an argument. The IDs that `remove` takes
+  # command line does. The words `add`, `amend`, `init`, `list`, and `remove` are commands only as
+  # the first argument, and one anywhere else is such an argument. The IDs that `remove` and `amend` take
   # are no alibi files and have no `.` and no `/`, so no rule about a word that could be a
   # command reaches them. A request refuses `--id`, which `list` takes,
   # without exactly one alibi file too, unless the command line asks for help, and `init`
-  # without its alibi file, `--files`, or `--pattern`, and `remove` without its alibi file or an ID,
+  # without its alibi file, `--files`, or `--pattern`, `remove` without its alibi file or an ID, and `amend` without its alibi file or its ID,
   # which the usage spec can't say.
   #
   # === Examples
@@ -75,12 +76,17 @@ module Alibi
     # take out. It has nothing to say when the command isn't `remove`.
     def remove: () -> RemoveRequest
 
+    # What the command line asks of `amend`: the alibi file, the ID of the alibi, and where
+    # the answers come from. It has nothing to say when the command isn't `amend`.
+    def amend: () -> AmendRequest
+
     # The command that writes an alibi file, which the command line asks for: the one that
-    # the request of the command, InitRequest, AddRequest, or RemoveRequest, says it is asked
-    # for and builds, Initializing for `init`, Adding for `add`, or Removing for `remove`,
+    # the request of the command, InitRequest, AddRequest, RemoveRequest, or AmendRequest, says
+    # it is asked for and builds, Initializing for `init`, Adding for `add`, Removing for
+    # `remove`, or Amending for `amend`,
     # each with +locating+, and +asking+ unless it asks no question, and writing its line to
     # +out+, or nil for a check or a list.
-    def writing: (Locating locating, Asking asking, IO | StringIO out) -> (Initializing | Adding | Removing)?
+    def writing: (Locating locating, Asking asking, IO | StringIO out) -> (Initializing | Adding | Removing | Amending)?
 
     # The values of `--id`, in the order written and as written, each meant as the start of
     # an alibi's ID, though whether one is is for IdStart to say. Empty when the command line
@@ -92,7 +98,7 @@ module Alibi
     # are what the block returns.
     def alibi_files: () { () -> Array[String] } -> Array[String]
 
-    private def commands: () -> Array[InitRequest | AddRequest | RemoveRequest]
+    private def commands: () -> Array[InitRequest | AddRequest | RemoveRequest | AmendRequest]
 
     private def one_file_for_ids: () -> void
   end

@@ -85,6 +85,14 @@ Asks the first of four questions, and writes the alibi once each has an answer.
 alibi add .config/alibi/rubocop-disable-never.kdl lib/invoice.rb:2
 ```
 
+**Change the reason of an alibi**
+
+The other answers stay as they were.
+
+```sh
+alibi amend .config/alibi/rubocop-disable-never.kdl 0a916d4 --reason-file reason.txt
+```
+
 **Remove an alibi by its ID**
 
 Writes the alibi file whole, without that alibi. Give more IDs to remove more.
@@ -123,7 +131,7 @@ alibi --version
 | `0` | Every alibi file passed, or the command line was --version or --help. |
 | `1` | An alibi file failed, and none had an error. |
 | `2` | An error: a command line Alibi can't use, such as an unknown option or a word with no `.` or `/` in it; an alibi file that is missing, unreadable, or isn't valid; a glob that matches no file; a pattern Alibi refuses; a matched file that isn't UTF-8 text; no `git` on the `PATH`; or a bare `alibi` with no `*.kdl` file in `.config/alibi/`. |
-| `130` | Someone interrupted Alibi with Ctrl-C. Alibi writes `alibi: interrupted` on standard error, with no backtrace, and stops, with nothing half written: a check and a list only read, and `alibi init`, `alibi add`, and `alibi remove` remove their temporary file. On Unix, it ends by SIGINT, which a shell shows as 130; on Windows, it exits with 130. |
+| `130` | Someone interrupted Alibi with Ctrl-C. Alibi writes `alibi: interrupted` on standard error, with no backtrace, and stops, with nothing half written: a check and a list only read, and `alibi init`, `alibi add`, `alibi amend`, and `alibi remove` remove their temporary file. On Unix, it ends by SIGINT, which a shell shows as 130; on Windows, it exits with 130. |
 
 ## `alibi add`
 
@@ -160,6 +168,43 @@ Asks the first question, in an editor at a terminal, or shows it and stops.
 
 ```sh
 alibi add .config/alibi/rubocop-disable-never.kdl lib/invoice.rb:2
+```
+
+## `alibi amend`
+
+- **Usage:** `alibi amend [FLAGS] [FILE] [ID]`
+
+Asks the four questions of the alibi that ID names in FILE, an alibi file that alibi init wrote, again, and writes the answers in its place, whole, sealed: what was tried, to fix the code instead; the evidence; why a fix is impossible; and the reason the match is necessary at its place. Each answer comes from the file its flag names, with - for standard input, or else from the editor that VISUAL or EDITOR names when standard input is a terminal, which opens with the old answer above the question. With no terminal, an answer that no flag gives stays as it was. An answer with nothing in it stops the command, and nothing is written. It is an error when every answer is as it was, since nothing would change. It changes no path, snippet, or occurrence, so the alibi keeps its ID. It reads only the alibi file, so it needs no git and no project. An ID is an ID start, as alibi list --id takes it, and an ID that several alibis share is an error.
+
+### Arguments
+- **`[FILE]`** — The alibi file that holds the alibi, such as `.config/alibi/rubocop-disable-never.kdl`, in format 1, sealed, as alibi init writes it. A word with a `.` or a `/` in it is an alibi file, and so is every word after `--`. An alibi file written by hand is an error.
+- **`[ID]`** — The ID of the alibi to amend, 7 to 64 hexadecimal digits in either case, such as 0a916d4, which every line about an alibi shows. It has to start the ID of one alibi, and not of several.
+
+### Flags
+- **`--evidence-file <PATH>`** — The file that holds the answer to the second question, evidence: what shows that the match is necessary at its place. - reads standard input. Without it, the editor asks the question at a terminal, and otherwise the answer stays as it was.
+- **`--help`** — Prints how to use alibi amend on standard output, and exits with 0, without writing anything.
+- **`--no-input`** — Never opens an editor, and never waits for typing: an answer that no flag gives stays as it was. Use it in a script.
+- **`--reason-file <PATH>`** — The file that holds the answer to the fourth question, reason: why the match is necessary at its place, for a reader who wasn't there. - reads standard input. Without it, the editor asks the question at a terminal, and otherwise the answer stays as it was.
+- **`--tried-file <PATH>`** — The file that holds the answer to the first question, tried: what was tried, to fix the code instead. - reads standard input. Without it, the editor asks the question at a terminal, and otherwise the answer stays as it was.
+- **`--unfixable-file <PATH>`** — The file that holds the answer to the third question, unfixable: why no change to the code can remove the match. - reads standard input. Without it, the editor asks the question at a terminal, and otherwise the answer stays as it was.
+
+### Exit Status
+
+| Code | Meaning |
+| ---- | ------- |
+| `0` | The alibi was amended, or the command line was amend --help. |
+| `1` | Not used: amend checks no alibi file. |
+| `2` | An error, and nothing was written: a command line Alibi can't use, such as one with no argument, which prints the help of amend on standard error, no ID, a flag that takes a value given more than once, or an unknown option; an alibi file that is missing, written by hand, or isn't valid; an ID that isn't 7 to 64 hexadecimal digits, or that starts no alibi's ID or the IDs of several alibis, or that several alibis share; an answer with nothing in it; answers that are all as they were; a reason that another alibi has; or an alibi file that changed while amend ran. |
+| `130` | Someone interrupted Alibi with Ctrl-C. Alibi writes `alibi: interrupted` on standard error, with no backtrace, and stops, with nothing written and no temporary file left behind. On Unix, it ends by SIGINT, which a shell shows as 130; on Windows, it exits with 130. |
+
+### Examples
+
+**Change the reason of an alibi**
+
+The other answers stay as they were. At a terminal, an editor opens for each question that no flag answers, with the old answer.
+
+```sh
+alibi amend .config/alibi/rubocop-disable-never.kdl 0a916d4 --reason-file reason.txt
 ```
 
 ## `alibi init`

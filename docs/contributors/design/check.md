@@ -1,6 +1,6 @@
 # The check
 
-How Alibi reaches a verdict on an alibi file, and why it is built this way, for the people who change it. The words are the [glossary](../../glossary.md)'s: alibi file, glob, pattern, project root, project file, match, verdict, alibi, snippet, occurrence, ID, reason, about, tried, evidence, unfixable, node, format, format version, frame, unexcused match, stale alibi, ambiguous alibi, canonical form, seal, command, command line, bare word, bare command, match address, file word, linking, ID start, ID selection, list, usage spec, advice, hint, interruption, question, next question, answer, template, editor, add, and remove.
+How Alibi reaches a verdict on an alibi file, and why it is built this way, for the people who change it. The words are the [glossary](../../glossary.md)'s: alibi file, glob, pattern, project root, project file, match, verdict, alibi, snippet, occurrence, ID, reason, about, tried, evidence, unfixable, node, format, format version, frame, unexcused match, stale alibi, ambiguous alibi, canonical form, seal, command, command line, bare word, bare command, match address, file word, linking, ID start, ID selection, list, usage spec, advice, hint, interruption, question, next question, answer, template, editor, add, amend, and remove.
 
 ## What the check does
 
@@ -42,7 +42,7 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `AlibiFile::Claim` | What one alibi claims in a file: where its snippet occurs, and the match it excuses there, or the line that says why it excuses none, with the alibi named as a message names it. | No |
 | `Id` | An alibi's ID, worked out from its path, snippet, and occurrence, and the first digits of it. | No |
 | `Ids` | An alibi file's IDs, and how many digits of each a message shows: seven, or as many as tell it apart from the others that start with the same seven. It says which IDs start with some digits. | No |
-| `IdSelection` | The alibis of one alibi file that the ID starts written on a command line pick, in the order the file lists them, or every alibi when there are none, the IDs they pick, and a fault for each ID start that picks none, which a command that writes refuses all at once. | No |
+| `IdSelection` | The alibis of one alibi file that the ID starts written on a command line pick, in the order the file lists them, or every alibi when there are none, the IDs they pick, and a fault for each ID start that picks none, which a command that writes refuses all at once, and the one `Id` that a command that changes a single alibi works on. | No |
 | `IdStart` | An ID start: what someone writes after `--id` to name an alibi by its ID, the start of it, compared with all 64 digits of each ID in the alibi file. It picks an alibi when it starts the ID of that alibi and of no other, and says what is wrong when it isn't the start of an ID, or starts none or several. | No |
 | `Reason` | An alibi's reason: whether another has the same words, whatever the whitespace between them. | No |
 | `Addition` | The check that `alibi add` makes before it writes: the verdict on the alibi file with the new alibi excuses the match with one alibi, and fails the same alibis and one match fewer than the verdict before. | No |
@@ -59,10 +59,14 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `AddRequest` | What a command line asks of `alibi add`, and whether it asks for it, and the `Adding` that does it: the alibi file, the match address, the files that hold answers, and whether an editor may open. It refuses a command line for `add` that leaves out the alibi file or the match address, or whose match address isn't one, and answers a bare one with a `BareCommand`. | No |
 | `Adding` | Writes an alibi for one match into an alibi file that `alibi init` wrote, after the questions, and says which alibi it added and how to check it. Everything that refuses the match comes before the first question. | Writes to the stream it is given, and through `ExistingFile` |
 | `Excusing` | One alibi file and the project it checks, for one new alibi: the verdict before, the match an address picks, the snippet chosen for it, and the alibi file with the alibi added, checked by `Addition`. | Reads the project's files |
+| `AmendRequest` | What a command line asks of `alibi amend`: the alibi file, the ID, the files that hold answers, and whether an editor may open, and whether it asks for it, and the `Amending` that does it. It refuses a command line for `amend` that leaves out the alibi file or the ID, and answers a bare one with a `BareCommand`. | No |
+| `Amending` | Changes the answers of one alibi in an alibi file that `alibi init` wrote, and says which alibi it amended, which answers changed, and how to check the alibi file. It reads no project. | Writes to the stream it is given, and through `ExistingFile` |
+| `Amendment` | One alibi's answers changed in an alibi file: the answers it has, the answers it was given, the alibi file with them, which it refuses when they are all as they were, and the words that say which alibi and which answers. | No |
+| `Reinterview` | The four questions of `alibi amend`, asked again of an alibi that has answers: through `Answers`, with the editor starting from the old answer, and the old answer kept where no one can be asked. | No |
 | `RemoveRequest` | What a command line asks of `alibi remove`: the alibi file and the IDs, or `--stale`, and whether it asks for it, and the `Removing` that does it. It refuses a command line for `remove` that leaves out the alibi file, or has neither an ID nor `--stale`, or both, and answers a bare one with a `BareCommand`. | No |
 | `Removing` | Takes the alibis whose IDs it is given, or every stale alibi, out of an alibi file that `alibi init` wrote, and says which it removed and how to check the alibi file. It reads no project, except for `--stale`. | Writes to the stream it is given, and through `ExistingFile` |
 | `Removal` | Some alibis of an alibi file taken out, by their IDs, and the words that say which: each by its ID, and a note for an ID that several alibis share. | No |
-| `Questions` | The four questions that an alibi's answers answer, in #57's order, each with how to stop in the words of the command that asks. | No |
+| `Questions` | The four questions that an alibi's answers answer, in #57's order, each with how to stop in the words of the command that asks and, for a question asked again, the answer it starts from. | No |
 | `Interview` | The four questions of `alibi add`, each with how to stop and fix the code instead; it shows a question that no flag answers and no editor can ask as the next question. | No |
 | `ExistingFile` | An alibi file that a command changes, read once: the alibi file it holds, refused when written by hand, and a write that replaces it whole through `WholeWrite`, only when it is still as it was read. | Reads a file, and writes and renames one |
 | `Locating` | What a command's names stand for, from the folder where Alibi runs: the alibi files a request names, an alibi file to write or to change, and the project that holds a folder or an alibi file. | Through the classes it makes and the projects it holds |
@@ -111,7 +115,7 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `Seal` | The seal of the text above an alibi file's seal line: its digest, and its node. | No |
 | `SealedFile` | Says whether an alibi file's seal matches, doesn't match, isn't the last line, or is missing. | No |
 | `Question` | A question a command asks before it writes an alibi: its name, which gives its flag, its text, its `Template`, and the words of each way it stops. | No |
-| `Template` | The text of the file an editor opens for a question, and the reading of the file the editor leaves into an `Answer`, with the comment lines dropped. | No |
+| `Template` | The text of the file an editor opens for a question, which starts from the answer the question has, if any, and the reading of the file the editor leaves into an `Answer`, with the comment lines dropped. | No |
 | `Answer` | The answer to a question, from the bytes of a file: UTF-8, a leading byte order mark dropped, each CRLF read as LF, the whitespace that ends the whole text trimmed, and, for an editor's file, the comment lines left out. | No |
 | `Stopped` | What stops a command that asks questions before it has written anything, with a message that says nothing was written. An `Error`. | No |
 | `StoppedAtQuestion` | The `Stopped` for a question whose answer has nothing in it, so that a command that asks the same questions of several things can tell a person who stopped at this one from an editor that failed, and go on to the next after the first only. | No |
@@ -620,6 +624,36 @@ Before it writes, `add` checks the project against the alibi file with the new a
 Alibis that share an ID are stale together, since an alibi's claim depends on its path, snippet, and occurrence alone, and the ID is worked out from those three. `Removal` takes out every alibi that has a stale ID, and says so, as it does for an ID someone wrote.
 
 `Excuses#for` takes the `Id` of the alibi as well as its shown digits, since the digits are the words of a line and the `Id` is the alibi, and `Claim#on` takes an `ExcusesFor`, which is the excuses of one alibi, and not any object that can record a failure.
+
+## Amending an alibi
+
+[#59](https://github.com/setdef/Alibi/issues/59) accepted `alibi amend FILE.kdl ID`, which changes the answers of one alibi in an alibi file that `alibi init` wrote. `Amending` reads the alibi file through `ExistingFile`, as `Adding` and `Removing` do, picks the alibi by its ID, asks the four questions again through `Reinterview`, builds the alibi file with the new answers, and writes it whole through the format-1 writer, only when the file is still as it was read. [#62](https://github.com/setdef/Alibi/issues/62)'s classes take the answers, so `alibi amend` never requires a prompt.
+
+**The four questions are asked again, and an answer that no one can give stays.** The point of asking at a terminal is to make the author rethink, as it was for a new alibi, so the editor opens for each question that no flag answers, and its file starts from the old answer, with the question as comment lines under it, as git's editor for `commit --amend` starts from the old message. With no terminal, or after `--no-input`, a question that no flag answers is not shown: the alibi has its answers already, so a run that gives one flag changes one answer and keeps the others, which is the way an agent with no terminal changes one thing. `Reinterview` takes each answer through `Answers`, and rescues `Unanswered`, the error that says no one can be asked, to keep the old answer. The options weighed:
+
+- **Showing the next question, one at a time, as `alibi add` does,** lost because that disclosure exists to slow the writing of a new alibi, and an alibi that exists has answers to keep. An agent that wants to change the reason would have to answer `tried`, `evidence`, and `unfixable` first, or hear four questions for one change. `amend` lists each flag in its help instead, as #59 decided.
+- **Requiring every answer's flag without a terminal** lost for the same reason: it makes a one-line change cost four files.
+- **An editor that starts from an empty file,** as `alibi add` does, lost because a reviewer of the change reads what was there, and a person who wants to fix a word would have to copy the old answer from somewhere else. A line of an old answer that starts with `#` is a comment line to the editor, so it is dropped as git drops it from a message; an answer that must keep one is given with a flag, which reads the file as it is.
+- **Keeping the old answer when an editor leaves an empty file** lost because an empty answer is the way to stop, for every command that asks. `Question#stopped` says what to do instead, in the words of `amend`: run it again with an answer, or take the alibi out with `alibi remove`, since fixing the code is what makes an alibi unneeded.
+
+**Answers that are all as they were are an error.** A run that changes nothing would write the same bytes, or bytes that differ only where the answers were rewritten alike, and say it amended. An agent with no terminal and no flag, which is a run that changes nothing, would then pass. `Amendment` compares each answer with the one the alibi has, and refuses when none differs, saying to give one that does or to leave the alibi as it is. The options weighed:
+
+- **Writing the same alibi file and saying that nothing changed, with exit status 0,** lost because a script that runs `alibi amend` to change an answer would not learn that it didn't.
+- **Comparing the bytes of the alibi file** lost because an answer that someone rewrote with other trailing whitespace is the same answer, and `Answer` already trims it.
+
+**The ID stays, and nothing about the project is read.** `amend` changes no path, snippet, or occurrence, and an alibi's ID is worked out from those three, so the ID stays. An alibi's claim depends on the same three, so no verdict changes, which is why `Addition` compares the verdict before and after a new alibi and `amend` has no such comparison to make, nor a project to check, nor `git`. What `AlibiFile.new` refuses is refused as it is for any alibi file: a blank answer, and a reason that another alibi has, so an alibi file that a check would refuse for those is never written. The glob that matches no file, which a check refuses and which `amend` doesn't change, is not its to refuse, as for `remove`.
+
+**An ID that several alibis share is refused.** Alibis with one path, snippet, and occurrence share an ID, and no digits tell them apart. `remove` takes out every one, since that is what someone who names the ID most likely means, and says so. `amend` can't tell which one to change, and changing all of them would give each the same answers, which two alibis of one alibi file can't have as their reasons. `IdSelection#one` refuses it, saying to take the alibis out with `alibi remove` and write the alibi again with `alibi add`. The options weighed:
+
+- **Amending the first** lost because the one left would still excuse the match, and the person who named the ID can't tell which one changed.
+- **Amending all of them** lost because their reasons would be the same, which `AlibiFile.new` refuses as a share of a reason, so the command would end with that error and not with what to do.
+
+**The answers an alibi has come from what a list shows.** `Amendment.for` reads them from `AlibiFile#listed_among`, which gives each answer as its lines, and joins the lines of each with a line break. `AlibiFile` answers more questions than any other class of the alibi file, and a reader of an alibi's answers would be one more beside `listed`, which has them. The options weighed:
+
+- **`AlibiFile#answers_of` and a reader on `Alibi`** lost because `AlibiFile` and `Alibis` would each carry a method that only `amend` calls, and no class here has an attribute reader. Its RubyCritic rating fell to B, and a new class `Amendment` that holds what changes is where the knowledge of which answer changed belongs.
+- **Keeping the answers in the request** lost because the request holds only what the command line says.
+
+`AlibiFile#amending` gives the alibi file with the new answers in the alibi, at its place, and `Alibi#amending` gives itself unless its Id is the one, so the alibis that stay are the same objects.
 
 ## The writer and the seal
 

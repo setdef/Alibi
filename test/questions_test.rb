@@ -31,6 +31,21 @@ class QuestionsTest < Minitest::Test
     assert_equal("  What did you try, to fix the code so that it no longer matches?", first.first)
   end
 
+  def test_each_starts_its_template_from_the_old_answer_it_was_given_and_from_nothing_when_it_has_none
+    questions = Alibi::Questions.new(instead: INSTEAD, answers: { tried: "Old tried.", reason: "Old reason." })
+    starts = questions.map { |question| question.template.to_s.lines.first.chomp }
+
+    assert_equal(["Old tried.", "", "", "Old reason."], starts)
+  end
+
+  def test_gives_the_file_that_each_flag_a_request_has_names
+    options = { "tried-file": "t.txt", "reason-file": "-" }
+    request = Object.new.tap { |object| object.define_singleton_method(:option) { |name| options[name.to_sym] } }
+    files = Alibi::Questions.new(instead: INSTEAD).files_in(request)
+
+    assert_equal([%w[tried reason], ["t.txt", "-"]], [files.keys.map(&:to_s), files.values])
+  end
+
   def test_there_are_four
     assert_equal(4, Alibi::Questions.new(instead: INSTEAD).count)
   end

@@ -2,15 +2,16 @@
 
 module Alibi
   class Template
-    def initialize(text, comment: "#")
+    def initialize(text, comment: "#", answer: "")
       @text = text
       @comment = comment
+      @answer = answer
       freeze
     end
 
     def to_s
       lines = [*@text.lines, "\n", *how_to_answer].map(&:chomp)
-      ["", *lines.map { |line| line.empty? ? @comment : "#{@comment} #{line}" }].join("\n") << "\n"
+      [@answer, *lines.map { |line| line.empty? ? @comment : "#{@comment} #{line}" }].join("\n") << "\n"
     end
 
     def answer(bytes)

@@ -99,6 +99,56 @@ Source: https://github.com/setdef/Alibi
   exit_code 130 "Someone interrupted Alibi with Ctrl-C. Alibi writes `alibi: interrupted` on standard error, with no backtrace, and stops, with nothing written and no temporary file left behind. On Unix, it ends by SIGINT, which a shell shows as 130; on Windows, it exits with 130."
 }
 
+// https://usage.jdx.dev/spec/reference/cmd: the command that asks the four questions of one alibi again and writes the new
+// answers in its place. The ID is positional, as `remove`'s are, and has a name other than `FILE`, so `UsageWord` gives it
+// to no alibi file and `Request`'s rule that a bare word is a command or an error holds for every other command as it did.
+// Staged disclosure is for writing a new alibi, as `add` does it: `amend` lists each answer's flag in this page, and an answer
+// that no flag gives and no editor can ask stays as it was. Request, and not the spec, refuses a command line without
+// `FILE` or `ID`, since usage would also refuse `alibi amend --help` for want of them, and a bare `alibi amend` gets the help
+// page of `amend`.
+cmd "amend" help="Re-ask the four questions of an alibi, and write the new answers" {
+  long_help "Asks the four questions of the alibi that ID names in FILE, an alibi file that alibi init wrote, again, and writes the answers in its place, whole, sealed: what was tried, to fix the code instead; the evidence; why a fix is impossible; and the reason the match is necessary at its place. Each answer comes from the file its flag names, with - for standard input, or else from the editor that VISUAL or EDITOR names when standard input is a terminal, which opens with the old answer above the question. With no terminal, an answer that no flag gives stays as it was. An answer with nothing in it stops the command, and nothing is written. It is an error when every answer is as it was, since nothing would change. It changes no path, snippet, or occurrence, so the alibi keeps its ID. It reads only the alibi file, so it needs no git and no project. An ID is an ID start, as alibi list --id takes it, and an ID that several alibis share is an error."
+  // https://usage.jdx.dev/spec/reference/flag: the flags are in sorted order, and each that takes a value has
+  // `var=#true var_max=1`, as for add and init, so that usage refuses it given twice.
+  flag "--evidence-file <PATH>" var=#true var_max=1 help="Take the answer to evidence from PATH; - is standard input" {
+    long_help "The file that holds the answer to the second question, evidence: what shows that the match is necessary at its place. - reads standard input. Without it, the editor asks the question at a terminal, and otherwise the answer stays as it was."
+  }
+  flag "--help" help="Print how to use alibi amend, and exit" {
+    long_help "Prints how to use alibi amend on standard output, and exits with 0, without writing anything."
+  }
+  flag "--no-input" help="Never open an editor to ask a question" {
+    long_help "Never opens an editor, and never waits for typing: an answer that no flag gives stays as it was. Use it in a script."
+  }
+  flag "--reason-file <PATH>" var=#true var_max=1 help="Take the answer to reason from PATH; - is standard input" {
+    long_help "The file that holds the answer to the fourth question, reason: why the match is necessary at its place, for a reader who wasn't there. - reads standard input. Without it, the editor asks the question at a terminal, and otherwise the answer stays as it was."
+  }
+  flag "--tried-file <PATH>" var=#true var_max=1 help="Take the answer to tried from PATH; - is standard input" {
+    long_help "The file that holds the answer to the first question, tried: what was tried, to fix the code instead. - reads standard input. Without it, the editor asks the question at a terminal, and otherwise the answer stays as it was."
+  }
+  flag "--unfixable-file <PATH>" var=#true var_max=1 help="Take the answer to unfixable from PATH; - is standard input" {
+    long_help "The file that holds the answer to the third question, unfixable: why no change to the code can remove the match. - reads standard input. Without it, the editor asks the question at a terminal, and otherwise the answer stays as it was."
+  }
+  arg "<FILE>" required=#false help="The alibi file that holds the alibi, which alibi init wrote" {
+    long_help "The alibi file that holds the alibi, such as `.config/alibi/rubocop-disable-never.kdl`, in format 1, sealed, as alibi init writes it. A word with a `.` or a `/` in it is an alibi file, and so is every word after `--`. An alibi file written by hand is an error."
+  }
+  arg "<ID>" required=#false help="The ID of the alibi to amend, as a message or alibi list shows it" {
+    long_help "The ID of the alibi to amend, 7 to 64 hexadecimal digits in either case, such as 0a916d4, which every line about an alibi shows. It has to start the ID of one alibi, and not of several."
+  }
+  // https://usage.jdx.dev/spec/reference/#examples: the command line that changes one answer, which is the one to run
+  // without a terminal.
+  example "alibi amend .config/alibi/rubocop-disable-never.kdl 0a916d4 --reason-file reason.txt" lang="sh" header="Change the reason of an alibi" help="The other answers stay as they were. At a terminal, an editor opens for each question that no flag answers, with the old answer."
+  after_help #"""
+Report a problem: https://github.com/setdef/Alibi/issues
+Documentation: https://github.com/setdef/Alibi/blob/trunk/README.md#amending-an-alibi
+Source: https://github.com/setdef/Alibi
+"""#
+  after_help_md ""
+  exit_code 0 "The alibi was amended, or the command line was amend --help."
+  exit_code 1 "Not used: amend checks no alibi file."
+  exit_code 2 "An error, and nothing was written: a command line Alibi can't use, such as one with no argument, which prints the help of amend on standard error, no ID, a flag that takes a value given more than once, or an unknown option; an alibi file that is missing, written by hand, or isn't valid; an ID that isn't 7 to 64 hexadecimal digits, or that starts no alibi's ID or the IDs of several alibis, or that several alibis share; an answer with nothing in it; answers that are all as they were; a reason that another alibi has; or an alibi file that changed while amend ran."
+  exit_code 130 "Someone interrupted Alibi with Ctrl-C. Alibi writes `alibi: interrupted` on standard error, with no backtrace, and stops, with nothing written and no temporary file left behind. On Unix, it ends by SIGINT, which a shell shows as 130; on Windows, it exits with 130."
+}
+
 // https://usage.jdx.dev/spec/reference/cmd: the command that writes a new alibi file. Its glob and pattern are flags and
 // not arguments, as clig.dev's "Prefer flags to args" asks of values of different kinds. Request, and not the spec,
 // refuses a command line without `FILE`, and without `--files` and `--pattern` or `--example`, since usage would also refuse `alibi init --help`
@@ -248,7 +298,7 @@ Source: https://github.com/setdef/Alibi
 exit_code 0 "Every alibi file passed, or the command line was --version or --help."
 exit_code 1 "An alibi file failed, and none had an error."
 exit_code 2 "An error: a command line Alibi can't use, such as an unknown option or a word with no `.` or `/` in it; an alibi file that is missing, unreadable, or isn't valid; a glob that matches no file; a pattern Alibi refuses; a matched file that isn't UTF-8 text; no `git` on the `PATH`; or a bare `alibi` with no `*.kdl` file in `.config/alibi/`."
-exit_code 130 "Someone interrupted Alibi with Ctrl-C. Alibi writes `alibi: interrupted` on standard error, with no backtrace, and stops, with nothing half written: a check and a list only read, and `alibi init`, `alibi add`, and `alibi remove` remove their temporary file. On Unix, it ends by SIGINT, which a shell shows as 130; on Windows, it exits with 130."
+exit_code 130 "Someone interrupted Alibi with Ctrl-C. Alibi writes `alibi: interrupted` on standard error, with no backtrace, and stops, with nothing half written: a check and a list only read, and `alibi init`, `alibi add`, `alibi amend`, and `alibi remove` remove their temporary file. On Unix, it ends by SIGINT, which a shell shows as 130; on Windows, it exits with 130."
 
 // https://usage.jdx.dev/spec/reference/#examples: `lang` tags each generated code block, since
 // RuboCop reads an untagged block in a Markdown file as Ruby.
@@ -262,6 +312,7 @@ example "alibi list .config/alibi/rubocop-disable-never.kdl --id 0a916d4" lang="
 example #"alibi init .config/alibi/rubocop-disable-never.kdl --files '**/*.rb' --pattern '#\s*rubocop\s*:\s*disable\b' --about-file why.txt"# lang="sh" header="Write a new alibi file" help="Writes the alibi file whole, or nothing. Without --about-file, an editor opens for the about when standard input is a terminal."
 example "alibi init .config/alibi/rubocop-disable-never.kdl --example rubocop-disable-never" lang="sh" header="Start from an example" help="Add --files GLOB to fit the example to your folders."
 example "alibi add .config/alibi/rubocop-disable-never.kdl lib/invoice.rb:2" lang="sh" header="Start writing an alibi for a match" help="Asks the first of four questions, and writes the alibi once each has an answer."
+example "alibi amend .config/alibi/rubocop-disable-never.kdl 0a916d4 --reason-file reason.txt" lang="sh" header="Change the reason of an alibi" help="The other answers stay as they were."
 example "alibi remove .config/alibi/rubocop-disable-never.kdl 0a916d4" lang="sh" header="Remove an alibi by its ID" help="Writes the alibi file whole, without that alibi. Give more IDs to remove more."
 example "alibi remove .config/alibi/rubocop-disable-never.kdl --stale" lang="sh" header="Remove every alibi that matches nothing" help="The alibis a check calls stale."
 example "alibi --version" lang="sh" header="Print the version"

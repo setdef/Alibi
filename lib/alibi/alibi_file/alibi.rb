@@ -33,6 +33,12 @@ module Alibi
         Id.new(path: @path, snippet: @snippet, occurrence: @occurrence)
       end
 
+      def amending(id, answers)
+        return self unless id.eql?(self.id)
+
+        Alibi.new(path: @path, snippet: @snippet, answers:, occurrence: @occurrence)
+      end
+
       def values(ids)
         texts = { id: ids.name(id), snippet: @snippet.as_copied, **@answers }
         [@path, NodeValues.new(texts, { occurrence: @occurrence })]

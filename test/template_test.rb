@@ -17,6 +17,24 @@ class TemplateTest < Minitest::Test
     TEMPLATE
   end
 
+  def test_starts_with_the_answer_it_was_given_above_the_text_as_comment_lines
+    assert_equal(<<~TEMPLATE, Alibi::Template.new(TEXT, answer: "Tried A.\n  Then B.").to_s)
+      Tried A.
+        Then B.
+      # Why is the match necessary here?
+      # Say what a reader needs to know.
+      #
+      # Write the answer above these lines. Lines that start with # are dropped.
+      # To stop and write nothing, leave the answer empty.
+    TEMPLATE
+  end
+
+  def test_a_file_left_as_it_was_given_is_the_answer_it_was_given
+    template = Alibi::Template.new(TEXT, answer: "Tried A.\n  Then B.")
+
+    assert_equal("Tried A.\n  Then B.", template.answer(template.to_s).to_s)
+  end
+
   def test_a_blank_line_in_the_text_is_a_bare_comment_marker
     assert_includes(Alibi::Template.new("First.\n\nSecond.").to_s, "# First.\n#\n# Second.\n")
   end

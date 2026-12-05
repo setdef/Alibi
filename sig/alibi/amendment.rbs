@@ -1,0 +1,58 @@
+module Alibi
+  # One alibi's answers changed in an alibi file, and how `alibi amend` says which. The alibi
+  # keeps its path, snippet, and occurrence, so its ID stays. It holds the answers the alibi has
+  # until it is given others, and answers that are all as they were change nothing, so the
+  # alibi file they would make is refused.
+  #
+  # === Examples
+  #
+  #   amendment = Alibi::Amendment.for(alibi_file, id)
+  #   amendment.answers
+  #   # => { tried: "...", evidence: "...", unfixable: "...", reason: "..." }
+  #   amended = amendment.with(amendment.answers.merge(reason: "New."))
+  #   amended.said
+  #   # => "the alibi 0a916d4"
+  #   amended.changed
+  #   # => "reason"
+  #   amended.alibi_file
+  #   # => the alibi file, with the new reason
+  class Amendment
+    @alibi_file: AlibiFile
+    @id: Id
+    @old: Hash[Symbol, String]
+    @answers: Hash[Symbol, String]
+
+    # The amendment of the alibi whose Id is +id+ in +alibi_file+, which holds the answers the
+    # alibi has until it is given others.
+    def self.for: (AlibiFile alibi_file, Id id) -> Amendment
+
+    # The amendment of the alibi whose Id is +id+ in +alibi_file+, whose answers were +old+ and
+    # which holds +answers+, each by the name of its question.
+    def initialize: (AlibiFile alibi_file, Id id, Hash[Symbol, String] old, Hash[Symbol, String] answers) -> void
+
+    # The answers it holds, by the name of each question, in order, as a copy that changes
+    # nothing here.
+    def answers: () -> Hash[Symbol, String]
+
+    # The amendment of the same alibi with +answers+.
+    def with: (Hash[Symbol, String] answers) -> Amendment
+
+    # The alibi file with the answers in the alibi, as AlibiFile#amending gives it. Raises
+    # Error, saying to give an answer that differs, when no answer differs from the alibi's.
+    def alibi_file: () -> AlibiFile
+
+    # The alibi, as a sentence says it: `the alibi 0a916d4`, with the digits of its ID that the
+    # alibi file shows for it.
+    def said: () -> String
+
+    # The names of the answers that differ from the alibi's, in the order of the questions, as
+    # a series: `tried`, `tried and reason`, or `tried, evidence, and reason`.
+    def changed: () -> String
+
+    private def changed_names: () -> Array[Symbol]
+
+    private def shown: () -> String
+
+    private def unchanged: () -> String
+  end
+end

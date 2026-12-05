@@ -27,13 +27,20 @@ module Alibi
     }.freeze
     private_constant(:TEXTS)
 
-    def initialize(instead:)
-      @questions = TEXTS.map { |name, text| Question.new(name.to_s, text.chomp, instead:) }
+    def initialize(instead:, answers: {})
+      @questions = TEXTS.map do |name, text|
+        Question.new(name.to_s, text.chomp, instead:, answer: answers.fetch(name, ""))
+      end
       freeze
     end
 
     def each(&)
       @questions.each(&)
+    end
+
+    def files_in(request)
+      to_h { |question| [question, request.option("#{question}-file")] }
+        .compact
     end
   end
 end

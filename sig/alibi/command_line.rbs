@@ -68,6 +68,19 @@ module Alibi
     # page of `add` to +err+, and a command line with no alibi file or no match address ends
     # with the hint.
     #
+    # With `amend` as the first argument, it asks the four questions of the alibi whose ID
+    # follows the alibi file again, as Alibi::Amending does, and writes the answers in its
+    # place in that alibi file, which `alibi init` wrote, writes a line to +out+ that says
+    # which alibi it amended, which answers changed, and the command that checks it, and
+    # returns 0. An answer that no flag gives and no editor can ask stays as it was. It
+    # reads no project. It writes nothing, and returns 2 after lines to +err+ that say why,
+    # when the alibi file is missing, was written by hand, or isn't valid, when the ID isn't
+    # the start of an ID, starts no alibi's ID or the IDs of several, or is shared by several
+    # alibis, when an answer has nothing in it, when the answers are all as they were, when
+    # the alibi file with them is one that an alibi file refuses, and when the alibi file
+    # changed since it was read. A bare `alibi amend` writes the help page of `amend` to
+    # +err+, and a command line with no alibi file or no ID ends with the hint.
+    #
     # With `remove` as the first argument, it takes the alibis whose IDs follow the alibi
     # file out of that alibi file, which `alibi init` wrote, as Alibi::Removing does, writes
     # a line to +out+ that says which alibis it removed and the command that checks it, and

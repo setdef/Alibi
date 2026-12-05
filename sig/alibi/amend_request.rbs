@@ -1,0 +1,54 @@
+module Alibi
+  # What a command line asks of `alibi amend`: the alibi file that holds the alibi, the ID of
+  # the alibi, the files that hold new answers to its questions, and whether an editor may
+  # open. It holds only what the command line says, and Amending does the work.
+  #
+  # === Examples
+  #
+  #   parsed = Alibi::UsageSpec.new.read(%w[amend todo.kdl 0a916d4 --reason-file reason.txt])
+  #   amend = Alibi::AmendRequest.new(parsed)
+  #   amend.alibi_file
+  #   # => "todo.kdl"
+  #   amend.id
+  #   # => "0a916d4"
+  #   amend.option("reason-file")
+  #   # => "reason.txt"
+  class AmendRequest
+    @parsed: ParsedCommandLine
+
+    # The request in +parsed+, a command line that may or may not be for `amend`.
+    def initialize: (ParsedCommandLine parsed) -> void
+
+    # Whether the command line asks for `amend`, which changes the answers of one alibi.
+    def asked?: () -> bool
+
+    # The command that `amend` is, which does what the command line asks, with +locating+ and
+    # +asking+, and writes its line to +out+.
+    def writing: (locating: Locating, asking: Asking, out: IO | StringIO) -> Amending
+
+    # Raises BareCommand for a bare `alibi amend`, which is answered with the help page of
+    # `amend`. Raises UsageError when the command is `amend` and the command line leaves out
+    # the alibi file, or the ID, which says to write the ID that a message about the alibi
+    # shows. `amend --help` needs neither, and a command line for another command has nothing
+    # to refuse.
+    def refuse_incomplete: () -> void
+
+    # The alibi file that holds the alibi, as the command line named it.
+    def alibi_file: () -> String
+
+    # The ID of the alibi to amend, as the command line wrote it, meant as the start of an ID,
+    # though whether it is one is for IdStart to say.
+    def id: () -> String
+
+    # The first value of the flag called +name+, such as `tried-file`, or +nil+ when the
+    # command line doesn't use it.
+    def option: (String name) -> String?
+
+    # Whether the command may open an editor to ask a question: not after `--no-input`.
+    def input?: () -> bool
+
+    private def unnamed_file: () -> String?
+
+    private def unnamed_id: () -> String?
+  end
+end

@@ -29,6 +29,10 @@ module Alibi
         @alibis.dup.insert(last ? last + 1 : @alibis.size, alibi)
       end
 
+      def amending(id, answers)
+        @alibis.map { |alibi| alibi.amending(id, answers) }
+      end
+
       def removing(ids)
         @alibis.reject { |alibi| ids.include?(alibi.id) }
       end

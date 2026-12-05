@@ -95,6 +95,13 @@ module Alibi
     # themselves.
     def removing: (Set[Id] ids) -> AlibiFile
 
+    # The alibi file with the answers of the alibi whose Id is +id+ replaced by +answers+, as
+    # `alibi amend` writes it: the same glob, pattern, and about, and every alibi where it was,
+    # the one with new answers too, since its path, snippet, and occurrence, which its Id is
+    # worked out from, don't change. The alibi file itself stays as it was. Raises Error as
+    # AlibiFile.new does, as when an answer is blank or +answers+ has the reason of another.
+    def amending: (Id id, Hash[Symbol, String] answers) -> AlibiFile
+
     # The digits of the ID of +alibi+, one of the alibi file's alibis, that a message shows:
     # seven, or as many as tell it apart from the others.
     def name_of: (Alibi alibi) -> String
@@ -198,6 +205,11 @@ module Alibi
       # answer by the name of its question.
       def values: (Ids ids) -> [String, NodeValues]
 
+      # The alibi with +answers+ in place of its own, and the same path, snippet, and occurrence,
+      # so the same Id, when its Id is +id+, and the alibi itself when it isn't. Raises Error as
+      # Alibi.new does, as when an answer is blank.
+      def amending: (Id id, Hash[Symbol, String] answers) -> Alibi
+
       # What a list shows of the alibi: its ID as +ids+ gives it among the alibis of its
       # alibi file, its path, the lines of its snippet without their indent, and each
       # answer, in order, as the name of its question and its lines as written.
@@ -266,6 +278,9 @@ module Alibi
 
       # These alibis without the ones whose Id is among +ids+, in the order they were.
       def removing: (Set[Id] ids) -> Array[Alibi]
+
+      # These alibis, with the answers of the one whose Id is +id+ replaced by +answers+.
+      def amending: (Id id, Hash[Symbol, String] answers) -> Array[Alibi]
 
       # The digits of the ID of +alibi+, one of these, that tell it apart from the others.
       def name_of: (Alibi alibi) -> String
