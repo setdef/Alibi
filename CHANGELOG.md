@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.12] - 2026-12-05
+
 ### Fixed
 
 - `alibi init` takes a name that starts with a tilde as a file of that name, as a check does. 0.4.11 read `~/x.kdl` as
@@ -271,7 +273,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   file, a pattern it refuses, an alibi file outside a git working tree, a matched file that isn't UTF-8 text, or a
   bare `alibi` with no `*.kdl` file in `.config/alibi/`.
 
-[Unreleased]: https://github.com/setdef/Alibi/compare/v0.4.11...HEAD
+[Unreleased]: https://github.com/setdef/Alibi/compare/v0.4.12...HEAD
+[0.4.12]: https://github.com/setdef/Alibi/releases/tag/v0.4.12
 [0.4.11]: https://github.com/setdef/Alibi/releases/tag/v0.4.11
 [0.4.10]: https://github.com/setdef/Alibi/releases/tag/v0.4.10
 [0.4.9]: https://github.com/setdef/Alibi/releases/tag/v0.4.9
