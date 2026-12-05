@@ -5,7 +5,7 @@ module Alibi
   # `alibi add`, and none for many matches at once.
   #
   # At a terminal, for each match a WalkStep shows the match as the check prints it, `PATH:LINE:
-  # TEXT`, and how many matches are left, and has Adding ask the four questions in the editor
+  # TEXT`, and how many matches are left, and has AddingMatch ask the four questions in the editor
   # and write the alibi as soon as the four have answers. An answer with nothing in it
   # stops that match: nothing is written for it, it is left for a fix of the code, and the
   # walk goes on to the next. At the end a WalkSummary says how many alibis it wrote and how
@@ -39,7 +39,7 @@ module Alibi
     # Goes through each match, and answers 0 when it has gone through them all, written or
     # left, or when none was without an alibi. Raises Error, with nothing asked or written,
     # when the alibi file is missing, was written by hand, or isn't valid, as Adding does,
-    # and Unwalkable when no editor can ask. Raises what Adding raises for a match, other than
+    # and Unwalkable when no editor can ask. Raises what AddingMatch raises for a match, other than
     # the stop of an answer with nothing in it, which ends the match and not the walk, and
     # leaves the alibis already written: a question that no editor can ask, an alibi file
     # that changed. Raises a Stopped, from EditorStopped#in_walk, for an editor that failed,

@@ -3,6 +3,7 @@
 require_relative("alibi/add_command_line")
 require_relative("alibi/add_request")
 require_relative("alibi/adding")
+require_relative("alibi/adding_match")
 require_relative("alibi/addition")
 require_relative("alibi/advice")
 require_relative("alibi/alibi_file")

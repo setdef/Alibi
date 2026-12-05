@@ -31,7 +31,7 @@ module Alibi
     end
 
     private def step(match, left, excusing)
-      adding = Adding.new(@request.at(match.address), locating: @locating, asking: @asking, out: @out)
+      adding = AddingMatch.new(@request.at(match.address), asking: @asking)
       WalkStep.new(match, left, adding, out: @out).take(excusing)
     end
 
