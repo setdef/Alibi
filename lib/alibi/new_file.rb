@@ -7,7 +7,7 @@ module Alibi
   class NewFile
     def initialize(name, folder:, rename: File.method(:rename))
       @name = name
-      @path = File.expand_path(name, folder)
+      @path = File.absolute_path(name, folder)
       @rename = rename
       freeze
     end

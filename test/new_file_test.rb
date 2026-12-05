@@ -28,6 +28,19 @@ class NewFileTest < Minitest::Test
     assert_equal("x\n", File.read(File.join(@folder, ".config", "alibi", "todos.kdl")))
   end
 
+  def test_a_name_that_starts_with_a_tilde_is_a_file_of_that_name_and_not_someones_home_folder
+    Alibi::NewFile.new("~x.kdl", folder: @folder).write("x\n")
+
+    assert_equal(["~x.kdl"], Dir.children(@folder))
+  end
+
+  def test_a_name_in_a_folder_called_a_tilde_is_that_file_and_not_one_in_the_home_folder
+    FileUtils.mkdir_p(File.join(@folder, "~"))
+    File.write(File.join(@folder, "~", "x.kdl"), "mine\n")
+
+    assert_raises(Alibi::Error) { Alibi::NewFile.new("~/x.kdl", folder: @folder).refuse_taken }
+  end
+
   def test_leaves_no_other_file_beside_it
     Alibi::NewFile.new("alibi/todos.kdl", folder: @folder).write("x\n")
 
