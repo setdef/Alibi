@@ -35,6 +35,11 @@ module Alibi
       "the alibi #{shown}"
     end
 
+    def subject
+      digits, path, snippet, answers = listed
+      ListedAlibi.new(digits, path, snippet, answers).heading
+    end
+
     def changed
       Series.new(changed_names).to_s
     end
@@ -44,7 +49,11 @@ module Alibi
     end
 
     private def shown
-      @alibi_file.listed_among(Set.new([@id])).first.first
+      listed.first
+    end
+
+    private def listed
+      @alibi_file.listed_among(Set.new([@id])).first
     end
 
     private def unchanged

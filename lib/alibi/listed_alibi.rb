@@ -13,9 +13,13 @@ module Alibi
       freeze
     end
 
+    def heading
+      "alibi #{@id} #{@path}"
+    end
+
     def lines
       answered = @answers.flat_map { |question, lines| ["#{question}:", *lines] }
-      ["alibi #{@id} #{@path}", *[*@snippet, *answered].map { |line| "#{INDENT}#{line}" }]
+      [heading, *[*@snippet, *answered].map { |line| "#{INDENT}#{line}" }]
     end
   end
 end

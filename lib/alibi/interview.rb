@@ -2,11 +2,11 @@
 
 module Alibi
   class Interview
-    def initialize(request)
+    def initialize(request, subject:)
       @request = request
       name = FileWord.new(request.alibi_file)
       instead = "fix the code so that #{request.address} no longer matches, and run alibi #{name} to check it"
-      @questions = Questions.new(instead:)
+      @questions = Questions.new(instead:, subject:)
       freeze
     end
 

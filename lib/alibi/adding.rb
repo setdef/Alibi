@@ -27,13 +27,13 @@ module Alibi
     private def added_to(excusing)
       address = @request.address
       match = excusing.match(address)
-      alibi = excusing.choice(address, match).alibi(answered)
+      alibi = excusing.choice(address, match).alibi(answered(match))
       added = excusing.added(alibi, match)
       [added, "added the alibi #{added.name_of(alibi)} for #{match.address} to #{@request.alibi_file}"]
     end
 
-    private def answered
-      interview = Interview.new(@request)
+    private def answered(match)
+      interview = Interview.new(@request, subject: match.to_s)
       interview.answers(@asking.answers(interview.files, input: @request.input?))
     end
 

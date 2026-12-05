@@ -8,7 +8,7 @@ module Alibi
   #
   # === Examples
   #
-  #   reinterview = Alibi::Reinterview.new(request, alibi_file.answers_of(id))
+  #   reinterview = Alibi::Reinterview.new(request, amendment.answers, subject: amendment.subject)
   #   reinterview.answers(asking.answers(reinterview.files, input: request.input?))
   #   # => { tried: "...", evidence: "...", unfixable: "...", reason: "..." }
   class Reinterview
@@ -17,8 +17,9 @@ module Alibi
     @request: AmendRequest
 
     # The questions of +request+, which names the alibi file, the ID, and the files that hold
-    # answers, for the alibi that has +answers+.
-    def initialize: (AmendRequest request, Hash[Symbol, String] answers) -> void
+    # answers, for the alibi that has +answers+. +subject+ is the alibi, as the line that a list
+    # starts it with, which the editor's file of each question shows above the question.
+    def initialize: (AmendRequest request, Hash[Symbol, String] answers, subject: String) -> void
 
     # Each question whose flag the command line gave, to the path the flag named.
     def files: () -> Hash[Question, String]

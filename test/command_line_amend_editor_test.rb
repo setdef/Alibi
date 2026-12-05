@@ -14,6 +14,13 @@ class CommandLineAmendEditorTest < Minitest::Test
     assert_equal([ANSWERS[:tried], ANSWERS[:unfixable], ANSWERS[:reason]], starts)
   end
 
+  def test_the_template_shows_the_alibi_by_its_id_and_path_as_a_comment_line_above_each_question
+    launch = RecordingLaunch.new
+    amend(terminal: true, launch:)
+
+    assert_equal([true] * 4, launch.seen.map { |seen| seen.include?("\n# alibi #{total_id} lib/a.rb\n#\n# ") })
+  end
+
   def test_asks_in_the_order_of_the_questions
     launch = RecordingLaunch.new
     amend(terminal: true, launch:)
@@ -21,11 +28,14 @@ class CommandLineAmendEditorTest < Minitest::Test
     assert_equal(%w[tried evidence unfixable reason], launch.started.map { |words| File.basename(words.last, ".txt") })
   end
 
-  def test_the_template_has_the_question_as_comment_lines_under_the_old_answer
+  def test_the_template_has_the_alibi_and_the_question_as_comment_lines_under_the_old_answer
     launch = RecordingLaunch.new
     amend(terminal: true, launch:)
 
-    assert_includes(launch.seen.last, "#{ANSWERS[:reason]}\n# Why is the match necessary at its place?\n")
+    assert_includes(
+      launch.seen.last,
+      "#{ANSWERS[:reason]}\n# alibi #{total_id} lib/a.rb\n#\n# Why is the match necessary at its place?\n"
+    )
   end
 
   def test_what_the_editor_leaves_is_the_new_answer

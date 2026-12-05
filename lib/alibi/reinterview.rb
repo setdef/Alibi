@@ -2,13 +2,13 @@
 
 module Alibi
   class Reinterview
-    def initialize(request, answers)
+    def initialize(request, answers, subject:)
       @answers = answers
       name = FileWord.new(request.alibi_file)
       id = request.id
       instead = "run alibi amend #{name} #{id} again with an answer, " \
         "or take the alibi out with alibi remove #{name} #{id}"
-      @questions = Questions.new(instead:, answers:)
+      @questions = Questions.new(instead:, answers:, subject:)
       @request = request
       freeze
     end

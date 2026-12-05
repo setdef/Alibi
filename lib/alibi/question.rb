@@ -2,11 +2,11 @@
 
 module Alibi
   class Question
-    def initialize(name, text, instead: "fix the code instead", answer: "")
+    def initialize(name, text, instead: "fix the code instead", answer: "", subject: "")
       @name = name
       @text = text
       @instead = instead
-      @answer = answer
+      @start = TemplateStart.new(answer:, subject:)
       freeze
     end
 
@@ -24,7 +24,7 @@ module Alibi
     end
 
     def template
-      Template.new(@text, answer: @answer)
+      @start.template(@text)
     end
 
     def shown

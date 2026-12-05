@@ -43,7 +43,7 @@ module Alibi
 
     private def amendment_in: (AlibiFile alibi_file) -> Amendment
 
-    private def answered: (Hash[Symbol, String] old) -> Hash[Symbol, String]
+    private def answered: (Amendment amendment) -> Hash[Symbol, String]
 
     private def tell: (Amendment amendment) -> Integer
   end

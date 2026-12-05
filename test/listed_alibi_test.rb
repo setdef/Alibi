@@ -9,6 +9,13 @@ class ListedAlibiTest < Minitest::Test
     assert_equal(["alibi 0a916d4 lib/a.rb", "  x # TODO", "  y", "  reason:", "  Why,", "  and why."], listed.lines)
   end
 
+  def test_its_heading_is_the_line_with_its_id_and_path_that_the_listing_starts_with
+    listed = Alibi::ListedAlibi.new("0a916d4", "lib/a.rb", ["x"], [["reason", ["Why."]]])
+
+    assert_equal("alibi 0a916d4 lib/a.rb", listed.heading)
+    assert_equal(listed.heading, listed.lines.first)
+  end
+
   def test_a_blank_line_of_the_snippet_or_the_reason_is_only_the_indent
     listed = Alibi::ListedAlibi.new("0a916d4", "lib/a.rb", ["x", ""], [["reason", ["Why.", "", "Again."]]])
 

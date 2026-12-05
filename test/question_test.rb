@@ -35,6 +35,17 @@ class QuestionTest < Minitest::Test
     assert_operator(question.template.to_s, :start_with?, "Because.\nTwice.\n# Why?\n")
   end
 
+  def test_its_template_shows_the_subject_it_was_given_as_a_comment_line_above_its_text
+    question = Alibi::Question.new("reason", "Why?", subject: "lib/a.rb:2: x # TODO")
+
+    assert_includes(question.template.to_s, "\n# lib/a.rb:2: x # TODO\n#\n# Why?\n")
+  end
+
+  def test_its_template_has_no_subject_when_it_was_given_none
+    refute_includes(QUESTION.template.to_s, "lib/a.rb")
+    assert_equal(Alibi::Template.new("Why?").to_s, Alibi::Question.new("reason", "Why?").template.to_s)
+  end
+
   def test_its_stop_says_nothing_was_written_and_to_fix_the_code_instead
     error = QUESTION.stopped
 

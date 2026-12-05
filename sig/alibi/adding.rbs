@@ -43,7 +43,7 @@ module Alibi
 
     private def added_to: (Excusing excusing) -> [AlibiFile, String]
 
-    private def answered: () -> Hash[Symbol, String]
+    private def answered: (Match match) -> Hash[Symbol, String]
 
     private def tell: (String said) -> Integer
   end

@@ -1,31 +1,37 @@
 module Alibi
   # The text of the file an editor opens for a question, and how to read the file the editor
   # leaves: the answer, which is an empty first line for a question that is asked the first
-  # time and the old answer for one that is asked again, then the question's text as comment
-  # lines, then how to answer and how to stop. Each line after the first starts with `#`, so all of
-  # them are dropped from the answer, as git drops its comment lines from a commit message.
+  # time and the old answer for one that is asked again, then the subject, which is what the
+  # alibi is for, then the question's text as comment lines, then how to answer and how to
+  # stop. Each line after the answer starts with `#`, so all of them are dropped from the
+  # answer, as git drops its comment lines from a commit message. The subject may quote a
+  # project file, so Escaped makes it one line that no text of the file can end.
   #
   # === Examples
   #
   #   template = Alibi::Template.new("Why is the match necessary here?")
   #   template.to_s
   #   # => "\n# Why is the match necessary here?\n#\n# Write the answer above these lines. ..."
+  #   Alibi::Template.new("Why?", subject: "lib/invoice.rb:2: def total # TODO").to_s
+  #   # => "\n# lib/invoice.rb:2: def total # TODO\n#\n# Why?\n#\n# Write the answer above these lines. ..."
   #   template.answer("Because.\n# Why is the match necessary here?\n").to_s
   #   # => "Because."
   class Template
     @text: String
     @comment: String
     @answer: String
+    @subject: String
 
     # The template for a question whose text, one line or more, is +text+. Each of its
     # comment lines starts with +comment+, which is `#`, as git has it. The file starts from
-    # +answer+, which is empty for a question that has no answer yet.
-    def initialize: (String text, ?comment: String, ?answer: String) -> void
+    # +answer+, which is empty for a question that has no answer yet, and shows +subject+,
+    # which is empty for a question that has none, such as the one that `alibi init` asks.
+    def initialize: (String text, ?comment: String, ?answer: String, ?subject: String) -> void
 
     # The text to write to the file: the answer, which is an empty first line when there is
-    # none, then each line of
-    # the question's text as a comment line, a bare comment marker for a blank one, and then
-    # the lines that say how to answer and how to stop.
+    # none, then the subject as one comment line and a bare comment marker, when there is
+    # one, then each line of the question's text as a comment line, a bare comment marker for
+    # a blank one, and then the lines that say how to answer and how to stop.
     def to_s: () -> String
 
     # The Answer in +bytes+, the file an editor left after it opened the template, without
@@ -33,6 +39,8 @@ module Alibi
     # answer. Raises Error, saying the bytes are the editor's file, when they aren't valid
     # UTF-8.
     def answer: (String bytes) -> Answer
+
+    private def shown_subject: () -> Array[String]
 
     private def how_to_answer: () -> Array[String]
   end

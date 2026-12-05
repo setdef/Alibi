@@ -29,6 +29,10 @@ module Alibi
     # lines.
     def initialize: (String id, String path, Array[String] snippet, Array[[String, Array[String]]] answers) -> void
 
+    # The first line of the alibi, `alibi ID PATH`, which names the alibi where a list, or an
+    # editor's file for `alibi amend`, says which alibi it is about. It isn't escaped.
+    def heading: () -> String
+
     # The lines of the alibi. A blank line in the snippet or an answer is only the indent,
     # so a blank line never comes inside an alibi.
     def lines: () -> Array[String]

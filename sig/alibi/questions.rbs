@@ -27,8 +27,9 @@ module Alibi
 
     # The four questions, each of which, when its answer has nothing in it, says to do
     # +instead+, as Question#stopped words it, and each of which starts an editor's file from
-    # its answer in +answers+, by its name, when there is one.
-    def initialize: (instead: String, ?answers: Hash[Symbol, String]) -> void
+    # its answer in +answers+, by its name, when there is one, and shows +subject+, which is
+    # what the alibi is for, above the question in it.
+    def initialize: (instead: String, ?answers: Hash[Symbol, String], ?subject: String) -> void
 
     # Yields each question, in order.
     def each: () { (Question question) -> void } -> Array[Question]

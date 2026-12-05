@@ -9,7 +9,7 @@ module Alibi
   #
   # === Examples
   #
-  #   interview = Alibi::Interview.new(request)
+  #   interview = Alibi::Interview.new(request, subject: "lib/a.rb:2: x # TODO")
   #   interview.answers(asking.answers(interview.files, input: request.input?))
   #   # => { tried: "...", evidence: "...", unfixable: "...", reason: "..." }
   class Interview
@@ -17,8 +17,9 @@ module Alibi
     @questions: Questions
 
     # The questions of +request+, which names the alibi file, the match, and the files that
-    # hold answers.
-    def initialize: (AddRequest request) -> void
+    # hold answers. +subject+ is the match, as the check prints it, which the editor's file
+    # of each question shows above the question.
+    def initialize: (AddRequest request, subject: String) -> void
 
     # Each question whose flag the command line gave, to the path the flag named.
     def files: () -> Hash[Question, String]

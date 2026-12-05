@@ -14,7 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the command that checks the alibi file. Each answer comes from the file given to `--tried-file`, `--evidence-file`,
   `--unfixable-file`, or `--reason-file`, `-` for standard input, or, at a terminal, from the editor, which starts with
   the old answer. With no terminal, or with `--no-input`, an answer that no flag gives stays as it was. The alibi keeps
-  its ID, since its path, snippet, and occurrence stay. It reads no project, so it needs no `git`. It refuses, with
+  its ID, since its path, snippet, and occurrence stay. The editor's file of each question shows the alibi as
+  `alibi ID PATH`, above the question. It reads no project, so it needs no `git`. It refuses, with
   exit status 2 and nothing written, an alibi file that is missing, written by hand, or not valid, a command line
   with no ID, an ID that picks no alibi, or several, or that several alibis share, an answer with nothing in it, answers
   that are all as they were, and a reason that another alibi has.
@@ -28,7 +29,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `alibi add` for the first match with no alibi and how many there are. An alibi file with no match that lacks an alibi
   gets a line that says so and exit status 0, with or without a terminal. `--tried-file`, `--evidence-file`,
   `--unfixable-file`, and `--reason-file` with no match address are an error, since one file of answers is for one
-  match. Before this, `alibi add FILE.kdl` was an error that asked for a match address.
+  match. The editor's file of each question shows the match, as for `alibi add FILE.kdl PATH:LINE` below. Before this,
+  `alibi add FILE.kdl` was an error that asked for a match address.
 
 - `alibi remove FILE.kdl ID ...` takes the alibis whose IDs it is given out of an alibi file that `alibi init` wrote,
   writes the alibi file whole, sealed, and says which alibis it removed, by their IDs, and the command that checks the
@@ -46,6 +48,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The file that the editor opens for a question of `alibi add FILE.kdl PATH:LINE` shows the match as the check prints
+  it, `PATH:LINE: TEXT`, in a comment line above the question, so that the match stays in view when the editor fills
+  the screen. Alibi drops the line from the answer, as it drops the question. It shows a control character from a
+  project file as an escape such as `\x1B`, so that no text of a project file can end the comment line or become part
+  of the answer. 0.4.17 showed the question alone.
 - The line of a failed check about a stale alibi, in an alibi file that `alibi init` wrote, says
   `matches nothing: run alibi remove FILE.kdl ID, and, if its match is still there, alibi add FILE.kdl PATH:LINE for it`,
   with the alibi file's name as you gave it and the alibi's ID, where 0.4.16 said

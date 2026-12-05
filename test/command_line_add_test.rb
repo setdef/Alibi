@@ -64,6 +64,23 @@ class CommandLineAddTest < Minitest::Test
     assert_equal(Alibi::Formats.one.write(alibi_file(alibi(SNIPPET))), written)
   end
 
+  def test_shows_the_match_in_the_editors_file_of_each_question_as_comment_lines_above_the_question
+    launch = RecordingLaunch.new { |path| File.write(path, "#{ANSWERS[:tried]}\n") }
+    run_with("add", "todo.kdl", "lib/a.rb:1", terminal: true, launch:)
+
+    assert_equal(["\n", "# lib/a.rb:1: #{SNIPPET}\n", "#\n"], launch.seen.first.lines.first(3))
+    assert_equal([true] * 4, launch.seen.map { |seen| seen.lines[1] == "# lib/a.rb:1: #{SNIPPET}\n" })
+  end
+
+  def test_a_match_from_a_file_with_control_characters_stays_one_comment_line_that_is_no_part_of_the_answer
+    @projects = MemoryProject.new(["lib/a.rb", "x # TODO \e]0;pwn\a\u202E\u2028# TODO again\n"])
+    launch = RecordingLaunch.new
+    run_with("add", "todo.kdl", "lib/a.rb:1:5", terminal: true, launch:)
+    shown = launch.seen.first.lines[1]
+
+    assert_equal("# lib/a.rb:1: x # TODO \\x1B]0;pwn\\x07\\xE2\\x80\\xAE\\xE2\\x80\\xA8# TODO again\n", shown)
+  end
+
   def test_asks_in_the_editor_only_the_questions_that_no_flag_answers
     launch = RecordingLaunch.new { |path| File.write(path, "#{ANSWERS[:reason]}\n") }
     flags = answer_flags(ANSWERS.except(:reason))

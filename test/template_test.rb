@@ -57,4 +57,48 @@ class TemplateTest < Minitest::Test
 
     assert_equal("the answer in the editor's file isn't UTF-8 text", error.message)
   end
+
+  def test_shows_the_subject_as_a_comment_line_above_the_question
+    template = Alibi::Template.new(TEXT, subject: "lib/invoice.rb:2: def total # TODO")
+
+    assert_equal(<<~TEMPLATE, template.to_s)
+
+      # lib/invoice.rb:2: def total # TODO
+      #
+      # Why is the match necessary here?
+      # Say what a reader needs to know.
+      #
+      # Write the answer above these lines. Lines that start with # are dropped.
+      # To stop and write nothing, leave the answer empty.
+    TEMPLATE
+  end
+
+  def test_starts_with_the_answer_it_was_given_above_the_subject
+    template = Alibi::Template.new(TEXT, answer: "Tried A.", subject: "alibi 0a916d4 lib/a.rb")
+
+    assert_operator(template.to_s, :start_with?, "Tried A.\n# alibi 0a916d4 lib/a.rb\n#\n# Why is the match")
+  end
+
+  def test_shows_a_subject_from_a_project_file_as_one_comment_line_with_its_control_characters_escaped
+    subject = "lib/a.rb:2: x\n!y\e]0;t\a\r\u2028z\u202E"
+    comment = Alibi::Template.new(TEXT, subject:).to_s.lines[1]
+
+    assert_equal("# lib/a.rb:2: x\\x0A!y\\x1B]0;t\\x07\\x0D\\xE2\\x80\\xA8z\\xE2\\x80\\xAE\n", comment)
+  end
+
+  def test_a_subject_with_a_line_that_starts_like_an_answer_is_dropped_with_the_comment_lines
+    template = Alibi::Template.new(TEXT, subject: "x\nan answer?\r\nmore\u2028# not a comment")
+
+    assert_predicate(template.answer(template.to_s), :empty?)
+  end
+
+  def test_a_file_left_as_it_was_given_is_the_answer_it_was_given_when_it_has_a_subject
+    template = Alibi::Template.new(TEXT, answer: "Tried A.", subject: "lib/a.rb:2: x")
+
+    assert_equal("Tried A.", template.answer(template.to_s).to_s)
+  end
+
+  def test_has_no_subject_line_when_it_has_no_subject
+    assert_equal(Alibi::Template.new(TEXT).to_s, Alibi::Template.new(TEXT, subject: "").to_s)
+  end
 end

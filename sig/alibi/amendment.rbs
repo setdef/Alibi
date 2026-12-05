@@ -45,6 +45,11 @@ module Alibi
     # alibi file shows for it.
     def said: () -> String
 
+    # The alibi as the line that starts its listing, `alibi 0a916d4 lib/invoice.rb`, which the
+    # editor's file shows above each question so that the alibi is in view while it is
+    # answered.
+    def subject: () -> String
+
     # The names of the answers that differ from the alibi's, in the order of the questions, as
     # a series: `tried`, `tried and reason`, or `tried, evidence, and reason`.
     def changed: () -> String
@@ -52,6 +57,8 @@ module Alibi
     private def changed_names: () -> Array[Symbol]
 
     private def shown: () -> String
+
+    private def listed: () -> ListedAlibi::facts
 
     private def unchanged: () -> String
   end

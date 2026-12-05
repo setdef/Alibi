@@ -27,9 +27,9 @@ module Alibi
     }.freeze
     private_constant(:TEXTS)
 
-    def initialize(instead:, answers: {})
+    def initialize(instead:, answers: {}, subject: "")
       @questions = TEXTS.map do |name, text|
-        Question.new(name.to_s, text.chomp, instead:, answer: answers.fetch(name, ""))
+        Question.new(name.to_s, text.chomp, instead:, answer: answers.fetch(name, ""), subject:)
       end
       freeze
     end

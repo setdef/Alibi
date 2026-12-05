@@ -202,7 +202,21 @@ Alibi reads each file as UTF-8 and reads each CRLF line break as LF, so a Window
 
 Before it writes, `alibi add` asks four questions, one at a time, in this order: what was tried, to fix the code instead (`tried`); what shows that the match is necessary (`evidence`); why no change to the code can remove it (`unfixable`); and the reason the match is necessary at its place (`reason`). Each says how to stop: an answer with nothing in it stops the command, nothing is written, and the line it prints says to fix the code instead.
 
-When standard input is a terminal, `alibi add` opens the editor that `$VISUAL`, or else `$EDITOR`, names, once for each question, with the question in the file, as `alibi init` does for its about. Anywhere else, such as in a script or for an AI agent, each answer comes from the file you give its flag: `--tried-file`, `--evidence-file`, `--unfixable-file`, and `--reason-file`, with `-` for standard input. A run that has no answer to a question shows that question and stops, with exit status 2 and nothing written:
+When standard input is a terminal, `alibi add` opens the editor that `$VISUAL`, or else `$EDITOR`, names, once for each question, with the question in the file, as `alibi init` does for its about. Write the answer on the empty first line. Below it, the file shows the match the alibi is for, as the check prints it, so that the match stays in view when the editor fills the screen, and then the question and how to answer and stop it. Those lines start with `#`, and Alibi drops them from the answer. This is the file for the first question of the alibi in the [first example](#a-first-example):
+
+```text
+
+# lib/invoice.rb:2:   def total(lines) # rubocop:disable Metrics/AbcSize
+#
+# What did you try, to fix the code so that it no longer matches?
+# Name each change you made, and what went wrong with it.
+# If you haven't tried one, stop here and try one first.
+#
+# Write the answer above these lines. Lines that start with # are dropped.
+# To stop and write nothing, leave the answer empty.
+```
+
+Anywhere else, such as in a script or for an AI agent, each answer comes from the file you give its flag: `--tried-file`, `--evidence-file`, `--unfixable-file`, and `--reason-file`, with `-` for standard input. A run that has no answer to a question shows that question and stops, with exit status 2 and nothing written:
 
 ```console
 $ alibi add .config/alibi/rubocop-disable-never.kdl lib/invoice.rb:2
@@ -268,7 +282,22 @@ alibi a533552 lib/invoice.rb
   would break the correspondence.
 ```
 
-The alibi keeps its ID, since `alibi amend` changes no path, snippet, or occurrence, and its place among the other alibis. Each answer comes from the file that its flag names, `--tried-file`, `--evidence-file`, `--unfixable-file`, or `--reason-file`, with `-` for standard input, as for `alibi add`. When standard input is a terminal, `alibi amend` opens the editor that `$VISUAL`, or else `$EDITOR`, names, once for each question that no flag answers. The file starts with the old answer, and the question follows it in comment lines: change the answer above them, or leave it as it is to keep it. A line of the old answer that starts with `#` is a comment line to the editor, so the editor's file drops it. Anywhere else, such as in a script or for an AI agent, an answer that no flag gives stays as it was, and `--no-input` stops Alibi from opening an editor at a terminal too. So a run that gives one flag changes one answer. No question is shown as the next question, as `alibi add` does for a new alibi, since the alibi has its answers already. `alibi amend --help` lists each flag.
+The alibi keeps its ID, since `alibi amend` changes no path, snippet, or occurrence, and its place among the other alibis. Each answer comes from the file that its flag names, `--tried-file`, `--evidence-file`, `--unfixable-file`, or `--reason-file`, with `-` for standard input, as for `alibi add`. When standard input is a terminal, `alibi amend` opens the editor that `$VISUAL`, or else `$EDITOR`, names, once for each question that no flag answers. The file starts with the old answer, and the alibi and the question follow it in comment lines: change the answer above them, or leave it as it is to keep it. The comment line for the alibi is the first line that `alibi list` prints for it, `alibi ID PATH`. This is the file for the first question of the alibi `a533552`:
+
+```text
+Split `total` into three methods. Each then covers part of two
+worksheet lines, and the auditor's line-by-line check fails.
+# alibi a533552 lib/invoice.rb
+#
+# What did you try, to fix the code so that it no longer matches?
+# Name each change you made, and what went wrong with it.
+# If you haven't tried one, stop here and try one first.
+#
+# Write the answer above these lines. Lines that start with # are dropped.
+# To stop and write nothing, leave the answer empty.
+```
+
+A line of the old answer that starts with `#` is a comment line to Alibi, so it drops that line from the answer. Anywhere else, such as in a script or for an AI agent, an answer that no flag gives stays as it was, and `--no-input` stops Alibi from opening an editor at a terminal too. So a run that gives one flag changes one answer. No question is shown as the next question, as `alibi add` does for a new alibi, since the alibi has its answers already. `alibi amend --help` lists each flag.
 
 An answer with nothing in it stops the command, with nothing written, and says to run `alibi amend` again with an answer, or to take the alibi out with `alibi remove`. Answers that are all as they were change nothing, which is an error too, and nothing is written:
 
@@ -374,7 +403,7 @@ It writes nothing either when the alibi file changed after `alibi remove` read i
 
 A project that adds an alibi file for something it already does in many places, such as a type checker's `untyped` in a hundred signatures, starts with a hundred matches and no alibi. Each match gets its alibi through `alibi add` and its four questions. Alibi writes no alibi for many matches at once, since an alibi that costs nothing to write excuses a match that nobody thought about.
 
-On a terminal, leave out the match address, and `alibi add` goes through each match that has no alibi, in the order the check prints them. For each match it shows the line the check prints, how many matches are left, and where this one starts, then opens the editor for the four questions, and writes the alibi as soon as the fourth has an answer. An answer with nothing in it leaves the match: `alibi add` writes nothing for it, says so, and goes on to the next. In the alibi file of the [first example](#a-first-example), with its three matches, the walk below answers every question for `total` and `rounded`, and leaves the editor's file empty for the first question of `tax`:
+On a terminal, leave out the match address, and `alibi add` goes through each match that has no alibi, in the order the check prints them. For each match it shows the line the check prints, how many matches are left, and where this one starts, then opens the editor for the four questions, and writes the alibi as soon as the fourth has an answer. The editor's file of each question shows the same line, above the question, as [Adding an alibi](#adding-an-alibi) shows. An answer with nothing in it leaves the match: `alibi add` writes nothing for it, says so, and goes on to the next. In a project where `lib/invoice.rb` has three matches, the walk below answers every question for `total` and `rounded`, and leaves the editor's file empty for the first question of `tax`:
 
 ```console
 $ alibi add .config/alibi/rubocop-disable-never.kdl

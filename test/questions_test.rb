@@ -38,6 +38,15 @@ class QuestionsTest < Minitest::Test
     assert_equal(["Old tried.", "", "", "Old reason."], starts)
   end
 
+  def test_each_shows_the_subject_it_was_given_in_its_template_and_none_when_it_has_none
+    shown = Alibi::Questions.new(instead: INSTEAD, subject: "lib/a.rb:2: x # TODO").map do |question|
+      question.template.to_s.include?("# lib/a.rb:2: x # TODO\n#\n")
+    end
+
+    assert_equal([true] * 4, shown)
+    refute(Alibi::Questions.new(instead: INSTEAD).any? { |question| question.template.to_s.include?("lib/a.rb") })
+  end
+
   def test_gives_the_file_that_each_flag_a_request_has_names
     options = { "tried-file": "t.txt", "reason-file": "-" }
     request = Object.new.tap { |object| object.define_singleton_method(:option) { |name| options[name.to_sym] } }

@@ -20,11 +20,11 @@ module Alibi
     private def amendment_in(alibi_file)
       id = IdSelection.new(alibi_file, [@request.id]).one(@request.alibi_file)
       amendment = Amendment.for(alibi_file, id)
-      amendment.with(answered(amendment.answers))
+      amendment.with(answered(amendment))
     end
 
-    private def answered(old)
-      reinterview = Reinterview.new(@request, old)
+    private def answered(amendment)
+      reinterview = Reinterview.new(@request, amendment.answers, subject: amendment.subject)
       reinterview.answers(@asking.answers(reinterview.files, input: @request.input?))
     end
 

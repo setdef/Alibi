@@ -37,6 +37,10 @@ class AmendmentTest < Minitest::Test
     assert_equal("the alibi #{AlibiIds.id('a')}", amendment(ANSWERS.merge(tried: "New.")).said)
   end
 
+  def test_gives_the_alibi_as_the_line_that_a_list_starts_it_with
+    assert_equal("alibi #{AlibiIds.id('a')} lib/a.rb", amendment(ANSWERS).subject)
+  end
+
   def test_says_each_answer_that_changed_in_the_order_of_the_questions
     amendment = amendment(ANSWERS.merge(reason: "New reason.", tried: "New tried."))
 

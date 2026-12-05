@@ -19,6 +19,14 @@ class CommandLineAddWalkTest < Minitest::Test
     assert_equal(shown_walk, @out.string)
   end
 
+  def test_shows_each_match_in_the_editors_file_of_each_of_its_questions
+    launch = editor_writing(*texts(1), *texts(2), *texts(3))
+    walk(launch:)
+    shown = launch.seen.map { |seen| seen.lines[1] }
+
+    assert_equal([*(["# lib/a.rb:1: #{SNIPPET}\n"] * 4), *(["# lib/a.rb:5: #{TAX}\n"] * 8)], shown)
+  end
+
   def test_asks_each_question_for_each_match_in_the_editor_in_turn
     launch = editor_writing(*texts(1), *texts(2), *texts(3))
     walk(launch:)

@@ -1,0 +1,24 @@
+module Alibi
+  # What the template of every question of one alibi starts with: the answer that the editor's
+  # file starts from, which is empty for a question asked the first time and the old answer
+  # for one asked again, and the subject that the file shows above the question. A question
+  # holds one, and makes its Template from it with the question's text.
+  #
+  # === Examples
+  #
+  #   start = Alibi::TemplateStart.new(answer: "Tried A.", subject: "lib/invoice.rb:2: def total # TODO")
+  #   start.template("Why is the match necessary here?").to_s
+  #   # => "Tried A.\n# lib/invoice.rb:2: def total # TODO\n#\n# Why is the match necessary here?\n#\n# Write the answer ..."
+  class TemplateStart
+    @answer: String
+    @subject: String
+
+    # The start with the answer +answer+, which is empty for a question that has no answer yet,
+    # and the subject +subject+, which is empty for a question that isn't about an alibi.
+    def initialize: (?answer: String, ?subject: String) -> void
+
+    # The Template for a question whose text is +text+, one line or more, that starts as this
+    # does.
+    def template: (String text) -> Template
+  end
+end

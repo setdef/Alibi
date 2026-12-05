@@ -15,14 +15,16 @@ module Alibi
     @name: String
     @text: String
     @instead: String
-    @answer: String
+    @start: TemplateStart
 
     # The question named +name+, such as `reason`, that asks +text+, one or more lines. The
     # name is lowercase letters and hyphens, since it makes a flag. +instead+ says what to
     # do when the answer has nothing in it, which is to fix the code unless the command that
     # asks has other words for it. +answer+ is the answer that the editor's file starts from,
-    # which is empty for a question that is asked the first time.
-    def initialize: (String name, String text, ?instead: String, ?answer: String) -> void
+    # which is empty for a question that is asked the first time. +subject+ is what the alibi is
+    # for, shown above the question's text in the editor's file, and is empty for a question
+    # that isn't about an alibi.
+    def initialize: (String name, String text, ?instead: String, ?answer: String, ?subject: String) -> void
 
     # The name.
     def to_s: () -> String
@@ -34,8 +36,8 @@ module Alibi
     # the path as a shell reads it, or PATH for +path+ of `-`, since standard input is read once.
     def given: (String path) -> String
 
-    # The Template of the file an editor opens for the question, which has the question's
-    # text in it as comment lines.
+    # The Template of the file an editor opens for the question, which has the subject, when
+    # there is one, and the question's text in it as comment lines.
     def template: () -> Template
 
     # The StoppedAtQuestion error for a question whose answer has nothing in it: it says that nothing
