@@ -20,7 +20,12 @@ class AskingTest < Minitest::Test
     puts(asking.answers({ about => "-" }, input: true).ask(about))
     puts(asking.answers({}, input: true).ask(about))
   RUBY
-  private_constant(:ABOUT, :LIB, :ASK_TWICE)
+  ASK_HERE = <<~RUBY
+    require "alibi"
+    about = Alibi::Question.new("about", "What does the alibi file ban?")
+    puts(Alibi::Asking.new(terminal: false).answers({ about => "why.txt" }, input: true).ask(about))
+  RUBY
+  private_constant(:ABOUT, :LIB, :ASK_TWICE, :ASK_HERE)
 
   def setup
     @folder = Dir.mktmpdir("alibi-asking-")
@@ -94,6 +99,13 @@ class AskingTest < Minitest::Test
     out, status = Open3.capture2(env, RbConfig.ruby, "-I", LIB, "-e", ASK_TWICE, stdin_data: "Piped in.\n")
 
     assert_equal(["Piped in.\nWritten by a program.\n", 0], [out.delete("\r"), status.exitstatus])
+  end
+
+  def test_reads_a_relative_file_from_the_folder_where_the_program_runs_when_it_is_given_none
+    File.write(File.join(@folder, "why.txt"), "It bans Z.\n")
+    out, status = Open3.capture2(RbConfig.ruby, "-I", LIB, "-e", ASK_HERE, chdir: @folder)
+
+    assert_equal(["It bans Z.\n", 0], [out.delete("\r"), status.exitstatus])
   end
 
   private def answers(files, stdin: StringIO.new, terminal: false, input: true, launch: RecordingLaunch.new)
