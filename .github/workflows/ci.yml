@@ -34,7 +34,7 @@ permissions:
 # started by workflow_dispatch each get a group of their own too, so that no
 # push replaces them while they wait. This is the group in Cutter's
 # getting-started guide:
-# https://github.com/setdef/Cutter/blob/6905641092ca3250a8869f21e5fbdef6894a94e7/docs/getting-started.md
+# https://github.com/setdef/Cutter/blob/ce831ea8f79395d23b120316b0e9dec2efe080a6/docs/getting-started.md
 concurrency:
   group: ci-${{ github.ref }}${{ (github.event_name == 'workflow_dispatch' || github.run_attempt != '1') && format('-{0}-{1}', github.run_id, github.run_attempt) || '' }}
   cancel-in-progress: false
@@ -64,7 +64,7 @@ jobs:
     name: Version
     permissions:
       contents: read
-    uses: setdef/Cutter/.github/workflows/version.yml@6905641092ca3250a8869f21e5fbdef6894a94e7 # v0.4.8
+    uses: setdef/Cutter/.github/workflows/version.yml@ce831ea8f79395d23b120316b0e9dec2efe080a6 # v0.9.2
 
   gate:
     name: Gate on ${{ matrix.os }}
@@ -266,21 +266,25 @@ jobs:
   # artifact `collect` made as the GitHub release, and dates the release in
   # trunk's changelog. Cutter releases only when every other job of this run
   # succeeded, so each job but `install`, which needs this one, is in
-  # `needs:`. The build jobs are skipped when the version job names no
-  # version, and a skipped job must not skip this one, so it runs unless a job
-  # failed or the run was canceled. No `record-command`: Alibi's version is
-  # stamped into each build, so no commit to trunk changes a version file.
-  # `issues: write` lets Cutter file an issue when a person has to finish
-  # something.
+  # `needs:`. The job runs unless the run was canceled, even when a job in
+  # `needs:` failed or was skipped, since only a job that starts can check the
+  # run: Cutter then holds the release back with a warning, or, for a tag,
+  # files an issue, where GitHub's skip would leave a tag that never released
+  # with nothing to tell a person. The build jobs are skipped when the version
+  # job names no version, and then Cutter has no release to check. No
+  # `record-command`: Alibi's version is stamped into each build, so no commit
+  # to trunk changes a version file. `issues: write` lets Cutter file an issue
+  # when a person has to finish something. Its reference:
+  # https://github.com/setdef/Cutter/blob/ce831ea8f79395d23b120316b0e9dec2efe080a6/docs/reference/release.md#calling-it
   release:
     name: Release
-    if: ${{ !failure() && !cancelled() }}
+    if: ${{ !cancelled() }}
     needs: [version, gate, build, smoke, collect]
     permissions:
       contents: write
       actions: write
       issues: write
-    uses: setdef/Cutter/.github/workflows/release.yml@6905641092ca3250a8869f21e5fbdef6894a94e7 # v0.4.8
+    uses: setdef/Cutter/.github/workflows/release.yml@ce831ea8f79395d23b120316b0e9dec2efe080a6 # v0.9.2
     with:
       artifact: release
       title: Alibi

@@ -25,7 +25,7 @@ jobs:
       contents: write
       actions: write
       issues: write
-    uses: setdef/Cutter/.github/workflows/build-cop.yml@6905641092ca3250a8869f21e5fbdef6894a94e7 # v0.4.8
+    uses: setdef/Cutter/.github/workflows/build-cop.yml@ce831ea8f79395d23b120316b0e9dec2efe080a6 # v0.9.2
     with:
       revert: true
       # GitHub sends no workflow_run event when a CI run that the build cop
