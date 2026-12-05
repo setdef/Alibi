@@ -24,6 +24,12 @@ module Alibi
       @excused.fetch(match, [])
     end
 
+    def alibis_at(address)
+      # Two matches never start at one address, so this is the alibis of one match, or none when no match is there.
+      at = @matches.select { |match| match.address == address }
+      at.flat_map { |match| alibis_of(match) }
+    end
+
     def without_alibi
       @matches.count { |match| !@excused.key?(match) }
     end

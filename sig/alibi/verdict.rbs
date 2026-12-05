@@ -56,6 +56,11 @@ module Alibi
     # +to_s+, as the line for a match with several shows them, or none.
     def alibis_of: (Match match) -> Array[_ToS]
 
+    # The alibis that excuse the match whose match address, with its column, is +address+,
+    # or none when no match starts there, as Addition asks of the verdict on an alibi file
+    # that `alibi add` is about to write.
+    def alibis_at: (String address) -> Array[_ToS]
+
     # Whether the alibi file passed: true when every match has exactly one alibi and
     # every alibi excuses a match, as when there are neither matches nor alibis.
     def passed?: () -> bool

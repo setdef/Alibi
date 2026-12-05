@@ -1,0 +1,35 @@
+module Alibi
+  # What `alibi add` checks before it writes the alibi file with its new alibi: that the
+  # verdict on it, +after+, excuses the match with exactly one alibi, and that every other
+  # alibi gets the verdict it got in the verdict on the alibi file as it was, +before+. An
+  # alibi's claim depends on its own path, snippet, and occurrence alone, so another alibi
+  # gets another verdict only when a match changes how many alibis it has; the counts of
+  # the matches and the alibis that fail show that, whatever digits a message shows for an
+  # ID. A refusal means Alibi chose a snippet that the check reads otherwise, so it says to
+  # report it.
+  #
+  # === Examples
+  #
+  #   Alibi::Addition.new(before, after).check(match)
+  #   # => nil, or raises Alibi::Error
+  class Addition
+    # What a refusal says after what went wrong.
+    ISSUES: String
+
+    @before: Verdict
+    @after: Verdict
+
+    # The check of +after+, the verdict on the alibi file with the new alibi, against
+    # +before+, the verdict on it as it was, in which the match had no alibi.
+    def initialize: (Verdict before, Verdict after) -> void
+
+    # Raises Error, with nothing written, when +match+, one of +before+'s matches, doesn't
+    # have exactly one alibi in +after+, or when the matches or the alibis that fail differ
+    # from those of +before+ by more than that match.
+    def check: (Match match) -> void
+
+    private def others_as_they_were?: () -> bool
+
+    private def refused: (String address, String what) -> String
+  end
+end

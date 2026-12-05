@@ -42,6 +42,7 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `IdSelection` | The alibis of one alibi file that the ID starts written on a command line pick, in the order the file lists them, or every alibi when there are none, and a fault for each ID start that picks none. | No |
 | `IdStart` | An ID start: what someone writes after `--id` to name an alibi by its ID, the start of it, compared with all 64 digits of each ID in the alibi file. It picks an alibi when it starts the ID of that alibi and of no other, and says what is wrong when it isn't the start of an ID, or starts none or several. | No |
 | `Reason` | An alibi's reason: whether another has the same words, whatever the whitespace between them. | No |
+| `Addition` | The check that `alibi add` makes before it writes: the verdict on the alibi file with the new alibi excuses the match with one alibi, and fails the same alibis and one match fewer than the verdict before. | No |
 | `Reasons` | The reasons of an alibi file's alibis, which `Alibis` asks to refuse two that are the same, naming each. | No |
 | `AlibiFile::Refusal` | What `Alibi.new` refuses in one alibi's own parts: a path outside the project root, a blank answer, an occurrence below 1. | No |
 | `BlankAnswers` | An alibi's answers: which one is blank, and what to write instead. | No |
@@ -471,6 +472,18 @@ The snippet exists so that a change to the code it covers makes the alibi stop e
 - **Leaving out other matches by growing only where none lie** lost because it gives up the fewest lines for an occurrence that the check already counts, and it would choose a longer snippet on one side to avoid a number.
 
 Each step searches the file once, so a choice costs the file's length times the lines it grows by: one search when the match's line occurs once, and more for code that repeats. `SnippetCandidate#unique_in` asks itself one step wider at a time, so its depth is at most the file's lines.
+
+### Where the new alibi goes
+
+`AlibiFile#adding` gives a new `AlibiFile` with the other alibis in the order they were, and the new one after the last alibi for the same file, or last when no alibi is for that file. A file's alibis then stay together, as a reviewer reads them, and in `alibi list`, and the diff of the alibi file shows the new node whole between the nodes it belongs with. The options weighed:
+
+- **Always last** lost because the alibis of one file would scatter in the order they were added, which says nothing to a reader.
+- **In the order of their lines in the file** lost because that order changes as the code above an alibi changes, so where a new alibi went would depend on edits elsewhere, and a stale alibi has no line to sort by.
+- **In the order of the paths, then of the snippets** lost because the other alibis keep the order they had, and that order has a sorted place for a new alibi only when the alibi file was sorted already.
+
+### Checking before writing
+
+Before it writes, `add` checks the project against the alibi file with the new alibi, and `Addition` compares that verdict with the verdict on the alibi file as it was: the match must have exactly one alibi, and every other alibi must get the verdict it got. An alibi's claim depends on its own path, snippet, and occurrence alone, so a new alibi changes another's verdict only through a match that it excuses too; the count of the matches that fail, one fewer, and of the alibis that fail, the same, shows any such change. Comparing the failure lines lost because a new alibi can lengthen the ID that a line shows for another, when the two share seven digits, which changes the text of a verdict that is the same. A refusal here means that the snippet Alibi chose is one the check reads otherwise, a fault in Alibi, so it writes nothing and says to report it.
 
 ## The writer and the seal
 

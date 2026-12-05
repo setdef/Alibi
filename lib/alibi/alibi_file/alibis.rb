@@ -29,6 +29,16 @@ module Alibi
         list(@alibis)
       end
 
+      def adding(alibi)
+        # After the last alibi for the same file, so that a file's alibis stay together, or last.
+        last = @alibis.rindex { |each| each.beside?(alibi) }
+        @alibis.dup.insert(last ? last + 1 : @alibis.size, alibi)
+      end
+
+      def name_of(alibi)
+        @ids.name(alibi.id)
+      end
+
       def listed_among(ids)
         list(@alibis.select { |alibi| ids.include?(alibi.id) })
       end

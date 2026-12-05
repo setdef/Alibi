@@ -17,6 +17,14 @@ module Alibi
         [@path, @snippet]
       end
 
+      def beside?(other)
+        other.for?(@path)
+      end
+
+      def for?(path)
+        @path == path
+      end
+
       def reasoned
         [reason, self]
       end

@@ -44,6 +44,10 @@ module Alibi
       @matches.alibis_of(match)
     end
 
+    def alibis_at(address)
+      @matches.alibis_at(address)
+    end
+
     def passed?
       @unexcused.empty? && @failures.empty?
     end

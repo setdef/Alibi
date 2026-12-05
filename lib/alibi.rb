@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative("alibi/addition")
 require_relative("alibi/alibi_file")
 require_relative("alibi/alibi_file/alibi")
 require_relative("alibi/alibi_file/alibi_node")

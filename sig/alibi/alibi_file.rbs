@@ -81,6 +81,21 @@ module Alibi
     # and no layout: Alibi::AlibiList lays them out.
     def listed: () -> Array[ListedAlibi::facts]
 
+    # The alibi file with +alibi+ added, as `alibi add` writes it: the same glob, pattern,
+    # and about, and the other alibis in the order they were, with +alibi+ after the last
+    # alibi for its file, or last when none is, so that a file's alibis stay together. The
+    # alibi file itself stays as it was. Raises Error as AlibiFile.new does, as when +alibi+
+    # has the reason of another.
+    def adding: (Alibi alibi) -> AlibiFile
+
+    # The digits of the ID of +alibi+, one of the alibi file's alibis, that a message shows:
+    # seven, or as many as tell it apart from the others.
+    def name_of: (Alibi alibi) -> String
+
+    # Whether the alibi file was written by hand: it has no about, which every alibi file in
+    # format 1 holds. `alibi add` changes only an alibi file that Alibi wrote.
+    def by_hand?: () -> bool
+
     # What `alibi list` shows of each alibi whose Id is among +ids+, in the order the file
     # lists them, as #listed gives it: the alibi is shown as it is among all the alibis of
     # the file, with the digits of its ID that tell it apart from the others. Alibi::IdSelection
@@ -183,6 +198,12 @@ module Alibi
       # share a reason.
       def reasoned: () -> [Reason, Alibi]
 
+      # Whether +other+ is an alibi for the same file as this one.
+      def beside?: (Alibi other) -> bool
+
+      # Whether the alibi is for the file at +path+.
+      def for?: (String path) -> bool
+
       # The path of the file the alibi is for and its snippet, so that CheckedFiles looks
       # for the snippets of all of a file's alibis together.
       def wanted: () -> [String, Snippet]
@@ -235,6 +256,12 @@ module Alibi
       # What a list shows of each alibi, in order, each with the digits of its ID that tell
       # it apart from the others.
       def listed: () -> Array[ListedAlibi::facts]
+
+      # These alibis with +alibi+ after the last alibi for its file, or last.
+      def adding: (Alibi alibi) -> Array[Alibi]
+
+      # The digits of the ID of +alibi+, one of these, that tell it apart from the others.
+      def name_of: (Alibi alibi) -> String
 
       # What a list shows of each alibi whose Id is among +ids+, in order, as #listed gives
       # it, so that it shows each as it shows it among all the alibis.

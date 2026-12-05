@@ -32,6 +32,18 @@ module Alibi
       @alibis.listed
     end
 
+    def adding(alibi)
+      AlibiFile.new(glob: @glob, pattern: @pattern, alibis: @alibis.adding(alibi), about: @about)
+    end
+
+    def name_of(alibi)
+      @alibis.name_of(alibi)
+    end
+
+    def by_hand?
+      !@about
+    end
+
     def listed_among(ids)
       @alibis.listed_among(ids)
     end

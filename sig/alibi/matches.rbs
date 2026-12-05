@@ -31,6 +31,10 @@ module Alibi
     # The alibis that excuse +match+, each shown as its +to_s+, or none.
     def alibis_of: (Match match) -> Array[_ToS]
 
+    # The alibis that excuse the match whose match address, with its column, is +address+,
+    # or none when no match starts there.
+    def alibis_at: (String address) -> Array[_ToS]
+
     # How many matches have no alibi.
     def without_alibi: () -> Integer
   end
