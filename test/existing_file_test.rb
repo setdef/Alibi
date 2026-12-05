@@ -21,6 +21,16 @@ class ExistingFileTest < Minitest::Test
     assert_equal(["new\r\n", ["todos.kdl"]], [File.binread(File.join(@folder, "todos.kdl")), Dir.children(@folder)])
   end
 
+  def test_writes_the_file_that_a_symlink_links_to_so_that_the_symlink_stays_one
+    File.binwrite(File.join(@folder, "real.kdl"), "real\n")
+    File.symlink("real.kdl", File.join(@folder, "link.kdl"))
+    read("link.kdl").write("new\n")
+
+    assert_equal("new\n", File.binread(File.join(@folder, "real.kdl")))
+    assert(File.symlink?(File.join(@folder, "link.kdl")))
+    assert_equal(%w[link.kdl real.kdl todos.kdl], Dir.children(@folder).sort)
+  end
+
   def test_a_file_that_does_not_exist_is_an_error_that_says_to_write_it_with_init
     error = assert_raises(Alibi::Error) { read("none.kdl") }
 

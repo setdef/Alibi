@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The command line that `alibi add` shows with each question after the first has `PATH` where an answer came from
   standard input, as `--tried-file PATH`. 0.4.16 wrote `--tried-file -`, which gave the next run no answer, since
   standard input is read once, and stopped it with a message to fix the code.
+- `alibi add` writes the alibi into the file that a symlink links to, and leaves the symlink as it is. 0.4.16 replaced
+  the symlink with a copy of the alibi file that held the new alibi, and left the file it linked to as it was.
 - `alibi init --help --files a --files b`, and `alibi add --help --tried-file a --tried-file b`, print how to use the
   command and exit with 0, as `alibi list --id ID --help` does, where they said the flag was given 2 times and exited
   with 2. `--help` beside an alibi file is still an error, and a command line with a flag given twice and no `--help`

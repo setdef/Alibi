@@ -4,7 +4,8 @@ module Alibi
   class ExistingFile
     def self.read(name, folder:, rename: File.method(:rename))
       # Not `File.expand_path`, which reads `~x` as the home folder of a user, and fails when no user has that name.
-      path = File.absolute_path(name, folder)
+      # The path of the file a symlink stands for, since a rename over the symlink would replace the symlink itself.
+      path = File.realpath(File.absolute_path(name, folder))
       # A plain rename, since the file is replaced on purpose, once it is as it was read.
       new(name, path, File.binread(path), WholeWrite.new(path, naming: rename))
     rescue SystemCallError => e

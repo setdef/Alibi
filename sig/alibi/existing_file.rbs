@@ -18,9 +18,11 @@ module Alibi
 
     # The file named +name+, read now, which is relative to +folder+ unless it is absolute.
     # A leading `~` is a name like any other. +name+ is how messages call it. +rename+
-    # gives the temporary file the file's name, as File.rename does, and a test gives one that fails. Raises Error when the file doesn't
-    # exist, saying to write it first with `alibi init`, and when it can't be read, naming
-    # it and saying why in the system's words.
+    # gives the temporary file the file's name, as File.rename does, and a test gives one that fails.
+    # A name that is a symlink stands for the file it links to, which is the one replaced, so
+    # that the symlink stays one. Raises Error when the file doesn't exist, saying to write it
+    # first with `alibi init`, and when it can't be read, naming it and saying why in the
+    # system's words.
     def self.read: (String name, folder: String, ?rename: WholeWrite::_Naming) -> ExistingFile
 
     # The file named +name+, at +path+, whose bytes were +bytes+ when it was read, written
