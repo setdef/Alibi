@@ -71,12 +71,30 @@ class NewFileLinkTest < Minitest::Test
     assert_equal([TAKEN, "someone else's\n", ["todos.kdl"]], [error.message, File.read(path), Dir.children(@folder)])
   end
 
+  def test_where_the_file_system_has_no_links_a_folder_that_appeared_is_still_refused_and_never_renamed_over
+    link = -> (_from, _to) { Dir.mkdir(path) && raise(Errno::EPERM) }
+    error = assert_raises(Alibi::Error) { new_file(link:, rename: never_renamed).write("new\n") }
+
+    assert_equal([TAKEN, true, ["todos.kdl"]], [error.message, File.directory?(path), Dir.children(@folder)])
+  end
+
+  def test_where_the_file_system_has_no_links_a_symlink_that_appeared_is_still_refused_and_never_renamed_over
+    link = -> (_from, _to) { File.symlink("nowhere.kdl", path) && raise(Errno::EPERM) }
+    error = assert_raises(Alibi::Error) { new_file(link:, rename: never_renamed).write("new\n") }
+
+    assert_equal([TAKEN, "nowhere.kdl", ["todos.kdl"]], [error.message, File.readlink(path), Dir.children(@folder)])
+  end
+
   def test_a_link_that_fails_for_another_reason_is_an_error_that_says_why_and_never_falls_back_to_a_rename
     link = -> (_from, _to) { raise(Errno::EIO) }
     rename = -> (_from, _to) { flunk("renamed after a link failed for a reason that isn't a lack of links") }
     error = assert_raises(Alibi::Error) { new_file(link:, rename:).write("x\n") }
 
     assert_equal(["can't write todos.kdl: input/output error", []], [error.message, Dir.children(@folder)])
+  end
+
+  private def never_renamed
+    -> (_from, _to) { flunk("renamed over what stands at the file's name") }
   end
 
   # A link that puts something at the file's name first, as a person or a program would in that instant, and then links.
