@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-05
+
 ### Added
 
 - `alibi amend FILE.kdl ID` asks the four questions of one alibi in an alibi file that `alibi init` wrote again, and
@@ -466,7 +468,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   file, a pattern it refuses, an alibi file outside a git working tree, a matched file that isn't UTF-8 text, or a
   bare `alibi` with no `*.kdl` file in `.config/alibi/`.
 
-[Unreleased]: https://github.com/setdef/Alibi/compare/v0.4.18...HEAD
+[Unreleased]: https://github.com/setdef/Alibi/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/setdef/Alibi/releases/tag/v0.5.0
 [0.4.18]: https://github.com/setdef/Alibi/releases/tag/v0.4.18
 [0.4.17]: https://github.com/setdef/Alibi/releases/tag/v0.4.17
 [0.4.16]: https://github.com/setdef/Alibi/releases/tag/v0.4.16
