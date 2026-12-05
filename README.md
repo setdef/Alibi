@@ -8,12 +8,11 @@ Until Alibi 1.0.0, a minor version (0.X.0) may change what an alibi file may hol
 
 ## A first example
 
-This alibi file, saved as `.config/alibi/rubocop-disable-never.kdl` in a project's git working tree, bans [RuboCop](https://rubocop.org/)'s `disable` and `todo` comments in every Ruby file:
+In a project's git working tree, `alibi init` writes an alibi file that bans [RuboCop](https://rubocop.org/)'s `disable` and `todo` comments in every Ruby file. Here `why.txt` holds the reason the project bans them, `RuboCop's checks hold everywhere in this project: fix the code instead.`, for whoever reads the alibi file later:
 
-```kdl
-// RuboCop's checks hold everywhere in this project: fix the code instead.
-files "**/*.rb"
-pattern #"#\s*rubocop\s*:\s*(disable|todo)\b"#
+```console
+$ alibi init .config/alibi/rubocop-disable-never.kdl --files '**/*.rb' --pattern '#\s*rubocop\s*:\s*(disable|todo)\b' --about-file why.txt
+wrote .config/alibi/rubocop-disable-never.kdl; to check it, run alibi .config/alibi/rubocop-disable-never.kdl
 ```
 
 With one such comment in `lib/invoice.rb`, Alibi fails and prints the name of the alibi file and the line with the match:
@@ -31,40 +30,16 @@ $ alibi
 .config/alibi/rubocop-disable-never.kdl: passed: no matches in 1 file
 ```
 
-When the comment is necessary, keep it and write an alibi for it, after `pattern` in the same alibi file. An alibi has the path of the file, a `snippet` of lines copied from it that hold the match, and the `reason` the match is needed:
-
-```kdl
-// RuboCop's checks hold everywhere in this project: fix the code instead.
-files "**/*.rb"
-pattern #"#\s*rubocop\s*:\s*(disable|todo)\b"#
-
-alibi "lib/invoice.rb" {
-  snippet "def total(lines) # rubocop:disable Metrics/AbcSize"
-  reason """
-    `total` follows the tax authority's worksheet line by line, and an
-    auditor checks it against that worksheet. Splitting it into methods
-    would break the correspondence.
-    """
-}
-```
-
-Alibi finds the snippet in `lib/invoice.rb`, finds the one match in it, and passes, saying that each match has its alibi:
+When the comment is necessary, keep it, and excuse it with `alibi add`: name the alibi file, and the match as the start of the line the check printed, `lib/invoice.rb:2`. Before it writes the alibi, `alibi add` asks four questions, one at a time: what you tried, to fix the code instead; what shows that the match is necessary; why no change to the code can remove it; and why the match is necessary at its place. Here each answer is in a file:
 
 ```console
+$ alibi add .config/alibi/rubocop-disable-never.kdl lib/invoice.rb:2 --tried-file tried.txt --evidence-file evidence.txt --unfixable-file unfixable.txt --reason-file reason.txt
+added the alibi 0a916d4 for lib/invoice.rb:2:20 to .config/alibi/rubocop-disable-never.kdl; to check it, run alibi .config/alibi/rubocop-disable-never.kdl
 $ alibi
 .config/alibi/rubocop-disable-never.kdl: passed: 1 match in 1 file, each with its alibi
 ```
 
-Now someone changes the line to `def total(lines, rate) # rubocop:disable Metrics/AbcSize`. The snippet occurs nowhere in the file, so the alibi no longer excuses the match, and Alibi fails both the match and the alibi:
-
-```console
-$ alibi
-.config/alibi/rubocop-disable-never.kdl: failed: 1 match and 1 alibi in 1 file: fix the code, or write an alibi for each match with no alibi
-lib/invoice.rb:2:   def total(lines, rate) # rubocop:disable Metrics/AbcSize
-lib/invoice.rb: the alibi 0a916d4 for "def total(lines) # rubocop:disable Metrics/AbcSize" matches nothing: remove it, or bring its path and snippet up to date; to see it, run alibi list .config/alibi/rubocop-disable-never.kdl --id 0a916d4
-```
-
-The first line says what to do about a match that has no alibi: fix the code, or write an alibi for it. Whoever changed the line here brings the snippet up to date, and reads the reason again while doing it. `0a916d4` is the alibi's ID, which Alibi shows in every line it prints about an alibi it has read, and the line about the alibi ends with the command line that prints that alibi, with its reason, as [Listing the alibis](#listing-the-alibis) says.
+The alibi holds the line of `lib/invoice.rb` with the match, as its snippet, and the four answers. `0a916d4` is its ID, which Alibi shows in every line it prints about the alibi. [Adding an alibi](#adding-an-alibi) shows how `alibi add` asks each question, and [Alibi files in format 1](#alibi-files-in-format-1) shows the alibi file it wrote.
 
 ## Install
 
@@ -105,7 +80,7 @@ Alibi runs `git` to tell whether a folder is in a git working tree and to list t
 
 An argument with a `.` or a `/` in it is an alibi file, and so is every argument after a `--`, which ends the options. An argument with neither, such as `alibi unsafe`, is an error: it isn't an Alibi command, and a file of that name is written `./unsafe` or `-- unsafe`. `add`, `init`, and `list` are Alibi's commands, and each is a command only as the first argument, as [Writing an alibi file](#writing-an-alibi-file), [Adding an alibi](#adding-an-alibi), and [Listing the alibis](#listing-the-alibis) say. No command has a `.` or a `/` in its name, so a command line that names a file with either keeps its meaning when a command is added.
 
-For each alibi file, Alibi prints one line on standard output with the alibi file's name, whether it passed, and how many files it checked. A failure that includes a match with no alibi ends that line with what to do about it, once for all such matches: fix the code, or write an alibi for each. After a failure, it prints a line for each match that has no alibi as `PATH:LINE: TEXT`, with the path from the project root and the whole line where the match starts, then a line for each other failure, which says what is wrong and what to do about it: a match that has several alibis, and an alibi that excuses no match. Each line about an alibi shows its ID, as [Writing an alibi](#writing-an-alibi) says, except an error about an alibi that Alibi can't read: it has no snippet to work an ID out from, so Alibi writes its path instead. A line about one alibi that excuses no match ends with the command line that lists that alibi, `alibi list FILE.kdl --id ID` with the alibi file's name as you gave it, so that you can paste it and read the alibi with its reason. Alibi prints no color. It shows a control character from a file, other than a tab, as an escape such as `\x1B`, and does the same for each character that changes the order of the text around it or breaks the line: a bidirectional override or isolate, and the line and paragraph separators.
+For each alibi file, Alibi prints one line on standard output with the alibi file's name, whether it passed, and how many files it checked. A failure that includes a match with no alibi ends that line with what to do about it, once for all such matches: fix the code, or write an alibi for each. After a failure, it prints a line for each match that has no alibi as `PATH:LINE: TEXT`, with the path from the project root and the whole line where the match starts, then a line for each other failure, which says what is wrong and what to do about it: a match that has several alibis, and an alibi that excuses no match. Each line about an alibi shows its ID, as [How an alibi excuses a match](#how-an-alibi-excuses-a-match) says, except an error about an alibi that Alibi can't read: it has no snippet to work an ID out from, so Alibi writes its path instead. A line about one alibi that excuses no match ends with the command line that lists that alibi, `alibi list FILE.kdl --id ID` with the alibi file's name as you gave it, so that you can paste it and read the alibi with its reason. Alibi prints no color. It shows a control character from a file, other than a tab, as an escape such as `\x1B`, and does the same for each character that changes the order of the text around it or breaks the line: a bidirectional override or isolate, and the line and paragraph separators.
 
 Errors go to standard error, one line each, starting with `alibi:` and the alibi file's name. After an error in one alibi file, Alibi still checks the rest. A command line that Alibi can't use gets a line for each fault in it, then a last line that says which help to run:
 
@@ -115,7 +90,7 @@ alibi: Invalid flag `--bogus`: no such flag
 alibi: run alibi --help to see how to use Alibi
 ```
 
-For a command line that starts with `add`, `init`, or `list`, that line names the command, such as `alibi: run alibi init --help to see how to use alibi init`. An error in an alibi file has no such line, and neither has a bare `alibi add` or `alibi init`, which gets the help page of its command instead, as [Writing an alibi file](#writing-an-alibi-file) says.
+For a command line that starts with `add`, `init`, or `list`, that line names the command, such as `alibi: run alibi init --help to see how to use alibi init`. An error in an alibi file has no such line, and neither has a bare `alibi add` or `alibi init`, which gets the help page of its command instead, as [Writing an alibi file](#writing-an-alibi-file) and [Adding an alibi](#adding-an-alibi) say.
 
 | Exit status | When |
 | --- | --- |
@@ -197,13 +172,7 @@ Add `--files GLOB` to replace the example's glob with one that fits your folders
 
 An edit by hand breaks the seal of an alibi file that `alibi init` wrote, so `alibi add` writes each alibi in it, as [Adding an alibi](#adding-an-alibi) says.
 
-An alibi file that you write by hand is [KDL 2](https://kdl.dev/) with a `files` node and a `pattern` node, each once, with one string argument and nothing else, and an `alibi` node for each match it excuses:
-
-- `files` is a glob of the files the alibi file applies to.
-- `pattern` is a [Ruby regular expression](https://docs.ruby-lang.org/en/master/Regexp.html) that finds what the alibi file bans.
-- `alibi` excuses one match, as [Writing an alibi](#writing-an-alibi) says.
-
-Comments start with `//`. A raw string such as `#"\s*"#` takes no escapes, so a pattern can be written as Ruby would read it. Anything else in the file, such as another node, a second `files` node, an argument that isn't a string, a property, a child node of `files` or `pattern`, or a type annotation, is an error. An alibi file that Alibi writes holds more, as [Alibi files in format 1](#alibi-files-in-format-1) says.
+The glob and the pattern follow the same rules in every alibi file, whether `alibi init` wrote it or someone [wrote it by hand](#writing-an-alibi-file-by-hand).
 
 **The glob** starts from the project root. In a git working tree, that is the top of the tree that holds the alibi file, wherever the alibi file sits in it. Anywhere else, it is the folder where you run `alibi`. `*` matches any part of a name, `**/` matches any number of folders, and braces list alternatives, as in `{lib,test}/**/*.rb`. A `*` also matches a name that starts with a dot. Write `/` between folders on every system. A glob that is absolute, such as `/etc/*` or `C:/src/*`, or that has a `..` segment or a null character, is an error.
 
@@ -214,7 +183,7 @@ Which files the glob can match depends on where the alibi file is:
 
 Alibi never follows a symlink, and skips a tracked file that has been deleted. A glob that matches no file is an error, since an alibi file that checks nothing most likely has a mistyped glob.
 
-**The pattern** is a regular expression that Alibi runs over each file's whole text, so it can span lines. A match on several lines is shown at the line where it starts. A pattern has no flags in the alibi file; write them inline, such as `(?i)` to ignore case or `(?m)` to let `.` match a line break.
+**The pattern** is a [Ruby regular expression](https://docs.ruby-lang.org/en/master/Regexp.html) that finds what the alibi file bans. Alibi runs it over each file's whole text, so it can span lines. A match on several lines is shown at the line where it starts. A pattern has no flags in the alibi file; write them inline, such as `(?i)` to ignore case or `(?m)` to let `.` match a line break.
 
 Alibi refuses a pattern that can match empty text, such as `a*` or `^`, because it would match at every position of every file; write it so that every match has at least one character. Alibi also refuses a pattern that Ruby can't match in linear time, so no pattern can hang it. Alibi takes the answer of Ruby's `Regexp.linear_time?`, at the Ruby that comes in Alibi's build, so no list here is complete. Back-references, the absence operator, and conditionals always fail it, and so do a capture inside a lookahead and, in some patterns, a quantifier inside another quantifier. Lookahead and lookbehind pass or fail by the same test. A lookahead that holds a quantifier followed by more of the pattern, such as `(?!\s*#)`, can fail it, and the natural pattern for a line that isn't a comment does:
 
@@ -273,32 +242,17 @@ alibi: the match at lib/invoice.rb:2 has an alibi already, the alibi 0a916d4 for
 
 After the questions, it writes nothing when an answer has nothing in it, when the new alibi has the reason of another, since each reason argues for one place, and when the alibi file changed while the questions were asked. A bare `alibi add` prints the help page of `add`, on standard error, and exits with 2.
 
-### Writing an alibi
+### How an alibi excuses a match
 
-An alibi excuses one match, and says why that match is necessary where it is. It is an `alibi` node after `files` and `pattern`, with the path of a file as its one argument and these children:
+An alibi excuses one match, and says why that match is necessary where it is. It has the path of the file that holds the match, a snippet of that file, an occurrence when the snippet holds several matches, and a reason. In an alibi file that `alibi init` wrote, `alibi add` chooses the snippet and the occurrence, and writes the alibi with the reason and three answers more. In an alibi file written by hand, you write each alibi, as [Writing an alibi file by hand](#writing-an-alibi-file-by-hand) says.
 
-```kdl
-alibi "lib/invoice.rb" {
-  snippet "def total(lines) # rubocop:disable Metrics/AbcSize"
-  reason "`total` mirrors the tax authority's worksheet, which an auditor reads."
-}
-```
+**The path** is the file that holds the match, from the project root. It follows the glob's rules: `/` between folders, and an absolute path, or one with a `..` segment or a null character, is an error. An alibi for a file that the glob doesn't match excuses nothing, so Alibi fails it as an alibi that matches nothing.
 
-| Node | Value | Times |
-| --- | --- | --- |
-| `snippet` | Lines copied from the file, which hold the match. One string, in any KDL form. | Once |
-| `reason` | Why the match is necessary there. One string, in any KDL form. | Once |
-| `occurrence` | Which match in the snippet the alibi excuses, counting from 1. One positive integer. | Optional, once |
+**The snippet** is lines of that file. Alibi compares the snippet with the file one line at a time, and ignores each line's leading whitespace on both sides, so reindenting the code doesn't change the verdict. Everything else on a line counts, trailing whitespace included: the snippet `y` doesn't occur in a file whose line is `y # TODO`.
 
-Anything else on or under an `alibi` node, such as another child, a property, a second argument, a type annotation, or a node given twice, is an error, and Alibi's message gives the alibi's path.
+The snippet has to occur exactly once in the file, and the match has to lie inside it: a match is in the snippet when it starts and ends within the snippet's lines. When the snippet includes the code the suppression applies to, such as the line after a `-next-line` comment, the alibi stops excusing the match when that code changes, and whoever changes it reads the reason again.
 
-**The path** is the file that holds the match, from the project root. It follows the glob's rules: write `/` between folders, and an absolute path, or one with a `..` segment or a null character, is an error. An alibi for a file that the glob doesn't match excuses nothing, so Alibi fails it as an alibi that matches nothing.
-
-**The snippet** is lines copied from that file. A multi-line raw string, which starts with `#"""` and takes no escapes, holds code as it is, and drops the indent of its closing line. Alibi compares the snippet with the file one line at a time, and ignores each line's leading whitespace on both sides, so reindenting the code doesn't change the verdict. Everything else on a line counts, trailing whitespace included, so copy each line whole: the snippet `y` doesn't occur in a file whose line is `y # TODO`.
-
-The snippet has to occur exactly once in the file, and the match has to lie inside it: a match is in the snippet when it starts and ends within the snippet's lines. Copy the line of the match, then lines from before or after it until the snippet occurs once. When the snippet includes the code the suppression applies to, such as the line after a `-next-line` comment, the alibi stops excusing the match when that code changes, and whoever changes it reads the reason again.
-
-**The reason** is for a reader who wasn't there when the match was added. A multi-line string, which starts with `"""`, drops the indent of its closing line, so a reason of several lines sits under its alibi. Alibi checks two things in a reason. A reason that is blank once whitespace is trimmed is an error. So are two alibis in one alibi file with the same reason once whitespace is collapsed, since each reason has to argue for one place. Alibi checks nothing else, so a reason such as "same as above" passes, and whether a reason holds up is for whoever reviews the change.
+**The reason** is for a reader who wasn't there when the match was added. Alibi checks two things in a reason. A reason that is blank once whitespace is trimmed is an error. So are two alibis in one alibi file with the same reason once whitespace is collapsed, since each reason has to argue for one place. Alibi checks nothing else, so a reason such as "same as above" passes, and whether a reason holds up is for whoever reviews the change.
 
 **The occurrence** picks one match when the snippet holds several, which happens most often when two matches share a line. It counts the matches in the snippet in the order they start, including those on lines other than the one you mean. Without an occurrence, a snippet that holds several matches excuses none of them. A number below 1, or a value that isn't an integer, is an error, and a number past the matches in the snippet fails the alibi.
 
@@ -310,7 +264,7 @@ An alibi file passes when every match has exactly one alibi and every alibi excu
 
 When two alibis excuse one match, because their snippets overlap, Alibi prints a line for that match that lists each of them, and one has to go.
 
-**The ID** is how Alibi refers to an alibi it has read in every line it prints about the alibi, beside the first line of the snippet, so two alibis whose snippets begin with the same line can be told apart. These two alibis for `lib/invoice.rb` have snippets that begin with the same line:
+**The ID** is how Alibi refers to an alibi it has read in every line it prints about the alibi, beside the first line of the snippet, so two alibis whose snippets begin with the same line can be told apart. These two alibis for `lib/invoice.rb`, in an alibi file written by hand, have snippets that begin with the same line:
 
 ```kdl
 alibi "lib/invoice.rb" {
@@ -401,6 +355,37 @@ A seal that isn't the last line, or no seal at all, is the same error. So is an 
 
 A `format` node with a higher number is an error that says the file is newer than this Alibi reads, and that the Alibi that wrote it reads it. An alibi file with no `format` node was written by hand, and Alibi reads it with no seal and no `id`.
 
+### Writing an alibi file by hand
+
+An alibi file that you write by hand holds no `format` node, no `about`, no `id`, and no seal, and its alibis have a reason and none of the other three answers. Alibi checks and lists it as it does one in format 1. `alibi add` refuses it, since no command seals an alibi file written by hand as it stands: to excuse a match with `alibi add`, write a new alibi file with `alibi init`, as [Writing an alibi file](#writing-an-alibi-file) says.
+
+Such a file is [KDL 2](https://kdl.dev/) with a `files` node and a `pattern` node, each once, with one string argument and nothing else, and an `alibi` node for each match it excuses:
+
+- `files` is the glob, as [Writing an alibi file](#writing-an-alibi-file) says.
+- `pattern` is the pattern, as the same section says.
+- `alibi` excuses one match, as [How an alibi excuses a match](#how-an-alibi-excuses-a-match) says.
+
+Comments start with `//`. A raw string such as `#"\s*"#` takes no escapes, so a pattern can be written as Ruby would read it. Anything else in the file, such as another node, a second `files` node, an argument that isn't a string, a property, a child node of `files` or `pattern`, or a type annotation, is an error.
+
+An `alibi` node comes after `files` and `pattern`, with the path of a file as its one argument and these children:
+
+```kdl
+alibi "lib/invoice.rb" {
+  snippet "def total(lines) # rubocop:disable Metrics/AbcSize"
+  reason "`total` mirrors the tax authority's worksheet, which an auditor reads."
+}
+```
+
+| Node | Value | Times |
+| --- | --- | --- |
+| `snippet` | Lines copied from the file, which hold the match. One string, in any KDL form. | Once |
+| `reason` | Why the match is necessary there. One string, in any KDL form. | Once |
+| `occurrence` | Which match in the snippet the alibi excuses, counting from 1. One positive integer. | Optional, once |
+
+Anything else on or under an `alibi` node, such as another child, a property, a second argument, a type annotation, or a node given twice, is an error, and Alibi's message gives the alibi's path.
+
+Copy the line of the match whole into the snippet, then lines from before or after it until the snippet occurs once in the file. A multi-line raw string, which starts with `#"""` and takes no escapes, holds code as it is, and drops the indent of its closing line. A multi-line string, which starts with `"""`, drops the indent of its closing line too, so a reason of several lines sits under its alibi.
+
 ### Listing the alibis
 
 `alibi list` prints every alibi in the alibi files you name, or in every `*.kdl` file directly in `.config/alibi/` when you name none, so that you can read each alibi and its reason without reading the code around it. For each alibi, it prints a line that starts with `alibi`, then the alibi's ID and its path, then its snippet and its reason, indented by two spaces. For an alibi in format 1, the reason comes after the other three answers, `tried`, `evidence`, and `unfixable`, each after a line with its name. This alibi file has two alibis:
@@ -440,7 +425,7 @@ alibi 3716f88 lib/invoice.rb
   The rate table is still being agreed with the auditor.
 ```
 
-The alibis come in the order the alibi file lists them, with a blank line between one and the next. The ID is the one [Writing an alibi](#writing-an-alibi) describes, which an alibi file written by hand doesn't hold, so this is where you read it before it appears in a failure line. The snippet is shown without the indent of its lines, and a blank line inside a snippet or a reason is written as the two spaces, so a blank line always ends an alibi. Alibi shows a control character as an escape, as it does in a check.
+The alibis come in the order the alibi file lists them, with a blank line between one and the next. The ID is the one [How an alibi excuses a match](#how-an-alibi-excuses-a-match) describes, which an alibi file written by hand doesn't hold, so this is where you read it before it appears in a failure line. The snippet is shown without the indent of its lines, and a blank line inside a snippet or a reason is written as the two spaces, so a blank line always ends an alibi. Alibi shows a control character as an escape, as it does in a check.
 
 When you name several alibi files, or `.config/alibi/` holds several, the name of each alibi file is a line before its first alibi, and a blank line sets one file's alibis apart from the next. For one alibi file, there is no name line.
 

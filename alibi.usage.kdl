@@ -103,8 +103,8 @@ Source: https://github.com/setdef/Alibi
 // not arguments, as clig.dev's "Prefer flags to args" asks of values of different kinds. Request, and not the spec,
 // refuses a command line without `FILE`, and without `--files` and `--pattern` or `--example`, since usage would also refuse `alibi init --help`
 // for want of them, and for the same reason `FILE` is optional here, though `alibi init` always needs it. `FILE` is one alibi file, and
-// the `.` or `/` in its name is Request's rule too. A bare `alibi init` is the one command line that Request answers with the help page of
-// `init` and not with faults, as clig.dev asks.
+// the `.` or `/` in its name is Request's rule too. A bare `alibi init` is a command line that Request answers with the help page of
+// `init` and not with faults, as clig.dev asks, and a bare `alibi add` is another.
 cmd "init" help="Write a new alibi file that bans a pattern, with no alibis" {
   long_help "Writes a new alibi file in format 1, sealed, with no alibis: the files it applies to, the pattern it bans, and an about that says what it bans and why. It writes only a file that doesn't exist, creating the folders above it, and checks the glob and the pattern as a check would before it writes. Give the glob with --files and the pattern with --pattern, or start from one of the examples with --example. The about is taken from the file --about-file names, with - for standard input, or else written in the editor that VISUAL or EDITOR names when standard input is a terminal. Run with no argument at all, it prints this page on standard error and exits with 2."
   // https://usage.jdx.dev/spec/reference/flag: the flags are in sorted order, as `usage lint --sorted` asks. A flag that
@@ -149,7 +149,7 @@ Source: https://github.com/setdef/Alibi
   exit_code 130 "Someone interrupted Alibi with Ctrl-C. Alibi writes `alibi: interrupted` on standard error, with no backtrace, and stops, with nothing written and no temporary file left behind. On Unix, it ends by SIGINT, which a shell shows as 130; on Windows, it exits with 130."
 }
 
-// https://usage.jdx.dev/spec/reference/cmd: the other command Alibi has. A bare `alibi` and `alibi FILE.kdl`
+// https://usage.jdx.dev/spec/reference/cmd: the command that lists the alibis. A bare `alibi` and `alibi FILE.kdl`
 // check, so the root command keeps `FILE` and the flags above.
 cmd "list" help="Print every alibi in the alibi files, with its ID" {
   long_help "Prints each alibi in the alibi files it is given, or in every *.kdl file directly in .config/alibi/ when it is given none: a line with the alibi's ID and path, then its snippet and its reason, indented. With --id, it prints only the alibis whose IDs start with the digits given, from one alibi file. It reads only the alibi files, and exits with 2 when any one can't be read. It works as the textconv driver of a version-control diff, so that a diff shows each alibi's ID."
@@ -210,7 +210,7 @@ Source: https://github.com/setdef/Alibi
 exit_code 0 "Every alibi file passed, or the command line was --version or --help."
 exit_code 1 "An alibi file failed, and none had an error."
 exit_code 2 "An error: a command line Alibi can't use, such as an unknown option or a word with no `.` or `/` in it; an alibi file that is missing, unreadable, or isn't valid; a glob that matches no file; a pattern Alibi refuses; a matched file that isn't UTF-8 text; no `git` on the `PATH`; or a bare `alibi` with no `*.kdl` file in `.config/alibi/`."
-exit_code 130 "Someone interrupted Alibi with Ctrl-C. Alibi writes `alibi: interrupted` on standard error, with no backtrace, and stops, with nothing half written: a check and a list only read, and `alibi init` removes its temporary file. On Unix, it ends by SIGINT, which a shell shows as 130; on Windows, it exits with 130."
+exit_code 130 "Someone interrupted Alibi with Ctrl-C. Alibi writes `alibi: interrupted` on standard error, with no backtrace, and stops, with nothing half written: a check and a list only read, and `alibi init` and `alibi add` remove their temporary file. On Unix, it ends by SIGINT, which a shell shows as 130; on Windows, it exits with 130."
 
 // https://usage.jdx.dev/spec/reference/#examples: `lang` tags each generated code block, since
 // RuboCop reads an untagged block in a Markdown file as Ruby.
