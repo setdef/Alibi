@@ -52,10 +52,30 @@ class EditorFailuresTest < Minitest::Test
     assert_empty(launch.started)
   end
 
-  def test_with_no_visual_and_no_editor_no_file_is_made
-    assert_raises(Alibi::Error) { editor(Variables.new, RecordingLaunch.new).answer(QUESTION) }
+  def test_with_no_visual_and_no_editor_nothing_is_made_in_the_temporary_folder
+    absent = File.join(@tmpdir, "absent")
+    editor = Alibi::Editor.new(env: Variables.new, launch: RecordingLaunch.new, tmpdir: absent)
 
-    assert_empty(Dir.children(@tmpdir))
+    # A folder that is not there would raise Errno::ENOENT if the editor were looked for after the folder was made.
+    assert_raises(Alibi::Error) { editor.answer(QUESTION) }
+  end
+
+  def test_an_editor_that_cant_start_is_not_a_stop_on_purpose
+    error = assert_raises(Alibi::Error) { editor(Variables.new(visual: "vim"), MissingProgram.new).answer(QUESTION) }
+
+    refute_kind_of(Alibi::Stopped, error)
+  end
+
+  def test_with_no_visual_and_no_editor_the_error_is_not_a_stop_on_purpose
+    error = assert_raises(Alibi::Error) { editor(Variables.new, RecordingLaunch.new).answer(QUESTION) }
+
+    refute_kind_of(Alibi::Stopped, error)
+  end
+
+  def test_an_editor_command_with_an_unmatched_quote_is_not_a_stop_on_purpose
+    error = assert_raises(Alibi::Error) { editor(Variables.new(visual: "vim \"x"), RecordingLaunch.new).answer(QUESTION) }
+
+    refute_kind_of(Alibi::Stopped, error)
   end
 
   def test_an_editor_command_with_an_unmatched_quote_is_an_error_that_says_so

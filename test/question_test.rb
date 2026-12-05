@@ -40,6 +40,7 @@ class QuestionTest < Minitest::Test
     error = QUESTION.missing("there is no terminal")
 
     assert_kind_of(Alibi::Error, error)
+    refute_kind_of(Alibi::Stopped, error)
     assert_equal(
       "`reason` has no answer, since there is no terminal: pass --reason-file PATH, with - for standard input",
       error.message

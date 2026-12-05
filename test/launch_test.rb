@@ -53,6 +53,11 @@ class LaunchTest < Minitest::Test
     assert_equal(expected, launch([RbConfig.ruby, "-e", "Process.kill(:KILL, Process.pid)"]))
   end
 
+  def test_a_program_name_that_a_shell_would_read_is_never_given_to_one
+    # Started from a string, a name with `;` would run through a shell and end with a status of its own.
+    assert_raises(SystemCallError) { Alibi::Launch.new.run("alibi-no-such;program", []) }
+  end
+
   def test_a_program_that_is_not_there_is_the_error_ruby_raises
     program = File.join(@folder, "no-such-editor")
 
