@@ -13,6 +13,14 @@ module Alibi
       freeze
     end
 
+    def asked?
+      @parsed.init?
+    end
+
+    def writing(locating:, asking:, out:)
+      Initializing.new(self, locating:, asking:, out:)
+    end
+
     def refuse_incomplete
       # `alibi init --help` asks for the help, which needs no alibi file.
       return unless @parsed.init? && !@parsed.flag?("help")

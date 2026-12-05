@@ -22,6 +22,13 @@ module Alibi
     # The request in +parsed+, a command line that may or may not be for `init`.
     def initialize: (ParsedCommandLine parsed) -> void
 
+    # Whether the command line asks for `init`, which writes a new alibi file.
+    def asked?: () -> bool
+
+    # The command that `init` is, which does what the command line asks, with +locating+ and
+    # +asking+, and writes its line to +out+.
+    def writing: (locating: Locating, asking: Asking, out: IO | StringIO) -> Initializing
+
     # Raises BareCommand when the command is `init` and nothing follows it, since the page of
     # help is what such a command line needs and not a list of what it leaves out. Raises
     # UsageError, with a fault for each that is missing, when the command is `init` and the

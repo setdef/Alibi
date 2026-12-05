@@ -20,6 +20,13 @@ module Alibi
     # The request in +parsed+, a command line that may or may not be for `add`.
     def initialize: (ParsedCommandLine parsed) -> void
 
+    # Whether the command line asks for `add`, which writes an alibi for one match.
+    def asked?: () -> bool
+
+    # The command that `add` is, which does what the command line asks, with +locating+ and
+    # +asking+, and writes its line to +out+.
+    def writing: (locating: Locating, asking: Asking, out: IO | StringIO) -> Adding
+
     # Raises BareCommand for a bare `alibi add`, which is answered with the help page of
     # `add`. Raises UsageError when the command is `add` and the command line leaves out the
     # alibi file, or the match address, which says to name the match as the check prints

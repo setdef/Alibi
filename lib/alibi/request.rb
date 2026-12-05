@@ -6,8 +6,7 @@ module Alibi
       @parsed = parsed
       BareWords.new(parsed.unseparated_files).refuse
       one_file_for_ids
-      init.refuse_incomplete
-      add.refuse_incomplete
+      commands.each(&:refuse_incomplete)
     end
 
     def answers(usage_spec)
@@ -18,16 +17,8 @@ module Alibi
       @parsed.list?
     end
 
-    def init?
-      @parsed.init?
-    end
-
     def init
       InitRequest.new(@parsed)
-    end
-
-    def add?
-      @parsed.add?
     end
 
     def add
@@ -35,9 +26,7 @@ module Alibi
     end
 
     def writing(locating, asking, out)
-      return Initializing.new(init, locating:, asking:, out:) if init?
-
-      Adding.new(add, locating:, asking:, out:) if add?
+      commands.find(&:asked?)&.writing(locating:, asking:, out:)
     end
 
     def ids
@@ -47,6 +36,10 @@ module Alibi
     def alibi_files
       files = @parsed.alibi_files
       files.empty? ? yield : files
+    end
+
+    private def commands
+      [init, add]
     end
 
     private def one_file_for_ids

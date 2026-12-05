@@ -43,7 +43,7 @@ class RequestInitTest < Minitest::Test
   def test_the_command_init_is_an_init_and_not_a_list
     request = request(command: "init", flags: FLAGS, files_before_separator: ["a.kdl"])
 
-    assert_predicate(request, :init?)
+    assert_predicate(request.init, :asked?)
     refute_predicate(request, :list?)
   end
 
@@ -85,8 +85,8 @@ class RequestInitTest < Minitest::Test
 
   def test_init_with_an_example_needs_neither_files_nor_pattern
     assert_predicate(
-      request(command: "init", flags: { example: ["todo-never"] }, files_before_separator: ["a.kdl"]),
-      :init?
+      request(command: "init", flags: { example: ["todo-never"] }, files_before_separator: ["a.kdl"]).init,
+      :asked?
     )
   end
 

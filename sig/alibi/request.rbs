@@ -59,23 +59,18 @@ module Alibi
     # files instead of checking them.
     def list?: () -> bool
 
-    # Whether the command is `init`, which asks Alibi to write a new alibi file.
-    def init?: () -> bool
-
     # What the command line asks of `init`: the alibi file to write, its glob and pattern, and
     # where its about comes from. It has nothing to say when the command isn't `init`.
     def init: () -> InitRequest
-
-    # Whether the command is `add`, which asks Alibi to write an alibi for one match.
-    def add?: () -> bool
 
     # What the command line asks of `add`: the alibi file, the match address, and where the
     # answers come from. It has nothing to say when the command isn't `add`.
     def add: () -> AddRequest
 
-    # The command that writes an alibi file, which the command line asks for: Initializing
-    # for `init`, Adding for `add`, each with +locating+ and +asking+ and writing its line to +out+,
-    # or nil for a check or a list.
+    # The command that writes an alibi file, which the command line asks for: the one that
+    # the request of the command, InitRequest or AddRequest, says it is asked for and builds,
+    # Initializing for `init` or Adding for `add`, each with +locating+ and +asking+ and
+    # writing its line to +out+, or nil for a check or a list.
     def writing: (Locating locating, Asking asking, IO | StringIO out) -> (Initializing | Adding)?
 
     # The values of `--id`, in the order written and as written, each meant as the start of
@@ -87,6 +82,8 @@ module Alibi
     # command line gives them. A bare `alibi` or `alibi list` gives none, and then the names
     # are what the block returns.
     def alibi_files: () { () -> Array[String] } -> Array[String]
+
+    private def commands: () -> Array[InitRequest | AddRequest]
 
     private def one_file_for_ids: () -> void
   end
