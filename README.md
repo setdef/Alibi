@@ -64,7 +64,7 @@ lib/invoice.rb:2:   def total(lines, rate) # rubocop:disable Metrics/AbcSize
 lib/invoice.rb: the alibi 0a916d4 for "def total(lines) # rubocop:disable Metrics/AbcSize" matches nothing: remove it, or bring its path and snippet up to date; to see it, run alibi list .config/alibi/rubocop-disable-never.kdl --id 0a916d4
 ```
 
-The first line says what to do about a match that has no alibi: fix the code, or write an alibi for it. Whoever changed the line here brings the snippet up to date, and reads the reason again while doing it. `0a916d4` is the alibi's ID, which Alibi shows in every line it prints about an alibi it has read, and the line about the alibi ends with the command that prints that alibi, with its reason, as [Listing the alibis](#listing-the-alibis) says.
+The first line says what to do about a match that has no alibi: fix the code, or write an alibi for it. Whoever changed the line here brings the snippet up to date, and reads the reason again while doing it. `0a916d4` is the alibi's ID, which Alibi shows in every line it prints about an alibi it has read, and the line about the alibi ends with the command line that prints that alibi, with its reason, as [Listing the alibis](#listing-the-alibis) says.
 
 ## Install
 
@@ -105,7 +105,7 @@ Alibi runs `git` to tell whether a folder is in a git working tree and to list t
 
 An argument with a `.` or a `/` in it is an alibi file, and so is every argument after a `--`, which ends the options. An argument with neither, such as `alibi unsafe`, is an error: it isn't an Alibi command, and a file of that name is written `./unsafe` or `-- unsafe`. `list` is Alibi's one command, and it is a command only as the first argument, as [Listing the alibis](#listing-the-alibis) says. No command has a `.` or a `/` in its name, so a command line that names a file with either keeps its meaning when a command is added.
 
-For each alibi file, Alibi prints one line on standard output with the alibi file's name, whether it passed, and how many files it checked. A failure that includes a match with no alibi ends that line with what to do about it, once for all such matches: fix the code, or write an alibi for each. After a failure, it prints a line for each match that has no alibi as `PATH:LINE: TEXT`, with the path from the project root and the whole line where the match starts, then a line for each other failure, which says what is wrong and what to do about it: a match that has several alibis, and an alibi that excuses no match. Each line about an alibi shows its ID, as [Writing an alibi](#writing-an-alibi) says, except an error about an alibi that Alibi can't read: it has no snippet to work an ID out from, so Alibi writes its path instead. A line about one alibi that excuses no match ends with the command that lists that alibi, `alibi list FILE.kdl --id ID` with the alibi file's name as you gave it, so that you can paste it and read the alibi with its reason. Alibi prints no color. It shows a control character from a file, other than a tab, as an escape such as `\x1B`, and does the same for each character that changes the order of the text around it or breaks the line: a bidirectional override or isolate, and the line and paragraph separators.
+For each alibi file, Alibi prints one line on standard output with the alibi file's name, whether it passed, and how many files it checked. A failure that includes a match with no alibi ends that line with what to do about it, once for all such matches: fix the code, or write an alibi for each. After a failure, it prints a line for each match that has no alibi as `PATH:LINE: TEXT`, with the path from the project root and the whole line where the match starts, then a line for each other failure, which says what is wrong and what to do about it: a match that has several alibis, and an alibi that excuses no match. Each line about an alibi shows its ID, as [Writing an alibi](#writing-an-alibi) says, except an error about an alibi that Alibi can't read: it has no snippet to work an ID out from, so Alibi writes its path instead. A line about one alibi that excuses no match ends with the command line that lists that alibi, `alibi list FILE.kdl --id ID` with the alibi file's name as you gave it, so that you can paste it and read the alibi with its reason. Alibi prints no color. It shows a control character from a file, other than a tab, as an escape such as `\x1B`, and does the same for each character that changes the order of the text around it or breaks the line: a bidirectional override or isolate, and the line and paragraph separators.
 
 Errors go to standard error, one line each, starting with `alibi:` and the alibi file's name. After an error in one alibi file, Alibi still checks the rest. A command line that Alibi can't use gets a line for each fault in it, then a last line that says which help to run:
 
@@ -477,7 +477,7 @@ A Rust attribute can span lines, and these patterns find it: a match is shown at
 
 ## Reporting problems
 
-Open an issue at [github.com/setdef/Alibi/issues](https://github.com/setdef/Alibi/issues) with the alibi file, the command you ran, what Alibi printed, and its exit status.
+Open an issue at [github.com/setdef/Alibi/issues](https://github.com/setdef/Alibi/issues) with the alibi file, the command line you ran, what Alibi printed, and its exit status.
 
 ## Contributing
 

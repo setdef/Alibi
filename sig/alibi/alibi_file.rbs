@@ -191,7 +191,7 @@ module Alibi
       # `lib/a.rb:3: the alibi b819d75 for "x # TODO" excuses no match, since its snippet
       # holds none: ...`. The alibi calls itself by the digits of its ID that +ids+ gives
       # it among the alibis of its alibi file, and +excuses+ ends a line about it with the
-      # command that lists it, with those digits, when it knows the name of the alibi file.
+      # command line that lists it, with those digits, when it knows the name of the alibi file.
       def claim: (CheckedFiles files, Excuses excuses, Ids ids) -> _Excuses
 
       # The alibi as a report shows it when it has no others to be told apart from: `the
