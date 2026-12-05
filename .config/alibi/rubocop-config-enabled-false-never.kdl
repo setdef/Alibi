@@ -1,40 +1,88 @@
-// A cop reports a violation so that someone fixes the code. With Enabled: false
-// in its configuration, RuboCop stops running a cop on every file the
-// configuration covers, and a reviewer reading the change sees one setting, not
-// a check that no longer holds. A project bans it so that each cop that stays off has a
-// reason on the record, where whoever answers for the code can read it.
-//
-// This bans every value of Enabled except true, pending, preview, and
-// override_department, the values that leave a cop on or let RuboCop decide.
-// That covers false in each spelling YAML reads as false (false, no, off, in
-// any case), 0, which RuboCop also reads as off, and a null or empty value,
-// which it ignores and which is a setting nobody needs. It finds the key in a
-// block mapping and in a flow mapping ({ Enabled: false }), plain or in quotes,
-// with any spaces around the colon. A comment, and a setting with another name,
-// such as EnabledByDefault, are left alone.
-//
-// The glob covers the files RuboCop looks for (.rubocop.yml in any folder,
-// .config/.rubocop.yml, and .config/rubocop/config.yml, per ConfigFinder in
-// RuboCop 1.93.0), and every other file whose name starts with .rubocop and
-// ends with .yml, such as .rubocop_todo.yml. RuboCop reads them with Psych, so
-// a bare no or off is false, as Psych's ScalarScanner has it.
+// Alibi wrote this file. Change it only with alibi init, add, amend, or remove: an edit by hand breaks its seal.
+format 1
+
+about #"""
+    A cop reports a violation so that someone fixes the code. With Enabled: false
+    in its configuration, RuboCop stops running a cop on every file the
+    configuration covers, and a reviewer reading the change sees one setting, not
+    a check that no longer holds. A project bans it so that each cop that stays off has a
+    reason on the record, where whoever answers for the code can read it.
+
+    This bans every value of Enabled except true, pending, preview, and
+    override_department, the values that leave a cop on or let RuboCop decide.
+    That covers false in each spelling YAML reads as false (false, no, off, in
+    any case), 0, which RuboCop also reads as off, and a null or empty value,
+    which it ignores and which is a setting nobody needs. It finds the key in a
+    block mapping and in a flow mapping ({ Enabled: false }), plain or in quotes,
+    with any spaces around the colon. A comment, and a setting with another name,
+    such as EnabledByDefault, are left alone.
+
+    The glob covers the files RuboCop looks for (.rubocop.yml in any folder,
+    .config/.rubocop.yml, and .config/rubocop/config.yml, per ConfigFinder in
+    RuboCop 1.93.0), and every other file whose name starts with .rubocop and
+    ends with .yml, such as .rubocop_todo.yml. RuboCop reads them with Psych, so
+    a bare no or off is false, as Psych's ScalarScanner has it.
+    """#
 files "{**/.rubocop*.yml,.config/rubocop/config.yml}"
 pattern #"^[ \t]*+(?!#)[^#\n]*?(?<![\w/.-])(?:Enabled|"Enabled"|'Enabled')[ \t]*:[ \t]*+(?!(?:true|True|TRUE|yes|Yes|YES|on|On|ON|["']?(?:pending|preview|override_department)["']?)(?![^\s,}\]#]))"#
 
 alibi ".rubocop.yml" {
+    id "414c99e"
     snippet #"""
-        Style/Copyright:
-          # No file carries a header, because REUSE.toml declares their licenses.
           Enabled: false
+
+        Lint/ConstantResolution:
         """#
-    reason "No file in this project carries a copyright header, because REUSE.toml declares each file's license, so Style/Copyright would report every file."
+    tried #"""
+        Ran RuboCop with the cop on (`rubocop --only Style/Copyright`): it reports 390 offenses in 390 files, one in each, each
+        saying that the file has no copyright notice before its code. The fix it asks for is a comment at the top of each of
+        those files that matches its Notice, `^Copyright (\(c\) )?2[0-9]{3} .+`, such as `# Copyright 2026 setdef`. Didn't add
+        the headers, because the project's rules say its files carry none.
+        """#
+    evidence #"""
+        CONTRIBUTING.md, "Copyright and licenses": the project's code and configuration are MIT and its documentation CC-BY-4.0,
+        copyright setdef, and those files have no SPDX headers because REUSE.toml covers them. `reuse lint`, which `rake` runs,
+        passes without a header in any of them. RuboCop's documentation of the cop (Style::Copyright in RuboCop 1.93.0): a
+        comment that matches the Notice must be found in each file that RuboCop scans, or it reports an offense. The cop is off
+        in RuboCop's own default configuration.
+        """#
+    unfixable #"""
+        The cop accepts only a notice comment in the file it checks, so no other change to the code satisfies it. REUSE.toml
+        states the copyright and license of every file once, and a header in each of 390 files would state them a second time,
+        which CONTRIBUTING.md rules out.
+        """#
+    reason #"""
+        No file in this project carries a copyright header, because REUSE.toml declares each file's license, so Style/Copyright would report every file.
+        """#
 }
 
 alibi ".rubocop.yml" {
+    id "13a6444"
     snippet #"""
-        Lint/ConstantResolution:
-          # RuboCop's docs say enabling this disables Style/RedundantConstantBase.
           Enabled: false
+
+        Style/EndlessMethod:
         """#
-    reason "RuboCop's documentation says that enabling Lint/ConstantResolution disables Style/RedundantConstantBase, and this project keeps every other cop on."
+    tried #"""
+        Ran RuboCop with the cop on (`rubocop --only Lint/ConstantResolution`): it reports 4037 offenses in 346 files, one for
+        each constant that is written without a leading `::`. The cop has no autocorrect, so the fix is a `::` by hand at each of
+        those places. Then looked at what turning the cop on does to the rest of the configuration: `rubocop --show-cops` says
+        that Style/RedundantConstantBase is on today, and `rubocop --only Style/RedundantConstantBase` reports no offense.
+        """#
+    evidence #"""
+        RuboCop 1.93.0, lib/rubocop/cop/lint/constant_resolution.rb: "`Style/RedundantConstantBase` cop is disabled if this cop is
+        enabled, to prevent conflicting rules". lib/rubocop/cop/style/redundant_constant_base.rb: `on_cbase` returns at once
+        when `lint_constant_resolution_cop_enabled?`, so that cop reports nothing while this one is on. Both measurements are in
+        the `tried` answer.
+        """#
+    unfixable #"""
+        Turning the cop on turns Style/RedundantConstantBase off, whatever the code holds and whatever `Only` or `Ignore` the cop
+        is given, and that cop is on in this project and finds nothing today. No change to the code lets both cops stay on, and
+        the project's gates only rise.
+        """#
+    reason #"""
+        RuboCop's documentation says that enabling Lint/ConstantResolution disables Style/RedundantConstantBase, and this project keeps every other cop on.
+        """#
 }
+
+seal "sha256:6b293cf4258217266c585679ebe9a8c0b978fca1cf3340a597629fae09243645"
