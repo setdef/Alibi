@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Builds for Linux with musl, such as Alpine, on x86-64 and ARM64: each release has `alibi-x86_64-linux-musl.tar.gz` and
+  `alibi-aarch64-linux-musl.tar.gz`, as 0.3.0 had. The README gives the `mise` recipe for them.
+
 ## [0.5.2] - 2026-12-05
 
 ### Changed

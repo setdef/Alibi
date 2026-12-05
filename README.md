@@ -77,9 +77,11 @@ Each [release](https://github.com/setdef/Alibi/releases) has a build for each of
 | `arm64-darwin` | `alibi-arm64-darwin.tar.gz` | macOS 14 or newer, on Apple silicon |
 | `x86_64-linux` | `alibi-x86_64-linux.tar.gz` | Linux on x86-64, with glibc 2.38 or newer |
 | `aarch64-linux` | `alibi-aarch64-linux.tar.gz` | Linux on ARM64, with glibc 2.38 or newer |
+| `x86_64-linux-musl` | `alibi-x86_64-linux-musl.tar.gz` | Linux on x86-64, with [musl](https://musl.libc.org/), such as [Alpine](https://alpinelinux.org/) |
+| `aarch64-linux-musl` | `alibi-aarch64-linux-musl.tar.gz` | Linux on ARM64, with musl |
 | `x64-mingw-ucrt` | `alibi-x64-mingw-ucrt.zip` | Windows on x64 |
 
-Alibi has no build for Linux with [musl](https://musl.libc.org/), such as [Alpine](https://alpinelinux.org/), for Windows on ARM64, or for macOS on Intel.
+Alibi has no build for Windows on ARM64 or for macOS on Intel.
 
 - **git** has to be on the `PATH` for each command that reads the project: a check, `alibi init`, `alibi add`, and `alibi remove --stale`, which checks too. Alibi runs git to learn whether a folder is in a git working tree, and to list its files. Without git, such a command is an error with exit status 2, since walking the folder instead would read build output that git leaves out. `alibi list`, `alibi amend`, and `alibi remove` with IDs read only the alibi file, and need no git.
 - **An editor,** named by `$VISUAL` or else `$EDITOR`, is where a person at a terminal answers Alibi's questions. It has to wait until you close the file, as `code --wait` does. Without one, give each answer in a file.
@@ -107,6 +109,19 @@ windows-x64 = { asset_pattern = "alibi-x64-mingw-ucrt.zip" }
 `mise exec -- alibi --version` then prints the version it installed. With `strip_components` and `bin_path`, mise puts the `alibi` program on your `PATH`, and leaves the build's Ruby off it, so that Ruby never stands in for one you use.
 
 mise's github backend applies a default `minimum_release_age` of 24 hours when it resolves `latest`, so `version = "latest"` installs the newest release that is at least a day old. To install a newer release, write its number in place of `latest`, as in `version = "X.Y.Z"`: mise doesn't hold back an exact version.
+
+On Linux with musl, the recipe above installs the glibc build, since the `platforms` table of mise's github backend has a key for an operating system and a CPU architecture only, and mise ignores its `libc` option when `asset_pattern` is set. Use this recipe in its place:
+
+```toml
+[tools."github:setdef/Alibi"]
+version = "latest"
+strip_components = 1
+bin_path = "."
+
+[tools."github:setdef/Alibi".platforms]
+linux-x64 = { asset_pattern = "alibi-x86_64-linux-musl.tar.gz" }
+linux-arm64 = { asset_pattern = "alibi-aarch64-linux-musl.tar.gz" }
+```
 
 Without mise, download the archive for your platform from the [releases](https://github.com/setdef/Alibi/releases) and unpack it. It makes one folder, such as `alibi-arm64-darwin`, with the `alibi` program at its top: put that folder on your `PATH`.
 
