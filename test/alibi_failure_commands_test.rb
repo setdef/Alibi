@@ -23,10 +23,10 @@ class AlibiFailureCommandsTest < Minitest::Test
     end
   end
 
-  def test_the_command_names_the_alibi_file_as_given_in_the_way_a_shell_reads_it
-    line = check_lines("my dir/a.kdl").find { |text| text.include?(STALE) }
+  def test_the_command_names_the_alibi_file_as_given_in_the_way_a_shell_reads_it_the_same_on_every_system_for_a_path
+    line = check_lines("unsafe").find { |text| text.include?(STALE) }
 
-    assert_operator(line, :end_with?, "run alibi list my\\ dir/a.kdl --id #{AlibiIds.id('z # TODO')}", line)
+    assert_operator(line, :end_with?, "run alibi list ./unsafe --id #{AlibiIds.id('z # TODO')}", line)
   end
 
   def test_the_command_has_the_digits_of_the_id_that_tell_the_alibi_apart_from_the_others_in_its_file

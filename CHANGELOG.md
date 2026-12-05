@@ -18,6 +18,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a newer format is an error that says the Alibi that wrote it reads it. An alibi file with no `format` node is read
   as before.
 
+### Fixed
+
+- On Windows, the command that a line about an alibi ends with, `alibi list FILE.kdl --id ID`, runs in PowerShell and
+  cmd.exe when the alibi file's name holds a space, a parenthesis, or an ampersand. Alibi wrote a backslash before
+  each such character, which a POSIX shell reads and PowerShell does not. A name that holds anything but letters,
+  digits, and `_ - . : + /` is now in double quotes, which PowerShell, cmd.exe, and bash read as one word.
+
 ## [0.4.7] - 2026-12-05
 
 ### Added

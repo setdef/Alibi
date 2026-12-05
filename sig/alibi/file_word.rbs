@@ -1,23 +1,38 @@
 module Alibi
-  # The name of an alibi file as a shell reads it in a command someone pastes: escaped,
-  # with a `./` before a name that an option or a command could be mistaken for, which is
-  # one that starts with a dash, or has no `.` and no `/`.
+  # The name of an alibi file as a shell reads it in a command someone pastes: with a `./`
+  # before a name that an option or a command could be mistaken for, which is one that
+  # starts with a dash, or has no `.` and no `/`. A POSIX shell reads a backslash before a
+  # character as that character, so the word has one before each character that the shell
+  # reads. On Windows, PowerShell and cmd.exe don't, so the word is bare only when it holds
+  # nothing but letters, digits, and `_`, `-`, `.`, `:`, `+`, and `/`, and is otherwise in
+  # double quotes.
   #
   # === Examples
   #
   #   Alibi::FileWord.new(".config/alibi/todos.kdl").to_s
   #   # => ".config/alibi/todos.kdl"
-  #   Alibi::FileWord.new("my todos.kdl").to_s
+  #   Alibi::FileWord.new("my todos.kdl", windows: false).to_s
   #   # => "my\\ todos.kdl"
+  #   Alibi::FileWord.new("my todos.kdl", windows: true).to_s
+  #   # => "\"my todos.kdl\""
   #   Alibi::FileWord.new("-a.kdl").to_s
   #   # => "./-a.kdl"
   class FileWord
-    @name: String
+    # What a Windows shell reads as itself in a bare word: letters, digits, and `_`, `-`,
+    # `.`, `:`, `+`, and `/`.
+    PLAIN: Regexp
 
-    # The word for the alibi file named +name+, as the command line gave it.
-    def initialize: (String name) -> void
+    @name: String
+    @windows: bool
+
+    # The word for the alibi file named +name+, as the command line gave it. +windows+ says
+    # which shells read it: those of Windows, or the POSIX shells. It is whether Ruby runs
+    # on Windows unless given.
+    def initialize: (String name, ?windows: bool) -> void
 
     # The word, ready to paste into a shell.
     def to_s: () -> String
+
+    private def path: () -> String
   end
 end

@@ -50,12 +50,12 @@ class IdSelectionTest < Minitest::Test
     )
   end
 
-  def test_a_fault_names_the_alibi_file_as_a_shell_reads_it
+  def test_a_fault_names_the_alibi_file_as_a_shell_reads_it_which_is_the_same_on_every_system_for_a_path
     selection = selection(%w[a], ["0000000"])
 
     assert_equal(
-      ["my a.kdl: no alibi has an ID that starts with 0000000: run alibi list my\\ a.kdl to see the ID of each"],
-      selection.faults("my a.kdl")
+      ["unsafe: no alibi has an ID that starts with 0000000: run alibi list ./unsafe to see the ID of each"],
+      selection.faults("unsafe")
     )
   end
 
