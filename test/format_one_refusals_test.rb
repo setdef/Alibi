@@ -13,6 +13,12 @@ class FormatOneRefusalsTest < Minitest::Test
     assert_error("the seal doesn't match the text above it: #{CHANGED}", written.sub("Issue #12.", "Issue #13."))
   end
 
+  def test_a_cr_added_before_a_crlf_breaks_the_seal_since_it_adds_a_line_to_the_answer
+    text = written.sub("Issue #12.\n", "Issue #12.\r\r\n")
+
+    assert_error("the seal doesn't match the text above it: #{CHANGED}", text)
+  end
+
   def test_a_seal_that_is_not_the_last_line_is_an_error
     assert_error("the seal isn't the last line: #{CHANGED}", "#{written}// A comment.\n")
   end

@@ -2,14 +2,15 @@
 
 module Alibi
   class SealedFile
-    LAST_LINE = /^seal "(?<digest>[^"\n]*)"\n\z/
+    LAST_LINE = /^seal "(?<digest>[^"\n]*)"\r?\n\z/
     private_constant(:LAST_LINE)
     ANY_SEAL = /^seal[ \t]/
     private_constant(:ANY_SEAL)
 
     def initialize(bytes)
-      # CRLF as LF first, as the digest reads it, so that the last line is found the same way on every checkout.
-      @text = bytes.b.gsub("\r\n".b, "\n".b).freeze
+      # The bytes as they are, since Seal reads each CRLF as LF itself, and a second reading would also turn the CR and
+      # the CRLF of a CR CRLF into one LF, so that a CR added to a line break would leave the digest as it was.
+      @text = bytes.b.freeze
       freeze
     end
 

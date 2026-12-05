@@ -64,6 +64,11 @@ class SealedFileTest < Minitest::Test
     assert_equal(:mismatched, state(SealedExample::FILE.sub("format 1", "format 1 ")))
   end
 
+  def test_does_not_match_when_a_cr_was_added_before_a_crlf_since_only_the_crlf_is_read_as_lf
+    assert_equal(:mismatched, state(SealedExample::FILE.sub("format 1\n", "format 1\r\r\n")))
+    assert_equal(:matches, state(SealedExample::FILE.sub("format 1\n", "format 1\r\n")))
+  end
+
   def test_does_not_match_a_seal_that_is_not_a_digest
     assert_equal(:mismatched, state(%(#{SealedExample::ABOVE}seal "sha256:abc"\n)))
   end
