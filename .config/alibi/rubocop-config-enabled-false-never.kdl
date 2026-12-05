@@ -64,16 +64,34 @@ alibi ".rubocop.yml" {
         Style/EndlessMethod:
         """#
     tried #"""
-        Ran RuboCop with the cop on (`rubocop --only Lint/ConstantResolution`): it reports 4037 offenses in 346 files, one for
+        Ran RuboCop with the cop on (`rubocop --only Lint/ConstantResolution`): it reports 4336 offenses in 360 files, one for
         each constant that is written without a leading `::`. The cop has no autocorrect, so the fix is a `::` by hand at each of
         those places. Then looked at what turning the cop on does to the rest of the configuration: `rubocop --show-cops` says
         that Style/RedundantConstantBase is on today, and `rubocop --only Style/RedundantConstantBase` reports no offense.
+
+        Then tried RuboCop's project index. `AllCops/UseProjectIndex` needs the optional `rubydex` gem, and with it the cop
+        reports only ambiguous constants. Measured once with the index on: 2 offenses in this project, against 4336 without it.
+        That fixes the count and not the conflict: Style/RedundantConstantBase still stays off while Lint/ConstantResolution is
+        on, with the index too. So the index doesn't remove the reason the cop stays off.
+
+        Couldn't put the index in use. `rubydex` 0.4.4 has precompiled gems for Ruby 3.2 to 4.0 and none for Ruby 4.1, so an
+        install on Ruby 4.1 builds its Rust extension from source and needs Cargo. That build failed on Linux, where bindgen
+        found no clang headers, and on Windows, where it found no MSVC linker.
         """#
     evidence #"""
         RuboCop 1.93.0, lib/rubocop/cop/lint/constant_resolution.rb: "`Style/RedundantConstantBase` cop is disabled if this cop is
         enabled, to prevent conflicting rules". lib/rubocop/cop/style/redundant_constant_base.rb: `on_cbase` returns at once
-        when `lint_constant_resolution_cop_enabled?`, so that cop reports nothing while this one is on. Both measurements are in
-        the `tried` answer.
+        when `lint_constant_resolution_cop_enabled?`, so that cop reports nothing while this one is on (line 55). Both
+        measurements are in the `tried` answer.
+
+        RuboCop 1.93.0, config/default.yml, lines 110 to 121: `AllCops/UseProjectIndex` builds a project index once per run, is
+        implemented by the optional `rubydex` gem, and is `false` by default. lib/rubocop/cop/lint/constant_resolution.rb, lines
+        23 to 27: with the index on and `rubydex` installed, the cop reports only constants that resolve to a different
+        declaration through the surrounding nesting than they would fully qualified. Line 55 of redundant_constant_base.rb has
+        no exception for the index, so the conflict holds with it.
+
+        rubygems.org, `rubydex` 0.4.4: the platform gems list a Ruby requirement of `~> 3.2.0`, `~> 3.3.0`, `~> 3.4.0`,
+        `~> 4.0.0` or `>= 3.2, < 4.1.dev`, so none installs on Ruby 4.1, and the `ruby` platform gem builds from source.
         """#
     unfixable #"""
         Turning the cop on turns Style/RedundantConstantBase off, whatever the code holds and whatever `Only` or `Ignore` the cop
@@ -85,4 +103,4 @@ alibi ".rubocop.yml" {
         """#
 }
 
-seal "sha256:6b293cf4258217266c585679ebe9a8c0b978fca1cf3340a597629fae09243645"
+seal "sha256:a82f84488155fa02e608cb63bfc48352c265ed575e029a7da671572eb5281cb3"
