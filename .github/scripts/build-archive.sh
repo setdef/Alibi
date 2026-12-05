@@ -13,8 +13,8 @@
 # into the archive. The script refuses to build when
 # `git status --porcelain --ignored` prints anything, and prints it. It
 # then stamps VERSION into the checkout (stamp-version.sh), which is never
-# committed, and the bundle goes outside the checkout, unless BUNDLE_PATH
-# says where.
+# committed, lists the system library that a musl build needs in fledge.yml,
+# and the bundle goes outside the checkout, unless BUNDLE_PATH says where.
 
 set -eu
 
@@ -38,6 +38,14 @@ if [ -n "$found" ]; then
 fi
 
 "$root/.github/scripts/stamp-version.sh" "$version"
+
+# The musl gems of ferro-kdl and ferro-usage_lib link libgcc_s.so.1 from the
+# system, which Fledge refuses unless fledge.yml lists it, and it refuses a
+# listed library that no gem of a glibc build needs, so the listing is made
+# for the musl builds alone, in this checkout, which is never committed.
+case "$platform" in
+  *-musl) printf 'linux:\n  system_libraries:\n    - libgcc_s.so.1\n' >> fledge.yml ;;
+esac
 
 export BUNDLE_PATH=${BUNDLE_PATH:-${TMPDIR:-/tmp}/alibi-bundle}
 # The check group's gems are for the checks, and the build needs none of them.
