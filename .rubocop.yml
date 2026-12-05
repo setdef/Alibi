@@ -215,21 +215,6 @@ Lint/ConstantResolution:
   # RuboCop's docs say enabling this disables Style/RedundantConstantBase.
   Enabled: false
 
-Style/MissingElse:
-  # RuboCop's docs say this conflicts with Style/EmptyElse's default style.
-  Enabled: false
-
-Markdown/Syntax:
-  # Kramdown doesn't know GitHub's alert syntax, so it reports each
-  # "> [!warning]" line as an undefined link.
-  Enabled: false
-
-Style/DataInheritance:
-  # The form this cop wants, Foo = Data.define(...) do ... end, is a constant to
-  # RDoc: it never sees the methods in the block, so the coverage check doesn't
-  # count them. The class form costs one unnamed superclass.
-  Enabled: false
-
 Style/EndlessMethod:
   # RDoc misreads an endless method.
   EnforcedStyle: disallow

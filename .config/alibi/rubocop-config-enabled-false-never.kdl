@@ -38,35 +38,3 @@ alibi ".rubocop.yml" {
         """#
     reason "RuboCop's documentation says that enabling Lint/ConstantResolution disables Style/RedundantConstantBase, and this project keeps every other cop on."
 }
-
-alibi ".rubocop.yml" {
-    snippet #"""
-        Style/MissingElse:
-          # RuboCop's docs say this conflicts with Style/EmptyElse's default style.
-          Enabled: false
-        """#
-    reason "RuboCop's documentation says that Style/MissingElse conflicts with the default style of Style/EmptyElse, so both can't be on."
-}
-
-alibi ".rubocop.yml" {
-    snippet #"""
-        Markdown/Syntax:
-          # Kramdown doesn't know GitHub's alert syntax, so it reports each
-          # "> [!warning]" line as an undefined link.
-          Enabled: false
-        """#
-    reason "Kramdown, which rubocop-md uses to read Markdown, doesn't know GitHub's alert syntax, so Markdown/Syntax reports each \"> [!warning]\" line as an undefined link."
-}
-
-alibi ".rubocop.yml" {
-    snippet #"""
-        Style/DataInheritance:
-          # The form this cop wants, Foo = Data.define(...) do ... end, is a constant to
-          # RDoc: it never sees the methods in the block, so the coverage check doesn't
-          # count them. The class form costs one unnamed superclass.
-          Enabled: false
-        """#
-    reason """
-        The form that Style/DataInheritance asks for, Foo = Data.define(...) do ... end, is a constant to RDoc. RDoc never sees the methods in its block, so the RDoc coverage check doesn't count them. The class form costs one unnamed superclass.
-        """
-}
