@@ -21,6 +21,10 @@ module Alibi
       @command == "init"
     end
 
+    def bare?
+      @flags.empty? && alibi_files.empty?
+    end
+
     def help(usage_spec)
       usage_spec.help(@command)
     end

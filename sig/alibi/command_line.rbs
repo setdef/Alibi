@@ -63,7 +63,9 @@ module Alibi
     # has no answer. A command line that leaves out the alibi file, `--files`, or `--pattern`,
     # or that gives `--files`, `--pattern`, `--example`, or `--about-file` twice,
     # is one that Alibi can't use, so it ends with the hint, `alibi: run alibi init --help to
-    # see how to use alibi init`.
+    # see how to use alibi init`. A bare `alibi init`, with no argument at all, writes the
+    # help page of `init`, as `alibi init --help` prints it, to +err+, with no line about a
+    # fault and no hint, and returns 2, with nothing on +out+.
     #
     # `--version` writes the version on a line, and `--help` writes the help that
     # UsageSpec renders from `alibi.usage.kdl`, each returning 0. With both, the version
@@ -79,7 +81,8 @@ module Alibi
     def run: (Array[String] arguments) -> Integer
 
     # Reads +arguments+ by +usage_spec+ and answers as #run does. A command line that
-    # +usage_spec+ refuses ends with the hint, after the line for each fault.
+    # +usage_spec+ refuses ends with the hint, after the line for each fault, except a bare
+    # command, which gets the help page of the command on +err+ and nothing more.
     private def understand: (UsageSpec usage_spec, Array[String] arguments) -> Integer
 
     private def answer: (Array[String] lines) -> Integer?

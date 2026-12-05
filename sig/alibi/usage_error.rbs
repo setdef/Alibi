@@ -19,5 +19,9 @@ module Alibi
     # The faults, in the order usage-lib found them, each as its message. A fault that holds a
     # line break is still one fault.
     def faults: () -> Array[String]
+
+    # Writes a line to +err+ for each fault, as Alibi::ErrorLines does, and then the hint
+    # that +usage_spec+ words for the command line +arguments+, which says which help to run.
+    def explain_to: (IO | StringIO err, UsageSpec usage_spec, Array[String] arguments) -> void
   end
 end

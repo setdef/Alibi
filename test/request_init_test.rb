@@ -96,6 +96,21 @@ class RequestInitTest < Minitest::Test
     assert_equal([NO_FILE], error.faults)
   end
 
+  def test_init_with_no_arguments_is_a_bare_command_that_asks_for_its_help_page_and_not_for_faults
+    error = assert_raises(Alibi::BareCommand) { request(command: "init") }
+
+    err = StringIO.new
+    error.explain_to(err, HELP, [])
+
+    assert_equal("help of \"init\"\n", err.string)
+  end
+
+  def test_init_with_only_a_flag_is_still_a_fault_for_each_thing_it_needs
+    error = assert_raises(Alibi::UsageError) { request(command: "init", flags: { "no-input": [] }) }
+
+    assert_equal([NO_FILE, FILES_MISSING, PATTERN_MISSING], error.faults)
+  end
+
   def test_init_with_help_needs_nothing_else_and_asks_for_the_help_of_the_command
     assert_equal(["help of \"init\"\n"], request(command: "init", flags: { help: [] }).answers(HELP))
   end

@@ -1,0 +1,24 @@
+module Alibi
+  # A command that needs arguments and got none, such as `alibi init`. The person gets the
+  # concise help of the command and not a fault, as clig.dev asks: when `myapp` or `myapp
+  # subcommand` requires arguments to function, and is run with no arguments, display concise
+  # help text. It takes the place of a UsageError, since the help page is what the command
+  # line is answered with, and no line about a fault comes before it.
+  #
+  # === Examples
+  #
+  #   error = Alibi::BareCommand.new("init")
+  #   error.explain_to($stderr, Alibi::UsageSpec.new, ["init"])
+  #   # writes "Write a new alibi file that bans a pattern, with no alibis\n\nUsage: alibi init ..."
+  class BareCommand < StandardError
+    @command: String
+
+    # The error for the command called +command+, as the usage spec names it, such as `init`.
+    def initialize: (String command) -> void
+
+    # Writes the help page of the command that +usage_spec+ writes, as `alibi init --help`
+    # prints it, to +err+, and nothing else: no line about a fault, and no hint. +arguments+,
+    # the command line, is for UsageError, which this takes the place of.
+    def explain_to: (IO | StringIO err, UsageSpec usage_spec, Array[String] arguments) -> void
+  end
+end

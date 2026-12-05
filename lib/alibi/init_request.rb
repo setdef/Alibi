@@ -17,6 +17,9 @@ module Alibi
       # `alibi init --help` asks for the help, which needs no alibi file.
       return unless @parsed.init? && !@parsed.flag?("help")
 
+      # clig.dev asks for concise help when a command that needs arguments gets none, and a fault would hide it.
+      raise(BareCommand, "init") if @parsed.bare?
+
       faults = [unnamed_file, *FLAGS.map { |flag, advice| missing(flag, advice) }].compact
       raise(UsageError.new(*faults)) unless faults.empty?
     end

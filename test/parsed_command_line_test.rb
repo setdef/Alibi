@@ -22,6 +22,17 @@ class ParsedCommandLineTest < Minitest::Test
     refute_predicate(Alibi::ParsedCommandLine.new, :init?)
   end
 
+  def test_a_command_with_nothing_after_it_is_bare
+    assert_predicate(Alibi::ParsedCommandLine.new(command: "init"), :bare?)
+    assert_predicate(Alibi::ParsedCommandLine.new, :bare?)
+  end
+
+  def test_a_command_with_a_flag_or_an_alibi_file_after_it_is_not_bare
+    refute_predicate(Alibi::ParsedCommandLine.new(command: "init", flags: { "no-input": [] }), :bare?)
+    refute_predicate(Alibi::ParsedCommandLine.new(command: "init", files_before_separator: ["a.kdl"]), :bare?)
+    refute_predicate(Alibi::ParsedCommandLine.new(command: "init", files_after_separator: ["a.kdl"]), :bare?)
+  end
+
   def test_each_command_alibi_has_is_named_by_a_word
     assert_equal(%w[init list], Alibi::ParsedCommandLine::COMMANDS.sort)
   end

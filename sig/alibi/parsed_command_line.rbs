@@ -43,6 +43,11 @@ module Alibi
     # Whether the command is `init`.
     def init?: () -> bool
 
+    # Whether nothing comes after the command: no flag and no alibi file, as in `alibi init`.
+    # Only a command that needs arguments cares, so a command line with no command is as bare
+    # as `alibi` with nothing after it.
+    def bare?: () -> bool
+
     # The help that +usage_spec+ writes for the command, or for Alibi when there is none.
     def help: (_Help usage_spec) -> String
 

@@ -105,7 +105,7 @@ alibi --version
 
 - **Usage:** `alibi init [FLAGS] [FILE]`
 
-Writes a new alibi file in format 1, sealed, with no alibis: the files it applies to, the pattern it bans, and an about that says what it bans and why. It writes only a file that doesn't exist, creating the folders above it, and checks the glob and the pattern as a check would before it writes. Give the glob with --files and the pattern with --pattern, or start from one of the examples with --example. The about is taken from the file --about-file names, with - for standard input, or else written in the editor that VISUAL or EDITOR names when standard input is a terminal.
+Writes a new alibi file in format 1, sealed, with no alibis: the files it applies to, the pattern it bans, and an about that says what it bans and why. It writes only a file that doesn't exist, creating the folders above it, and checks the glob and the pattern as a check would before it writes. Give the glob with --files and the pattern with --pattern, or start from one of the examples with --example. The about is taken from the file --about-file names, with - for standard input, or else written in the editor that VISUAL or EDITOR names when standard input is a terminal. Run with no argument at all, it prints this page on standard error and exits with 2.
 
 ### Arguments
 - **`[FILE]`** — The alibi file to write, such as `.config/alibi/rubocop-disable-never.kdl`. A word with a `.` or a `/` in it is an alibi file, and so is every word after `--`. An alibi file that exists is an error: alibi init never replaces one.
@@ -124,7 +124,7 @@ Writes a new alibi file in format 1, sealed, with no alibis: the files it applie
 | ---- | ------- |
 | `0` | The alibi file was written, or the command line was init --help. |
 | `1` | Not used: init checks no alibi file. |
-| `2` | An error, and nothing was written: a command line Alibi can't use, such as a missing --files or --pattern, a flag given twice, an unknown option, or a word with no `.` or `/` in it; an alibi file that exists; a glob or a pattern that a check would refuse; a glob that matches no file of the project; an example that doesn't exist; an about that has no text, or that can't be taken from a file, standard input, or an editor; or a file or folder that can't be written. |
+| `2` | An error, and nothing was written: a command line Alibi can't use, such as one with no argument, which prints the help of init on standard error, a missing --files or --pattern, a flag given twice, an unknown option, or a word with no `.` or `/` in it; an alibi file that exists; a glob or a pattern that a check would refuse; a glob that matches no file of the project; an example that doesn't exist; an about that has no text, or that can't be taken from a file, standard input, or an editor; or a file or folder that can't be written. |
 | `130` | Someone interrupted Alibi with Ctrl-C. Alibi writes `alibi: interrupted` on standard error, with no backtrace, and stops, with nothing written and no temporary file left behind. On Unix, it ends by SIGINT, which a shell shows as 130; on Windows, it exits with 130. |
 
 ### Examples

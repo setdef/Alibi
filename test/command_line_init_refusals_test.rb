@@ -45,6 +45,29 @@ class CommandLineInitRefusalsTest < Minitest::Test
     assert_empty(launch.started)
   end
 
+  def test_a_bare_init_prints_the_help_page_of_init_on_standard_error_with_no_fault_and_no_hint
+    page = StringIO.new
+    Alibi::CommandLine.new(out: page, err: StringIO.new, folder: @folder).run(["init", "--help"])
+
+    assert_equal(2, run_with("init"))
+    assert_equal(page.string, @err.string)
+  end
+
+  def test_a_bare_init_writes_nothing_on_standard_output_and_no_file
+    run_with("init")
+
+    assert_empty(@out.string)
+    assert_empty(Dir.children(@folder))
+  end
+
+  def test_an_init_with_a_flag_and_no_alibi_file_keeps_its_faults_and_its_hint_and_no_help_page
+    assert_equal(2, run_with("init", "--no-input"))
+    lines = @err.string.lines
+
+    assert_equal([4, "alibi: run alibi init --help to see how to use alibi init\n"], [lines.size, lines.last])
+    refute_includes(@err.string, "Usage:")
+  end
+
   def test_a_flag_given_twice_is_an_error_that_names_it_and_ends_with_the_hint_and_writes_nothing
     assert_equal(2, run_with("init", "todo.kdl", *FLAGS, "--files", "test/**/*.rb", "--about-file", "-", stdin: ABOUT))
     assert_equal(

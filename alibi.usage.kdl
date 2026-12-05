@@ -55,9 +55,11 @@ arg "[FILE]..." help="An alibi file to check; without one, every *.kdl file in .
 // https://usage.jdx.dev/spec/reference/cmd: the command that writes a new alibi file. Its glob and pattern are flags and
 // not arguments, as clig.dev's "Prefer flags to args" asks of values of different kinds. Request, and not the spec,
 // refuses a command line without `FILE`, and without `--files` and `--pattern` or `--example`, since usage would also refuse `alibi init --help`
-// for want of them. `FILE` is one alibi file, and the `.` or `/` in its name is Request's rule too.
+// for want of them, and for the same reason `FILE` is optional here, though `alibi init` always needs it. `FILE` is one alibi file, and
+// the `.` or `/` in its name is Request's rule too. A bare `alibi init` is the one command line that Request answers with the help page of
+// `init` and not with faults, as clig.dev asks.
 cmd "init" help="Write a new alibi file that bans a pattern, with no alibis" {
-  long_help "Writes a new alibi file in format 1, sealed, with no alibis: the files it applies to, the pattern it bans, and an about that says what it bans and why. It writes only a file that doesn't exist, creating the folders above it, and checks the glob and the pattern as a check would before it writes. Give the glob with --files and the pattern with --pattern, or start from one of the examples with --example. The about is taken from the file --about-file names, with - for standard input, or else written in the editor that VISUAL or EDITOR names when standard input is a terminal."
+  long_help "Writes a new alibi file in format 1, sealed, with no alibis: the files it applies to, the pattern it bans, and an about that says what it bans and why. It writes only a file that doesn't exist, creating the folders above it, and checks the glob and the pattern as a check would before it writes. Give the glob with --files and the pattern with --pattern, or start from one of the examples with --example. The about is taken from the file --about-file names, with - for standard input, or else written in the editor that VISUAL or EDITOR names when standard input is a terminal. Run with no argument at all, it prints this page on standard error and exits with 2."
   // https://usage.jdx.dev/spec/reference/flag: the flags are in sorted order, as `usage lint --sorted` asks. A flag that
   // takes a value has `var=#true var_max=1`, so that usage refuses it given twice: without them usage keeps the last
   // value and says nothing. The same flag is a variadic one with at most one value, and its help page and reference
@@ -96,7 +98,7 @@ Source: https://github.com/setdef/Alibi
   after_help_md ""
   exit_code 0 "The alibi file was written, or the command line was init --help."
   exit_code 1 "Not used: init checks no alibi file."
-  exit_code 2 "An error, and nothing was written: a command line Alibi can't use, such as a missing --files or --pattern, a flag given twice, an unknown option, or a word with no `.` or `/` in it; an alibi file that exists; a glob or a pattern that a check would refuse; a glob that matches no file of the project; an example that doesn't exist; an about that has no text, or that can't be taken from a file, standard input, or an editor; or a file or folder that can't be written."
+  exit_code 2 "An error, and nothing was written: a command line Alibi can't use, such as one with no argument, which prints the help of init on standard error, a missing --files or --pattern, a flag given twice, an unknown option, or a word with no `.` or `/` in it; an alibi file that exists; a glob or a pattern that a check would refuse; a glob that matches no file of the project; an example that doesn't exist; an about that has no text, or that can't be taken from a file, standard input, or an editor; or a file or folder that can't be written."
   exit_code 130 "Someone interrupted Alibi with Ctrl-C. Alibi writes `alibi: interrupted` on standard error, with no backtrace, and stops, with nothing written and no temporary file left behind. On Unix, it ends by SIGINT, which a shell shows as 130; on Windows, it exits with 130."
 }
 

@@ -19,9 +19,9 @@ module Alibi
     private def understand(usage_spec, arguments)
       request = Request.new(usage_spec.read(arguments))
       answer(request.answers(usage_spec)) || perform(request)
-    rescue UsageError => e
-      # Last, since a person looks at the end of the output first.
-      fail_with(e.faults + [usage_spec.hint(arguments)])
+    rescue UsageError, BareCommand => e
+      e.explain_to(@err, usage_spec, arguments)
+      ExitStatus::ERRORED
     end
 
     private def answer(lines)

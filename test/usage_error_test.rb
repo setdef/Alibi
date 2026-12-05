@@ -21,6 +21,14 @@ class UsageErrorTest < Minitest::Test
     assert_equal(["a\nb"], Alibi::UsageError.new("a\nb").faults)
   end
 
+  def test_it_explains_itself_to_standard_error_as_a_line_for_each_fault_and_then_the_hint
+    hint = Object.new.tap { |spec| spec.define_singleton_method(:hint) { |words| "hint for #{words.join(' ')}" } }
+    err = StringIO.new
+    Alibi::UsageError.new("one", "two").explain_to(err, hint, %w[init a.kdl])
+
+    assert_equal("alibi: one\nalibi: two\nalibi: hint for init a.kdl\n", err.string)
+  end
+
   def test_raise_takes_one_fault_as_its_message
     error = assert_raises(Alibi::UsageError) { raise(Alibi::UsageError, "bad") }
 
