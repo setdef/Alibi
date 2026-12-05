@@ -12,10 +12,6 @@ module Alibi
       freeze
     end
 
-    def repeated?
-      @error.is_a?(TOO_MANY)
-    end
-
     def to_s
       return @error.message unless @error.is_a?(TOO_MANY)
 

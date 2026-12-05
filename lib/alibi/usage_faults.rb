@@ -7,13 +7,8 @@ module Alibi
       freeze
     end
 
-    def refuse(parsed)
-      return if @faults.empty?
-
-      # Help added to the end of any command line is help, as clig.dev asks, so a flag given twice doesn't stop it.
-      return if parsed.flag?("help") && @faults.all?(&:repeated?)
-
-      raise(UsageError.new(*@faults.map(&:to_s)))
+    def refuse
+      raise(UsageError.new(*@faults.map(&:to_s))) unless @faults.empty?
     end
   end
 end

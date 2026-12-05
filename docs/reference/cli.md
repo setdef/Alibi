@@ -129,7 +129,7 @@ alibi --version
 - **`[FILE]…`** — An alibi file to check, such as `.config/alibi/rubocop-disable-never.kdl`. A word with a `.` or a `/` in it is an alibi file, and so is every word after `--`, which ends the options. A word with neither is an error: write ./unsafe or -- unsafe for a file of that name. An alibi file with no `format` node was written by hand, which Alibi no longer reads, and is an error that says how to create it anew.
 
 ## Flags
-- **`--help`** — Prints how to use Alibi on standard output, and exits with 0, without checking any alibi file. With --version, prints the version first.
+- **`--help`** — Prints how to use Alibi on standard output, and exits with 0, without checking any alibi file, wherever it stands on the command line and whatever else is there: an alibi file, another flag, or a mistake. With --version, prints the version first. After a command, as in alibi add FILE --help, it prints how to use that command.
 - **`--version`** — Prints the version of Alibi on standard output and exits with 0, without checking any alibi file.
 
 ## Exit Status
@@ -153,7 +153,7 @@ Writes an alibi for the match that MATCH names into FILE, an alibi file that ali
 
 ### Flags
 - **`--evidence-file <PATH>`** — The file that holds the answer to the second question, evidence: what shows that the match is necessary at its place. - reads standard input. Without it, the editor asks the question at a terminal, and otherwise alibi add shows the question and stops.
-- **`--help`** — Prints how to use alibi add on standard output, and exits with 0, without writing anything.
+- **`--help`** — Prints how to use alibi add on standard output, and exits with 0, without writing anything, wherever it stands on the command line and whatever else is there.
 - **`--no-input`** — Never opens an editor, and never waits for typing: a question that no flag answers is shown, and nothing is written. With no MATCH, it refuses to go through the matches, and gives the command line for the first. Use it in a script.
 - **`--reason-file <PATH>`** — The file that holds the answer to the fourth question, reason: why the match is necessary at its place, for a reader who wasn't there. - reads standard input. Without it, the editor asks the question at a terminal, and otherwise alibi add shows the question and stops.
 - **`--tried-file <PATH>`** — The file that holds the answer to the first question, tried: what was tried, to fix the code instead. - reads standard input. Without it, the editor asks the question at a terminal, and otherwise alibi add shows the question and stops.
@@ -198,7 +198,7 @@ Asks the four questions of the alibi that ID names in FILE, an alibi file that a
 
 ### Flags
 - **`--evidence-file <PATH>`** — The file that holds the answer to the second question, evidence: what shows that the match is necessary at its place. - reads standard input. Without it, the editor asks the question at a terminal, and otherwise the answer stays as it was.
-- **`--help`** — Prints how to use alibi amend on standard output, and exits with 0, without writing anything.
+- **`--help`** — Prints how to use alibi amend on standard output, and exits with 0, without writing anything, wherever it stands on the command line and whatever else is there.
 - **`--no-input`** — Never opens an editor, and never waits for typing: an answer that no flag gives stays as it was. Use it in a script.
 - **`--reason-file <PATH>`** — The file that holds the answer to the fourth question, reason: why the match is necessary at its place, for a reader who wasn't there. - reads standard input. Without it, the editor asks the question at a terminal, and otherwise the answer stays as it was.
 - **`--tried-file <PATH>`** — The file that holds the answer to the first question, tried: what was tried, to fix the code instead. - reads standard input. Without it, the editor asks the question at a terminal, and otherwise the answer stays as it was.
@@ -236,7 +236,7 @@ Writes a new alibi file in format 1, sealed, with no alibis: the files it applie
 - **`--about-file <PATH>`** — The file that holds what the alibi file bans, and why the project bans it, for a reader who wasn't there when it was written: one or more lines of text. - reads standard input. Without this flag, a person at a terminal writes it in the editor that VISUAL or EDITOR names, and a command line with no terminal, or with --no-input, is an error. An about with nothing in it stops the command, and nothing is written. An example has its own about.
 - **`--example <NAME>`** — The name of an example alibi file, such as rubocop-disable-never, without .kdl. Its glob, its pattern, and an about taken from its opening comment come with it, so no question is asked. --files replaces the example's glob, since the folders of a project differ. An example that doesn't exist is an error that lists the names there are.
 - **`--files <GLOB>`** — The glob of the files the alibi file applies to, from the project root, such as '**/*.rb'. Quote it, so that the shell leaves it to Alibi. A glob that is absolute or has a `..` segment is an error, and so is one that matches no file of the project, as in a check.
-- **`--help`** — Prints how to use alibi init on standard output, and exits with 0, without writing anything.
+- **`--help`** — Prints how to use alibi init on standard output, and exits with 0, without writing anything, wherever it stands on the command line and whatever else is there.
 - **`--no-input`** — Never opens an editor, and never waits for typing: an about that --about-file doesn't give is an error. Use it in a script.
 - **`--pattern <REGEX>`** — The Ruby regular expression that finds what the alibi file bans, in one line, such as '# *rubocop *: *disable'. Quote it, so that the shell leaves it to Alibi. A pattern that can match empty text, or that Ruby can't match in linear time, is an error, as in a check.
 
@@ -277,7 +277,7 @@ Prints each alibi in the alibi files it is given, or in every *.kdl file directl
 - **`[FILE]…`** — An alibi file to list, such as `.config/alibi/rubocop-disable-never.kdl`. A word with a `.` or a `/` in it is an alibi file, and so is every word after `--`, which ends the options. An alibi file with no `format` node was written by hand, which Alibi no longer reads, and is an error that says how to create it anew.
 
 ### Flags
-- **`--help`** — Prints how to use alibi list on standard output, and exits with 0, without reading any alibi file.
+- **`--help`** — Prints how to use alibi list on standard output, and exits with 0, without reading any alibi file, wherever it stands on the command line and whatever else is there.
 - **`--id <ID>`** — Lists only the alibi whose ID starts with ID, which is 7 to 64 hexadecimal digits, from the one alibi file given, as alibi list prints it. Give --id again for more alibis: they are listed in the order the alibi file lists them, each once. An ID that starts no alibi's ID, or starts the IDs of several, is an error, and the other alibis are still listed.
 
 ### Exit Status
@@ -310,7 +310,7 @@ Takes each alibi whose ID it is given out of FILE, an alibi file that alibi init
 - **`[ID]…`** — The ID of an alibi to remove, 7 to 64 hexadecimal digits in either case, such as 0a916d4, which every line about an alibi shows. Give more than one to remove several alibis at once. Every ID has to start the ID of an alibi, or nothing is removed. Give no ID with --stale.
 
 ### Flags
-- **`--help`** — Prints how to use alibi remove on standard output, and exits with 0, without writing anything.
+- **`--help`** — Prints how to use alibi remove on standard output, and exits with 0, without writing anything, wherever it stands on the command line and whatever else is there.
 - **`--stale`** — Takes out every alibi that matches nothing: its snippet occurs nowhere in its file, or the glob doesn't match its file. These are the alibis that a check calls stale. It runs the check of the alibi file against its project to find them, so it needs git, as a check does, and it is an error when no alibi is stale. It conflicts with an ID.
 
 ### Exit Status

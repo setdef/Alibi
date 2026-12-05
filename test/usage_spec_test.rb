@@ -81,24 +81,35 @@ class UsageSpecTest < Minitest::Test
   end
 
   def test_several_faults_are_an_error_that_keeps_each_fault_apart
-    error = assert_raises(Alibi::UsageError) { read("a.kdl", "--help", "--version") }
+    error = assert_raises(Alibi::UsageError) do
+      read("add", "a.kdl", "--tried-file", "a", "--tried-file", "b", "--reason-file", "a", "--reason-file", "b")
+    end
 
     assert_equal(
-      ["Invalid flag `FILE`: conflicts with --version", "Invalid flag `FILE`: conflicts with --help"],
+      ["--reason-file was given 2 times: give it once", "--tried-file was given 2 times: give it once"],
       error.faults
     )
+  end
+
+  def test_help_beside_every_fault_is_the_help_and_no_fault
+    [%w[a.kdl --help], %w[--help a.kdl], %w[a.kdl --bogus --help], %w[--help --version a.kdl]].each do |arguments|
+      parsed = read(*arguments)
+
+      assert(parsed.flag?("help"))
+      assert_empty(parsed.alibi_files, arguments.inspect)
+    end
+  end
+
+  def test_version_beside_an_alibi_file_is_an_error_with_the_fault_of_usage
+    error = assert_raises(Alibi::UsageError) { read("a.kdl", "--version") }
+
+    assert_equal("Invalid flag `FILE`: conflicts with --version", error.message)
   end
 
   def test_a_fault_that_quotes_a_line_break_of_the_command_line_is_one_fault
     error = assert_raises(Alibi::UsageError) { read("--a\nb") }
 
     assert_equal(["Invalid flag `--a\nb`: no such flag"], error.faults)
-  end
-
-  def test_a_flag_beside_an_alibi_file_is_an_error
-    error = assert_raises(Alibi::UsageError) { read("--help", "a.kdl") }
-
-    assert_equal("Invalid flag `FILE`: conflicts with --help", error.message)
   end
 
   # No input is known to make usage-lib panic, so the test stands in for the parse.

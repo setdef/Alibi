@@ -18,13 +18,6 @@ class UsageFaultTest < Minitest::Test
     assert_equal("--pattern was given 5 times: give it once", Alibi::UsageFault.new(error).to_s)
   end
 
-  def test_a_flag_given_too_many_times_is_a_repeated_flag_and_no_other_fault_is
-    repeated = USAGE_ERR::VarFlagTooMany.new(name: "files", max: 1, got: 2)
-
-    assert_predicate(Alibi::UsageFault.new(repeated), :repeated?)
-    refute_predicate(Alibi::UsageFault.new(USAGE_ERR::MissingArg.new("version")), :repeated?)
-  end
-
   def test_any_other_fault_is_in_the_words_of_usage_lib
     error = USAGE_ERR::MissingArg.new("version")
 

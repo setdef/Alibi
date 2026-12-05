@@ -20,9 +20,6 @@ module Alibi
     # The fault that +error+ is, an error from the +errors+ of a parse's output.
     def initialize: (Ferro::UsageLib::Error::UsageErr error) -> void
 
-    # Whether the fault is a flag given more times than the spec allows.
-    def repeated?: () -> bool
-
     # The line that says what is wrong, with no `alibi:` before it. For a flag given more
     # times than the spec allows, it is `--NAME was given N times: give it once`, which
     # is right for each flag of Alibi's spec that has a limit, since each takes one value.

@@ -38,12 +38,6 @@ class CommandLineOptionsTest < Minitest::Test
     assert_empty(@err.string)
   end
 
-  def test_help_after_list_beside_an_alibi_file_is_an_error_with_one_line_for_its_fault_and_one_that_says_what_to_run
-    assert_equal(2, run_with("list", "todos.kdl", "--help"))
-    assert_equal("alibi: Invalid flag `FILE`: conflicts with --help\n#{LIST_HINT}", @err.string)
-    assert_empty(@out.string)
-  end
-
   def test_version_after_list_is_an_error_that_says_to_run_the_help_of_list
     assert_equal(2, run_with("list", "--version"))
     assert_equal("alibi: Invalid flag `--version`: no such flag\n#{LIST_HINT}", @err.string)
@@ -61,17 +55,12 @@ class CommandLineOptionsTest < Minitest::Test
     assert_equal("alibi: Invalid flag `--\\x1B[2Jx`: no such flag\n#{HINT}", @err.string)
   end
 
-  def test_an_option_beside_an_alibi_file_is_an_error_with_one_line_for_its_fault
-    assert_equal(2, run_with("--help", "todos.kdl"))
-    assert_equal("alibi: Invalid flag `FILE`: conflicts with --help\n#{HINT}", @err.string)
-    assert_empty(@out.string)
-  end
-
   def test_each_of_several_faults_of_usage_is_a_line_of_its_own_and_the_line_that_says_what_to_run_comes_once_last
-    assert_equal(2, run_with("todos.kdl", "--help", "--version"))
+    assert_equal(2, run_with(*%w[add todos.kdl a.rb:1 --tried-file a --tried-file b --reason-file a --reason-file b]))
     assert_equal(
-      "alibi: Invalid flag `FILE`: conflicts with --version\n" \
-        "alibi: Invalid flag `FILE`: conflicts with --help\n#{HINT}",
+      "alibi: --reason-file was given 2 times: give it once\n" \
+        "alibi: --tried-file was given 2 times: give it once\n" \
+        "alibi: run alibi add --help to see how to use alibi add\n",
       @err.string
     )
   end
@@ -82,7 +71,7 @@ class CommandLineOptionsTest < Minitest::Test
   end
 
   def test_list_after_an_option_is_an_error_that_says_it_is_a_command_only_as_the_first_argument
-    assert_equal(2, run_with("--help", "list"))
+    assert_equal(2, run_with("--version", "list"))
     assert_equal(
       "alibi: list is a command only as the first argument: to check a file of that name, write ./list\n#{HINT}",
       @err.string

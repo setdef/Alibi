@@ -5,8 +5,7 @@ require "test_helper"
 # What a request makes of `--id`, which `list` takes: the values as written, and exactly one alibi file to list from.
 class RequestIdsTest < Minitest::Test
   ONE_FILE = "--id lists from exactly one alibi file, and this command line names %s: write alibi list FILE.kdl --id ID"
-  HELP = Object.new.tap { |spec| spec.define_singleton_method(:help) { |_command = nil| "help" } }
-  private_constant(:ONE_FILE, :HELP)
+  private_constant(:ONE_FILE)
 
   def test_a_request_that_names_no_id_asks_for_none
     assert_empty(request.ids)
@@ -35,12 +34,6 @@ class RequestIdsTest < Minitest::Test
     end
 
     assert_equal([format(ONE_FILE, "2 alibi files")], error.faults)
-  end
-
-  def test_an_id_beside_the_help_flag_needs_no_alibi_file_since_help_is_what_is_asked_for
-    request = request(command: "list", flags: { help: [], id: ["0a916d4"] })
-
-    assert_equal(["help"], request.answers(HELP))
   end
 
   def test_an_alibi_file_after_the_separator_is_the_one_file_of_an_id

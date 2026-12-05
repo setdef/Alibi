@@ -21,10 +21,10 @@ class UsageSpecListTest < Minitest::Test
   end
 
   def test_list_after_a_flag_is_a_word_for_a_request_to_refuse
-    parsed = read("--help", "list")
+    parsed = read("--version", "list")
 
     refute_predicate(parsed, :list?)
-    assert(parsed.flag?("help"))
+    assert(parsed.flag?("version"))
     assert_equal(["list"], parsed.unseparated_files)
   end
 
@@ -51,11 +51,13 @@ class UsageSpecListTest < Minitest::Test
     assert_empty(parsed.alibi_files)
   end
 
-  def test_the_help_flag_after_list_beside_an_alibi_file_is_an_error_with_one_fault
+  def test_the_help_flag_after_list_beside_an_alibi_file_is_the_help_of_the_command
     [["list", "a.kdl", "--help"], ["list", "--help", "a.kdl"]].each do |arguments|
-      error = assert_raises(Alibi::UsageError) { read(*arguments) }
+      parsed = read(*arguments)
 
-      assert_equal(["Invalid flag `FILE`: conflicts with --help"], error.faults, arguments.inspect)
+      assert_predicate(parsed, :list?, arguments.inspect)
+      assert(parsed.flag?("help"))
+      assert_empty(parsed.alibi_files, arguments.inspect)
     end
   end
 

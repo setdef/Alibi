@@ -11,7 +11,7 @@ module Alibi
   # the first argument, and one anywhere else is such an argument. The IDs that `remove` and `amend` take
   # are no alibi files and have no `.` and no `/`, so no rule about a word that could be a
   # command reaches them. A request refuses `--id`, which `list` takes,
-  # without exactly one alibi file too, unless the command line asks for help, and `init`
+  # without exactly one alibi file too, and `init`
   # without its alibi file, `--files`, or `--pattern`, `remove` without its alibi file or an ID, and `amend` without its alibi file or its ID,
   # which the usage spec can't say.
   #
@@ -47,8 +47,7 @@ module Alibi
     #
     # Raises UsageError when `--id` is given and the command line doesn't name exactly one
     # alibi file, since the alibis it names are those of that one file. The message says how
-    # many it names, and how to write the command line. Raises nothing for it when the command
-    # line asks for help, since help added to the end of any command line is help.
+    # many it names, and how to write the command line.
     #
     # Raises UsageError for the command `init` without an alibi file to write, or without
     # `--files` or `--pattern`, as InitRequest does, with a fault for each that is missing.

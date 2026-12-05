@@ -1,13 +1,12 @@
 module Alibi
   # The faults that usage-lib found in a command line, each in the words UsageFault gives
-  # it.
+  # it. None comes with `--help`, which UsageSpec reads before anything else on the command
+  # line.
   #
   # === Examples
   #
-  #   output = Ferro::UsageLib::Parser.new(spec).explain(["alibi", "init", "--help", "--files", "a", "--files", "b"])
-  #   Alibi::UsageFaults.new(output.errors).refuse(Alibi::ParsedCommandLine.new(flags: { help: [] }))
-  #   # => nil
-  #   Alibi::UsageFaults.new(output.errors).refuse(Alibi::ParsedCommandLine.new)
+  #   output = Ferro::UsageLib::Parser.new(spec).explain(["alibi", "init", "a.kdl", "--files", "a", "--files", "b"])
+  #   Alibi::UsageFaults.new(output.errors).refuse
   #   # raises Alibi::UsageError, "--files was given 2 times: give it once"
   class UsageFaults
     @faults: Array[UsageFault]
@@ -16,9 +15,7 @@ module Alibi
     def initialize: (Array[Ferro::UsageLib::Error::UsageErr] errors) -> void
 
     # Raises UsageError with the line of each fault, in order, with no `alibi:` before it,
-    # unless there is no fault. +parsed+ is the command line the faults were found in. A flag
-    # given more times than the spec allows is no fault beside `--help`, when no other kind
-    # of fault comes with it, since help added to the end of any command line is help.
-    def refuse: (ParsedCommandLine parsed) -> void
+    # unless there is no fault.
+    def refuse: () -> void
   end
 end

@@ -72,6 +72,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - When `alibi add` finds its alibi file changed since it read it, it writes
   `alibi: todo.kdl changed since Alibi read it, so nothing was written: run the command again`, where 0.4.16 said it
   changed `while the questions were asked`. The exit status, 2, and the refusal to write anything are as in 0.4.16.
+- `--help` anywhere on a command line prints how to use the command that the command line starts with, or Alibi, and
+  exits with 0, whatever else is on it: an alibi file, other options, or a mistake such as an unknown option or an
+  option with no value. `alibi add todo.kdl lib/invoice.rb:2 --help`, `alibi list a.kdl --help`, and
+  `alibi todo.kdl --help` printed ``alibi: Invalid flag `FILE`: conflicts with --help`` and exited with 2 in 0.4.17,
+  and `alibi add todo.kdl --bogus --help` printed the fault for `--bogus`. A word after `--` is still a file, and
+  `--version` beside an alibi file without `--help` is still an error.
 
 ### Fixed
 
@@ -86,8 +92,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the symlink with a copy of the alibi file that held the new alibi, and left the file it linked to as it was.
 - `alibi init --help --files a --files b`, and `alibi add --help --tried-file a --tried-file b`, print how to use the
   command and exit with 0, as `alibi list --id ID --help` does, where they said the flag was given 2 times and exited
-  with 2. `--help` beside an alibi file is still an error, and a command line with a flag given twice and no `--help`
-  is as it was.
+  with 2. A command line with a flag given twice and no `--help` is as it was.
 
 ## [0.4.17] - 2026-12-05
 

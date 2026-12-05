@@ -34,7 +34,7 @@ disable_help_subcommand #true
 
 // https://usage.jdx.dev/spec/reference/flag
 flag "--help" help="Print how to use Alibi, and exit" {
-  long_help "Prints how to use Alibi on standard output, and exits with 0, without checking any alibi file. With --version, prints the version first."
+  long_help "Prints how to use Alibi on standard output, and exits with 0, without checking any alibi file, wherever it stands on the command line and whatever else is there: an alibi file, another flag, or a mistake. With --version, prints the version first. After a command, as in alibi add FILE --help, it prints how to use that command."
 }
 flag "--version" help="Print the version of Alibi, and exit" {
   long_help "Prints the version of Alibi on standard output and exits with 0, without checking any alibi file."
@@ -46,10 +46,13 @@ flag "--version" help="Print the version of Alibi, and exit" {
 // parsing (setdef/Alibi#9): usage gives every unmatched word to this argument, and its `validate`
 // cannot tell a word after `--` from one before it. `list` is a command only as the first
 // argument, which usage doesn't say either, so Request refuses it anywhere else.
-// https://usage.jdx.dev/spec/reference/arg: a positional's `conflicts` names flags with dashes.
+// https://usage.jdx.dev/spec/reference/arg: a positional's `conflicts` names flags with dashes. `--version` is the only
+// flag it names: `--help` beside an alibi file is help, as clig.dev asks ("you should be able to add `-h` to the end of
+// anything and it should show help"), and lib/alibi/help_anywhere.rb reads such a command line as `--help` alone before
+// usage sees it, so no `conflicts` could say anything about `--help`.
 arg "[FILE]..." help="An alibi file to check; without one, every *.kdl file in .config/alibi/" {
   long_help "An alibi file to check, such as `.config/alibi/rubocop-disable-never.kdl`. A word with a `.` or a `/` in it is an alibi file, and so is every word after `--`, which ends the options. A word with neither is an error: write ./unsafe or -- unsafe for a file of that name. An alibi file with no `format` node was written by hand, which Alibi no longer reads, and is an error that says how to create it anew."
-  conflicts "--version" "--help"
+  conflicts "--version"
 }
 
 // https://usage.jdx.dev/spec/reference/cmd: the command that writes an alibi for one match, after four questions. The
@@ -65,7 +68,7 @@ cmd "add" help="Write an alibi for one match, or for each match that has none, a
     long_help "The file that holds the answer to the second question, evidence: what shows that the match is necessary at its place. - reads standard input. Without it, the editor asks the question at a terminal, and otherwise alibi add shows the question and stops."
   }
   flag "--help" help="Print how to use alibi add, and exit" {
-    long_help "Prints how to use alibi add on standard output, and exits with 0, without writing anything."
+    long_help "Prints how to use alibi add on standard output, and exits with 0, without writing anything, wherever it stands on the command line and whatever else is there."
   }
   flag "--no-input" help="Never open an editor to ask a question" {
     long_help "Never opens an editor, and never waits for typing: a question that no flag answers is shown, and nothing is written. With no MATCH, it refuses to go through the matches, and gives the command line for the first. Use it in a script."
@@ -115,7 +118,7 @@ cmd "amend" help="Re-ask the four questions of an alibi, and write the new answe
     long_help "The file that holds the answer to the second question, evidence: what shows that the match is necessary at its place. - reads standard input. Without it, the editor asks the question at a terminal, and otherwise the answer stays as it was."
   }
   flag "--help" help="Print how to use alibi amend, and exit" {
-    long_help "Prints how to use alibi amend on standard output, and exits with 0, without writing anything."
+    long_help "Prints how to use alibi amend on standard output, and exits with 0, without writing anything, wherever it stands on the command line and whatever else is there."
   }
   flag "--no-input" help="Never open an editor to ask a question" {
     long_help "Never opens an editor, and never waits for typing: an answer that no flag gives stays as it was. Use it in a script."
@@ -173,7 +176,7 @@ cmd "init" help="Write a new alibi file that bans a pattern, with no alibis" {
     long_help "The glob of the files the alibi file applies to, from the project root, such as '**/*.rb'. Quote it, so that the shell leaves it to Alibi. A glob that is absolute or has a `..` segment is an error, and so is one that matches no file of the project, as in a check."
   }
   flag "--help" help="Print how to use alibi init, and exit" {
-    long_help "Prints how to use alibi init on standard output, and exits with 0, without writing anything."
+    long_help "Prints how to use alibi init on standard output, and exits with 0, without writing anything, wherever it stands on the command line and whatever else is there."
   }
   flag "--no-input" help="Never open an editor to ask for the about" {
     long_help "Never opens an editor, and never waits for typing: an about that --about-file doesn't give is an error. Use it in a script."
@@ -207,16 +210,14 @@ cmd "list" help="Print every alibi in the alibi files, with its ID" {
   // https://usage.jdx.dev/spec/reference/flag: `alibi list --help` prints the help of this command. `--version` is the
   // root command's alone.
   flag "--help" help="Print how to use alibi list, and exit" {
-    long_help "Prints how to use alibi list on standard output, and exits with 0, without reading any alibi file."
+    long_help "Prints how to use alibi list on standard output, and exits with 0, without reading any alibi file, wherever it stands on the command line and whatever else is there."
   }
   // https://usage.jdx.dev/spec/reference/flag: `var` makes `--id` repeatable, and `--id=ID` works too. Request refuses
-  // `--id` without exactly one alibi file, unless there is a `--help`, which the spec can't say. A value that isn't 7 to
-  // 64 hexadecimal digits is a fault of lib/alibi/id_start.rb, since it is a fact about the alibis of one alibi file.
+  // `--id` without exactly one alibi file, which the spec can't say. A value that isn't 7 to 64 hexadecimal digits is a
+  // fault of lib/alibi/id_start.rb, since it is a fact about the alibis of one alibi file.
   flag "--id <ID>" var=#true help="List only the alibi whose ID starts with ID; may be repeated" {
     long_help "Lists only the alibi whose ID starts with ID, which is 7 to 64 hexadecimal digits, from the one alibi file given, as alibi list prints it. Give --id again for more alibis: they are listed in the order the alibi file lists them, each once. An ID that starts no alibi's ID, or starts the IDs of several, is an error, and the other alibis are still listed."
   }
-  // No `conflicts "--help"` here: the root's `FILE` has it, usage applies it to `list a.kdl --help` too, and a second one
-  // made usage report that one fault twice.
   arg "[FILE]..." help="An alibi file to list; without one, every *.kdl file in .config/alibi/" {
     long_help "An alibi file to list, such as `.config/alibi/rubocop-disable-never.kdl`. A word with a `.` or a `/` in it is an alibi file, and so is every word after `--`, which ends the options. An alibi file with no `format` node was written by hand, which Alibi no longer reads, and is an error that says how to create it anew."
   }
@@ -245,10 +246,10 @@ Source: https://github.com/setdef/Alibi
 cmd "remove" help="Take alibis out of an alibi file, by their IDs or all that match nothing" {
   long_help "Takes each alibi whose ID it is given out of FILE, an alibi file that alibi init wrote, and writes the alibi file whole, sealed. An ID is an ID start, as alibi list --id takes it: 7 to 64 hexadecimal digits that an alibi's ID starts with. An ID that starts no alibi's ID, or the IDs of several, is an error, and nothing is written, as when the alibi file is missing, was written by hand, or isn't valid. Alibis with one path, snippet, and occurrence share an ID, and remove takes out every alibi that has it, and says so. With --stale and no ID it takes out every alibi that matches nothing, the ones a check calls stale, and is an error when there is none. It asks no question, since fixing the code is what leads to removing an alibi. By ID it reads only the alibi file, so it needs no git and no project; with --stale it checks the alibi file against its project, as a check does, so it needs git too."
   flag "--help" help="Print how to use alibi remove, and exit" {
-    long_help "Prints how to use alibi remove on standard output, and exits with 0, without writing anything."
+    long_help "Prints how to use alibi remove on standard output, and exits with 0, without writing anything, wherever it stands on the command line and whatever else is there."
   }
   // https://usage.jdx.dev/spec/reference/flag: `--stale` takes no value. Request, and not the spec, refuses it beside an ID, in
-  // words that say what to write, where the spec's `conflicts` would call the ID a flag, as usage does for `FILE` beside `--help`.
+  // words that say what to write, where the spec's `conflicts` would call the ID a flag, as usage does for `FILE` beside `--version`.
   flag "--stale" help="Take out every alibi that matches nothing" {
     long_help "Takes out every alibi that matches nothing: its snippet occurs nowhere in its file, or the glob doesn't match its file. These are the alibis that a check calls stale. It runs the check of the alibi file against its project to find them, so it needs git, as a check does, and it is an error when no alibi is stale. It conflicts with an ID."
   }

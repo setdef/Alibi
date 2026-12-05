@@ -17,7 +17,7 @@ module Alibi
     end
 
     def read(arguments)
-      UsageReading.new(explain(arguments)).read
+      UsageReading.new(explain(HelpAnywhere.new(arguments).arguments)).read
     end
 
     def help(command = nil)

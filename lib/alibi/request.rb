@@ -52,8 +52,7 @@ module Alibi
 
     private def one_file_for_ids
       files = @parsed.alibi_files
-      # Help added to the end of any command line is help, so it is no time to refuse the rest of it.
-      return if files.one? || ids.empty? || @parsed.flag?("help")
+      return if files.one? || ids.empty?
 
       named = Count.new(files.size, "alibi file", "alibi files")
       why = "--id lists from exactly one alibi file, and this command line names #{named}"
