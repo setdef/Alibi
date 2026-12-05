@@ -88,6 +88,13 @@ module Alibi
     # has the reason of another.
     def adding: (Alibi alibi) -> AlibiFile
 
+    # The alibi file without the alibis whose Id is among +ids+, as `alibi remove` writes it:
+    # the same glob, pattern, and about, and the other alibis in the order they were. Alibis
+    # with one Id go together, since nothing but the Id picks them. The alibi file itself
+    # stays as it was, and the alibis left are named by the digits that tell them apart among
+    # themselves.
+    def removing: (Set[Id] ids) -> AlibiFile
+
     # The digits of the ID of +alibi+, one of the alibi file's alibis, that a message shows:
     # seven, or as many as tell it apart from the others.
     def name_of: (Alibi alibi) -> String
@@ -256,6 +263,9 @@ module Alibi
 
       # These alibis with +alibi+ after the last alibi for its file, or last.
       def adding: (Alibi alibi) -> Array[Alibi]
+
+      # These alibis without the ones whose Id is among +ids+, in the order they were.
+      def removing: (Set[Id] ids) -> Array[Alibi]
 
       # The digits of the ID of +alibi+, one of these, that tell it apart from the others.
       def name_of: (Alibi alibi) -> String

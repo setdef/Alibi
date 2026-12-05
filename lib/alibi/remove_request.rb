@@ -1,0 +1,50 @@
+# frozen_string_literal: true
+
+module Alibi
+  class RemoveRequest
+    def initialize(parsed)
+      @parsed = parsed
+      freeze
+    end
+
+    def asked?
+      @parsed.remove?
+    end
+
+    def writing(locating:, out:, **)
+      # Removing an alibi asks no question, so there is nothing to take answers for, and `asking` goes unused.
+      Removing.new(self, locating:, out:)
+    end
+
+    def refuse_incomplete
+      # `alibi remove --help` asks for the help, which needs no alibi file.
+      return unless @parsed.remove? && !@parsed.flag?("help")
+      # clig.dev asks for concise help when a command that needs arguments gets none, and a fault would hide it.
+      raise(BareCommand, "remove") if @parsed.bare?
+
+      fault = unnamed_file || unnamed_ids
+      raise(UsageError, fault) if fault
+    end
+
+    def alibi_file
+      @parsed.alibi_files.first.to_s
+    end
+
+    def ids
+      @parsed.values("id")
+    end
+
+    private def unnamed_file
+      return unless @parsed.alibi_files.empty?
+
+      "alibi remove needs the alibi file and the alibis to remove: write alibi remove FILE.kdl ID"
+    end
+
+    private def unnamed_ids
+      return unless ids.empty?
+
+      "alibi remove needs the alibis to remove: write alibi remove #{FileWord.new(alibi_file)} ID, with the ID " \
+        "that a message about each alibi shows"
+    end
+  end
+end

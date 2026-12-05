@@ -22,6 +22,12 @@ class ParsedCommandLineTest < Minitest::Test
     refute_predicate(Alibi::ParsedCommandLine.new, :init?)
   end
 
+  def test_remove_is_the_command_it_names
+    assert_predicate(Alibi::ParsedCommandLine.new(command: "remove"), :remove?)
+    refute_predicate(Alibi::ParsedCommandLine.new(command: "add"), :remove?)
+    refute_predicate(Alibi::ParsedCommandLine.new(command: "remove"), :add?)
+  end
+
   def test_a_command_with_nothing_after_it_is_bare
     assert_predicate(Alibi::ParsedCommandLine.new(command: "init"), :bare?)
     assert_predicate(Alibi::ParsedCommandLine.new, :bare?)
@@ -34,7 +40,7 @@ class ParsedCommandLineTest < Minitest::Test
   end
 
   def test_each_command_alibi_has_is_named_by_a_word
-    assert_equal(%w[add init list], Alibi::ParsedCommandLine::COMMANDS.sort)
+    assert_equal(%w[add init list remove], Alibi::ParsedCommandLine::COMMANDS.sort)
   end
 
   def test_a_flag_is_one_that_the_command_line_names

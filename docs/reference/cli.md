@@ -85,6 +85,14 @@ Asks the first of four questions, and writes the alibi once each has an answer.
 alibi add .config/alibi/rubocop-disable-never.kdl lib/invoice.rb:2
 ```
 
+**Remove an alibi by its ID**
+
+Writes the alibi file whole, without that alibi. Give more IDs to remove more.
+
+```sh
+alibi remove .config/alibi/rubocop-disable-never.kdl 0a916d4
+```
+
 **Print the version**
 
 ```sh
@@ -107,7 +115,7 @@ alibi --version
 | `0` | Every alibi file passed, or the command line was --version or --help. |
 | `1` | An alibi file failed, and none had an error. |
 | `2` | An error: a command line Alibi can't use, such as an unknown option or a word with no `.` or `/` in it; an alibi file that is missing, unreadable, or isn't valid; a glob that matches no file; a pattern Alibi refuses; a matched file that isn't UTF-8 text; no `git` on the `PATH`; or a bare `alibi` with no `*.kdl` file in `.config/alibi/`. |
-| `130` | Someone interrupted Alibi with Ctrl-C. Alibi writes `alibi: interrupted` on standard error, with no backtrace, and stops, with nothing half written: a check and a list only read, and `alibi init` and `alibi add` remove their temporary file. On Unix, it ends by SIGINT, which a shell shows as 130; on Windows, it exits with 130. |
+| `130` | Someone interrupted Alibi with Ctrl-C. Alibi writes `alibi: interrupted` on standard error, with no backtrace, and stops, with nothing half written: a check and a list only read, and `alibi init`, `alibi add`, and `alibi remove` remove their temporary file. On Unix, it ends by SIGINT, which a shell shows as 130; on Windows, it exits with 130. |
 
 ## `alibi add`
 
@@ -220,4 +228,36 @@ Give --id again for more alibis in the same alibi file.
 
 ```sh
 alibi list .config/alibi/rubocop-disable-never.kdl --id 0a916d4
+```
+
+## `alibi remove`
+
+- **Usage:** `alibi remove [--help] [FILE] [ID]…`
+
+Takes each alibi whose ID it is given out of FILE, an alibi file that alibi init wrote, and writes the alibi file whole, sealed. An ID is an ID start, as alibi list --id takes it: 7 to 64 hexadecimal digits that an alibi's ID starts with. An ID that starts no alibi's ID, or the IDs of several, is an error, and nothing is written, as when the alibi file is missing, was written by hand, or isn't valid. Alibis with one path, snippet, and occurrence share an ID, and remove takes out every alibi that has it, and says so. It reads only the alibi file, so it needs no git and no project, and asks no question, since fixing the code is what leads to removing an alibi.
+
+### Arguments
+- **`[FILE]`** — The alibi file to take the alibis out of, such as `.config/alibi/rubocop-disable-never.kdl`, in format 1, sealed, as alibi init writes it. A word with a `.` or a `/` in it is an alibi file, and so is every word after `--`. An alibi file written by hand is an error.
+- **`[ID]…`** — The ID of an alibi to remove, 7 to 64 hexadecimal digits in either case, such as 0a916d4, which every line about an alibi shows. Give more than one to remove several alibis at once. Every ID has to start the ID of an alibi, or nothing is removed.
+
+### Flags
+- **`--help`** — Prints how to use alibi remove on standard output, and exits with 0, without writing anything.
+
+### Exit Status
+
+| Code | Meaning |
+| ---- | ------- |
+| `0` | The alibis were removed, or the command line was remove --help. |
+| `1` | Not used: remove checks no alibi file. |
+| `2` | An error, and nothing was written: a command line Alibi can't use, such as one with no argument, which prints the help of remove on standard error, no ID, or an unknown option; an alibi file that is missing, written by hand, or isn't valid; an ID that isn't 7 to 64 hexadecimal digits, or that starts no alibi's ID or the IDs of several alibis; or an alibi file that changed while remove ran. |
+| `130` | Someone interrupted Alibi with Ctrl-C. Alibi writes `alibi: interrupted` on standard error, with no backtrace, and stops, with nothing written and no temporary file left behind. On Unix, it ends by SIGINT, which a shell shows as 130; on Windows, it exits with 130. |
+
+### Examples
+
+**Remove an alibi by its ID**
+
+Give more IDs to remove more alibis of the same alibi file.
+
+```sh
+alibi remove .config/alibi/rubocop-disable-never.kdl 0a916d4
 ```

@@ -37,6 +37,12 @@ class RequestWritingTest < Minitest::Test
     assert_instance_of(Alibi::Adding, request.writing(@locating, @asking, StringIO.new))
   end
 
+  def test_remove_is_written_by_removing_which_takes_no_answers
+    request = request(command: "remove", flags: { id: ["0a916d4"] }, files_before_separator: ["a.kdl"])
+
+    assert_instance_of(Alibi::Removing, request.writing(@locating, @asking, StringIO.new))
+  end
+
   def test_a_check_and_a_list_write_nothing
     assert_nil(request(files_before_separator: ["a.kdl"]).writing(@locating, @asking, StringIO.new))
     assert_nil(request(command: "list").writing(@locating, @asking, StringIO.new))

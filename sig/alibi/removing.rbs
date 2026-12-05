@@ -1,0 +1,40 @@
+module Alibi
+  # What `alibi remove FILE.kdl ID ...` does: takes the alibis whose IDs it is given out of
+  # an alibi file that `alibi init` wrote, and says which it removed, by their IDs, and the
+  # command that checks the alibi file.
+  #
+  # It reads the alibi file, refuses one that is missing or was written by hand, and picks
+  # the alibis as `alibi list --id` does, refusing every ID that picks none or several with
+  # the same faults, all at once, before it writes anything. It asks no question, since
+  # removing an alibi is what fixing the code leads to, and it reads no project, so it needs
+  # no git. It writes the alibi file whole, through the format-1 writer and WholeWrite, and
+  # only when the file is as it was read.
+  #
+  # === Examples
+  #
+  #   request = Alibi::Request.new(Alibi::UsageSpec.new.read(%w[remove todo.kdl 0a916d4]))
+  #   locating = Alibi::Locating.new(folder: Dir.pwd, projects: Alibi::Projects.new(Dir.pwd))
+  #   Alibi::Removing.new(request.remove, locating:, out: $stdout).run
+  #   # prints "removed the alibi 0a916d4 from todo.kdl; to check it, run alibi todo.kdl"
+  #   # => 0
+  class Removing
+    @request: RemoveRequest
+    @locating: Locating
+    @out: IO | StringIO
+
+    # The command of +request+. +locating+ gives the alibi file on disk. +out+ gets the line
+    # that says what was removed.
+    def initialize: (RemoveRequest request, locating: Locating, out: IO | StringIO) -> void
+
+    # Removes the alibis and answers 0. Raises Error, with nothing written, when the alibi
+    # file is missing, was written by hand, or isn't valid, as a check would say, naming it;
+    # Faults, with a line for each ID that picks no alibi or several, as `alibi list --id`
+    # words them; and Error when the alibi file changed since it was read, or can't be
+    # written. Raises Interrupt on Ctrl-C, with nothing written and no temporary file left.
+    def run: () -> Integer
+
+    private def removal_in: (AlibiFile alibi_file, String name) -> Removal
+
+    private def tell: (Removal removal) -> Integer
+  end
+end

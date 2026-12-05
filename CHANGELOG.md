@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `alibi remove FILE.kdl ID ...` takes the alibis whose IDs it is given out of an alibi file that `alibi init` wrote,
+  writes the alibi file whole, sealed, and says which alibis it removed, by their IDs, and the command that checks the
+  alibi file. An ID is an ID start, as `alibi list --id` takes it: seven to 64 hexadecimal digits that an alibi's ID
+  starts with. It asks no question and reads no project, so it needs no `git`. It refuses, with exit status 2 and
+  nothing written, an alibi file that is missing, written by hand, or not valid, a command line with no ID, and any ID
+  that picks no alibi, or several, or isn't seven to 64 hexadecimal digits, with a line for each, in the words of
+  `alibi list --id`. Alibis with the same path, snippet, and occurrence share an ID, and `alibi remove` takes out
+  every one that has it, and says so.
+
 ### Fixed
 
 - `alibi add` refuses a match that ends on a blank line that no line of text follows, such as a match of a pattern for

@@ -12,7 +12,11 @@ module Alibi
     def listed
       return @alibi_file.listed if @unrestricted
 
-      @alibi_file.listed_among(Set.new(@starts.flat_map(&:picks)))
+      @alibi_file.listed_among(picked)
+    end
+
+    def picked
+      Set.new(@starts.flat_map(&:picks))
     end
 
     def faults(name)

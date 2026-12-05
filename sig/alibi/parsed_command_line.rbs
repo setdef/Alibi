@@ -2,7 +2,7 @@ module Alibi
   # What a command line says once it is read: its command, its flags, and its alibi
   # files, with the words that came before a `--` told apart from those after it.
   #
-  # The command is `list` or `init` only when it is the first argument. A command's name
+  # The command is `add`, `init`, `list`, or `remove` only when it is the first argument. A command's name
   # anywhere else is a word like any other, which the reading gives as one of the alibi
   # files.
   #
@@ -46,6 +46,9 @@ module Alibi
 
     # Whether the command is `add`.
     def add?: () -> bool
+
+    # Whether the command is `remove`.
+    def remove?: () -> bool
 
     # Whether nothing comes after the command: no flag and no alibi file, as in `alibi init`.
     # Only a command that needs arguments cares, so a command line with no command is as bare

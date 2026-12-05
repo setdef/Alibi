@@ -26,6 +26,12 @@ module Alibi
     # none was written.
     def listed: () -> Array[ListedAlibi::facts]
 
+    # The Id that each ID start picks, once however many ID starts pick it: the IDs of the
+    # alibis that #listed lists. An ID start that picks none, or that starts several IDs, adds
+    # none. None when none was written, though every alibi is listed then, since an ID start
+    # is what picks an Id.
+    def picked: () -> Set[Id]
+
     # A line for each ID start, given once however many times it was written, that picks no
     # alibi, as IdStart#fault says it, in the order they were written. +name+ is the name of
     # the alibi file as the command line gave it. Empty when every ID start picks an alibi.

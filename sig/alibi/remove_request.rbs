@@ -1,0 +1,46 @@
+module Alibi
+  # What a command line asks of `alibi remove`: the alibi file to take alibis out of, and the
+  # IDs of the alibis to take out. It holds only what the command line says, and Removing
+  # does the work.
+  #
+  # === Examples
+  #
+  #   parsed = Alibi::UsageSpec.new.read(%w[remove todo.kdl 0a916d4 3716f88])
+  #   remove = Alibi::RemoveRequest.new(parsed)
+  #   remove.alibi_file
+  #   # => "todo.kdl"
+  #   remove.ids
+  #   # => ["0a916d4", "3716f88"]
+  class RemoveRequest
+    @parsed: ParsedCommandLine
+
+    # The request in +parsed+, a command line that may or may not be for `remove`.
+    def initialize: (ParsedCommandLine parsed) -> void
+
+    # Whether the command line asks for `remove`, which takes alibis out of an alibi file.
+    def asked?: () -> bool
+
+    # The command that `remove` is, which does what the command line asks, with +locating+,
+    # and writes its line to +out+. It asks no question, so it takes no answers from +asking+,
+    # which the caller may give as it does to the other commands.
+    def writing: (locating: Locating, out: IO | StringIO, **Asking) -> Removing
+
+    # Raises BareCommand for a bare `alibi remove`, which is answered with the help page of
+    # `remove`. Raises UsageError when the command is `remove` and the command line leaves
+    # out the alibi file, or the IDs, which says to write the ID that a message about each
+    # alibi shows. `remove --help` needs neither, and a command line for another command has
+    # nothing to refuse.
+    def refuse_incomplete: () -> void
+
+    # The alibi file to take alibis out of, as the command line named it.
+    def alibi_file: () -> String
+
+    # The IDs of the alibis to remove, in the order written and as written, each meant as the
+    # start of an ID, though whether one is is for IdStart to say.
+    def ids: () -> Array[String]
+
+    private def unnamed_file: () -> String?
+
+    private def unnamed_ids: () -> String?
+  end
+end

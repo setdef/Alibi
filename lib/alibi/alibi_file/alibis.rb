@@ -29,6 +29,10 @@ module Alibi
         @alibis.dup.insert(last ? last + 1 : @alibis.size, alibi)
       end
 
+      def removing(ids)
+        @alibis.reject { |alibi| ids.include?(alibi.id) }
+      end
+
       def name_of(alibi)
         @ids.name(alibi.id)
       end

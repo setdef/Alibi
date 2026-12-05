@@ -36,6 +36,10 @@ module Alibi
       AlibiFile.new(glob: @glob, pattern: @pattern, alibis: @alibis.adding(alibi), about: @about)
     end
 
+    def removing(ids)
+      AlibiFile.new(glob: @glob, pattern: @pattern, alibis: @alibis.removing(ids), about: @about)
+    end
+
     def name_of(alibi)
       @alibis.name_of(alibi)
     end

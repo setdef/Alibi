@@ -43,8 +43,12 @@ class UsageSpecHelpTest < Minitest::Test
     help = SPEC.help
 
     assert_includes(help, "Usage: alibi [--help] [--version] [FILE]")
-    assert_includes(help, "  list  Print every alibi in the alibi files, with its ID")
+    assert_includes(help, "  list    Print every alibi in the alibi files, with its ID")
     assert_includes(help, "--version  Print the version of Alibi, and exit")
+  end
+
+  def test_the_help_lists_remove_with_what_it_does
+    assert_includes(SPEC.help, "  remove  Take alibis out of an alibi file, by their IDs")
   end
 
   def test_the_help_lists_no_command_alibi_doesnt_have

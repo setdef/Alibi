@@ -25,6 +25,10 @@ module Alibi
       AddRequest.new(@parsed)
     end
 
+    def remove
+      RemoveRequest.new(@parsed)
+    end
+
     def writing(locating, asking, out)
       commands.find(&:asked?)&.writing(locating:, asking:, out:)
     end
@@ -39,7 +43,7 @@ module Alibi
     end
 
     private def commands
-      [init, add]
+      [init, add, remove]
     end
 
     private def one_file_for_ids
