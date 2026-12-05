@@ -83,6 +83,7 @@ Alibi has no build for Linux with [musl](https://musl.libc.org/), such as [Alpin
 
 - **git** has to be on the `PATH` for each command that reads the project: a check, `alibi init`, `alibi add`, and `alibi remove --stale`, which checks too. Alibi runs git to learn whether a folder is in a git working tree, and to list its files. Without git, such a command is an error with exit status 2, since walking the folder instead would read build output that git leaves out. `alibi list`, `alibi amend`, and `alibi remove` with IDs read only the alibi file, and need no git.
 - **An editor,** named by `$VISUAL` or else `$EDITOR`, is where a person at a terminal answers Alibi's questions. It has to wait until you close the file, as `code --wait` does. Without one, give each answer in a file.
+- **A glob or a pattern on a command line** is written `--files=GLOB` or `--pattern=REGEX`, with the whole word in double quotes, as the examples here show. On Windows, Ruby expands a wildcard in an argument, whatever the quotes around it, unless the word starts with `--`. `--files GLOB`, with a space, is accepted too, but there Ruby may expand the glob, or a pattern with a wildcard in it, before Alibi reads it.
 
 Until Alibi 1.0.0, a minor release (0.X.0) may change what an alibi file may hold, as [Semantic Versioning](https://semver.org/spec/v2.0.0.html) allows for a 0.y.z version. [`CHANGELOG.md`](CHANGELOG.md) marks each such change as breaking, and says what to do.
 
@@ -165,21 +166,21 @@ alibi: run alibi --help to see how to use Alibi
 `alibi init` writes a new alibi file with no alibis. Start from one of the [examples](#examples), or give a glob and a pattern:
 
 ```console
-$ alibi init .config/alibi/breakpoint-never.kdl --files 'lib/**/*.rb' --pattern 'binding\.(?:irb|pry)\b' --about-file about.txt
+$ alibi init .config/alibi/breakpoint-never.kdl "--files=lib/**/*.rb" "--pattern=binding\.(?:irb|pry)\b" --about-file about.txt
 wrote .config/alibi/breakpoint-never.kdl; to check it, run alibi .config/alibi/breakpoint-never.kdl
 ```
 
-- **`--files GLOB`** is the glob of the files the alibi file applies to, from the project root. `*` matches any part of a name, a name that starts with a dot included, `**/` matches any number of folders, and braces list alternatives, as in `{lib,test}/**/*.rb`. Write `/` between folders on every system. Quote it, so the shell leaves it to Alibi.
-- **`--pattern REGEX`** is a [Ruby regular expression](https://docs.ruby-lang.org/en/master/Regexp.html) that Alibi runs over the whole text of each file. It can span lines, and a match on several lines is shown at the line where it starts. `^` and `$` match at each line. Write flags inline, such as `(?i)` to ignore case, or `(?m)` to let `.` match a line break. Quote it too.
+- **`--files=GLOB`** is the glob of the files the alibi file applies to, from the project root. `*` matches any part of a name, a name that starts with a dot included, `**/` matches any number of folders, and braces list alternatives, as in `{lib,test}/**/*.rb`. Write `/` between folders on every system.
+- **`--pattern=REGEX`** is a [Ruby regular expression](https://docs.ruby-lang.org/en/master/Regexp.html) that Alibi runs over the whole text of each file. It can span lines, and a match on several lines is shown at the line where it starts. `^` and `$` match at each line. Write flags inline, such as `(?i)` to ignore case, or `(?m)` to let `.` match a line break.
 - **The about** says what the alibi file bans, and why the project bans it, for a reader who wasn't there. It comes from the file you give `--about-file`, with `-` for standard input, or, at a terminal, from your editor. With `--no-input`, or with no terminal, `alibi init` opens no editor, and an about that no file gives is an error.
-- **`--example NAME`** takes the glob, the pattern, and the about from an example, and asks nothing. Add `--files GLOB` to fit its glob to your folders.
+- **`--example NAME`** takes the glob, the pattern, and the about from an example, and asks nothing. Add `--files=GLOB` to fit its glob to your folders.
 
 Before it writes, `alibi init` refuses, with exit status 2, what a check would refuse: a glob that matches no file, since a typo there would leave the ban unenforced; a glob that is absolute or has a `..` segment; a pattern that can match empty text, such as `a*`; and a pattern that Ruby can't match in linear time, which could hang Alibi:
 
 ```console
-$ alibi init .config/alibi/todo-never.kdl --files 'src/**/*.rb' --pattern 'TODO' --about-file about.txt
+$ alibi init .config/alibi/todo-never.kdl "--files=src/**/*.rb" "--pattern=TODO" --about-file about.txt
 alibi: the glob "src/**/*.rb" matches no file in the project: check it for a typo, or delete the alibi file
-$ alibi init .config/alibi/todo-never.kdl --files 'lib/**/*.rb' --pattern '^(?!\s*#).*TODO' --about-file about.txt
+$ alibi init .config/alibi/todo-never.kdl "--files=lib/**/*.rb" "--pattern=^(?!\s*#).*TODO" --about-file about.txt
 alibi: Ruby can't match the pattern /^(?!\s*#).*TODO/ in linear time, so it could hang Alibi. Common causes are back-references, captures inside lookarounds, nested quantifiers, absence operators, conditionals, and a quantifier followed by more of the pattern inside a lookahead, as in `(?!\s*#)`. Rewrite the pattern without them; Regexp.linear_time? says whether Ruby accepts the pattern
 ```
 
@@ -455,7 +456,7 @@ An alibi file with no `format` node was written by hand, in the form that earlie
 
 ```console
 $ alibi .config/alibi/todos.kdl
-alibi: .config/alibi/todos.kdl: was written by hand, and Alibi reads only an alibi file that it wrote and sealed: move it aside, run alibi init .config/alibi/todos.kdl --files GLOB --pattern REGEX with its glob and pattern, then run alibi add .config/alibi/todos.kdl, which walks each match
+alibi: .config/alibi/todos.kdl: was written by hand, and Alibi reads only an alibi file that it wrote and sealed: move it aside, run alibi init .config/alibi/todos.kdl --files=GLOB --pattern=REGEX with its glob and pattern, then run alibi add .config/alibi/todos.kdl, which walks each match
 ```
 
 Move the old file out of `.config/alibi/`, since `alibi init` never replaces a file. Run `alibi init` with its glob and pattern, and an about, which can be the comment that opens the old file. Then run `alibi add`, which walks each match and asks the four questions for it: an old reason answers `reason`, and `tried`, `evidence`, and `unfixable` are the questions that a hand-written alibi never had to answer. A copy of an example is written by hand too, and the line for it says to start from that example:

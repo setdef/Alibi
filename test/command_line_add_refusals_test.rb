@@ -13,7 +13,7 @@ class CommandLineAddRefusalsTest < Minitest::Test
   def test_an_alibi_file_that_does_not_exist_is_refused_with_the_command_that_writes_one
     assert_equal(2, run_with("add", "none.kdl", "lib/a.rb:1"))
     assert_equal(
-      "alibi: none.kdl doesn't exist: write it first with alibi init none.kdl --files GLOB --pattern REGEX\n",
+      "alibi: none.kdl doesn't exist: write it first with alibi init none.kdl --files=GLOB --pattern=REGEX\n",
       @err.string
     )
     refute_path_exists(File.join(@folder, "none.kdl"))
@@ -26,7 +26,7 @@ class CommandLineAddRefusalsTest < Minitest::Test
     assert_equal(
       "alibi: hand.kdl: was written by hand, and Alibi reads only an alibi file that it wrote and sealed: " \
         "move it aside, run alibi init hand.kdl " \
-        "--files GLOB --pattern REGEX with its glob and pattern, then run alibi add hand.kdl, which walks each match\n",
+        "--files=GLOB --pattern=REGEX with its glob and pattern, then run alibi add hand.kdl, which walks each match\n",
       @err.string
     )
     assert_equal(%(files "lib/**/*.rb"\npattern "TODO"\n), written("hand.kdl"))

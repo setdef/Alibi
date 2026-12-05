@@ -10,8 +10,8 @@ module Alibi
     include TakesAnswers
 
     FLAGS = {
-      files: "write the glob of the files the alibi file applies to, as --files GLOB",
-      pattern: "write the regular expression that finds what it bans, as --pattern REGEX",
+      files: "write the glob of the files the alibi file applies to, as --files=GLOB",
+      pattern: "write the regular expression that finds what it bans, as --pattern=REGEX",
     }.freeze
     private_constant(:FLAGS)
 
@@ -42,7 +42,7 @@ module Alibi
     private def unnamed_file
       return unless @parsed.alibi_files.empty?
 
-      "alibi init needs the alibi file to write: write alibi init FILE.kdl --files GLOB --pattern REGEX, " \
+      "alibi init needs the alibi file to write: write alibi init FILE.kdl --files=GLOB --pattern=REGEX, " \
         "or alibi init FILE.kdl --example NAME"
     end
 

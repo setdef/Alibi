@@ -12,7 +12,7 @@ class CommandLineAmendUsageTest < Minitest::Test
   def test_an_alibi_file_that_does_not_exist_is_refused_with_the_command_that_writes_one
     assert_equal(2, run_with("amend", "none.kdl", total_id))
     assert_equal(
-      "alibi: none.kdl doesn't exist: write it first with alibi init none.kdl --files GLOB --pattern REGEX\n",
+      "alibi: none.kdl doesn't exist: write it first with alibi init none.kdl --files=GLOB --pattern=REGEX\n",
       @err.string
     )
   end

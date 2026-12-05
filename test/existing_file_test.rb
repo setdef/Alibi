@@ -58,7 +58,7 @@ class ExistingFileTest < Minitest::Test
     error = assert_raises(Alibi::Error) { read("none.kdl") }
 
     assert_equal(
-      "none.kdl doesn't exist: write it first with alibi init none.kdl --files GLOB --pattern REGEX",
+      "none.kdl doesn't exist: write it first with alibi init none.kdl --files=GLOB --pattern=REGEX",
       error.message
     )
   end

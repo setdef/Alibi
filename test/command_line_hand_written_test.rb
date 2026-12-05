@@ -15,7 +15,7 @@ class CommandLineHandWrittenTest < Minitest::Test
   HAND = %(files "lib/**/*.rb"\npattern "TODO"\n)
   LINE = "alibi: hand.kdl: was written by hand, and Alibi reads only an alibi file that it wrote and sealed: " \
     "move it aside, run alibi init hand.kdl " \
-    "--files GLOB --pattern REGEX with its glob and pattern, then run alibi add hand.kdl, which walks each match\n"
+    "--files=GLOB --pattern=REGEX with its glob and pattern, then run alibi add hand.kdl, which walks each match\n"
   private_constant(:HAND, :LINE)
 
   def setup

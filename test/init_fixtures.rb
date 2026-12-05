@@ -8,7 +8,7 @@ require "test_helper"
 require "tmpdir"
 require "variables"
 
-# What the tests of `alibi init FILE --files GLOB --pattern REGEX` need: a folder of their own to write in, a project
+# What the tests of `alibi init FILE --files=GLOB --pattern=REGEX` need: a folder of their own to write in, a project
 # that the glob has to match a file of, and a command line that runs with the answers a test gives it.
 module InitFixtures
   ABOUT = "Every TODO waits on someone.\nBan it, and fix the code instead."

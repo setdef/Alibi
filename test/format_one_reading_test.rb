@@ -75,8 +75,8 @@ class FormatOneReadingTest < Minitest::Test
     ["about \"x\"\nfiles \"a\"\npattern \"x\"\n", %(files "a"\npattern "x"\nalibi "a" {\n  id "x"\n}\n)].each do |text|
       assert_error(
         "was written by hand, and Alibi reads only an alibi file that it wrote and sealed: " \
-          "move it aside, run alibi init FILE.kdl --files GLOB " \
-          "--pattern REGEX with its glob and pattern, then run alibi add FILE.kdl, which walks each match",
+          "move it aside, run alibi init FILE.kdl --files=GLOB " \
+          "--pattern=REGEX with its glob and pattern, then run alibi add FILE.kdl, which walks each match",
         text
       )
     end

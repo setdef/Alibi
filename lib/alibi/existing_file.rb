@@ -38,7 +38,7 @@ module Alibi
     def self.unread(name, error)
       return "#{name}: can't read the alibi file: #{SystemReason.new(error)}" unless error.is_a?(Errno::ENOENT)
 
-      "#{name} doesn't exist: write it first with alibi init #{FileWord.new(name)} --files GLOB --pattern REGEX"
+      "#{name} doesn't exist: write it first with alibi init #{FileWord.new(name)} --files=GLOB --pattern=REGEX"
     end
     private_class_method(:unread)
 

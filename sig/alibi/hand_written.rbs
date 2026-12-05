@@ -10,7 +10,7 @@ module Alibi
   # === Examples
   #
   #   Alibi::HandWritten.new("todos.kdl").to_s
-  #   # => "was written by hand, and Alibi reads only an alibi file that it wrote and sealed: move it aside, run alibi init todos.kdl --files GLOB --pattern REGEX with its glob and pattern, then run alibi add todos.kdl, which walks each match"
+  #   # => "was written by hand, and Alibi reads only an alibi file that it wrote and sealed: move it aside, run alibi init todos.kdl --files=GLOB --pattern=REGEX with its glob and pattern, then run alibi add todos.kdl, which walks each match"
   #   Alibi::HandWritten.new("todos.kdl", ["ts-ignore-never"]).to_s
   #   # => "was written by hand, and Alibi reads only an alibi file that it wrote and sealed: move it aside, run alibi init todos.kdl --example ts-ignore-never, then run alibi add todos.kdl, which walks each match"
   class HandWritten

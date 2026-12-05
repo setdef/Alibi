@@ -29,7 +29,7 @@ class AlibiFileReaderTest < Minitest::Test
       File.write(path, %(files "lib/**/*.rb"\npattern "TODO"\n))
       error = assert_raises(Alibi::Error) { Alibi::AlibiFileReader.new(path, "config/todos.kdl").alibi_file }
 
-      assert_includes(error.message, "run alibi init config/todos.kdl --files GLOB --pattern REGEX")
+      assert_includes(error.message, "run alibi init config/todos.kdl --files=GLOB --pattern=REGEX")
       assert_includes(error.message, "then run alibi add config/todos.kdl, which walks each match")
     end
   end

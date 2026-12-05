@@ -79,7 +79,7 @@ class UsageSpecHelpTest < Minitest::Test
   def test_the_help_of_init_has_an_example_of_each_way_to_start_an_alibi_file
     help = SPEC.help("init")
 
-    assert_includes(help, "    $ alibi init .config/alibi/rubocop-disable-never.kdl --files '**/*.rb' --pattern ")
+    assert_includes(help, %(    $ alibi init .config/alibi/rubocop-disable-never.kdl "--files=**/*.rb" "--pattern=))
     assert_includes(help, "    $ alibi init .config/alibi/rubocop-disable-never.kdl --example rubocop-disable-never\n")
   end
 
@@ -117,6 +117,15 @@ class UsageSpecHelpTest < Minitest::Test
     refused = EXAMPLES.reject { |example| accepted?(Shellwords.split(example.code).drop(1)) }
 
     assert_empty(refused.map(&:code))
+  end
+
+  # On Windows, Ruby expands a wildcard in an argument, whatever the quotes around it, unless the word starts with `--`.
+  def test_every_example_of_the_spec_gives_a_glob_and_a_pattern_with_an_equals_sign_and_never_a_space
+    examples = [*EXAMPLES, *PARSED.cmd.subcommands.values.flat_map(&:examples)]
+    spaced = examples.select { |example| "#{example.code}\n#{example.help}".match?(/--(?:files|pattern)(?:\s|\z)/) }
+
+    assert_operator(examples.count { |example| example.code.match?(/--(?:files|pattern)=/) }, :>=, 2)
+    assert_empty(spaced.map(&:code))
   end
 
   private def support(documentation)

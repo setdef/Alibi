@@ -2,7 +2,7 @@
 
 require "init_fixtures"
 
-# `alibi init FILE --files GLOB --pattern REGEX`, which writes a new alibi file in format 1, sealed, with no alibis.
+# `alibi init FILE --files=GLOB --pattern=REGEX`, which writes a new alibi file in format 1, sealed, with no alibis.
 class CommandLineInitTest < Minitest::Test
   include InitFixtures
 
@@ -10,6 +10,14 @@ class CommandLineInitTest < Minitest::Test
     File.write(File.join(@folder, "why.txt"), "#{ABOUT}\r\n\r\n")
 
     assert_equal(0, run_with("init", "todo.kdl", *FLAGS, "--about-file", "why.txt"))
+    assert_equal(WRITTEN, written("todo.kdl"))
+  end
+
+  # The form that Alibi's messages and documentation show, which on Windows no wildcard in it can reach.
+  def test_takes_the_glob_and_the_pattern_after_an_equals_sign_as_it_takes_them_after_a_space
+    flags = ["--files=lib/**/*.rb", "--pattern=TODO", "--about-file", "-"]
+
+    assert_equal(0, run_with("init", "todo.kdl", *flags, stdin: ABOUT))
     assert_equal(WRITTEN, written("todo.kdl"))
   end
 

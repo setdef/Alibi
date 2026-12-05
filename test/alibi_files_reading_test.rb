@@ -73,7 +73,7 @@ class AlibiFilesReadingTest < Minitest::Test
     assert_equal(
       "alibi: hand.kdl: was written by hand, and Alibi reads only an alibi file that it wrote and sealed: " \
         "move it aside, run alibi init hand.kdl " \
-        "--files GLOB --pattern REGEX with its glob and pattern, then run alibi add hand.kdl, which walks each match\n",
+        "--files=GLOB --pattern=REGEX with its glob and pattern, then run alibi add hand.kdl, which walks each match\n",
       @err.string
     )
   end

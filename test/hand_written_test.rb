@@ -13,8 +13,8 @@ class HandWrittenTest < Minitest::Test
 
     assert_equal(
       "was written by hand, and Alibi reads only an alibi file that it wrote and sealed: " \
-        "move it aside, run alibi init todos.kdl --files GLOB " \
-        "--pattern REGEX with its glob and pattern, then run alibi add todos.kdl, which walks each match",
+        "move it aside, run alibi init todos.kdl --files=GLOB " \
+        "--pattern=REGEX with its glob and pattern, then run alibi add todos.kdl, which walks each match",
       error.message
     )
   end
@@ -46,7 +46,7 @@ class HandWrittenTest < Minitest::Test
     [other_glob, other_pattern].each do |text|
       error = assert_raises(Alibi::Error) { Alibi::AlibiFile.parse(text, name: "todos.kdl") }
 
-      assert_includes(error.message, "run alibi init todos.kdl --files GLOB --pattern REGEX with its glob")
+      assert_includes(error.message, "run alibi init todos.kdl --files=GLOB --pattern=REGEX with its glob")
     end
   end
 
@@ -54,7 +54,7 @@ class HandWrittenTest < Minitest::Test
     ["files 1\npattern 2\n", %(files "lib/**/*.rb"\n), %(pattern "TODO"\n)].each do |text|
       error = assert_raises(Alibi::Error) { Alibi::AlibiFile.parse(text, name: "todos.kdl") }
 
-      assert_includes(error.message, "run alibi init todos.kdl --files GLOB --pattern REGEX with its glob")
+      assert_includes(error.message, "run alibi init todos.kdl --files=GLOB --pattern=REGEX with its glob")
     end
   end
 
@@ -82,7 +82,7 @@ class HandWrittenTest < Minitest::Test
   def test_an_alibi_file_with_no_name_is_written_as_file_dot_kdl
     error = assert_raises(Alibi::Error) { Alibi::AlibiFile.parse(TEXT) }
 
-    assert_includes(error.message, "alibi init FILE.kdl --files GLOB --pattern REGEX")
+    assert_includes(error.message, "alibi init FILE.kdl --files=GLOB --pattern=REGEX")
     assert_includes(error.message, "alibi add FILE.kdl, which walks each match")
   end
 

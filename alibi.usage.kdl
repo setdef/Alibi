@@ -160,7 +160,7 @@ Source: https://github.com/setdef/Alibi
 // the `.` or `/` in its name is Request's rule too. A bare `alibi init` is a command line that Request answers with the help page of
 // `init` and not with faults, as clig.dev asks, and a bare `alibi add` is another.
 cmd "init" help="Write a new alibi file that bans a pattern, with no alibis" {
-  long_help "Writes a new alibi file in format 1, sealed, with no alibis: the files it applies to, the pattern it bans, and an about that says what it bans and why. It writes only a file that doesn't exist, creating the folders above it, and checks the glob and the pattern as a check would before it writes, which needs git. Give the glob with --files and the pattern with --pattern, or start from one of the examples with --example. The about is taken from the file --about-file names, with - for standard input, or else written in the editor that VISUAL or EDITOR names when standard input is a terminal. Run with no argument at all, it prints this page on standard error and exits with 2."
+  long_help "Writes a new alibi file in format 1, sealed, with no alibis: the files it applies to, the pattern it bans, and an about that says what it bans and why. It writes only a file that doesn't exist, creating the folders above it, and checks the glob and the pattern as a check would before it writes, which needs git. Give the glob with --files=GLOB and the pattern with --pattern=REGEX, or start from one of the examples with --example. The about is taken from the file --about-file names, with - for standard input, or else written in the editor that VISUAL or EDITOR names when standard input is a terminal. Run with no argument at all, it prints this page on standard error and exits with 2."
   // https://usage.jdx.dev/spec/reference/flag: the flags are in sorted order, as `usage lint --sorted` asks. A flag that
   // takes a value has `var=#true var_max=1`, so that usage refuses it given twice: without them usage keeps the last
   // value and says nothing. The same flag is a variadic one with at most one value, and its help page and reference
@@ -173,7 +173,7 @@ cmd "init" help="Write a new alibi file that bans a pattern, with no alibis" {
     conflicts "--about-file" "--pattern"
   }
   flag "--files <GLOB>" var=#true var_max=1 help="The glob of the files the alibi file applies to, from the project root" {
-    long_help "The glob of the files the alibi file applies to, from the project root, such as '**/*.rb'. Quote it, so that the shell leaves it to Alibi. A glob that is absolute or has a `..` segment is an error, and so is one that matches no file of the project, as in a check."
+    long_help "The glob of the files the alibi file applies to, from the project root, such as `**/*.rb`. Write it as `--files=GLOB`, with the whole word in double quotes: on Windows, Ruby expands a wildcard in an argument, whatever the quotes around it, unless the word starts with `--`. A glob that is absolute or has a `..` segment is an error, and so is one that matches no file of the project, as in a check."
   }
   flag "--help" help="Print how to use alibi init, and exit" {
     long_help "Prints how to use alibi init on standard output, and exits with 0, without writing anything, wherever it stands on the command line and whatever else is there."
@@ -182,15 +182,15 @@ cmd "init" help="Write a new alibi file that bans a pattern, with no alibis" {
     long_help "Never opens an editor, and never waits for typing: an about that --about-file doesn't give is an error. Use it in a script."
   }
   flag "--pattern <REGEX>" var=#true var_max=1 help="The Ruby regular expression that finds what the alibi file bans" {
-    long_help "The Ruby regular expression that finds what the alibi file bans, in one line, such as '# *rubocop *: *disable'. Quote it, so that the shell leaves it to Alibi. A pattern that can match empty text, or that Ruby can't match in linear time, is an error, as in a check."
+    long_help "The Ruby regular expression that finds what the alibi file bans, in one line, such as `# *rubocop *: *disable`. Write it as `--pattern=REGEX`, with the whole word in double quotes, for the reason given with `--files`. A pattern that can match empty text, or that Ruby can't match in linear time, is an error, as in a check."
   }
   arg "<FILE>" required=#false help="The alibi file to write, which must not exist" {
     long_help "The alibi file to write, such as `.config/alibi/rubocop-disable-never.kdl`. A word with a `.` or a `/` in it is an alibi file, and so is every word after `--`. An alibi file that exists is an error: alibi init never replaces one."
   }
   // https://usage.jdx.dev/spec/reference/#examples: a command's help page shows its own examples, so that `alibi init --help`
   // shows the flags that `init` needs, which the spec can't mark as required (see above), as the root's page does.
-  example #"alibi init .config/alibi/rubocop-disable-never.kdl --files '**/*.rb' --pattern '#\s*rubocop\s*:\s*disable\b' --about-file why.txt"# lang="sh" header="Write a new alibi file" help="Writes the alibi file whole, or nothing. Without --about-file, an editor opens for the about when standard input is a terminal."
-  example "alibi init .config/alibi/rubocop-disable-never.kdl --example rubocop-disable-never" lang="sh" header="Start from an example" help="Add --files GLOB to fit the example to your folders."
+  example #"alibi init .config/alibi/rubocop-disable-never.kdl "--files=**/*.rb" "--pattern=#\s*rubocop\s*:\s*disable\b" --about-file why.txt"# lang="sh" header="Write a new alibi file" help="Writes the alibi file whole, or nothing. Without --about-file, an editor opens for the about when standard input is a terminal."
+  example "alibi init .config/alibi/rubocop-disable-never.kdl --example rubocop-disable-never" lang="sh" header="Start from an example" help="Add --files=GLOB to fit the example to your folders."
   after_help #"""
 Report a problem: https://github.com/setdef/Alibi/issues
 Documentation: https://github.com/setdef/Alibi/blob/trunk/README.md#writing-an-alibi-file
@@ -311,8 +311,8 @@ example "alibi -- unsafe" lang="sh" header="Check a file whose name has no . or 
 example "alibi list" lang="sh" header="List every alibi in .config/alibi/" help="Prints each alibi's ID and path, then its snippet and its four answers."
 example "alibi list a.kdl b.kdl" lang="sh" header="List the alibis in each alibi file"
 example "alibi list .config/alibi/rubocop-disable-never.kdl --id 0a916d4" lang="sh" header="List one alibi by its ID" help="Give --id again for more alibis in the same alibi file."
-example #"alibi init .config/alibi/rubocop-disable-never.kdl --files '**/*.rb' --pattern '#\s*rubocop\s*:\s*disable\b' --about-file why.txt"# lang="sh" header="Write a new alibi file" help="Writes the alibi file whole, or nothing. Without --about-file, an editor opens for the about when standard input is a terminal."
-example "alibi init .config/alibi/rubocop-disable-never.kdl --example rubocop-disable-never" lang="sh" header="Start from an example" help="Add --files GLOB to fit the example to your folders."
+example #"alibi init .config/alibi/rubocop-disable-never.kdl "--files=**/*.rb" "--pattern=#\s*rubocop\s*:\s*disable\b" --about-file why.txt"# lang="sh" header="Write a new alibi file" help="Writes the alibi file whole, or nothing. Without --about-file, an editor opens for the about when standard input is a terminal."
+example "alibi init .config/alibi/rubocop-disable-never.kdl --example rubocop-disable-never" lang="sh" header="Start from an example" help="Add --files=GLOB to fit the example to your folders."
 example "alibi add .config/alibi/rubocop-disable-never.kdl lib/invoice.rb:2" lang="sh" header="Start writing an alibi for a match" help="Asks the first of four questions, and writes the alibi once each has an answer."
 example "alibi amend .config/alibi/rubocop-disable-never.kdl 0a916d4 --reason-file reason.txt" lang="sh" header="Change the reason of an alibi" help="The other answers stay as they were."
 example "alibi add .config/alibi/rubocop-disable-never.kdl" lang="sh" header="Write an alibi for each match in turn" help="At a terminal, asks the four questions for each match in turn, and writes each alibi as soon as it is answered."

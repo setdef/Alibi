@@ -15,7 +15,7 @@ module Alibi
     end
 
     private def creating(file)
-      return "alibi init #{file} --files GLOB --pattern REGEX with its glob and pattern" if @examples.empty?
+      return "alibi init #{file} --files=GLOB --pattern=REGEX with its glob and pattern" if @examples.empty?
 
       "alibi init #{file} --example #{@examples.first}"
     end

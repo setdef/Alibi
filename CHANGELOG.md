@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The messages that show a command line with a glob or a pattern in it now write `--files=GLOB` and `--pattern=REGEX`,
+  which works in every shell on Windows. Ruby on Windows expands a wildcard in an argument, whatever the quotes
+  around it, unless the word starts with `--`, so `--files GLOB`, with a space, could reach Alibi as the names of
+  several files, or as the name of one. The messages are the ones Alibi prints for an alibi file written by hand, for
+  an alibi file that doesn't exist, and for an `alibi init` that leaves out `--files` or `--pattern`.
+  The examples and the descriptions of `--files` and `--pattern` in `alibi init --help` show the same form. The form
+  with a space is still accepted.
+
 ## [0.5.1] - 2026-12-05
 
 ### Changed

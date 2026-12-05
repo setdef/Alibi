@@ -7,11 +7,11 @@ class RequestInitTest < Minitest::Test
   BARE = "unsafe isn't an Alibi command: to check a file of that name, write ./unsafe"
   INIT_FIRST = "init is a command only as the first argument: to check a file of that name, write ./init"
   FLAGS = { files: ["**/*.rb"], pattern: ["#\\s*rubocop"] }.freeze
-  FILES_MISSING = "--files is missing: write the glob of the files the alibi file applies to, as --files GLOB, " \
+  FILES_MISSING = "--files is missing: write the glob of the files the alibi file applies to, as --files=GLOB, " \
     "or start from an example with --example NAME"
-  PATTERN_MISSING = "--pattern is missing: write the regular expression that finds what it bans, as --pattern REGEX, " \
+  PATTERN_MISSING = "--pattern is missing: write the regular expression that finds what it bans, as --pattern=REGEX, " \
     "or start from an example with --example NAME"
-  NO_FILE = "alibi init needs the alibi file to write: write alibi init FILE.kdl --files GLOB --pattern REGEX, " \
+  NO_FILE = "alibi init needs the alibi file to write: write alibi init FILE.kdl --files=GLOB --pattern=REGEX, " \
     "or alibi init FILE.kdl --example NAME"
   HELP = Object.new.tap do |spec|
     spec.define_singleton_method(:help) do |command = nil|
