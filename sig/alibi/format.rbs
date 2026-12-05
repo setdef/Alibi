@@ -38,5 +38,103 @@ module Alibi
     private def blocks: (AlibiFile alibi_file) -> Array[Array[CanonicalForm::Node]]
 
     private def alibi: (String path, Values values) -> CanonicalForm::Node
+
+    # A node that a format requires once, with one string: its name, how Alibi writes its
+    # string, and what goes in it.
+    #
+    # === Examples
+    #
+    #   files = Alibi::Format::RequiredText.new(:files, Alibi::CanonicalForm::Quoted, "the glob of the files to check")
+    #   files.pair
+    #   # => [:files, "the glob of the files to check"]
+    #   files.node(Alibi::Values.new({ files: "**/*.rb" }))
+    #   # => the node `files "**/*.rb"`
+    class RequiredText
+      # How Alibi writes a node's string: one of CanonicalForm's kinds of string.
+      type kind = singleton(CanonicalForm::Quoted) | singleton(CanonicalForm::Raw) | singleton(CanonicalForm::Text)
+
+      @name: Symbol
+      @kind: kind
+      @hint: String
+
+      # The node named +name+, whose string Alibi writes as +kind+, and which holds what
+      # +hint+ says, as `the glob of the files to check`.
+      def initialize: (Symbol name, kind kind, String hint) -> void
+
+      # The node's name and hint, as AlibiFile::Nodes#known takes them.
+      def pair: () -> [Symbol, String]
+
+      # Raises Error unless +nodes+ has exactly one node of this name. The message for a
+      # missing one says to add it, with the hint.
+      def vet: (AlibiFile::Nodes nodes) -> void
+
+      # The node, with the text that +values+ has for its name as its string. Raises Error,
+      # with the hint, when +values+ has none, since the format requires the node.
+      def node: (Values values) -> CanonicalForm::Node
+
+      # Checks nothing: only a Copy holds what Alibi works out from the rest of the file.
+      def check: (AlibiFile::Nodes nodes, Values values) -> void
+    end
+
+    # A node that a format allows at most once, with one integer, such as an alibi's
+    # `occurrence`.
+    #
+    # === Examples
+    #
+    #   occurrence = Alibi::Format::OptionalNumber.new(:occurrence, "which of the matches in the snippet")
+    #   occurrence.pair
+    #   # => [:occurrence, "which of the matches in the snippet"]
+    #   occurrence.node(Alibi::Values.new({}, { occurrence: 2 }))
+    #   # => the node `occurrence 2`
+    class OptionalNumber
+      @name: Symbol
+      @hint: String
+
+      # The node named +name+, which holds what +hint+ says.
+      def initialize: (Symbol name, String hint) -> void
+
+      # The node's name and hint, as AlibiFile::Nodes#known takes them.
+      def pair: () -> [Symbol, String]
+
+      # Raises Error when +nodes+ has more than one node of this name.
+      def vet: (AlibiFile::Nodes nodes) -> void
+
+      # The node, with the number that +values+ has for its name, or nil when it has none.
+      def node: (Values values) -> CanonicalForm::Node?
+
+      # Checks nothing, since a number is no copy of what Alibi works out.
+      def check: (AlibiFile::Nodes nodes, Values values) -> void
+    end
+
+    # A node that holds a copy of what Alibi works out from the rest of the file, such as an
+    # alibi's `id`. A format requires it once, and Alibi writes it as a RequiredText,
+    # afresh each time; reading checks that it holds what Alibi would write.
+    #
+    # === Examples
+    #
+    #   id = Alibi::Format::Copy.new(:id, Alibi::CanonicalForm::Quoted, "the alibi's ID")
+    #   id.check(children, Alibi::Values.new({ id: "0a916d4" }))
+    #   # raises Alibi::Error unless the `id` among +children+ is "0a916d4"
+    class Copy
+      @name: Symbol
+      @node: RequiredText
+
+      # The node named +name+, whose string Alibi writes as +kind+, and which holds what
+      # +hint+ says.
+      def initialize: (Symbol name, RequiredText::kind kind, String hint) -> void
+
+      # The node's name and hint, as RequiredText#pair gives them.
+      def pair: () -> [Symbol, String]
+
+      # Raises Error as RequiredText#vet does.
+      def vet: (AlibiFile::Nodes nodes) -> void
+
+      # The node as RequiredText#node writes it.
+      def node: (Values values) -> CanonicalForm::Node
+
+      # Raises Error, which says something other than Alibi changed the alibi file, unless
+      # the string of the node of this name among +nodes+ is the text +values+ has for it.
+      def check: (AlibiFile::Nodes nodes, Values values) -> void
+    end
   end
 end

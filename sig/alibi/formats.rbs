@@ -20,18 +20,18 @@ module Alibi
     # and its four answers, `tried`, `evidence`, `unfixable`, and `reason`, in that order.
     def self.one: () -> SealedFormat
 
-    def self.about: () -> FormatNode
+    def self.about: () -> Format::RequiredText
 
-    def self.answered: () -> Array[FormatNode | FormatCopy | FormatNumber]
+    def self.answered: () -> Array[Format::RequiredText | Format::Copy | Format::OptionalNumber]
 
-    def self.files: () -> FormatNode
+    def self.files: () -> Format::RequiredText
 
-    def self.pattern: () -> FormatNode
+    def self.pattern: () -> Format::RequiredText
 
-    def self.snippet: () -> FormatNode
+    def self.snippet: () -> Format::RequiredText
 
-    def self.reason: () -> FormatNode
+    def self.reason: () -> Format::RequiredText
 
-    def self.occurrence: () -> FormatNumber
+    def self.occurrence: () -> Format::OptionalNumber
   end
 end
