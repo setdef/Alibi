@@ -17,6 +17,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   an alibi's four answers is blank once whitespace is trimmed. A file in
   a newer format is an error that says the Alibi that wrote it reads it. An alibi file with no `format` node is read
   as before.
+
+## [0.4.7] - 2026-12-05
+
+### Added
+
+- The check reads an alibi file in format 1, which no Alibi command writes yet. Such a file opens with a comment and
+  `format 1`, has an `about` that says what it bans and why, gives each alibi an `id` and four answers, `tried`,
+  `evidence`, `unfixable`, and `reason`, and ends with a seal. Alibi reaches its verdict on it as on any alibi file.
+  It is an error, with exit status 2, when its seal doesn't match the text above it, isn't its last line, or is
+  missing, which means something other than Alibi changed the file, and when an `id` isn't its alibi's ID. A file in
+  a newer format is an error that says the Alibi that wrote it reads it. An alibi file with no `format` node is read
+  as before.
 - `alibi list` shows the four answers of an alibi in format 1, in that order, after its snippet, each after a line
   with its name, such as `tried:`.
 
@@ -210,7 +222,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   file, a pattern it refuses, an alibi file outside a git working tree, a matched file that isn't UTF-8 text, or a
   bare `alibi` with no `*.kdl` file in `.config/alibi/`.
 
-[Unreleased]: https://github.com/setdef/Alibi/compare/v0.4.6...HEAD
+[Unreleased]: https://github.com/setdef/Alibi/compare/v0.4.7...HEAD
+[0.4.7]: https://github.com/setdef/Alibi/releases/tag/v0.4.7
 [0.4.6]: https://github.com/setdef/Alibi/releases/tag/v0.4.6
 [0.4.5]: https://github.com/setdef/Alibi/releases/tag/v0.4.5
 [0.4.4]: https://github.com/setdef/Alibi/releases/tag/v0.4.4
