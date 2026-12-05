@@ -36,6 +36,21 @@ class AlibiFilesReadingTest < Minitest::Test
     assert_equal([["~a.kdl", File.join(@folder, "~a.kdl"), Alibi::AlibiFile]], yielded)
   end
 
+  def test_a_name_that_is_a_path_in_a_folder_named_for_a_tilde_is_not_read_from_the_home_folder
+    FileUtils.mkdir_p(File.join(@folder, "~"))
+    File.write(File.join(@folder, "~", "a.kdl"), VALID)
+    yielded = files("~/a.kdl").map(:failed) { |name, path, _alibi_file| [name, path] }
+
+    assert_equal([["~/a.kdl", File.join(@folder, "~", "a.kdl")]], yielded)
+  end
+
+  def test_an_absolute_name_is_its_own_path_whatever_the_folder
+    name = File.join(@folder, "sub", "b.kdl")
+    yielded = files(name).map(:failed) { |given, path, _alibi_file| [given, path] }
+
+    assert_equal([[name, name]], yielded)
+  end
+
   def test_a_name_that_starts_with_a_tilde_and_is_no_file_is_a_missing_alibi_file
     assert_equal([:failed], files("~x.kdl").map(:failed) { |*| flunk("read a missing file") })
     assert_equal("alibi: ~x.kdl: can't read the alibi file: no such file or directory\n", @err.string)
