@@ -57,11 +57,12 @@ class CommandLineHandWrittenTest < Minitest::Test
   end
 
   def test_a_list_of_the_others_goes_on
-    File.write(File.join(@folder, "todos.kdl"), sealed(HAND))
+    alibi = %(alibi "lib/a.rb" {\nsnippet "done"\nreason "Why."\n}\n)
+    File.write(File.join(@folder, "todos.kdl"), sealed("#{HAND}#{alibi}"))
 
     assert_equal(2, run_with("list", "hand.kdl", "todos.kdl"))
     assert_equal(LINE, @err.string)
-    assert_empty(@out.string)
+    assert_match(%r{\Aalibi \h{7} lib/a\.rb\n  done\n}, @out.string)
   end
 
   def test_a_list_by_id_refuses_it_the_same_way
