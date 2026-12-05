@@ -20,8 +20,15 @@ module Alibi
     end
 
     def answers(files, input:)
-      otherwise = Interactive.new(terminal: @terminal, input:, editor: @editor)
-      Answers.new(files:, stdin: @stdin, folder: @folder, otherwise:)
+      Answers.new(files:, stdin: @stdin, folder: @folder, otherwise: interactive(input))
+    end
+
+    def unavailable(input:)
+      interactive(input).unavailable
+    end
+
+    private def interactive(input)
+      Interactive.new(terminal: @terminal, input:, editor: @editor)
     end
   end
 end

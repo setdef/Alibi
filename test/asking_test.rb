@@ -73,6 +73,17 @@ class AskingTest < Minitest::Test
     assert_includes(error.message, "standard input isn't a terminal")
   end
 
+  def test_says_why_no_one_can_answer_in_an_editor
+    asking = Alibi::Asking.new(stdin: StringIO.new, terminal: false)
+
+    assert_equal("standard input isn't a terminal", asking.unavailable(input: true))
+    assert_equal("--no-input was passed", asking.unavailable(input: false))
+  end
+
+  def test_says_nothing_is_unavailable_at_a_terminal_with_input
+    assert_nil(Alibi::Asking.new(stdin: StringIO.new, terminal: true).unavailable(input: true))
+  end
+
   # A process of its own has what a run of Alibi has: its standard input, the editor that its environment names, started
   # as a real program, and the system's temporary folder. A test can't give this process those without changing its
   # environment.

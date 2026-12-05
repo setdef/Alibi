@@ -118,7 +118,7 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `Faults` | An `Error` of several faults, each a line of its own, so that a command that finds several things wrong stops with all of them and writes nothing. | No |
 | `NextQuestion` | The next question, as `Faults` of several lines: which question it is, its text, how to answer it with its flag, and how to stop. | No |
 | `Answers` | Takes the answer to each question of a command: from the file the question's flag names, with `-` for standard input, and otherwise from what answers when no flag does. | Reads files and standard input |
-| `Interactive` | Answers a question that no flag gave a file for: by the editor when standard input is a terminal and `--no-input` wasn't passed, and otherwise with an error that names the flag. | No |
+| `Interactive` | Answers a question that no flag gave a file for: by the editor when standard input is a terminal and `--no-input` wasn't passed, and otherwise with an error that names the flag. It also says why no editor can ask, for a command that needs one for every question. | No |
 | `Editor` | Answers a question in the editor that `$VISUAL`, or else `$EDITOR`, names, in a file under the system's temporary folder that is removed afterwards, Ctrl-C included. | Makes and removes a folder and a file |
 | `EditorCommand` | The words of the editor's command, split as a shell splits them, and the stop for each way the editor can fail: a status other than 0, or a program that can't start. | No |
 | `AnswerFile` | The file in which a person writes an answer: writes the template to it, lets something edit it, and reads the answer from what the person left. | Writes and reads one file |

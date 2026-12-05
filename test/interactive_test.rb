@@ -52,6 +52,19 @@ class InteractiveTest < Minitest::Test
     assert_equal(QUESTION.missing("--no-input was passed").message, error.message)
   end
 
+  def test_says_nothing_is_unavailable_at_a_terminal_with_input
+    assert_nil(interactive(terminal: true, input: true).unavailable)
+  end
+
+  def test_says_why_no_one_can_answer_with_no_terminal
+    assert_equal("standard input isn't a terminal", interactive(terminal: false, input: true).unavailable)
+  end
+
+  def test_says_no_input_was_passed_first_when_there_is_no_terminal_either
+    assert_equal("--no-input was passed", interactive(terminal: true, input: false).unavailable)
+    assert_equal("--no-input was passed", interactive(terminal: false, input: false).unavailable)
+  end
+
   private def interactive(terminal:, input:)
     Alibi::Interactive.new(terminal:, input:, editor: @editor)
   end

@@ -41,5 +41,13 @@ module Alibi
     # path its flag was given. A relative path is read from the folder. +input+ is false after
     # `--no-input`, and then no editor is opened.
     def answers: (Hash[Question, String] files, input: bool) -> Answers
+
+    # Why no editor can ask a question, as Interactive#unavailable says it: `--no-input was
+    # passed`, or `standard input isn't a terminal`. Nil when an editor can, so that a command
+    # that needs one for every question can tell before it asks the first. +input+ is false
+    # after `--no-input`.
+    def unavailable: (input: bool) -> String?
+
+    private def interactive: (bool input) -> Interactive
   end
 end

@@ -10,9 +10,16 @@ module Alibi
     end
 
     def answer(question)
-      return @editor.answer(question) if @terminal && @input
+      cause = unavailable
+      raise(question.missing(cause)) if cause
 
-      raise(question.missing(@input ? "standard input isn't a terminal" : "--no-input was passed"))
+      @editor.answer(question)
+    end
+
+    def unavailable
+      return if @terminal && @input
+
+      @input ? "standard input isn't a terminal" : "--no-input was passed"
     end
   end
 end

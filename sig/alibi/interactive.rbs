@@ -29,5 +29,9 @@ module Alibi
     # the cause: `--no-input was passed`, which comes first, or `standard input isn't a
     # terminal`.
     def answer: (Question question) -> Answer
+
+    # Why no one can answer in an editor, as a phrase: `--no-input was passed`, which comes
+    # first, or `standard input isn't a terminal`. Nil when someone can.
+    def unavailable: () -> String?
   end
 end
