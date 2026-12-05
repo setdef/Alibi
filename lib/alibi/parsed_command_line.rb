@@ -2,7 +2,7 @@
 
 module Alibi
   class ParsedCommandLine
-    COMMANDS = %w[init list].freeze
+    COMMANDS = %w[add init list].freeze
     public_constant(:COMMANDS)
 
     def initialize(command: nil, flags: {}, files_before_separator: [], files_after_separator: [])
@@ -19,6 +19,10 @@ module Alibi
 
     def init?
       @command == "init"
+    end
+
+    def add?
+      @command == "add"
     end
 
     def bare?

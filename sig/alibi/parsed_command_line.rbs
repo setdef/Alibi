@@ -33,7 +33,8 @@ module Alibi
     # A command line that names the command +command+, or none when it is +nil+.
     # +flags+ are the flags it uses, each by its name without its dashes, as a symbol, with
     # the values it was written with in the order written, none for a flag that takes no
-    # value, and the files are the words that name an alibi file, those before the `--` and
+    # value, and the arguments that name no alibi file, such as `add`'s `match`, by their
+    # names, with their values, and the files are the words that name an alibi file, those before the `--` and
     # those after it.
     def initialize: (?command: String?, ?flags: Hash[Symbol, Array[String]], ?files_before_separator: Array[String], ?files_after_separator: Array[String]) -> void
 
@@ -42,6 +43,9 @@ module Alibi
 
     # Whether the command is `init`.
     def init?: () -> bool
+
+    # Whether the command is `add`.
+    def add?: () -> bool
 
     # Whether nothing comes after the command: no flag and no alibi file, as in `alibi init`.
     # Only a command that needs arguments cares, so a command line with no command is as bare

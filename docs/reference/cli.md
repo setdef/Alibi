@@ -77,6 +77,14 @@ Add --files GLOB to fit the example to your folders.
 alibi init .config/alibi/rubocop-disable-never.kdl --example rubocop-disable-never
 ```
 
+**Start writing an alibi for a match**
+
+Asks the first of four questions, and writes the alibi once each has an answer.
+
+```sh
+alibi add .config/alibi/rubocop-disable-never.kdl lib/invoice.rb:2
+```
+
 **Print the version**
 
 ```sh
@@ -100,6 +108,43 @@ alibi --version
 | `1` | An alibi file failed, and none had an error. |
 | `2` | An error: a command line Alibi can't use, such as an unknown option or a word with no `.` or `/` in it; an alibi file that is missing, unreadable, or isn't valid; a glob that matches no file; a pattern Alibi refuses; a matched file that isn't UTF-8 text; no `git` on the `PATH`; or a bare `alibi` with no `*.kdl` file in `.config/alibi/`. |
 | `130` | Someone interrupted Alibi with Ctrl-C. Alibi writes `alibi: interrupted` on standard error, with no backtrace, and stops, with nothing half written: a check and a list only read, and `alibi init` removes its temporary file. On Unix, it ends by SIGINT, which a shell shows as 130; on Windows, it exits with 130. |
+
+## `alibi add`
+
+- **Usage:** `alibi add [FLAGS] [FILE] [MATCH]`
+
+Writes an alibi for the match that MATCH names into FILE, an alibi file that alibi init wrote, sealed, after four questions that it asks one at a time: what was tried, to fix the code instead; the evidence; why a fix is impossible; and the reason the match is necessary at its place. Each answer comes from the file its flag names, with - for standard input, or else from the editor that VISUAL or EDITOR names when standard input is a terminal. With neither, it shows the next question, its flag, and how to stop, writes nothing, and exits with 2. An answer with nothing in it stops the command, and nothing is written: fix the code instead. It chooses the snippet, the fewest lines around the match that occur once in its file, and writes the alibi file whole.
+
+### Arguments
+- **`[FILE]`** — The alibi file to add the alibi to, such as `.config/alibi/rubocop-disable-never.kdl`, in format 1, sealed, as alibi init writes it. A word with a `.` or a `/` in it is an alibi file, and so is every word after `--`. An alibi file written by hand is an error.
+- **`[MATCH]`** — The match to excuse, as its path and the line where it starts, such as lib/invoice.rb:2, which is how the check prints the line of a match with no alibi. When several matches start on that line, add the column where the one you mean starts, such as lib/invoice.rb:2:20.
+
+### Flags
+- **`--evidence-file <PATH>`** — The file that holds the answer to the second question, evidence: what shows that the match is necessary at its place. - reads standard input. Without it, the editor asks the question at a terminal, and otherwise alibi add shows the question and stops.
+- **`--help`** — Prints how to use alibi add on standard output, and exits with 0, without writing anything.
+- **`--no-input`** — Never opens an editor, and never waits for typing: a question that no flag answers is shown, and nothing is written. Use it in a script.
+- **`--reason-file <PATH>`** — The file that holds the answer to the fourth question, reason: why the match is necessary at its place, for a reader who wasn't there. - reads standard input. Without it, the editor asks the question at a terminal, and otherwise alibi add shows the question and stops.
+- **`--tried-file <PATH>`** — The file that holds the answer to the first question, tried: what was tried, to fix the code instead. - reads standard input. Without it, the editor asks the question at a terminal, and otherwise alibi add shows the question and stops.
+- **`--unfixable-file <PATH>`** — The file that holds the answer to the third question, unfixable: why no change to the code can remove the match. - reads standard input. Without it, the editor asks the question at a terminal, and otherwise alibi add shows the question and stops.
+
+### Exit Status
+
+| Code | Meaning |
+| ---- | ------- |
+| `0` | The alibi was written, or the command line was add --help. |
+| `1` | Not used: add checks no alibi file. |
+| `2` | An error, and nothing was written: a command line Alibi can't use, such as one with no argument, which prints the help of add on standard error, a missing MATCH, a flag given twice, or an unknown option; an alibi file that is missing, written by hand, or isn't valid; a MATCH that names no match, several, or one that an alibi excuses already; a question with no answer, which shows the question; an answer with nothing in it; or an alibi file that changed while the questions were asked. |
+| `130` | Someone interrupted Alibi with Ctrl-C. Alibi writes `alibi: interrupted` on standard error, with no backtrace, and stops, with nothing written and no temporary file left behind. On Unix, it ends by SIGINT, which a shell shows as 130; on Windows, it exits with 130. |
+
+### Examples
+
+**Start writing an alibi for a match**
+
+Asks the first question, in an editor at a terminal, or shows it and stops.
+
+```sh
+alibi add .config/alibi/rubocop-disable-never.kdl lib/invoice.rb:2
+```
 
 ## `alibi init`
 

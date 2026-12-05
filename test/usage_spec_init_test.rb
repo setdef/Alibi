@@ -80,7 +80,8 @@ class UsageSpecInitTest < Minitest::Test
     root = Ferro::UsageLib::Spec.parse_file(File.expand_path("../alibi.usage.kdl", __dir__)).cmd
     limits = [root, *root.subcommands.values].flat_map { |command| command.flags.filter_map(&:var_max) }
 
-    assert_equal([1, 1, 1, 1], limits)
+    refute_empty(limits)
+    assert_equal([1], limits.uniq)
   end
 
   def test_a_second_alibi_file_is_a_fault

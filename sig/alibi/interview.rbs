@@ -1,0 +1,42 @@
+module Alibi
+  # The four questions that `alibi add` asks before it writes an alibi, in the order #57
+  # accepted: `tried`, what was tried to fix the code instead; `evidence`, what shows that
+  # the match is necessary; `unfixable`, why no change to the code can remove it; and
+  # `reason`, why the match is necessary at its place. Each says how to stop and fix the
+  # code instead. A question that no flag answers and no editor can ask is shown as the
+  # next question, one at a time, with its text, the command line to run with its flag
+  # added, and how to stop, so that someone with no terminal answers each in turn.
+  #
+  # === Examples
+  #
+  #   interview = Alibi::Interview.new(request)
+  #   interview.answers(surroundings.answers(interview.files, input: request.input?))
+  #   # => { tried: "...", evidence: "...", unfixable: "...", reason: "..." }
+  class Interview
+    # The text of each question, by its name, in the order #57 asks them, so that the person
+    # who answers the last has thought through the first three.
+    QUESTIONS: Hash[Symbol, String]
+
+    @request: AddRequest
+    @questions: Array[Question]
+
+    # The questions of +request+, which names the alibi file, the match, and the files that
+    # hold answers.
+    def initialize: (AddRequest request) -> void
+
+    # Each question whose flag the command line gave, to the path the flag named.
+    def files: () -> Hash[Question, String]
+
+    # The answer to each question, by its name, in order, as +answers+ takes them. Raises
+    # NextQuestion, naming which of the four it is and the command line to run with its
+    # flag, when a question has no answer to take, and Stopped when an answer has nothing in
+    # it.
+    def answers: (Answers answers) -> Hash[Symbol, String]
+
+    private def asked: (Answers answers, Question question, Integer index) -> String
+
+    private def heading: (Integer index) -> String
+
+    private def command: () -> String
+  end
+end

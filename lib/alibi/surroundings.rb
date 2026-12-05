@@ -23,6 +23,10 @@ module Alibi
       NewFile.new(name, folder: @folder)
     end
 
+    def existing_file(name)
+      ExistingFile.read(name, folder: @folder)
+    end
+
     def project_of(name)
       # The folders above an alibi file that isn't written yet may not exist, and git knows only those that do.
       folder = File.dirname(File.absolute_path(name, @folder))

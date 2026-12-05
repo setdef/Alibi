@@ -7,6 +7,9 @@ module Alibi
     ROLE = Ferro::UsageLib::Parse::TokenRole
     private_constant(:ROLE)
 
+    FILE = "FILE"
+    public_constant(:FILE)
+
     def initialize(token)
       @token = token
       freeze
@@ -21,8 +24,11 @@ module Alibi
     end
 
     def file_names
-      arguments = @token.roles.grep(ROLE::Arg) #: Array[Ferro::UsageLib::Parse::TokenRole::Arg]
-      command? ? [to_s] : arguments.flat_map(&:values)
+      return [to_s] if command?
+
+      files = @token.roles.grep(ROLE::Arg) #: Array[Ferro::UsageLib::Parse::TokenRole::Arg]
+      files.select { |role| role.arg.name == FILE }
+        .flat_map(&:values)
     end
 
     def to_s

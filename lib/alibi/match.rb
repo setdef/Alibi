@@ -34,6 +34,10 @@ module Alibi
       "#{on}: #{@text}"
     end
 
+    def alibi(snippet, answers, occurrence)
+      AlibiFile::Alibi.new(path: @path, snippet:, answers:, occurrence:)
+    end
+
     def failure(alibis)
       count = alibis.size
       return self if count.zero?

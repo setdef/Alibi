@@ -129,6 +129,10 @@ module Alibi
     # since nothing says which alibi file to name.
     def check: (_Project project, ?name: String?) -> Verdict
 
+    # Every match of the pattern in +file+, as Pattern#matches finds them, so that `alibi
+    # add` counts the matches around the one it excuses.
+    def matches_in: (ProjectFile file) -> Array[Match]
+
     # The paths of +project+ that the glob matches, which a check reads, though this reads
     # none of them and runs no pattern. Raises Error when it matches none, as #check does,
     # so that a command that writes an alibi file refuses a glob that a check would refuse.

@@ -36,6 +36,10 @@ module Alibi
     # The snippet: the chosen lines of the file, as they are in it, joined with LF.
     def snippet: () -> Snippet
 
+    # The alibi for the match, with the chosen snippet and occurrence, and +answers+, the
+    # text of each answer by the name of its question, in order.
+    def alibi: (Hash[Symbol, String] answers) -> AlibiFile::Alibi
+
     # Which of the matches in the snippet is this one, counting from 1, when the snippet
     # holds more than one, and nil when it holds this one alone.
     def occurrence: () -> Integer?

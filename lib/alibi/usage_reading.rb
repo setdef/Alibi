@@ -15,11 +15,8 @@ module Alibi
     end
 
     def read
+      flags = UsageValues.new(@output).to_h
       ParsedCommandLine.new(command: @command, flags:, files_before_separator: before, files_after_separator: after)
-    end
-
-    private def flags
-      @output.flags.to_h { |flag, value| [flag.name.to_sym, UsageValue.new(value).to_a] }
     end
 
     private def before

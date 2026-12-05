@@ -1,0 +1,36 @@
+module Alibi
+  # Excusing one match of an alibi file in a project, as `alibi add` does it: the verdict on
+  # the alibi file as it is, the match that a match address picks among its matches, the
+  # snippet chosen for it, and the alibi file with the new alibi, checked against the
+  # verdict before.
+  #
+  # === Examples
+  #
+  #   excusing = Alibi::Excusing.new(alibi_file, project, "todo.kdl")
+  #   match = excusing.match(address)
+  #   alibi = excusing.choice(address, match).alibi(answers)
+  #   excusing.added(alibi, match)
+  #   # => the alibi file with the alibi added, or raises Alibi::Error
+  class Excusing
+    @alibi_file: AlibiFile
+    @project: _Project
+    @name: String
+    @before: Verdict
+
+    # The excusing of a match of +alibi_file+, named +name+ on the command line, in
+    # +project+, which it checks at once. Raises Error as AlibiFile#check does.
+    def initialize: (AlibiFile alibi_file, _Project project, String name) -> void
+
+    # The match that +address+ picks, as PickedMatch picks it among the verdict's matches.
+    def match: (MatchAddress address) -> Match
+
+    # The snippet chosen for +match+, in the file at +address+'s path, among the matches the
+    # alibi file's pattern finds there.
+    def choice: (MatchAddress address, Match match) -> SnippetChoice
+
+    # The alibi file with +alibi+ added for +match+, once Addition has checked the verdict
+    # on it against the verdict before. Raises Error as AlibiFile#adding and Addition#check
+    # do.
+    def added: (AlibiFile::Alibi alibi, Match match) -> AlibiFile
+  end
+end

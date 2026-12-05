@@ -1,0 +1,23 @@
+module Alibi
+  # The values of a command line, by name, as usage-lib read them: each flag's, by its name
+  # without its dashes, and each argument's that names no alibi file, such as the `MATCH`
+  # of `add`, by its name in lowercase. A flag that takes no value has none.
+  #
+  # === Examples
+  #
+  #   output = Ferro::UsageLib::Parser.new(spec).explain(%w[alibi add a.kdl lib/a.rb:2 --tried-file t.txt])
+  #   Alibi::UsageValues.new(output).to_h
+  #   # => { "tried-file": ["t.txt"], match: ["lib/a.rb:2"] }
+  class UsageValues
+    @output: Ferro::UsageLib::Parse::ParseOutput
+
+    # The values in +output+, which Ferro::UsageLib::Parser#explain answered.
+    def initialize: (Ferro::UsageLib::Parse::ParseOutput output) -> void
+
+    # The values by name: the flags', then the arguments' that name no alibi file, each as
+    # the strings they were written with.
+    def to_h: () -> Hash[Symbol, Array[String]]
+
+    private def arguments: () -> Hash[Symbol, Array[String]]
+  end
+end

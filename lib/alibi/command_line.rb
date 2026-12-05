@@ -32,9 +32,8 @@ module Alibi
     end
 
     private def perform(request)
-      return check_or_list(request) unless request.init?
-
-      Initializing.new(request.init, surroundings: @surroundings, out: @out).run
+      writing = request.writing(@surroundings, @out)
+      writing ? writing.run : check_or_list(request)
     end
 
     private def check_or_list(request)

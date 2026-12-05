@@ -57,6 +57,10 @@ module Alibi
       hear(files, files.transform_values { |file| @pattern.matches(file) }, name)
     end
 
+    def matches_in(file)
+      @pattern.matches(file)
+    end
+
     def files_in(project)
       paths = @glob.select(project.paths)
       return paths unless paths.empty?

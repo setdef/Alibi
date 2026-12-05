@@ -62,6 +62,13 @@ class SnippetChoiceTest < Minitest::Test
     assert_equal(["x # TODO # TODO", 2], [choice.snippet.as_copied, choice.occurrence])
   end
 
+  def test_counts_to_the_match_among_matches_found_by_another_run_of_the_pattern
+    file = Alibi::ProjectFile.new("lib/a.rb", "x # TODO # TODO\n")
+    choice = Alibi::SnippetChoice.new(file, file.matches(/TODO/).last, file.matches(/TODO/))
+
+    assert_equal(2, choice.occurrence)
+  end
+
   def test_counts_to_the_match_among_the_others_in_the_lines_it_grew_by
     choice = choice("x # TODO\ny # TODO\nx # TODO\nz\n", line: 3)
 

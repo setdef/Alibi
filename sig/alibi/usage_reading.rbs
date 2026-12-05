@@ -16,12 +16,11 @@ module Alibi
     # A reading of +output+, which Ferro::UsageLib::Parser#explain answered.
     def initialize: (Ferro::UsageLib::Parse::ParseOutput output) -> void
 
-    # The command line the output holds. The command is `list` only when usage read it
+    # The command line the output holds, with the values of an argument that names no alibi
+    # file, such as the `MATCH` of `add`, by the argument's name in lowercase, as a flag's. The command is `list` only when usage read it
     # as the first word; usage also reads it after a flag, and there it is one of the words
     # that name alibi files, in its place, for a Request to refuse.
     def read: () -> ParsedCommandLine
-
-    private def flags: () -> Hash[Symbol, Array[String]]
 
     private def before: () -> Array[String]
 

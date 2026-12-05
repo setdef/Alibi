@@ -55,6 +55,17 @@ module Alibi
     # can't use, unless it has `--help`, which prints the help of `list` as it does without
     # `--id`.
     #
+    # With `add` as the first argument, it writes an alibi for the match that the match
+    # address names into an alibi file that `alibi init` wrote, as Alibi::Adding does, after
+    # its four questions, writes a line to +out+ that says which alibi it added and the
+    # command that checks it, and returns 0. It writes nothing, and returns 2 after lines to
+    # +err+ that say why, when the alibi file is missing, was written by hand, or isn't
+    # valid, when no match it can excuse is at the address, when a question has no answer,
+    # which it shows as the next question, when an answer has nothing in it, and when the
+    # alibi file changed while the questions were asked. A bare `alibi add` writes the help
+    # page of `add` to +err+, and a command line with no alibi file or no match address ends
+    # with the hint.
+    #
     # With `init` as the first argument, it writes a new alibi file, as Alibi::Initializing
     # does, and writes a line to +out+ that says which file it wrote and the command that
     # checks it, and returns 0. It writes nothing, and returns 2 after a line to +err+ that

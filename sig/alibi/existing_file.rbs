@@ -1,0 +1,49 @@
+module Alibi
+  # An alibi file that a command changes, as `alibi add` does, read once: the alibi file
+  # its bytes hold, which has to be one that `alibi init` wrote, and a write that replaces
+  # the file whole, through WholeWrite with a rename that replaces it, and only when the
+  # file is still as it was read, since a person may spend minutes answering questions in
+  # between.
+  #
+  # === Examples
+  #
+  #   file = Alibi::ExistingFile.read(".config/alibi/todos.kdl", folder: Dir.pwd)
+  #   changed = file.alibi_file.adding(alibi)
+  #   file.write(Alibi::Formats.one.write(changed))
+  class ExistingFile
+    @name: String
+    @path: String
+    @bytes: String
+    @whole: WholeWrite
+
+    # The file named +name+, read now, which is relative to +folder+ unless it is absolute.
+    # A leading `~` is a name like any other. +name+ is how messages call it. +rename+ is
+    # WholeWrite's, which a test gives. Raises Error when the file doesn't
+    # exist, saying to write it first with `alibi init`, and when it can't be read, naming
+    # it and saying why in the system's words.
+    def self.read: (String name, folder: String, ?rename: WholeWrite::_Rename) -> ExistingFile
+
+    # The file named +name+, at +path+, whose bytes were +bytes+ when it was read, written
+    # through +whole+. ExistingFile.read makes one.
+    def initialize: (String name, String path, String bytes, WholeWrite whole) -> void
+
+    # The alibi file that the bytes hold. Raises Error, naming the file, as AlibiFile.parse
+    # does, and when the alibi file was written by hand, which no command seals as it
+    # stands, saying to write a new one with `alibi init`.
+    def alibi_file: () -> AlibiFile
+
+    # Replaces the file with +text+, written whole, when its bytes are still those it was
+    # read with. Raises Error, writing nothing, when they aren't, saying to run the command
+    # again, and when the file can't be read or written, naming it and saying why in the
+    # system's words.
+    def write: (String text) -> void
+
+    def self.unread: (String name, SystemCallError error) -> String
+
+    private def named: [T] () { () -> T } -> T
+
+    private def by_hand: () -> String
+
+    private def changed: () -> String
+  end
+end

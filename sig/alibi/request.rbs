@@ -66,6 +66,18 @@ module Alibi
     # where its about comes from. It has nothing to say when the command isn't `init`.
     def init: () -> InitRequest
 
+    # Whether the command is `add`, which asks Alibi to write an alibi for one match.
+    def add?: () -> bool
+
+    # What the command line asks of `add`: the alibi file, the match address, and where the
+    # answers come from. It has nothing to say when the command isn't `add`.
+    def add: () -> AddRequest
+
+    # The command that writes an alibi file, which the command line asks for: Initializing
+    # for `init`, Adding for `add`, each with +surroundings+ and writing its line to +out+,
+    # or nil for a check or a list.
+    def writing: (Surroundings surroundings, IO | StringIO out) -> (Initializing | Adding)?
+
     # The values of `--id`, in the order written and as written, each meant as the start of
     # an alibi's ID, though whether one is is for IdStart to say. Empty when the command line
     # doesn't use the flag, and then `list` lists every alibi.

@@ -1,0 +1,45 @@
+module Alibi
+  # What `alibi add FILE.kdl PATH:LINE` does: writes an alibi for one match into an alibi
+  # file that `alibi init` wrote, after four questions, and says which alibi it added and
+  # the command that checks it.
+  #
+  # Before the first question, it reads the alibi file, refuses one that is missing or was
+  # written by hand, checks the project as a check does, and picks the match, refusing one
+  # that no match is at or that an alibi excuses already, so that no one answers for an
+  # alibi that can't be written. It chooses the snippet, asks the questions through the
+  # Interview, adds the alibi after the last alibi for its file, and checks the verdict
+  # again before it writes. It writes the alibi file whole, through the format-1 writer and
+  # WholeWrite, and only when the file is as it was read.
+  #
+  # === Examples
+  #
+  #   request = Alibi::Request.new(Alibi::UsageSpec.new.read(%w[add todo.kdl lib/a.rb:2 --tried-file t.txt ...]))
+  #   Alibi::Adding.new(request.add, surroundings:, out: $stdout).run
+  #   # prints "added the alibi 0a916d4 for lib/a.rb:2:5 to todo.kdl; to check it, run alibi todo.kdl"
+  #   # => 0
+  class Adding
+    @request: AddRequest
+    @surroundings: Surroundings
+    @out: IO | StringIO
+
+    # The command of +request+. +surroundings+ has the folder where a relative name is, the
+    # project that holds the alibi file, the alibi file on disk, and the answers, which the
+    # request's answer flags and `--no-input` shape. +out+ gets the line that says what was
+    # added.
+    def initialize: (AddRequest request, surroundings: Surroundings, out: IO | StringIO) -> void
+
+    # Writes the alibi and answers 0. Raises Error, with nothing written, when the alibi file
+    # is missing, was written by hand, or isn't valid, as a check would say, naming it; when
+    # PickedMatch refuses the match; when a question has no answer to take, as its next
+    # question; when an answer has nothing in it, as Stopped; when Addition refuses the new
+    # alibi; and when the alibi file changed while the questions were asked, or can't be
+    # written. Raises Interrupt on Ctrl-C, with nothing written and no temporary file left.
+    def run: () -> Integer
+
+    private def added_to: (Excusing excusing) -> [AlibiFile, String]
+
+    private def answered: () -> Hash[Symbol, String]
+
+    private def tell: (String said) -> Integer
+  end
+end

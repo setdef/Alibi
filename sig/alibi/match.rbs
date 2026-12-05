@@ -42,6 +42,11 @@ module Alibi
     # counting from 1, as `alibi add` takes it.
     def address: () -> String
 
+    # The alibi for the match's file, from the project root, whose snippet is +snippet+,
+    # whose answers are +answers+, and whose occurrence is +occurrence+, as `alibi add`
+    # writes it. Raises Error as AlibiFile::Alibi.new does.
+    def alibi: (Snippet snippet, Hash[Symbol, String] answers, Integer? occurrence) -> AlibiFile::Alibi
+
     # The match as `PATH:LINE: TEXT`, the form editors and terminals link to the line.
     def to_s: () -> String
 

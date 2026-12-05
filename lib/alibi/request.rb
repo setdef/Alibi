@@ -7,6 +7,7 @@ module Alibi
       parsed.unseparated_files.each { |argument| file_named(argument) }
       one_file_for_ids
       init.refuse_incomplete
+      add.refuse_incomplete
     end
 
     def answers(usage_spec)
@@ -23,6 +24,20 @@ module Alibi
 
     def init
       InitRequest.new(@parsed)
+    end
+
+    def add?
+      @parsed.add?
+    end
+
+    def add
+      AddRequest.new(@parsed)
+    end
+
+    def writing(surroundings, out)
+      return Initializing.new(init, surroundings:, out:) if init?
+
+      Adding.new(add, surroundings:, out:) if add?
     end
 
     def ids
