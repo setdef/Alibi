@@ -2,24 +2,28 @@
 
 module Alibi
   class Match
-    def initialize(path:, line:, text:, last_line: line)
+    def initialize(path:, line:, text:, last_line: line, column: 1)
       @path = path
-      @line = line
+      @lines = line..last_line
       @text = text
-      @last_line = last_line
+      @column = column
       freeze
     end
 
     def starts_before?(line)
-      @line < line
+      @lines.begin < line
     end
 
     def within?(lines)
-      lines.cover?(@line) && lines.cover?(@last_line)
+      lines.cover?(@lines)
+    end
+
+    def address
+      "#{on}:#{@column}"
     end
 
     def to_s
-      "#{@path}:#{@line}: #{@text}"
+      "#{on}: #{@text}"
     end
 
     def failure(alibis)
@@ -27,7 +31,11 @@ module Alibi
       return self if count.zero?
 
       # One alibi for each match, so each reason is tied to one place.
-      "#{@path}:#{@line}: #{count} alibis excuse this match: #{Series.new(alibis)}; keep one: #{@text}" if count > 1
+      "#{on}: #{count} alibis excuse this match: #{Series.new(alibis)}; keep one: #{@text}" if count > 1
+    end
+
+    private def on
+      "#{@path}:#{@lines.begin}"
     end
   end
 end

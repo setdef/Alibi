@@ -21,7 +21,8 @@ module Alibi
 
     # Every match of +regexp+ in the text, in order: two on one line are two matches, and
     # a match that spans lines is on the line where it starts, and knows the line where it
-    # ends. A match that starts on a line break is on the line the break ends.
+    # ends. A match that starts on a line break is on the line the break ends. Each knows
+    # the column where it starts, counting characters from 1.
     #
     # Raises Error, naming the file, when +regexp+ runs over the text for longer than
     # its timeout.

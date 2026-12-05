@@ -5,6 +5,7 @@ The words Alibi's code, documentation, and issues use, with the meaning each has
 | Word | Meaning | Avoid |
 | --- | --- | --- |
 | **match** | What an alibi file's pattern finds in the files the alibi file applies to. | hit |
+| **match address** | Where a match starts, as a command line names it: its path from the project root, a colon, and the line where it starts, as the check's `PATH:LINE: TEXT` line gives them, such as `lib/invoice.rb:2`. When several matches start on that line, a colon and the column where the match starts follow, counting characters from 1, such as `lib/invoice.rb:2:5`. | location, position, place (a place is where a snippet occurs) |
 | **alibi** | One item in an alibi file: the path of a file, from the project root, a snippet of that file that identifies one match, and the reason that match is necessary at its place. In format 1 it also holds its ID and the answers to three more questions: `tried`, `evidence`, and `unfixable`. It excuses that match and no other. | entry, approval, exception, allow |
 | **alibi file** | A KDL file, named on the command line, that lists the files it applies to, a pattern, and its alibis. In format 1 it also holds its `about` and a seal. | ledger, exceptions file, allow-list, baseline (a baseline lists existing violations to tolerate, with nothing in the source marking them) |
 | **glob** | An alibi file's `files` value: a pattern of paths, from the project root, that matches the files the alibi file applies to. | file pattern (a pattern is the regexp) |

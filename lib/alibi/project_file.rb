@@ -27,7 +27,11 @@ module Alibi
     private def match_at(match_data)
       offset, finish = match_data.byteoffset(0) #: [Integer, Integer]
       Match.new(
-        path: @path, line: @lines.number(offset), text: @lines.at(offset), last_line: @lines.number(finish - 1)
+        path: @path,
+        line: @lines.number(offset),
+        text: @lines.at(offset),
+        last_line: @lines.number(finish - 1),
+        column: @lines.column(offset)
       )
     end
   end

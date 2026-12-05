@@ -31,6 +31,18 @@ class ProjectFileTest < Minitest::Test
     assert_equal(["a.md:2: 日本語 é"], matches(file, /語/))
   end
 
+  def test_each_match_has_the_address_of_where_it_starts_with_its_column_in_characters
+    file = Alibi::ProjectFile.new("a.md", "x TODO\né TODO TODO\nTODO\n")
+
+    assert_equal(["a.md:1:3", "a.md:2:3", "a.md:2:8", "a.md:3:1"], file.matches(/TODO/).map(&:address))
+  end
+
+  def test_the_address_of_a_match_that_spans_lines_is_where_it_starts
+    file = Alibi::ProjectFile.new("a.rb", "a begin\nrescue\n")
+
+    assert_equal(["a.rb:1:3"], file.matches(/begin\nrescue/).map(&:address))
+  end
+
   def test_finds_the_matches_of_a_file_of_short_lines_in_steps_that_grow_with_the_lines
     found = assert_linear_steps(1000) do |size|
       file = Alibi::ProjectFile.new("big.txt", "a\n" * size)

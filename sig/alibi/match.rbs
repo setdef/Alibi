@@ -1,22 +1,25 @@
 module Alibi
   # One match of an alibi file's pattern: where it is, the lines where it starts and
-  # ends, and the line where it starts.
+  # ends, the column where it starts, and the line where it starts.
   #
   # === Examples
   #
-  #   Alibi::Match.new(path: "lib/app.rb", line: 3, text: "x = 1 # TODO").to_s
+  #   match = Alibi::Match.new(path: "lib/app.rb", line: 3, text: "x = 1 # TODO", column: 7)
+  #   match.to_s
   #   # => "lib/app.rb:3: x = 1 # TODO"
+  #   match.address
+  #   # => "lib/app.rb:3:7"
   class Match
     @path: String
-    @line: Integer
+    @lines: Range[Integer]
     @text: String
-    @last_line: Integer
+    @column: Integer
 
     # The match in the file at +path+, from the project root, that starts on +line+,
-    # counting from 1, and ends on +last_line+, the line of its last character, which is
-    # +line+ unless the match spans lines. +text+ is the line it starts on, without its
-    # line break.
-    def initialize: (path: String, line: Integer, text: String, ?last_line: Integer) -> void
+    # counting from 1, at +column+, counting characters from 1, and ends on +last_line+,
+    # the line of its last character, which is +line+ unless the match spans lines.
+    # +text+ is the line it starts on, without its line break. +column+ is 1 unless given.
+    def initialize: (path: String, line: Integer, text: String, ?last_line: Integer, ?column: Integer) -> void
 
     # Whether the match starts on a line before +line+.
     def starts_before?: (Integer line) -> bool
@@ -26,6 +29,11 @@ module Alibi
     # the break ends.
     def within?: (Range[Integer] lines) -> bool
 
+    # The match address of the match, with its column: `PATH:LINE:COLUMN`, the path from
+    # the project root, the line where it starts, and the column where it starts, both
+    # counting from 1, as `alibi add` takes it.
+    def address: () -> String
+
     # The match as `PATH:LINE: TEXT`, the form editors and terminals link to the line.
     def to_s: () -> String
 
@@ -34,5 +42,7 @@ module Alibi
     # that names each alibi, as `lib/a.rb:3: 2 alibis excuse this match: the alibi b819d75
     # for "x" on line 3 and the alibi 9a0e3c5 for "y" on lines 2 to 3; keep one: x = 1 # TODO`.
     def failure: (Array[_ToS] alibis) -> (Match | String | nil)
+
+    private def on: () -> String
   end
 end
