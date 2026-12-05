@@ -5,7 +5,7 @@ require "test_helper"
 
 # What Alibi's reading of an alibi file says in each place where the kdl gem, 2.2.0, got KDL 2 wrong or failed: a block
 # comment that never ends, a string that a backslash ends the text in, and a space or a comment after a closing brace.
-# Alibi reads with ferro-kdl 0.1.3. Each message is ferro-kdl's, so a release of ferro-kdl that words one
+# Alibi reads with ferro-kdl 0.3.0. Each message is ferro-kdl's, so a release of ferro-kdl that words one
 # differently or reads one of these texts differently fails its test, which says what changed.
 class AlibiFileKdlFaultsTest < Minitest::Test
   include(SealedText)

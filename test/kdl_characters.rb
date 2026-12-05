@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # The characters that KDL 2 forbids or reads as line breaks, which the writer of alibi files escapes. A scan of every
-# code point, written in a raw multi-line string in a document, found ferro-kdl 0.1.3 refuse each forbidden one but
+# code point, written in a raw multi-line string in a document, found ferro-kdl 0.3.0 refuse each forbidden one but
 # U+007F, which it reads as text, and read each line break as one.
 module KdlCharacters
   REFUSED = [

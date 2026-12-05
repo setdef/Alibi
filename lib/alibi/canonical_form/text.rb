@@ -12,7 +12,7 @@ module Alibi
         # last line of a text that a line break ends.
         @lines = "#{@text}\n".split("\n", -1).first(@text.count("\n") + 1)
         # A raw string can't hold a line of only whitespace: the tokenizer reads such a line as an empty one. Nor can a
-        # multi-line raw string have one line, a lone quote: ferro-kdl 0.1.3 refuses it as a single-line raw string that
+        # multi-line raw string have one line, a lone quote: ferro-kdl 0.3.0 refuses it as a single-line raw string that
         # looks like a multi-line one.
         @raw = !Escaping.new(@text).unsafe? && @lines.none?(BLANK) && @text != '"'
         freeze

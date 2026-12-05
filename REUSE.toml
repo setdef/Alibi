@@ -26,10 +26,12 @@ SPDX-FileCopyrightText = "2026 setdef"
 SPDX-License-Identifier = "MIT-0"
 
 # ferro-kdl's precompiled gems, as setdef/Ferro published them for ferro-kdl
-# 0.1.3 and as Bundler installs them from vendor/cache. Each is one archive of
-# ferro-kdl's code (Apache-2.0), its copy of magnus (MIT), and the compiled
-# code of the crates that its LICENSE-DEPENDENCIES.md lists, under MIT or
-# Apache-2.0, which the archive holds with each crate's notices.
+# 0.3.0 and as Bundler installs them from vendor/cache. Each is one archive of
+# ferro-kdl's code (Apache-2.0), its copy of magnus (MIT), the compiled code
+# of the crates that its LICENSE-DEPENDENCIES.md lists, under MIT or
+# Apache-2.0, which the archive holds with each crate's notices, and the gem's
+# README and CHANGELOG (CC-BY-4.0), snippets of the README (MIT-0), and its
+# Cargo.lock and the REUSE.toml of its copy of magnus (CC0-1.0).
 [[annotations]]
 path = ["vendor/cache/ferro-kdl-*.gem"]
 SPDX-FileCopyrightText = [
@@ -41,15 +43,19 @@ SPDX-FileCopyrightText = [
   "2021-2022 Ian Ker-Seymer",
   "2021, 2022, 2023 Matthew Sadler",
 ]
-SPDX-License-Identifier = "Apache-2.0 AND MIT"
+SPDX-License-Identifier = "Apache-2.0 AND CC-BY-4.0 AND CC0-1.0 AND MIT AND MIT-0"
 
 # ferro-usage_lib's precompiled gems, as setdef/Ferro published them for
-# ferro-usage_lib 0.10.0 and as Bundler installs them from vendor/cache. Each
-# is one archive of ferro-usage_lib's code (MIT), its copy of magnus (MIT), and
-# the compiled code of usage-lib, which holds a trimmed copy of kdl-rs and
-# adapts heck and shell-words (Apache-2.0), and of the crates that its
-# LICENSE-DEPENDENCIES.md lists, under MIT or Apache-2.0, plus the Unicode
-# tables of regex-syntax, which the archive holds with each crate's notices.
+# ferro-usage_lib 0.10.3 and as Bundler installs them from vendor/cache. Each
+# is one archive of ferro-usage_lib's code (MIT), its copy of magnus (MIT), the
+# compiled code of usage-lib, which holds a trimmed copy of kdl-rs and adapts
+# heck and shell-words (Apache-2.0), and of the crates that its
+# LICENSE-DEPENDENCIES.md lists, under MIT or Apache-2.0 (aho-corasick and
+# memchr, which offer the Unlicense or MIT, are taken under MIT), plus the
+# Unicode tables of regex-syntax, which the archive holds with each crate's
+# notices, and the gem's README and CHANGELOG (CC-BY-4.0), snippets of the
+# README (MIT-0), and its Cargo.lock and the REUSE.toml of its copy of magnus
+# (CC0-1.0).
 [[annotations]]
 path = ["vendor/cache/ferro-usage_lib-*.gem"]
 SPDX-FileCopyrightText = [
@@ -67,5 +73,6 @@ SPDX-FileCopyrightText = [
   "2021, 2022, 2023 Matthew Sadler",
   "2025 Vincent Prouillet",
   "1991-2018 Unicode, Inc.",
+  "Individual contributors",
 ]
-SPDX-License-Identifier = "Apache-2.0 AND MIT AND Unicode-DFS-2016"
+SPDX-License-Identifier = "Apache-2.0 AND CC-BY-4.0 AND CC0-1.0 AND MIT AND MIT-0 AND Unicode-DFS-2016"
