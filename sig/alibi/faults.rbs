@@ -1,0 +1,20 @@
+module Alibi
+  # Several faults at once, each a line that the command writes on standard error, starting
+  # with `alibi:`, as ErrorLines writes them, so that a command that finds several things
+  # wrong stops with all of them and nothing written. It is an Error, so the command exits
+  # with 2.
+  #
+  # === Examples
+  #
+  #   Alibi::Faults.new("a.kdl: no alibi has an ID that starts with 0000000", "a.kdl: 0a916d is no ID").faults
+  #   # => ["a.kdl: no alibi has an ID that starts with 0000000", "a.kdl: 0a916d is no ID"]
+  class Faults < Error
+    @faults: Array[String]
+
+    # The error for +faults+, in order. Its message is them, one to a line.
+    def initialize: (*String faults) -> void
+
+    # The faults, each to write on a line of its own, in the order given.
+    def faults: () -> Array[String]
+  end
+end
