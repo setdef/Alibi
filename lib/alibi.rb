@@ -113,6 +113,7 @@ require_relative("alibi/usage_word")
 require_relative("alibi/verdict")
 require_relative("alibi/verdicts")
 require_relative("alibi/version")
+require_relative("alibi/whole_write")
 
 module Alibi
 end

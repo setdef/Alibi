@@ -1,0 +1,42 @@
+module Alibi
+  # Writes a file whole: the text goes to a temporary file in the folder of the file, which
+  # is renamed to the file's path, so that no one, and no Ctrl-C or crash, sees half a file
+  # or leaves one. The rename replaces a file that is there. The temporary file's name is a
+  # dot, sixteen random digits, and `.tmp`, and the system refuses it when something is at
+  # that name already, a symlink included, so the write never goes through one. The
+  # temporary file is removed on every path, and only when this made it. NewFile writes an
+  # alibi file through it.
+  #
+  # === Examples
+  #
+  #   Alibi::WholeWrite.new("/work/.config/alibi/todos.kdl").write("files \"*\"\n")
+  class WholeWrite
+    # What renames the temporary file: File.rename, which `File.method(:rename)` is.
+    interface _Rename
+      # Renames the file at +from+ to +to+.
+      def call: (String from, String to) -> void
+    end
+
+    # What gives the digits of the temporary file's name: SecureRandom.
+    interface _Random
+      # +bytes+ random bytes as lowercase hexadecimal digits.
+      def hex: (Integer bytes) -> String
+    end
+
+    @path: String
+    @rename: _Rename
+    @random: _Random
+
+    # The write of the file at +path+, whose folder exists. +rename+ renames a file, as
+    # File.rename does, and a test gives one that fails. +random+ gives the digits of the
+    # temporary file's name, and a test gives ones that it can put a file at.
+    def initialize: (String path, ?rename: _Rename, ?random: _Random) -> void
+
+    # Writes +text+ as it is, with no line ending changed. Raises SystemCallError when the
+    # temporary file can't be made or written, or the rename fails, and Interrupt on
+    # Ctrl-C, with the temporary file removed and the file at the path as it was.
+    def write: (String text) -> void
+
+    private def through: (String temporary, String text) -> void
+  end
+end

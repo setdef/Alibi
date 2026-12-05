@@ -54,7 +54,8 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `Surroundings` | What a command asks of the system around it: the folder where Alibi runs, the project that holds a folder, the alibi files a request names, the examples, a new file, and the answers of the people at the keyboard. | Through the classes it holds |
 | `Starting` | Where the alibi file `init` writes begins: its glob and pattern from the flags, or from an example, and the about that the example says. `--files` replaces an example's glob. | No |
 | `Examples`, `Example` | The example alibi files that come with Alibi, by name, and one of them: its glob, its pattern, and its opening comment as an about, with the comment markers off. | Lists a folder and reads a file |
-| `NewFile` | A file that Alibi writes whole and only when it doesn't exist: the text goes to a temporary file in the file's folder, which is renamed to the file's name, and the temporary file is removed on every path. | Makes folders, writes and renames a file |
+| `NewFile` | A file that Alibi writes whole and only when it doesn't exist, through `WholeWrite`, after it makes the folders above it. | Makes folders, and writes through `WholeWrite` |
+| `WholeWrite` | Writes a file whole: the text goes to a temporary file in the file's folder, which is renamed to the file's path, and the temporary file is removed on every path, only when this made it. | Writes and renames a file |
 | `Asking` | The answers a command takes: from the file a flag names, with `-` for standard input, and otherwise from the editor when standard input is a terminal and `--no-input` wasn't passed. It holds standard input and the editor, so that no command does. | Through `Answers` |
 | `Match` | One match, by the lines it starts and ends on, shown as `PATH:LINE: TEXT`. | No |
 | `Snippet` | An alibi's lines without their indent, and the places they occur in a file. | No |
@@ -387,7 +388,7 @@ One thing differs from git. Git's documentation for `GIT_EDITOR` says its value 
 
 All of this comes before the question, so that no one writes an about for an alibi file that can't be written, and a file that exists is refused before it too.
 
-**The file is written whole, to a temporary file in its folder that is then renamed to its name.** `NewFile` does it, so that a Ctrl-C or a crash never leaves half an alibi file, which would fail its seal as one that something other than Alibi changed. The options weighed:
+**The file is written whole, to a temporary file in its folder that is then renamed to its name.** `WholeWrite` does it, for `NewFile` and for every command that writes an alibi file, so that a Ctrl-C or a crash never leaves half an alibi file, which would fail its seal as one that something other than Alibi changed. The options weighed:
 
 - **`File.write` to the path** lost because it leaves half a file when the process ends in the middle.
 - **`Tempfile`** lost because it creates a file that only its user can read, so the alibi file would have that mode, where a file written by `File.open` takes the mode the user's `umask` gives. It would also leave the file where a rename may cross file systems.
@@ -411,7 +412,7 @@ All of this comes before the question, so that no one writes an about for an ali
 
 **`init` writes no alibi, and a sealed file can't take one by hand.** An edit by hand breaks the seal, so a file that `alibi init` wrote bans its pattern with no exceptions until a command that adds an alibi exists ([#57](https://github.com/setdef/Alibi/issues/57)). The README says so.
 
-`test/command_line_init_test.rb`, `test/command_line_init_refusals_test.rb`, and `test/command_line_init_check_refusals_test.rb` run the command through `CommandLine` with a folder of its own, a `MemoryProject`, and an editor that a test plays. `test/new_file_test.rb` gives `NewFile` a rename that fails or is interrupted and checks that the folder is empty after, which Windows runs too, since renaming a file and the mode of a new file depend on the system.
+`test/command_line_init_test.rb`, `test/command_line_init_refusals_test.rb`, and `test/command_line_init_check_refusals_test.rb` run the command through `CommandLine` with a folder of its own, a `MemoryProject`, and an editor that a test plays. `test/new_file_temporary_test.rb` gives `NewFile` a rename that fails or is interrupted and checks that the folder is empty after, which Windows runs too, since renaming a file and the mode of a new file depend on the system.
 
 ## The writer and the seal
 

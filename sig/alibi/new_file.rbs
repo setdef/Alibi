@@ -1,9 +1,8 @@
 module Alibi
   # A file that Alibi writes whole, and only when it doesn't exist: an alibi file that
-  # `alibi init` creates. The text goes to a temporary file in the folder of the file, which
-  # is renamed to the file's name, so that no one, and no Ctrl-C or crash, sees half a file
-  # or leaves one. The temporary file is removed whatever happens. The folders above the file
-  # are made when they don't exist.
+  # `alibi init` creates. It writes through WholeWrite, so that no one, and no Ctrl-C or
+  # crash, sees half a file or leaves one. The folders above the file are made when they
+  # don't exist.
   #
   # === Examples
   #
@@ -13,29 +12,16 @@ module Alibi
   #   file.refuse_taken
   #   # raises Alibi::Error, ".config/alibi/todos.kdl exists already: ..."
   class NewFile
-    # What renames the temporary file: File.rename, which `File.method(:rename)` is.
-    interface _Rename
-      # Renames the file at +from+ to +to+.
-      def call: (String from, String to) -> void
-    end
-
-    # What gives the digits of the temporary file's name: SecureRandom.
-    interface _Random
-      # +bytes+ random bytes as lowercase hexadecimal digits.
-      def hex: (Integer bytes) -> String
-    end
-
     @name: String
     @path: String
-    @rename: _Rename
-    @random: _Random
+    @whole: WholeWrite
 
     # The file named +name+, which is relative to +folder+ unless it is absolute. A leading
     # `~` is a name like any other, as it is in a check, and never a home folder. +name+ is
     # how messages call it. +rename+ renames a file, as File.rename does, and a test gives
     # one that fails. +random+ gives the digits of the temporary file's name, and a test
     # gives ones that it can put a file at.
-    def initialize: (String name, folder: String, ?rename: _Rename, ?random: _Random) -> void
+    def initialize: (String name, folder: String, ?rename: WholeWrite::_Rename, ?random: WholeWrite::_Random) -> void
 
     # Raises Error when something is at the file's path already: a file, a folder, or a
     # symlink, whatever it points at. A command asks before it asks its questions, so that
@@ -48,9 +34,5 @@ module Alibi
     # which says why in the system's words. Ctrl-C raises Interrupt as it does anywhere.
     # Nothing is left in the folder but the file, on every path.
     def write: (String text) -> void
-
-    private def replace_with: (String text) -> void
-
-    private def through: (String temporary, String text) -> void
   end
 end
