@@ -30,12 +30,8 @@ module Alibi
     # the top of the file may have.
     def vet: (AlibiFile::Nodes nodes) -> void
 
-    # The alibis, as Format#alibis reads them.
-    def alibis: (AlibiFile::Nodes nodes) -> Array[AlibiFile::Alibi]
-
-    # Raises Error as Format#check does, when a node that holds a copy of what Alibi works
-    # out, such as an alibi's `id`, isn't what Alibi would write.
-    def check: (AlibiFile::Nodes nodes, AlibiFile alibi_file) -> void
+    # The `alibi` nodes, as Format#alibi_nodes reads them.
+    def alibi_nodes: (AlibiFile::Nodes nodes) -> AlibiFile::AlibiNodes
 
     # The whole text of +alibi_file+ in this format, sealed, from the values it gives, with
     # each alibi's ID worked out afresh. It writes no file: the commands that change alibi

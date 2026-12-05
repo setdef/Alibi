@@ -27,6 +27,11 @@ module Alibi
         @alibis.map { |alibi| alibi.values(@ids) }
       end
 
+      def values_of(alibi)
+        _path, values = alibi.values(@ids)
+        values
+      end
+
       def listed
         @alibis.map { |alibi| alibi.listed(@ids) }
       end

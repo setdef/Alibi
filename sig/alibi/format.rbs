@@ -9,7 +9,7 @@ module Alibi
   #   nodes = Alibi::AlibiFile::Nodes.new(kdl_nodes.map { Alibi::AlibiFile::Node.new(it) })
   #   format = Alibi::Formats.by_hand
   #   format.vet(nodes)
-  #   format.alibis(nodes)
+  #   format.alibi_nodes(nodes).alibis
   #   # => [an Alibi::AlibiFile::Alibi for each `alibi` node]
   class Format
     @top: FormatNodes
@@ -25,22 +25,14 @@ module Alibi
     # format requires there once.
     def vet: (AlibiFile::Nodes nodes, ?Hash[Symbol, String] frame) -> void
 
-    # The alibi of each `alibi` node among +nodes+, in order. Raises Error as
+    # The `alibi` nodes among +nodes+, in order, each read into its alibi. Raises Error as
     # AlibiFile::AlibiNode#alibi does.
-    def alibis: (AlibiFile::Nodes nodes) -> Array[AlibiFile::Alibi]
-
-    # Raises Error, naming the alibi by its path, when an `alibi` node among +nodes+ has a
-    # node that holds a copy of what Alibi works out, such as its `id`, and it doesn't
-    # hold what Alibi would write for that alibi of +alibi_file+, the file that +nodes+
-    # make.
-    def check: (AlibiFile::Nodes nodes, AlibiFile alibi_file) -> void
+    def alibi_nodes: (AlibiFile::Nodes nodes) -> AlibiFile::AlibiNodes
 
     # The blocks of nodes that SealedFormat writes for +alibi_file+ after its header: the
     # nodes at the top, then each alibi in a block of its own, in order. Raises Error as
     # FormatNodes#nodes does.
     def blocks: (AlibiFile alibi_file) -> Array[Array[CanonicalForm::Node]]
-
-    private def alibi_nodes: (AlibiFile::Nodes nodes) -> Array[AlibiFile::AlibiNode]
 
     private def alibi: (String path, Values values) -> CanonicalForm::Node
   end

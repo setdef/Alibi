@@ -22,6 +22,10 @@ module Alibi
       @alibis.values
     end
 
+    def values_of(alibi)
+      @alibis.values_of(alibi)
+    end
+
     def listed
       @alibis.listed
     end

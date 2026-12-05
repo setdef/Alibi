@@ -19,12 +19,8 @@ module Alibi
       @format.vet(nodes, FRAME)
     end
 
-    def alibis(nodes)
-      @format.alibis(nodes)
-    end
-
-    def check(nodes, alibi_file)
-      @format.check(nodes, alibi_file)
+    def alibi_nodes(nodes)
+      @format.alibi_nodes(nodes)
     end
 
     def write(alibi_file)

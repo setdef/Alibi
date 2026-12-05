@@ -11,9 +11,9 @@ module Alibi
       def alibi_file
         format = FormatVersion.new(@nodes, @source).format
         format.vet(@nodes)
-        alibi_file = built(format.alibis(@nodes))
-        format.check(@nodes, alibi_file)
-        alibi_file
+        alibi_nodes = format.alibi_nodes(@nodes)
+        # How many digits an ID needs depends on every alibi, so the copies wait for the built file.
+        alibi_nodes.checked(built(alibi_nodes.alibis))
       end
 
       private def built(alibis)

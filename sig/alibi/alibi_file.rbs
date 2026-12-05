@@ -48,6 +48,10 @@ module Alibi
     # nodes, as Alibi#values gives them.
     def alibi_values: () -> Array[[String, Values]]
 
+    # What SealedFormat writes in the nodes of +alibi+, one of the alibi file's alibis, as
+    # Alibi#values gives them, so that AlibiNode#check compares its copies with them.
+    def values_of: (Alibi alibi) -> Values
+
     # The alibi file whose KDL is +source+, as bytes or as a string.
     #
     # Raises Error when +source+ isn't UTF-8, isn't KDL 2 (the message ends with the line
@@ -218,6 +222,10 @@ module Alibi
       # What SealedFormat writes for each alibi, in order, as Alibi#values gives it, with
       # the digits of its ID that tell it apart from the others.
       def values: () -> Array[[String, Values]]
+
+      # What SealedFormat writes in the nodes of +alibi+, one of these alibis, with the
+      # digits of its ID that tell it apart from the others.
+      def values_of: (Alibi alibi) -> Values
 
       # What a list shows of each alibi, in order, each with the digits of its ID that tell
       # it apart from the others.
@@ -472,6 +480,31 @@ module Alibi
       private def one: [T] (String wanted) { (Ferro::Kdl::KdlEntry entry) -> T? } -> T
 
       private def lone: () -> Ferro::Kdl::KdlEntry?
+    end
+
+    # The `alibi` nodes of an alibi file, in order, each read into its alibi and kept with
+    # it, so that each node checks its copies of what Alibi works out, such as its `id`,
+    # against what the writer would write for the alibi it was read into.
+    #
+    # === Examples
+    #
+    #   alibi_nodes = Alibi::Formats.one.alibi_nodes(nodes)
+    #   alibi_nodes.checked(Alibi::AlibiFile.new(glob:, pattern:, alibis: alibi_nodes.alibis, about:))
+    #   # => the alibi file, or Alibi::Error when an `id` isn't the alibi's ID
+    class AlibiNodes
+      @read: Hash[Alibi, AlibiNode]
+
+      # The nodes +nodes+, each an `alibi` node whose children are +format+'s, each read
+      # into its alibi. Raises Error as AlibiNode#alibi does, for the first node that
+      # can't be read.
+      def initialize: (Array[Node] nodes, FormatNodes format) -> void
+
+      # The alibi of each node, in order.
+      def alibis: () -> Array[Alibi]
+
+      # +alibi_file+, the alibi file built from #alibis, once each node holds what the
+      # writer would write for its alibi there. Raises Error as AlibiNode#check does.
+      def checked: (AlibiFile alibi_file) -> AlibiFile
     end
 
     # One `alibi` node: a path with children, which its format names. Reads the node into
