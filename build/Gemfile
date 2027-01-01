@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
-# Fledge, in a bundle of its own, so that the app it builds from the project's
-# Gemfile doesn't carry it (rake build).
+# In a bundle of its own, or the app would carry Fledge.
 source "https://rubygems.org"
 
-# Builds the app for the computer it runs on.
+# Builds the app.
 gem "fledge", git: "https://github.com/setdef/Fledge", tag: "v0.17.0"

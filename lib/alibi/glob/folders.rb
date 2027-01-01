@@ -18,6 +18,7 @@ module Alibi
       end
 
       def open_to?(spelled)
+        # Projects also keep their own code in folders with the names skipped at the root, such as lib/tmp/.
         skipped = (@names & SKIPPED) | (@names.take(1) & SKIPPED_AT_ROOT)
         (skipped - spelled).empty?
       end

@@ -17,6 +17,8 @@ module Alibi
     end
 
     def unique_in(index)
+      # As few lines as possible, since an alibi goes stale only when its lines change, and stale alibis for unrelated
+      # edits would teach people to renew one without reading its reason.
       once?(index) ? self : wider.unique_in(index)
     end
 
@@ -35,6 +37,7 @@ module Alibi
     end
 
     private def after?
+      # Downward first, since suppressions such as `@ts-ignore` and Rust's attributes apply to what follows them.
       @texts.text_after?(@lines.end) && (@lines.begin <= 1 || @turn.even?)
     end
   end

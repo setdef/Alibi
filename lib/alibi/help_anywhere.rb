@@ -13,6 +13,7 @@ module Alibi
     end
 
     def arguments
+      # usage-lib would refuse a faulty command line first, which is when someone most needs the help.
       return @arguments if @options.none?(HELP)
 
       [*command, "--help", *version]

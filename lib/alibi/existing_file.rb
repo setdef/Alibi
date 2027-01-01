@@ -24,6 +24,7 @@ module Alibi
     end
 
     def write(text)
+      # A change between this read and the rename is lost.
       raise(Error, changed) unless File.binread(@path) == @bytes
 
       @whole.write(text)

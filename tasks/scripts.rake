@@ -12,7 +12,7 @@ end
 
 desc "Run ShellCheck over every shell script in the project"
 task :shellcheck do
-  # The files that git tracks and the ones it would track, so a script that no commit holds yet is checked too.
+  # Untracked files too, so that a script is checked before anyone commits it.
   listing = IO.popen(%w[git ls-files --cached --others --exclude-standard -z], &:read)
   scripts = ShellScripts.among(listing.split("\0"))
   next puts("No shell script to check.") if scripts.empty?

@@ -6,7 +6,6 @@ require_relative("ruby_doc_comments")
 
 RDoc::Task.new do |rdoc|
   rdoc.rdoc_dir = ENV.fetch("RDOC_OUTPUT", "tmp/rdoc")
-  # The documentation lives in sig/**/*.rbs, which RDoc reads only as input.
   rdoc.rdoc_files.include("lib/**/*.rb", "sig/**/*.rbs")
 end
 

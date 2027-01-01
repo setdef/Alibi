@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module KdlCharacters
-  # KDL 2 forbids each of these, though ferro-kdl 0.3.0 reads U+007F as text.
+  # KDL 2 forbids each of these, though ferro-kdl 0.8.1 reads U+007F as text.
   REFUSED = [
     "\u0000".."\u0008",
     "\u000E".."\u001F",

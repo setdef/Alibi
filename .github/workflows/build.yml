@@ -1,41 +1,18 @@
-# The gate (`bundle exec rake`) on Linux, macOS, and Windows, for every push to
-# trunk or a release/X.Y branch and every pushed version tag.
-#
-# A run first asks setdef/Cutter's version workflow which version the run
-# would release. When the changelog lists something new, the run also builds
-# Alibi with Fledge for every platform Fledge supports, on a runner of each,
-# with that version stamped into the build, and runs each archive with no Ruby
-# on PATH. Its `release` job then calls Cutter's release workflow
-# (https://github.com/setdef/Cutter/blob/trunk/docs/reference/release.md),
-# which tags the commit and publishes what the run built once every other job
-# has passed, and a job after that installs the release through mise and runs
-# it. A run whose changelog lists nothing new builds and releases nothing.
 name: Build
 
 on:
   push:
     branches: [trunk, "release/**"]
     tags: ["v*"]
-  # Cutter's release workflow starts this workflow on the commit that records
-  # a release in a branch's changelog, since GitHub starts none for a push made
-  # with a run's token, and Cutter's record step fails when this workflow has
-  # no such trigger. Cutter's build cop starts it after a revert and on its
-  # bisect branches.
+  # GitHub starts no workflow for a push made with a run's token, so Cutter's
+  # release workflow and build cop start this one.
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# A push to a branch, trunk or a release/X.Y branch, waits behind the run in
-# progress for that branch, and a newer push replaces a push that is still
-# waiting, so one run tests every commit pushed meanwhile and the runners are
-# never asked for more runs than they can serve.
-# A run is never canceled while it runs. A tag has a group of its own, so its
-# run never waits for trunk's. A rerun of a run's failed jobs and a run
-# started by workflow_dispatch each get a group of their own too, so that no
-# push replaces them while they wait. This is the group in Cutter's
-# getting-started guide:
-# https://github.com/setdef/Cutter/blob/ce831ea8f79395d23b120316b0e9dec2efe080a6/docs/getting-started.md
+# One run tests every commit pushed while the last one ran, and no push replaces
+# a tag's run, a rerun, or a run that Cutter started.
 concurrency:
   group: build-${{ github.ref }}${{ (github.event_name == 'workflow_dispatch' || github.run_attempt != '1') && format('-{0}-{1}', github.run_id, github.run_attempt) || '' }}
   cancel-in-progress: false
@@ -45,18 +22,12 @@ defaults:
     shell: bash
 
 env:
-  # Install exactly what Gemfile.lock locks, or fail.
   BUNDLE_FROZEN: "true"
-  # mise's own timeouts, 20 s to fetch the list of remote versions and 30 s
-  # for a request, cut off a download on a slow runner.
+  # mise's defaults of 20 and 30 seconds cut off a download on a slow runner.
   MISE_HTTP_TIMEOUT: 120s
   MISE_FETCH_REMOTE_VERSIONS_TIMEOUT: 120s
 
 jobs:
-  # Names the version this run would release, from the changelog and the tags,
-  # or nothing when the run would release nothing. The jobs that build read
-  # it, and the release job needs it. Both Cutter jobs pin one commit of
-  # Cutter.
   version:
     name: Version
     permissions:
@@ -78,8 +49,6 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      # mise.toml pins the tools contributors use: Ruby, the REUSE tool,
-      # actionlint, and shellcheck. This job installs the same pins.
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         if: runner.os != 'Windows'
         with:
@@ -111,12 +80,8 @@ jobs:
       - name: Run the gate
         run: mise x -- bundle exec rake
 
-  # A run that would release builds each platform Fledge supports on a runner
-  # of that platform, since Fledge builds only for the computer it runs on,
-  # with the version the version job names. The musl platforms build in
-  # Alpine's Ruby image with `docker run`, since GitHub's JavaScript actions
-  # can't run in an Alpine job container on an ARM runner. The Linux archives
-  # are built on Ubuntu 24.04, whose glibc 2.39 is the oldest Fledge runs on.
+  # Fledge builds only for the computer it runs on, and runs on no glibc older
+  # than Ubuntu 24.04's.
   build:
     name: Build (${{ matrix.platform }})
     needs: version
@@ -157,8 +122,7 @@ jobs:
           version: 2026.11.10
           install_args: github:outfit-rb/builds
 
-      # PATH holds the tools' own folders, not mise's shims, so that
-      # ruby.exe is the Ruby that mise.toml pins.
+      # A shim would stand in for ruby.exe.
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         if: runner.os == 'Windows'
         env:
@@ -174,8 +138,7 @@ jobs:
         if: runner.os == 'Windows'
         run: .github/scripts/windows-ruby-env.sh
 
-      # The build refuses a checkout that holds an untracked or ignored file,
-      # so the bundle goes outside it.
+      # The build refuses a checkout that holds an untracked or ignored file.
       - name: Place Bundler outside the checkout
         run: echo "BUNDLE_PATH=$RUNNER_TEMP/alibi-bundle" >> "$GITHUB_ENV"
 
@@ -194,13 +157,10 @@ jobs:
         env:
           PLATFORM: ${{ matrix.platform }}
           VERSION: ${{ needs.version.outputs.version }}
-          # The Ruby image Fledge builds musl apps in, 4.1.0-preview1, by digest.
+          # The Ruby image that Fledge builds musl apps in.
           ALPINE_RUBY: ruby:4.1.0-preview1-alpine3.24@sha256:3377ef9d7e5c4c430ccc9c3459d172158c575771e1aac2010702dee54388ace0
 
-      # Signs a build provenance statement for each archive, with the
-      # workflow's identity, so that `gh attestation verify` can check a
-      # download against this repository. The release job signs nothing, so
-      # each archive is signed where it is built.
+      # For `gh attestation verify`, which a download is checked with.
       - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-path: archives/*
@@ -213,9 +173,7 @@ jobs:
           # The archives are compressed already.
           compression-level: 0
 
-  # Runs each archive on a fresh runner of its platform, with an empty PATH,
-  # so that a Ruby on the runner is out of reach. The Linux archives run in
-  # bare images that have no Ruby at all.
+  # On a runner other than the build's, with no Ruby in reach.
   smoke:
     name: Smoke test (${{ matrix.platform }})
     needs: [version, build]
@@ -273,8 +231,7 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
           IMAGE: ${{ matrix.image }}
 
-  # The archives of every platform in one artifact, which the release job
-  # publishes.
+  # Cutter's release workflow takes one artifact.
   collect:
     name: Collect the archives
     needs: smoke
@@ -288,21 +245,9 @@ jobs:
           delete-merged: true
           compression-level: 0
 
-  # Cutter's release workflow shows the version this run would release. When
-  # the changelog lists something new, it tags the commit, publishes the
-  # artifact `collect` made as the GitHub release, and dates the release in
-  # trunk's changelog. Cutter releases only when every other job of this run
-  # succeeded, so each job but `install`, which needs this one, is in
-  # `needs:`. The job runs unless the run was canceled, even when a job in
-  # `needs:` failed or was skipped, since only a job that starts can check the
-  # run: Cutter then holds the release back with a warning, or, for a tag,
-  # files an issue, where GitHub's skip would leave a tag that never released
-  # with nothing to tell a person. The build jobs are skipped when the version
-  # job names no version, and then Cutter has no release to check. No
-  # `record-command`: Alibi's version is stamped into each build, so no commit
-  # to trunk changes a version file. `issues: write` lets Cutter file an issue
-  # when a person has to finish something. Its reference:
-  # https://github.com/setdef/Cutter/blob/ce831ea8f79395d23b120316b0e9dec2efe080a6/docs/reference/release.md#calling-it
+  # Cutter releases only when every job in `needs:` succeeded. It has to start
+  # even when one failed, since GitHub would otherwise skip it, and a tag would
+  # never be released with nothing to tell a person.
   release:
     name: Release
     if: ${{ !cancelled() }}
@@ -316,15 +261,9 @@ jobs:
       artifact: release
       title: Alibi
 
-  # Installs the published release through mise's github backend, as
-  # README.md says, on a computer of each platform with no Ruby on PATH, and
-  # runs it. Nothing downstream waits for this job: the release is public
-  # already, so a failure here reports a release to fix. GitHub lists a job
-  # that needs the release job only once that job has finished, so Cutter's
-  # check of this run's jobs doesn't see this one. It runs after a release
-  # whose record on trunk failed, too, since that release is public. A run
-  # that held its release back has a version output but published nothing, so
-  # the job reads `published`.
+  # Not in the release job's `needs:`, since it checks what is already public.
+  # It reads `published`, because a run that held its release back has a version
+  # too.
   install:
     name: Install through mise (${{ matrix.platform }})
     needs: release

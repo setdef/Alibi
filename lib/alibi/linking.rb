@@ -17,6 +17,7 @@ module Alibi
     rescue Errno::EEXIST
       raise(@taken.call)
     rescue SystemCallError => e
+      # macOS gives ENOTSUP for exFAT and FAT32. Nobody has checked what Linux and Windows give for them.
       raise unless NO_LINKS.include?(e.class)
 
       rename(from, to)

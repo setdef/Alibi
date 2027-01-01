@@ -10,6 +10,8 @@ module Alibi
 
     def initialize(path:, snippet:, occurrence:)
       # Digest gives US-ASCII, and CanonicalForm refuses any text that isn't labeled UTF-8.
+      # Not a counter, which would clash when two people add alibis at once, and not a position, which shifts with
+      # every edit.
       @digest = Digest::SHA256.hexdigest("#{path}\0#{snippet.text}\0#{occurrence}").encode(Encoding::UTF_8)
       freeze
     end

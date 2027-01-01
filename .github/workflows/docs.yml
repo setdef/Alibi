@@ -1,5 +1,8 @@
 name: Docs
 
+# Not on a tag, since GitHub starts no workflow for one that a workflow's token
+# pushed. Not a job of build.yml, since a failed deployment would turn the build
+# red, and the build cop reverts commits for that.
 on:
   workflow_run:
     workflows: [Build]

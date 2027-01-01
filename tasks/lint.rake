@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
-# RuboCop runs in a process of its own. Its configuration loader changes the working directory of the process that
-# loads it, so RuboCop::RakeTask, which runs it inside rake, would send a check running beside it in another thread
-# to the wrong folder.
+# Not RuboCop::RakeTask, which changes rake's working directory under the checks running beside it.
 desc "Run RuboCop, every cop on, over the Ruby, the RBS, and the Ruby in the Markdown"
 task :rubocop do
   sh("bundle", "exec", "rubocop")

@@ -5,6 +5,7 @@ module Alibi
     def initialize(text)
       @text = text
       freeze
+      # Other faults wait for #alternatives, so that someone can list the alibis of a file whose glob has one.
       reason = ProjectPath.new(text).refusal
       raise(Error, "the glob #{text.inspect} #{reason}") if reason
     end

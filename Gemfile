@@ -2,13 +2,12 @@
 
 source "https://rubygems.org"
 
-# Specify the gem's dependencies in alibi.gemspec.
 gemspec
 
-# Runs the tasks, among them the release build (rake build).
+# Runs the tasks.
 gem "rake", "~> 13.0"
 
-# The gems that only the checks use. The release build leaves them out of the app.
+# The release build leaves these out of the app.
 group :check do
   # Runs the tests.
   gem "minitest", "~> 6.0"

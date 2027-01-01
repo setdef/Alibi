@@ -4,6 +4,8 @@ module Alibi
   class AlibiList
     def initialize(files)
       @files = files
+      # Without a name for one file, since git's textconv gives a temporary file whose name differs on each side of a
+      # diff.
       @headed = files.count > 1
       freeze
     end

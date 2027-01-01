@@ -1,14 +1,7 @@
 #!/usr/bin/env bash
-# Unpacks a release archive and runs `alibi` from it with an empty folder
-# as PATH, so that any Ruby installed on this computer is out of reach.
-# Fails when `alibi --version` doesn't print VERSION, when `alibi --help`
-# doesn't print its usage, or when any run
-# exits with another status than expected, or runs longer than 60 seconds.
+# Fails unless the `alibi` in ARCHIVE runs with no Ruby in reach.
 #
 #   smoke-archive.sh ARCHIVE VERSION
-#
-# Needs no Ruby and no mise: bash, tar (or PowerShell, for a .zip), and a
-# kill that ends a process.
 
 set -eu
 
@@ -41,10 +34,8 @@ for candidate in "$work"/unpacked/*/alibi "$work"/unpacked/*/alibi.exe; do
 done
 [ -n "$program" ] || { echo "smoke-archive.sh: no alibi program in $archive" >&2; exit 1; }
 
-# Runs the program in the project folder with an empty PATH, ends it after
-# 60 seconds, and prints what it printed. Sets $status to its exit status.
-# The watcher's output goes nowhere, so that its sleep, which outlives it,
-# holds no pipe that a caller waits on.
+# The watcher's output goes nowhere, since its sleep outlives it and would hold
+# the caller's pipe open.
 run() {
   local limit=60 pid watcher
   status=0
@@ -77,15 +68,14 @@ case "$printed" in
   *) echo "smoke-archive.sh: alibi --version printed '$printed', expected '$version'" >&2; exit 1 ;;
 esac
 
-# alibi init --example reads examples/alibi/, which comes in the archive too. An example that doesn't exist is an error
-# that lists the names there are, so it shows that they came.
+# The error lists the examples in the archive.
 printed=$(expect 2 init smoke.kdl --example none)
 case "$printed" in
   *"the examples are "*"rubocop-disable-never"*) echo "alibi init --example: lists its examples" ;;
   *) echo "smoke-archive.sh: alibi init --example none printed '$printed', expected the names of the examples" >&2; exit 1 ;;
 esac
 
-# alibi reads its help from alibi.usage.kdl, which comes in the archive, and the run starts in a folder that has none.
+# The help comes from a file in the archive.
 printed=$(expect 0 --help)
 case "$printed" in
   *"Usage: alibi"*) echo "alibi --help: prints its usage" ;;

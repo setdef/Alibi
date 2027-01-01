@@ -13,6 +13,7 @@ module Alibi
       name = @request.alibi_file
       file = @locating.existing_file(name)
       removal = removal_in(file.alibi_file, name)
+      # Without confirming, since fixing the code leads here, and version control undoes it.
       file.write(Formats.one.write(removal.alibi_file))
       tell(removal)
     end

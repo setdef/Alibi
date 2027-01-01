@@ -2,26 +2,13 @@
 
 require "json"
 
-# Finds what RubyCritic's JSON report holds that the gate refuses.
-#
-# RubyCritic fails the run on a low score, with +--minimum-score+, but it has
-# no option to fail on one file's rating or on a smell. Its smells come from
-# reek (code smells) and flay (duplication). This class reads the report and
-# names a score under the floor, each file below an A, and each smell in any
-# file.
-#
-# === Examples
-#
-#   CriticFaults.in_report(File.read("tmp/rubycritic/report.json"), floor: 95)
-#   # => ["the score is 93.4, under 95.", "lib/alibi/a.rb is rated C."]
+# The faults that the gate refuses and RubyCritic has no option to fail on, such as one file's rating.
 class CriticFaults
   RATING = "A"
   LOCATIONS_SHOWN = 3
   private_constant(:LOCATIONS_SHOWN, :RATING)
 
-  # One line for each fault in the text of a RubyCritic JSON report: a score
-  # under +floor+, a file rated below A, and a smell. Empty when there is
-  # nothing to fix.
+  # One line for each fault. Empty when there is none.
   def self.in_report(json, floor:)
     report = JSON.parse(json, symbolize_names: true)
     score = report[:score]
@@ -30,7 +17,7 @@ class CriticFaults
     lines
   end
 
-  # The lines for one analyzed file.
+  # The faults of one file.
   def self.in_module(mod)
     path = mod[:path]
     rating = mod[:rating]
@@ -39,8 +26,7 @@ class CriticFaults
   end
   private_class_method(:in_module)
 
-  # The line for one smell: where it is, what it is, and its type. A smell in
-  # more than LOCATIONS_SHOWN places names the first few and counts the rest.
+  # The line for one smell.
   def self.smell_line(smell)
     places = smell[:locations].map { |location| "#{location[:path]}:#{location[:line]}" }
     more = places.size - LOCATIONS_SHOWN

@@ -35,6 +35,8 @@ module Alibi
     end
 
     private def refuse_superlinear
+      # The timeout alone would make the verdict depend on the computer's speed. RE2 has no lookaround, which patterns
+      # for a comment often need.
       return if Regexp.linear_time?(@regexp)
 
       raise(

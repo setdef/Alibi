@@ -1,23 +1,15 @@
-# The tools a contributor and the build need, pinned. Run each command through
-# mise, as `mise x -- bundle exec rake`, and mise installs what this file
-# pins first.
 
 # The oldest mise known to read this file.
 min_version = "2026.11.10"
 
 [tools]
-# The REUSE tool checks every file's copyright and license (rake reuse:lint),
-# installed with uv, on Python 3.12, since reuse needs 3.10 or later and
-# macOS has 3.9. charset-normalizer, pure Python, detects file encodings
-# without libmagic, which python-magic needs.
+# reuse needs Python 3.10 or later, and macOS has 3.9. charset-normalizer spares
+# it libmagic.
 python = "3.12"
 uv = "0.13.4"
 "pipx:reuse" = { version = "6.3.0", extras = "charset-normalizer" }
-# usage lints the command-line spec, alibi.usage.kdl, and generates the
-# command-line reference from it (rake usage:lint, rake usage:references).
 usage = "7.4.1"
-# actionlint lints the workflows in .github/workflows. shellcheck is the
-# shell linter actionlint runs on each workflow's run steps when it finds it.
+# actionlint runs shellcheck on each workflow's steps when it finds it.
 actionlint = "1.7.12"
 shellcheck = "0.11.0"
 
@@ -28,10 +20,7 @@ shellcheck = "0.11.0"
 version = "1.5.0"
 matching_regex = '(macos|linux|musl|windows)\.tar\.gz$'
 
-# MSYS2 with its UCRT64 compiler, which compiles the gems with C
-# extensions (bigdecimal, racc, and others) for the Ruby above: the
-# build ruby/setup-msys2-gcc made on 2026-11-12, by the SHA-256 GitHub
-# records for it. Its compiler's folder is on PATH.
+# The compiler for gems with C extensions.
 [tools."http:msys2"]
 version = "20261112.002116"
 os = ["windows"]

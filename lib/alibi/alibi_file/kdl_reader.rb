@@ -22,6 +22,8 @@ module Alibi
       private def parse
         raise(Error, "the alibi file isn't UTF-8 text") unless @text.valid_encoding?
 
+        # A document nested past about 41,000 levels crashes the process, and Ruby can't interrupt native code. An
+        # alibi file comes from the project of whoever runs Alibi, so it isn't an attack to guard against.
         @document.parse(@text)
       end
     end

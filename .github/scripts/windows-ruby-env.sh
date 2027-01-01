@@ -1,25 +1,16 @@
 #!/bin/sh
-# Gives a Windows job, after jdx/mise-action has installed mise.toml's
-# Ruby and MSYS2 and exported their environment, the rest of what
-# ruby/setup-ruby and `ridk enable` would give it:
-#
-# - TMPDIR, HOME, and MSYS2_PATH_TYPE, as setup-ruby exports them.
-#   Without TMPDIR, Ruby's Dir.tmpdir is TMP, a short 8.3 path such as
-#   C:\Users\RUNNER~1\..., which some gems' builds can't use.
-# - MSYS2's usr/bin, behind its compiler's folder, and LANG from MSYS2's
-#   locale, as `ridk enable` sets them; mise.toml and
-#   .config/mise/windows-ARCH.env set the rest. MSYS2's locale doesn't start
-#   under another MSYS2's bash (it exits 127 with no message), so LANG is
-#   then C.
+# Gives a job what RubyInstaller's `ridk enable` and ruby/setup-ruby would.
 
 set -eu
 
 : "${MSYS2_PATH:?mise.toml sets no MSYS2_PATH}"
 msys2=$(cygpath -u "$MSYS2_PATH")
+# This locale can't start under another MSYS2's bash.
 locale=$("$msys2/usr/bin/locale" -uU || true)
 case "$locale" in *UTF-8*) ;; *) locale=C ;; esac
 mingw=$(cygpath -w "$msys2/${MSYSTEM_PREFIX:?.config/mise/windows-ARCH.env sets no MSYSTEM_PREFIX}/bin")
 
+# TMP is a short 8.3 path, which some gems' builds can't use.
 {
   echo "TMPDIR=$RUNNER_TEMP"
   echo "HOME=$USERPROFILE"

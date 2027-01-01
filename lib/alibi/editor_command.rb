@@ -37,6 +37,7 @@ module Alibi
     end
 
     private def split(command)
+      # Without a shell, which would run a second command in the value, so `~` and `$NAME` aren't expanded.
       Shellwords.split(command)
     rescue ArgumentError
       raise(@question.missing("the editor command `#{command}` has an unmatched quote", "fix it"))

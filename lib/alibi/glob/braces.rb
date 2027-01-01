@@ -21,6 +21,7 @@ module Alibi
       end
 
       def alternatives
+        # Ruby has no public method for this, and each alternative opens skipped folders by itself.
         texts = [@text]
         # Not recursion, since a glob can hold more pairs than Ruby's stack has room for.
         loop do
@@ -32,6 +33,7 @@ module Alibi
       end
 
       def excess(count)
+        # Each pair of braces multiplies the alternatives, so without a limit a short glob could hang Alibi.
         return "has more than #{OPENINGS} `{`" if deep?
 
         "has braces that stand for more than #{LIMIT} alternatives" if count > LIMIT

@@ -11,6 +11,8 @@ module Alibi
     end
 
     def to_s
+      # With a fixed `#`, saving an old answer untouched would drop its Markdown headings, and the new seal would hide
+      # the loss.
       CANDIDATES.find { |character| free?(character) } || raise(NoCommentCharacter, CANDIDATES.join(" "))
     end
 

@@ -11,8 +11,9 @@ module Alibi
     end
 
     def to_s
+      # Not with ferro-kdl, which writes the strings of a new node on one line, with escapes that a reviewer can't
+      # read.
       text = @blocks.map(&:written).join("\n")
-      # Raises when the reader of alibi files would refuse the text.
       AlibiFile::KdlReader.new(text).nodes
       text
     rescue Error => e

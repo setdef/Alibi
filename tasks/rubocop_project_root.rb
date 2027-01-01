@@ -2,7 +2,5 @@
 
 require "rubocop"
 
-# RuboCop takes the topmost Gemfile above the working directory as the project root, so a checkout below another
-# folder with a Gemfile is checked against that folder (rubocop/rubocop#11011). RuboCop reads no option, environment
-# variable, or setting for the root, and .rubocop.yml loads this file with `require:`.
+# RuboCop takes the topmost folder with a Gemfile as the root (rubocop/rubocop#11011), and has no setting for it.
 RuboCop::ConfigFinder.project_root = File.expand_path("..", File.dirname(__FILE__))

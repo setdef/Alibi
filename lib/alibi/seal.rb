@@ -16,6 +16,7 @@ module Alibi
 
     def to_s
       # Without the prefix, anyone could make a seal with `sha256sum`.
+      # It has no key, since anyone who can run Alibi would have the key.
       "sha256:#{Digest::SHA256.new.update(PREFIX).update(@text).hexdigest}"
     end
 

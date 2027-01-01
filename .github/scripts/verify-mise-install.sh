@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
-# Installs release VERSION with the `mise use` command of README.md, and fails
-# unless `alibi --version` prints VERSION with no Ruby on the PATH.
+# Fails unless the `mise use` command of README.md installs VERSION, and it runs
+# with no Ruby in reach. Run it in a folder of its own: mise writes mise.toml
+# there.
 #
 #   verify-mise-install.sh VERSION
-#
-# Run it in a folder of its own: mise writes mise.toml there.
 
 set -eu
 
@@ -14,8 +13,8 @@ root=$(cd "$(dirname "$0")/../.." && pwd)
 tool=$(sed -n "s/.*\`mise use '\([^']*\)'\`.*/\1/p" "$root/README.md")
 [ -n "$tool" ] || { echo "verify-mise-install.sh: README.md has no mise use command" >&2; exit 1; }
 
-# Ends the command after 120 seconds. The watcher's output goes nowhere, so
-# that its sleep holds no pipe.
+# The watcher's output goes nowhere, since its sleep outlives it and would hold
+# the caller's pipe open.
 limited() {
   local pid watcher status=0
   rm -f timed-out
@@ -38,8 +37,6 @@ export MISE_TRUSTED_CONFIG_PATHS=$PWD
 # command gives its exact version.
 limited "$mise" use "$tool@$version"
 
-# The program runs with the folder of mise alone on PATH, plus the folder
-# mise adds for the tool.
 safe_path=$(dirname "$mise")
 if PATH="$safe_path" command -v ruby > /dev/null 2>&1; then
   echo "verify-mise-install.sh: a ruby is on $safe_path, so the run would prove nothing" >&2
