@@ -61,21 +61,19 @@ class ExecutableTest < Minitest::Test
     end
   end
 
-  def test_the_project_is_the_folder_it_runs_in_whatever_folder_holds_the_alibi_file
-    write("sub/lib/here.rb", "# TODO\n")
-    out = "../todos.kdl: failed: 1 match in 1 file: fix the code, or run alibi add ../todos.kdl PATH:LINE for each " \
-      "match with no alibi\nlib/here.rb:1: # TODO\n"
+  # Alibi runs in the folder that a symlink leads to, so the absolute path has another name for that folder.
+  def test_an_alibi_file_outside_the_folder_it_runs_in_is_an_error_and_one_reached_through_a_symlink_is_not
+    linked = link_to_a_project
+    name = File.join(linked, "todos.kdl")
 
-    assert_equal([out, "", 1], alibi("../todos.kdl", chdir: File.join(@root, "sub")))
+    out, err, status = alibi("../todos.kdl", name, chdir: linked)
+
+    assert_equal(["#{name}: passed: no matches in 1 file\n", 2], [out, status])
+    assert_match(%r{\Aalibi: \.\./todos\.kdl: is outside the folder where Alibi runs, [^\n]+\n\z}, err)
   end
 
   def test_checks_a_project_that_a_symlink_leads_to
-    linked = File.join(@root, "linked")
-    write("sub/lib/here.rb", "done\n")
-    write("sub/todos.kdl", SealedText.of(%(files "lib/**/*.rb"\npattern "TODO"\n)))
-    File.symlink(File.join(@root, "sub"), linked)
-
-    assert_equal(["todos.kdl: passed: no matches in 1 file\n", "", 0], alibi("todos.kdl", chdir: linked))
+    assert_equal(["todos.kdl: passed: no matches in 1 file\n", "", 0], alibi("todos.kdl", chdir: link_to_a_project))
   end
 
   def test_exits_2_on_an_error
@@ -110,6 +108,13 @@ class ExecutableTest < Minitest::Test
   private def write(path, text)
     FileUtils.mkdir_p(File.dirname(File.join(@root, path)))
     File.binwrite(File.join(@root, path), text)
+  end
+
+  # A symlink to a folder that holds a file with no match, and an alibi file for it.
+  private def link_to_a_project
+    write("sub/lib/here.rb", "done\n")
+    write("sub/todos.kdl", SealedText.of(%(files "lib/**/*.rb"\npattern "TODO"\n)))
+    File.join(@root, "linked").tap { |linked| File.symlink(File.join(@root, "sub"), linked) }
   end
 
   private def alibi(*, **)

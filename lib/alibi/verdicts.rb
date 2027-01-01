@@ -12,7 +12,8 @@ module Alibi
 
     def each
       # A file that can't be read has had its error line written, and has no verdict.
-      @files.map(nil) do |name, _path, file|
+      @files.map(nil) do |name, path, file|
+        path.refuse_outside
         yield([name, file.check(@project, name:), Advice.new(name)])
       end
       self

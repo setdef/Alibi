@@ -20,7 +20,8 @@ module Alibi
     # Yields the name, as the command line gave it, the Verdict of each alibi file, and the
     # Advice for its matches with no alibi, in order. It checks each file when it reaches
     # it, so a caller that writes each verdict as it comes shows the first before the last
-    # is checked. A file that can't be read, or isn't valid, has no verdict: an ErrorLine
+    # is checked. A file that can't be read, isn't valid, or is outside the
+    # folder where Alibi runs, as NamedPath#refuse_outside says, has no verdict: an ErrorLine
     # for it is written to the +err+ of its AlibiFiles when it is reached, and the others
     # are still yielded.
     def each: () { ([String, Verdict, Advice] verdict) -> void } -> self

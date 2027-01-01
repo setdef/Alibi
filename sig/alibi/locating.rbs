@@ -21,7 +21,8 @@ module Alibi
     # +err+ when it is reached.
     def alibi_files: (Request request, err: IO | StringIO) -> AlibiFiles
 
-    # The NewFile for the alibi file named +name+, which is relative to the folder.
+    # The NewFile for the alibi file named +name+, which is relative to the folder. Raises
+    # Error as #refuse_outside does.
     def new_file: (String name) -> NewFile
 
     # The ExistingFile for the alibi file named +name+, which is relative to the folder,
@@ -29,12 +30,17 @@ module Alibi
     def existing_file: (String name) -> ExistingFile
 
     # The alibi file named +name+, which is relative to the folder, read now, and checked
-    # against the project, as a CheckedAlibiFile. Raises Error as ExistingFile.read and
-    # AlibiFile#check do.
+    # against the project, as a CheckedAlibiFile. Raises Error as #refuse_outside,
+    # ExistingFile.read, and AlibiFile#check do.
     def checked_alibi_file: (String name) -> CheckedAlibiFile
 
+    # Raises Error, naming the alibi file, when the one named +name+ is outside the folder, as
+    # NamedPath#refuse_outside says. Every command that checks an alibi file against the project
+    # asks this, and a command that reads only the alibi file doesn't.
+    def refuse_outside: (String name) -> nil
+
     # The paths of the project's files, as the project gives them. Every alibi file is checked
-    # against that one project, whatever folder it is in.
+    # against that one project.
     def paths: (Glob::Alternatives glob) -> Array[String]
 
     # The project's file at +path+, as the project reads it.

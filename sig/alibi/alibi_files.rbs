@@ -25,12 +25,12 @@ module Alibi
     # How many alibi files it was given, whether or not each can be read.
     def size: () -> Integer
 
-    # Yields each alibi file with its name as given, its path in +folder+, and the
+    # Yields each alibi file with its name as given, its NamedPath, and the
     # AlibiFile, and returns what the block returns for each, in order. For a file that
     # can't be read, or isn't valid, or for which the block raises Error or
     # SystemCallError, it writes an ErrorLine that names the file, and returns +failure+
     # in place of the block's value.
-    def map: [T, F] (F failure) { (String name, String path, AlibiFile alibi_file) -> T } -> Array[T | F]
+    def map: [T, F] (F failure) { (String name, NamedPath path, AlibiFile alibi_file) -> T } -> Array[T | F]
 
     # The alibi files that can be read, each with its name as given, in order, as a
     # ReadAlibiFiles. For one that can't be read, or isn't valid, it writes an ErrorLine that
@@ -38,6 +38,6 @@ module Alibi
     # says that one was left out.
     def read: () -> ReadAlibiFiles
 
-    private def attempt: [T, F] (String name, F failure) { (String name, String path, AlibiFile alibi_file) -> T } -> (T | F)
+    private def attempt: [T, F] (String name, F failure) { (String name, NamedPath path, AlibiFile alibi_file) -> T } -> (T | F)
   end
 end

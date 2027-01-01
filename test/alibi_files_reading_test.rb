@@ -25,7 +25,7 @@ class AlibiFilesReadingTest < Minitest::Test
   end
 
   def test_yields_each_name_with_its_path_in_the_folder_and_its_alibi_file
-    yielded = files("a.kdl", "sub/b.kdl").map(:failed) { |name, path, alibi_file| [name, path, alibi_file.class] }
+    yielded = files("a.kdl", "sub/b.kdl").map(:failed) { |name, path, alibi_file| [name, path.to_s, alibi_file.class] }
 
     assert_equal(["a.kdl", "sub/b.kdl"].map { |name| [name, File.join(@folder, name), Alibi::AlibiFile] }, yielded)
     assert_empty(@err.string)
@@ -33,7 +33,7 @@ class AlibiFilesReadingTest < Minitest::Test
 
   def test_a_name_that_starts_with_a_tilde_is_a_file_of_that_name_and_not_someones_home_folder
     File.write(File.join(@folder, "~a.kdl"), VALID)
-    yielded = files("~a.kdl").map(:failed) { |name, path, alibi_file| [name, path, alibi_file.class] }
+    yielded = files("~a.kdl").map(:failed) { |name, path, alibi_file| [name, path.to_s, alibi_file.class] }
 
     assert_equal([["~a.kdl", File.join(@folder, "~a.kdl"), Alibi::AlibiFile]], yielded)
   end
@@ -41,14 +41,14 @@ class AlibiFilesReadingTest < Minitest::Test
   def test_a_name_that_is_a_path_in_a_folder_named_for_a_tilde_is_not_read_from_the_home_folder
     FileUtils.mkdir_p(File.join(@folder, "~"))
     File.write(File.join(@folder, "~", "a.kdl"), VALID)
-    yielded = files("~/a.kdl").map(:failed) { |name, path, _alibi_file| [name, path] }
+    yielded = files("~/a.kdl").map(:failed) { |name, path, _alibi_file| [name, path.to_s] }
 
     assert_equal([["~/a.kdl", File.join(@folder, "~", "a.kdl")]], yielded)
   end
 
   def test_an_absolute_name_is_its_own_path_whatever_the_folder
     name = File.join(@folder, "sub", "b.kdl")
-    yielded = files(name).map(:failed) { |given, path, _alibi_file| [given, path] }
+    yielded = files(name).map(:failed) { |given, path, _alibi_file| [given, path.to_s] }
 
     assert_equal([[name, name]], yielded)
   end
