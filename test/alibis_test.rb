@@ -70,8 +70,8 @@ class AlibisTest < Minitest::Test
     error = assert_raises(Alibi::Error) { alibi("x # TODO", path: "../a.rb") }
 
     assert_equal(
-      "#{AlibiIds.called('x # TODO', path: '../a.rb')} has the path \"../a.rb\", which has a \"..\" segment: write " \
-        "it inside the project root",
+      "#{AlibiIds.called('x # TODO', path: '../a.rb')} has the path \"../a.rb\", which has a \"..\" segment: keep " \
+        "it inside the folder where Alibi runs",
       error.message
     )
   end

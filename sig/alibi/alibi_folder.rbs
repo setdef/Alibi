@@ -8,6 +8,7 @@ module Alibi
   #   # => [".config/alibi/rubocop-disable-never.kdl", ".config/alibi/todos-never.kdl"]
   class AlibiFolder
     PATH: String
+    NONE: String
 
     @folder: String
 

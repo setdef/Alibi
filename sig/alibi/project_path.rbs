@@ -7,7 +7,7 @@ module Alibi
   #   Alibi::ProjectPath.new("lib/alibi.rb").refusal
   #   # => nil
   #   Alibi::ProjectPath.new("../shared/a.rb").refusal
-  #   # => "has a \"..\" segment: write it inside the project root"
+  #   # => "has a \"..\" segment: keep it inside the folder where Alibi runs"
   class ProjectPath
     ABSOLUTE: Regexp
     SEPARATOR: Regexp
@@ -18,9 +18,9 @@ module Alibi
     def initialize: (String text) -> void
 
     # Why the path can't be used, in words that follow its name, as `has a ".." segment:
-    # write it inside the project root`, or nil when it can. A path is refused when it is
-    # absolute (it starts with `/`, `\`, `~`, or a drive such as `C:`), has a `..` segment,
-    # or has a null character, which no path holds.
+    # keep it inside the folder where Alibi runs`, or nil when it can. A path is refused
+    # when it is absolute (it starts with `/`, `\`, `~`, or a drive such as `C:`), has a `..`
+    # segment, or has a null character, which no path holds.
     def refusal: () -> String?
   end
 end

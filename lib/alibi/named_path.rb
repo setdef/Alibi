@@ -15,7 +15,7 @@ module Alibi
       raise(
         Error,
         "is outside the folder where Alibi runs, which is where every glob starts: keep the alibi file in the " \
-          "project, or, if this folder is below the top of the project, run Alibi at the top"
+          "project, or run Alibi at the top of the project if this folder isn't it"
       )
     end
 

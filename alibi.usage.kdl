@@ -92,6 +92,8 @@ cmd "add" help="Write an alibi for one match, or for each match that has none, a
   example "alibi add .config/alibi/rubocop-disable-never.kdl lib/invoice.rb:2" lang="sh" header="Start writing an alibi for a match" help="Asks the first question, in an editor at a terminal, or shows it and stops."
   example "alibi add .config/alibi/rubocop-disable-never.kdl" lang="sh" header="Write an alibi for each match in turn" help="At a terminal, asks the four questions for each match in turn. Anywhere else, gives the command line for the first match."
   after_help #"""
+Run alibi add at the top of the project: every glob and every path starts in the folder where it runs.
+
 Report a problem: https://github.com/setdef/Alibi/issues
 Documentation: https://github.com/setdef/Alibi/blob/trunk/README.md#adding-an-alibi
 Source: https://github.com/setdef/Alibi
@@ -172,7 +174,7 @@ cmd "init" help="Write a new alibi file that bans a pattern, with no alibis" {
     long_help "The name of an example alibi file, such as rubocop-disable-never, without .kdl. Its glob, its pattern, and an about taken from its opening comment come with it, so no question is asked. --files replaces the example's glob, since the folders of a project differ. An example that doesn't exist is an error that lists the names there are."
     conflicts "--about-file" "--pattern"
   }
-  flag "--files <GLOB>" var=#true var_max=1 help="The glob of the files the alibi file applies to, from the project root" {
+  flag "--files <GLOB>" var=#true var_max=1 help="The glob of the files the alibi file applies to, from the folder where alibi runs; it skips some folders, listed in the documentation below" {
     long_help "The glob of the files the alibi file applies to, from the project root, which is the folder where alibi runs, such as `**/*.rb`. Write it as `--files=GLOB`, with the whole word in double quotes: on Windows, Ruby expands a wildcard in an argument, whatever the quotes around it, unless the word starts with `--`. In it, `*` matches any part of a name, `**/` matches any number of folders, and braces list alternatives. It reaches the files on disk, whatever version control ignores, but not those in .git/ or node_modules/ at any depth, nor in vendor/, tmp/, or target/ at the project root, unless it spells the folder's name, as `vendor/our_gem/**/*.rb` does. These are errors, as in a check: a glob that is absolute or has a `..` segment; one that matches no file of the project; a `**` that isn't a whole name with a `/` after it, as in `lib/**`; and a glob whose braces stand for more than 1000 alternatives, or that has more than 100 `{`."
   }
   flag "--help" help="Print how to use alibi init, and exit" {
@@ -192,6 +194,8 @@ cmd "init" help="Write a new alibi file that bans a pattern, with no alibis" {
   example #"alibi init .config/alibi/rubocop-disable-never.kdl "--files=**/*.rb" "--pattern=#\s*rubocop\s*:\s*disable\b" --about-file why.txt"# lang="sh" header="Write a new alibi file" help="Writes the alibi file whole, or nothing. Without --about-file, an editor opens for the about when standard input is a terminal."
   example "alibi init .config/alibi/rubocop-disable-never.kdl --example rubocop-disable-never" lang="sh" header="Start from an example" help="Add --files=GLOB to fit the example to your folders."
   after_help #"""
+Run alibi init at the top of the project: every glob and every path starts in the folder where it runs.
+
 Report a problem: https://github.com/setdef/Alibi/issues
 Documentation: https://github.com/setdef/Alibi/blob/trunk/README.md#writing-an-alibi-file
 Source: https://github.com/setdef/Alibi
@@ -263,6 +267,8 @@ cmd "remove" help="Take alibis out of an alibi file, by their IDs or all that ma
   example "alibi remove .config/alibi/rubocop-disable-never.kdl 0a916d4" lang="sh" header="Remove an alibi by its ID" help="Give more IDs to remove more alibis of the same alibi file."
   example "alibi remove .config/alibi/rubocop-disable-never.kdl --stale" lang="sh" header="Remove every alibi that matches nothing" help="The ones a check calls stale. It is an error when there are none."
   after_help #"""
+Run alibi remove --stale at the top of the project: every glob and every path starts in the folder where it runs.
+
 Report a problem: https://github.com/setdef/Alibi/issues
 Documentation: https://github.com/setdef/Alibi/blob/trunk/README.md#removing-alibis
 Source: https://github.com/setdef/Alibi
@@ -284,6 +290,8 @@ Source: https://github.com/setdef/Alibi
 // test/usage_spec_help_test.rb checks that the page has each status the nodes below have, and the repository's URLs.
 // usage drops the two-space indent of a line that isn't a list item, so each status is one.
 after_help #"""
+Run alibi at the top of the project: every glob and every path starts in the folder where it runs.
+
 Exit statuses:
   - 0: Every alibi file passed, or the command line was --version or --help.
   - 1: An alibi file failed, and none had an error.

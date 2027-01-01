@@ -5,7 +5,8 @@ require "test_helper"
 require "tmpdir"
 
 class AlibiFolderTest < Minitest::Test
-  NONE = "no alibi files in .config/alibi/: add one there, or name one on the command line"
+  NONE = "no alibi files in .config/alibi/: name one on the command line, run Alibi at the top of the project " \
+    "if this folder isn't it, or write one with alibi init"
   private_constant(:NONE)
 
   def setup

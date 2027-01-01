@@ -3,7 +3,9 @@
 module Alibi
   class AlibiFolder
     PATH = ".config/alibi"
-    private_constant(:PATH)
+    NONE = "no alibi files in #{PATH}/: name one on the command line, run Alibi at the top of the project if this " \
+      "folder isn't it, or write one with alibi init".freeze
+    private_constant(:PATH, :NONE)
 
     def initialize(folder)
       @folder = folder
@@ -12,7 +14,7 @@ module Alibi
 
     def names
       names = Dir.glob("*.kdl", base: File.join(@folder, PATH))
-      raise(Error, "no alibi files in #{PATH}/: add one there, or name one on the command line") if names.empty?
+      raise(Error, NONE) if names.empty?
 
       names.map { |name| "#{PATH}/#{name}" }
     end

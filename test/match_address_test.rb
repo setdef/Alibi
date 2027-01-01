@@ -28,7 +28,7 @@ class MatchAddressTest < Minitest::Test
 
   def test_a_path_that_leaves_the_project_root_is_no_match_address
     assert_equal(
-      "the match address ../a.rb:2 has a path that has a \"..\" segment: write it inside the project root",
+      "the match address ../a.rb:2 has a path that has a \"..\" segment: keep it inside the folder where Alibi runs",
       Alibi::MatchAddress.new("../a.rb:2").refusal
     )
   end

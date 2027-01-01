@@ -26,7 +26,7 @@ class GlobTest < Minitest::Test
     ["/etc/*", "\\\\server\\share\\*", "C:/Users/*", "c:\\x", "~/notes/*"].each do |text|
       error = assert_raises(Alibi::Error) { Alibi::Glob.new(text) }
 
-      assert_equal("the glob #{text.inspect} is absolute: write it relative to the project root", error.message)
+      assert_equal("the glob #{text.inspect} is absolute: write it from the folder where Alibi runs", error.message)
     end
   end
 
@@ -34,7 +34,9 @@ class GlobTest < Minitest::Test
     ["../*.rb", "lib/../../*", "lib\\..\\x"].each do |text|
       error = assert_raises(Alibi::Error) { Alibi::Glob.new(text) }
 
-      assert_equal("the glob #{text.inspect} has a \"..\" segment: write it inside the project root", error.message)
+      assert_equal(
+        "the glob #{text.inspect} has a \"..\" segment: keep it inside the folder where Alibi runs", error.message
+      )
     end
   end
 

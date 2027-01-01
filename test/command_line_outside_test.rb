@@ -7,7 +7,7 @@ class CommandLineOutsideTest < Minitest::Test
   include AddFixtures
 
   OUTSIDE = "is outside the folder where Alibi runs, which is where every glob starts: keep the alibi file in the " \
-    "project, or, if this folder is below the top of the project, run Alibi at the top\n"
+    "project, or run Alibi at the top of the project if this folder isn't it\n"
   private_constant(:OUTSIDE)
 
   def setup
