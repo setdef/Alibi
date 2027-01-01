@@ -2,7 +2,8 @@
 # mise, as `mise x -- bundle exec rake`, and mise installs what this file
 # pins first.
 
-# The mise that CI runs, and the oldest known to read this file.
+# The mise that CI's gate and builds run, and the oldest known to read this
+# file. CI's install check runs an older one, on the README's recipe alone.
 min_version = "2026.11.10"
 
 [tools]
