@@ -18,8 +18,8 @@ module Alibi
   # === Examples
   #
   #   parsed = Alibi::ParsedCommandLine.new(flags: { version: [] })
-  #   Alibi::Request.new(parsed).answers(Alibi::UsageSpec.new)
-  #   # => ["0.0.0"]
+  #   Alibi::Request.new(parsed).answers(Alibi::UsageSpec.new) == [Alibi::VERSION]
+  #   # => true
   #   parsed = Alibi::ParsedCommandLine.new(files_before_separator: ["todos.kdl"])
   #   Alibi::Request.new(parsed).alibi_files { [".config/alibi/todos.kdl"] }
   #   # => ["todos.kdl"]

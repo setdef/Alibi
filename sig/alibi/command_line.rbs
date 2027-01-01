@@ -7,8 +7,8 @@ module Alibi
   #   out = StringIO.new
   #   Alibi::CommandLine.new(out: out, err: StringIO.new).run(["--version"])
   #   # => 0
-  #   out.string
-  #   # => "0.0.0\n"
+  #   out.string == "#{Alibi::VERSION}\n"
+  #   # => true
   #   Alibi::CommandLine.new(out: $stdout, err: $stderr).run([".config/alibi/todos.kdl"])
   #   # prints ".config/alibi/todos.kdl: passed: no matches in 14 files"
   #   # => 0
