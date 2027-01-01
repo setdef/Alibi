@@ -48,9 +48,15 @@ esac
 # Under tmp/, which git ignores and RuboCop skips.
 $run_fledge build --target "$platform" --out tmp/dist
 
+# Every build writes a gem and an npm package that are for every platform, the
+# same from each. The files that Cutter's jobs take are merged from the builds,
+# and each needs a name of its own there, so only x86-64 Linux's build keeps them.
+if [ "$platform" != x86_64-linux ]; then
+  find tmp/dist \( -name '*.gem' -o -name '*.tgz' \) \
+    ! -name '*-darwin*' ! -name '*-linux*' ! -name '*-mingw*' ! -name '*-win32*' -exec rm {} +
+fi
+
 mkdir -p "$output/release" "$output/npm" "$output/wheels"
-# Every build writes the gem and the npm package that are for every platform,
-# the same from each, so one copy of each is left when the builds are merged.
 cp "tmp/dist/alibi-$platform.$extension" tmp/dist/*.gem "$output/release/"
 cp tmp/dist/*.tgz "$output/npm/"
 cp tmp/dist/*.whl "$output/wheels/"
