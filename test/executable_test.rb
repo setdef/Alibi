@@ -69,6 +69,15 @@ class ExecutableTest < Minitest::Test
     assert_equal([out, "", 1], alibi("../todos.kdl", chdir: File.join(@root, "sub")))
   end
 
+  def test_checks_a_project_that_a_symlink_leads_to
+    linked = File.join(@root, "linked")
+    write("sub/lib/here.rb", "done\n")
+    write("sub/todos.kdl", SealedText.of(%(files "lib/**/*.rb"\npattern "TODO"\n)))
+    File.symlink(File.join(@root, "sub"), linked)
+
+    assert_equal(["todos.kdl: passed: no matches in 1 file\n", "", 0], alibi("todos.kdl", chdir: linked))
+  end
+
   def test_exits_2_on_an_error
     assert_equal(
       ["", "alibi: Invalid flag `--bogus`: no such flag\nalibi: run alibi --help to see how to use Alibi\n", 2],

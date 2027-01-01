@@ -2,7 +2,14 @@
 
 module Alibi
   class CommandLine
-    def initialize(out:, err:, folder: Dir.pwd, project: Project.new(folder), asking: Asking.new(folder:))
+    def initialize(
+      out:,
+      err:,
+      # Not Dir.pwd, which on Windows gives a symlink that leads to the folder, and a walk of the project follows none.
+      folder: File.realpath("."),
+      project: Project.new(folder),
+      asking: Asking.new(folder:)
+    )
       @out = out
       @err = err
       @locating = Locating.new(folder:, project:)
