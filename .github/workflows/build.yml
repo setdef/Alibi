@@ -80,8 +80,8 @@ jobs:
       - name: Run the gate
         run: mise x -- bundle exec rake
 
-  # Fledge builds for another platform, with --target, when each gem has a
-  # precompiled release for it. Neither Ferro gem has one for musl.
+  # The Ferro gems have no precompiled release for musl, so each musl archive
+  # is built in Alpine on its own processor, where Fledge compiles them.
   build:
     name: Build (${{ matrix.platform }})
     needs: version
@@ -140,8 +140,8 @@ jobs:
         env:
           PLATFORM: ${{ matrix.platform }}
           VERSION: ${{ needs.version.outputs.version }}
-          # The Ruby image that Fledge builds musl apps in.
-          ALPINE_RUBY: ruby:4.1.0-preview1-alpine3.24@sha256:3377ef9d7e5c4c430ccc9c3459d172158c575771e1aac2010702dee54388ace0
+          # Fledge's gem needs a Ruby to start it.
+          ALPINE_RUBY: ruby:4.1.0-alpine3.24@sha256:cca515f22ca9f8ca59a9b628da72b655a61d410508b852bad93496cde9800d4e
 
       # For `gh attestation verify`, which a download is checked with.
       - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2

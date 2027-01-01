@@ -30,9 +30,29 @@ fi
 
 export BUNDLE_PATH=${BUNDLE_PATH:-${TMPDIR:-/tmp}/alibi-bundle}
 export BUNDLE_WITHOUT=check
-bundle install
+case "$platform" in
+  *-musl)
+    # The std that ferro-std carries needs libgcc_s.so.1, which a plain Alpine
+    # lacks. Only the musl build lists it, since fledge build refuses the entry
+    # for glibc: https://github.com/setdef/Fledge/issues/736
+    printf '\nlinux {\n  system-libraries "libgcc_s.so.1"\n}\n' >> fledge.kdl
+    # bundle install would compile the Ferro gems for this Ruby, and fledge
+    # build compiles them again for the app's. Install Fledge's gem alone, the
+    # file that Gemfile.lock has the checksum of.
+    fledge=$(sed -n 's/^    fledge (\([0-9.]*\))$/\1/p' Gemfile.lock)
+    gems=$(mktemp -d)
+    gem=fledge-$fledge-$platform.gem
+    sha256=$(sed -n "s/^  fledge ($fledge-$platform) sha256=//p" Gemfile.lock)
+    (cd "$gems" && gem fetch fledge --version "$fledge" --platform "$platform")
+    echo "$sha256  $gems/$gem" | sha256sum -c -
+    gem install --local "$gems/$gem"
+    run_fledge=fledge ;;
+  *)
+    bundle install
+    run_fledge="bundle exec fledge" ;;
+esac
 # Under tmp/, which git ignores and RuboCop skips.
-bundle exec fledge build --target "$platform" --out tmp/dist
+$run_fledge build --target "$platform" --out tmp/dist
 
 mkdir -p "$output"
 cp "tmp/dist/alibi-$platform.$extension" "$output/"
