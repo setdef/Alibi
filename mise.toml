@@ -17,7 +17,7 @@ shellcheck = "0.11.0"
 # compiled for it: on a Windows Ruby 4.1 whose String lengths are 32 bits,
 # they read wrong lengths.
 [tools."github:outfit-rb/builds"]
-version = "1.5.0"
+version = "1.6.0"
 matching_regex = '(macos|linux|musl|windows)\.tar\.gz$'
 
 # The compiler for gems with C extensions.

@@ -10,7 +10,7 @@ gem "rake", "~> 13.0"
 # A build leaves these groups out of the app.
 group :development do
   # Builds the app.
-  gem "fledge", "~> 0.37.8"
+  gem "fledge", "~> 0.37.10"
 end
 
 group :check do

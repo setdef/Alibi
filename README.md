@@ -75,7 +75,7 @@ $ alibi
 | | Details |
 | - | - |
 | macOS | 26 or later, on Apple silicon |
-| Linux | x86-64 with glibc 2.28 or later (such as Debian 10), ARM64 with glibc 2.39 or later (such as Ubuntu 24.04), or either one with musl 1.2.5 or later and the `libgcc` package (such as Alpine 3.20) |
+| Linux | x86-64 with glibc 2.28 or later (such as Debian 10), ARM64 with glibc 2.39 or later (such as Ubuntu 24.04), or either one with musl 1.2.5 or later (such as Alpine 3.20) |
 | Windows | 11 or later, on x64 |
 | Ruby | You don't need it. Each build includes the Ruby that Alibi runs on. |
 | RubyGems | If you install with `bundle add`, every Linux computer that runs Bundler in your project needs 3.3.21 or later. Debian 12, Ubuntu 22.04, and AlmaLinux 9 come with an older one. |
