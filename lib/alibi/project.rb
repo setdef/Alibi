@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require "find"
-
 module Alibi
   class Project
     def initialize(root)
@@ -12,7 +10,7 @@ module Alibi
     end
 
     def paths(glob)
-      walk(glob, @root.dup).sort
+      FoundFiles.new(@root, glob).paths
     end
 
     def file(path)
@@ -23,29 +21,6 @@ module Alibi
       File.binread(path)
     rescue SystemCallError => e
       raise(Unreadable.new(path, e, root: @root))
-    end
-
-    private def walk(glob, reached)
-      # Find never follows a symlink to a folder. It ignores a folder it can't
-      # read unless told not to, and a check that skipped it would pass on files
-      # it never saw.
-      Find.find(@root, ignore_error: false).filter_map do |path|
-        reached.replace(path)
-        listed(path, glob)
-      end
-    rescue SystemCallError => e
-      # Find reads a folder right after it gives its path, so what it couldn't read is the last path it gave.
-      raise(Unreadable.new(reached, e, root: @root))
-    end
-
-    private def listed(path, glob)
-      relative = path.delete_prefix(File.join(@root, ""))
-      Find.prune if passed_by?(path, relative, glob)
-      relative if File.lstat(path).file?
-    end
-
-    private def passed_by?(path, relative, glob)
-      path != @root && File.lstat(path).directory? && !glob.enters?(relative)
     end
   end
 end

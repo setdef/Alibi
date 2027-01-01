@@ -32,11 +32,5 @@ module Alibi
     def file: (String path) -> ProjectFile
 
     private def bytes: (String path) -> String
-
-    private def walk: (Glob::Alternatives glob, String reached) -> Array[String]
-
-    private def listed: (String path, Glob::Alternatives glob) -> String?
-
-    private def passed_by?: (String path, String relative, Glob::Alternatives glob) -> bool
   end
 end

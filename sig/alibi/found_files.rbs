@@ -1,0 +1,30 @@
+module Alibi
+  # The regular files on disk under a project's root, in the folders that a glob enters. It
+  # follows no symlink, and knows how far it has come, so that it can say which folder or file
+  # it couldn't read, which the system's error doesn't say apart from its words.
+  #
+  # === Examples
+  #
+  #   glob = Alibi::Glob.new("lib/**/*.rb").alternatives
+  #   Alibi::FoundFiles.new("/home/ada/invoices", glob).paths
+  #   # => ["lib/invoice.rb", "lib/invoice/line.rb"]
+  class FoundFiles
+    @root: String
+    @glob: Glob::Alternatives
+
+    # The path that the search came to last, from which a failure takes its name.
+    @reached: String
+
+    # The files under the folder +root+, in the folders that +glob+ enters.
+    def initialize: (String root, Glob::Alternatives glob) -> void
+
+    # Their paths, from the root, with `/` between folders, sorted. Not every one is a file
+    # that the glob matches. Raises Unreadable when a folder that the glob enters can't be
+    # read, or the root is gone.
+    def paths: () -> Array[String]
+
+    private def listed: (String path) -> String?
+
+    private def passed_by?: (String relative) -> bool
+  end
+end

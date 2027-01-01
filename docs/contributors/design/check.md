@@ -115,7 +115,8 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `ShellWord` | Any word of a command line as someone writes it, so that a shell reads it as that word: escaped for a POSIX shell, or in double quotes on Windows. `FileWord` quotes with it, and so does a command line that holds a word that isn't the name of an alibi file. | No |
 | `Matches` | The matches found, each with the alibis that excuse it, and which fail. | No |
 | `Verdict` | The files checked, the matches in them, and what the alibis excuse; it fails on each match without exactly one alibi and each alibi without one match, and says which alibis are stale. | No |
-| `Project` | Walks the folder where Alibi runs for the regular files in the folders a glob enters, and reads one. | Walks the file system and reads files |
+| `Project` | The folder where Alibi runs: gives the files there that `FoundFiles` finds for a glob, and reads one. | Reads files |
+| `FoundFiles` | Walks the project root for the regular files in the folders a glob enters, and knows how far it has come, so that it can name the folder it couldn't read. | Walks the file system |
 | `Unreadable` | The `Error` for a folder or a file of the project that the system refuses to read: its path from the project root, and the system's reason. | No |
 | `Report` | Writes a verdict for a person or a log. | Writes to the stream it is given |
 | `Advice` | The advice of a failed check: fix the code, or run `alibi add FILE.kdl PATH:LINE`; and what to do about a stale alibi, which is `alibi remove FILE.kdl ID`, and `alibi add` if its match is still there, or to remove it or bring it up to date when the check has no name for the alibi file. `Verdicts` makes one for each alibi file, and `Report` ends the first line with it. `AlibiFile#check` makes one for the `Excuses` it builds. | No |
