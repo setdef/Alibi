@@ -2,7 +2,7 @@
 name "Alibi"
 root "latest"
 
-exclude "AGENTS.md" "CLAUDE.md" "Gemfile*" "Rakefile" "Steepfile" "mise.toml" "REUSE.toml" "fledge.yml" "alibi.gemspec"
+exclude "AGENTS.md" "CLAUDE.md" "Gemfile*" "Rakefile" "Steepfile" "mise.toml" "REUSE.toml" "fledge.kdl" "alibi.gemspec"
 exclude "build" "tasks"
 
 // RDoc would show the private classes from these.

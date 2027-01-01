@@ -25,7 +25,7 @@ module Alibi
       end
     end
 
-    # `**/` at the root would also match what git ignores, such as build/dist/.
+    # `**/` at the root would also match what git ignores, such as tmp/.
     def test_the_projects_recursive_globs_name_every_folder_that_git_tracks
       paths = IO.popen(%w[git ls-files -z], &:read).split("\0")
       folders = Set.new(paths.grep(%r{/}) { |path| path[%r{\A[^/]+}] }).delete("build")

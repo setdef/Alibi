@@ -689,6 +689,13 @@ GEM
       path_expander (~> 1.0)
       ruby_parser (~> 3.0)
       sexp_processor (~> 4.0)
+    fledge (0.37.6)
+    fledge (0.37.6-aarch64-linux-gnu)
+    fledge (0.37.6-aarch64-linux-musl)
+    fledge (0.37.6-arm64-darwin)
+    fledge (0.37.6-x64-mingw-ucrt)
+    fledge (0.37.6-x86_64-linux-gnu)
+    fledge (0.37.6-x86_64-linux-musl)
     flog (4.8.0)
       path_expander (~> 1.0)
       ruby_parser (~> 3.1, > 3.1.0)
@@ -858,6 +865,7 @@ PLATFORMS
 
 DEPENDENCIES
   alibi!
+  fledge (~> 0.37.6)
   flog (= 4.8.0)
   minitest (~> 6.0)
   ostruct (~> 0.6.3)
@@ -1005,6 +1013,13 @@ CHECKSUMS
   ffi (1.17.4) sha256=bcd1642e06f0d16fc9e09ac6d49c3a7298b9789bcb58127302f934e437d60acf
   fileutils (1.8.2) sha256=351a01fb4870db69bb9a8d8d5ab816680d859724b80eb026f31ddd48057e5a4a
   flay (2.13.3) sha256=664cea795a61a8bff71b9a3e4d5fca50f70308c99f6be93b522fc75ff25dd289
+  fledge (0.37.6) sha256=6decc5759eea1099e4810f9cb04021eb55445652bccf3119f3a9491f6dd134ee
+  fledge (0.37.6-aarch64-linux-gnu) sha256=a84df5847b70f59fdec9ee1478551977dd070177e618505c8b5775a26ba0809b
+  fledge (0.37.6-aarch64-linux-musl) sha256=f942a31bad8fc864f27e7ccb62e4ab4c0abb446962cc9fa08c5cb3384299b085
+  fledge (0.37.6-arm64-darwin) sha256=3d35a98b6b89a27bf51ae8256fee37ed0bf7bfdd0d9a610d54aa2351a6ff0413
+  fledge (0.37.6-x64-mingw-ucrt) sha256=d29531a16dddf7b34e74818e105d74eb718cf2f1ae9fe9fd503d108a1559e094
+  fledge (0.37.6-x86_64-linux-gnu) sha256=6c10274d4a478844dbb8b60adb385ed3f8a3ea22ef9b31ae74e4dec0d7a913a0
+  fledge (0.37.6-x86_64-linux-musl) sha256=a09e2707b58fa1d348c1b1d1cb678df1500c4d9fa5a9984e9198ae65ef1507c4
   flog (4.8.0) sha256=e04d0fc334175d00d765ddfb7b631ae3df39ed7f80f28aad8f72b996927fa2e4
   ice_nine (0.11.2) sha256=5d506a7d2723d5592dc121b9928e4931742730131f22a1a37649df1c1e2e63db
   json (3.3.2) sha256=c0bb984ea82012f44b89384d10769b0898030c1068acc5f1cd1b4f2d7ff17759

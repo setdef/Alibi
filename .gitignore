@@ -5,5 +5,3 @@
 /vendor/*
 /doc/
 /pkg/
-/build/dist/
-/build/.bundle/

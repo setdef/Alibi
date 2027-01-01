@@ -25,32 +25,6 @@ files "{{,build/,{.config,.github,docs,examples,exe,lib,LICENSES,schemas,sig,tas
 pattern #"^[ \t]*+(?!#)[^#\n]*?(?<![\w/.-])(?:Exclude|"Exclude"|'Exclude')[ \t]*:"#
 
 alibi ".rubocop.yml" {
-    id "1e6fcc5"
-    snippet #"""
-          Exclude:
-            - "build/dist/**/*"
-        """#
-    tried #"""
-        Looked for code to change instead, and found none: build/dist/ holds the build that `rake build` makes with Fledge,
-        coverage/ holds SimpleCov's report, tmp/ holds what the Rake tasks write there (RubyCritic's report and RDoc's
-        output), and vendor/ holds the gems that Bundler installs. Each is the output of a tool, and no file in any of them
-        is one this project writes.
-        """#
-    evidence #"""
-        .gitignore lists each folder (`/build/dist/`, `/coverage/`, `/tmp/`, `/vendor/*`). tasks/build.rake builds into
-        build/dist, tasks/docs.rake and tasks/rubycritic.rake write under tmp/, and SimpleCov writes its report to coverage/,
-        its default folder.
-        """#
-    unfixable #"""
-        RuboCop inspects every Ruby file under the project folder that AllCops: Exclude doesn't list. The tools write these
-        four folders, so no change to this project's code keeps their files out of RuboCop's reach.
-        """#
-    reason #"""
-        Each of these folders holds what a tool writes, not code this project writes, and .gitignore lists each one. build/dist/ is the build that Fledge makes (rake build), coverage/ is SimpleCov's report, tmp/ holds what the Rake tasks write there, such as RubyCritic's report and RDoc's output, and vendor/ is the place for the gems that Bundler installs.
-        """#
-}
-
-alibi ".rubocop.yml" {
     id "c9dbb60"
     snippet #"""
           # lib/ carries no comment. The docs:placement task fails on one that does.
@@ -132,4 +106,4 @@ alibi ".rubocop.yml" {
         """#
 }
 
-seal "sha256:a3216a1a5ec47fbbd853b5b739f54adae4ed86e145881b14be4cdd7b8aa942c8"
+seal "sha256:b0b70b70bddba72d1084c4e5e851b8005111866fd54b1da0653e1ae34be65e98"

@@ -1,7 +1,0 @@
-# frozen_string_literal: true
-
-# In a bundle of its own, or the app would carry Fledge.
-source "https://rubygems.org"
-
-# Builds the app.
-gem "fledge", git: "https://github.com/setdef/Fledge", tag: "v0.17.0"

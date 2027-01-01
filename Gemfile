@@ -7,7 +7,12 @@ gemspec
 # Runs the tasks.
 gem "rake", "~> 13.0"
 
-# The release build leaves these out of the app.
+# A build leaves these groups out of the app.
+group :development do
+  # Builds the app.
+  gem "fledge", "~> 0.37.6"
+end
+
 group :check do
   # Runs the tests.
   gem "minitest", "~> 6.0"

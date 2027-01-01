@@ -1,0 +1,6 @@
+name "alibi"
+publisher "setdef"
+description "Checks files in any language against an alibi file that records each suppression and its reason"
+homepage "https://github.com/setdef/Alibi"
+
+program "exe/alibi" name="alibi"

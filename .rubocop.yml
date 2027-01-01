@@ -20,11 +20,6 @@ AllCops:
   EnabledByDefault: true
   NewCops: enable
   TargetRubyVersion: "4.1"
-  Exclude:
-    - "build/dist/**/*"
-    - "coverage/**/*"
-    - "tmp/**/*"
-    - "vendor/**/*"
 
 # The style of the baseline.
 

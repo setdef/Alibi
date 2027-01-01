@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Builds this platform's archive into OUTPUT_DIR. Run it from a fresh checkout,
-# since Fledge packs the whole folder. It changes files there: don't commit them.
+# Builds PLATFORM's archive into OUTPUT_DIR. Run it from a fresh checkout, since
+# Fledge packs every file that git doesn't ignore. It changes files there: don't
+# commit them.
 #
 #   build-archive.sh PLATFORM VERSION OUTPUT_DIR
 
@@ -27,26 +28,12 @@ fi
 
 "$root/.github/scripts/stamp-version.sh" "$version"
 
-# Fledge refuses a system library that fledge.yml doesn't list, which the musl
-# gems of ferro-kdl and ferro-usage_lib link, and one it lists that no gem
-# needs, as in the glibc builds.
-case "$platform" in
-  *-musl) printf 'linux:\n  system_libraries:\n    - libgcc_s.so.1\n' >> fledge.yml ;;
-esac
-
 export BUNDLE_PATH=${BUNDLE_PATH:-${TMPDIR:-/tmp}/alibi-bundle}
 export BUNDLE_WITHOUT=check
 bundle install
-bundle exec rake -f tasks/build.rake build
-
-# Fledge builds for the platform it runs on, whatever PLATFORM says.
-archive=build/dist/alibi-$platform.$extension
-if [ ! -f "$archive" ]; then
-  echo "build-archive.sh: expected $archive; build/dist holds:" >&2
-  ls build/dist >&2
-  exit 1
-fi
+# Under tmp/, which git ignores and RuboCop skips.
+bundle exec fledge build --target "$platform" --out tmp/dist
 
 mkdir -p "$output"
-cp "$archive" "$output/"
+cp "tmp/dist/alibi-$platform.$extension" "$output/"
 echo "build-archive.sh: wrote $output/alibi-$platform.$extension"
