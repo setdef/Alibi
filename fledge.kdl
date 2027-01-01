@@ -10,3 +10,13 @@ program "exe/alibi" name="alibi"
 linux {
     system-libraries "libgcc_s.so.1"
 }
+
+// Each registry's name for Alibi. A build writes its platform's packages beside
+// the archive.
+packages {
+    rubygems "alibi"
+    npm "@setdef/alibi" {
+        platforms arm64-darwin x86_64-linux aarch64-linux x86_64-linux-musl aarch64-linux-musl x64-mingw-ucrt
+    }
+    pypi "setdef-alibi"
+}

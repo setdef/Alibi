@@ -153,14 +153,28 @@ jobs:
       # For `gh attestation verify`, which a download is checked with.
       - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
-          subject-path: archives/*
+          subject-path: archives/release/*
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-${{ matrix.platform }}
-          path: archives/
+          path: archives/release/
           if-no-files-found: error
-          # The archives are compressed already.
+          # The archives and gems are compressed already.
+          compression-level: 0
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tgz-${{ matrix.platform }}
+          path: archives/npm/
+          if-no-files-found: error
+          compression-level: 0
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheel-${{ matrix.platform }}
+          path: archives/wheels/
+          if-no-files-found: error
           compression-level: 0
 
   # On the archive's own system, with no Ruby in reach: the oldest that it
@@ -225,7 +239,9 @@ jobs:
           VERSION: ${{ needs.prepare.outputs.version }}
           IMAGE: ${{ matrix.image }}
 
-  # Cutter's release workflow takes one artifact.
+  # Cutter's release and publishing workflows take one artifact each. The npm
+  # packages and wheels stay out of the release's, whose every file Cutter
+  # attaches to the GitHub release.
   merge:
     needs: build
     runs-on: ubuntu-24.04
@@ -235,6 +251,19 @@ jobs:
         with:
           name: release
           pattern: release-*
+          compression-level: 0
+
+      - uses: actions/upload-artifact/merge@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-packages
+          pattern: tgz-*
+          compression-level: 0
+
+      - uses: actions/upload-artifact/merge@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheels
+          pattern: wheel-*
+          compression-level: 0
 
   # `needs:` lists every job before this one. It starts when one failed too, to
   # say why nothing was released.

@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Builds PLATFORM's archive into OUTPUT_DIR. Run it from a fresh checkout, since
-# Fledge packs every file that git doesn't ignore.
+# Builds PLATFORM's archive and packages into OUTPUT_DIR: the files of the
+# GitHub release, the gems among them, into its release/, the npm packages into
+# npm/, and the wheel into wheels/. Run it from a fresh checkout, since Fledge
+# packs every file that git doesn't ignore.
 #
 #   build-archive.sh PLATFORM OUTPUT_DIR
 
@@ -46,6 +48,11 @@ esac
 # Under tmp/, which git ignores and RuboCop skips.
 $run_fledge build --target "$platform" --out tmp/dist
 
-mkdir -p "$output"
-cp "tmp/dist/alibi-$platform.$extension" "$output/"
-echo "build-archive.sh: wrote $output/alibi-$platform.$extension"
+mkdir -p "$output/release" "$output/npm" "$output/wheels"
+# Every build writes the gem and the npm package that are for every platform,
+# the same from each, so one copy of each is left when the builds are merged.
+cp "tmp/dist/alibi-$platform.$extension" tmp/dist/*.gem "$output/release/"
+cp tmp/dist/*.tgz "$output/npm/"
+cp tmp/dist/*.whl "$output/wheels/"
+echo "build-archive.sh: wrote:"
+find "$output" -type f
