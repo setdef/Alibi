@@ -1,0 +1,34 @@
+module Alibi
+  class Glob
+    # The `**` of one alternative of a glob. Ruby matches any number of folders with a `**`
+    # only when it is a whole segment with a `/` after it. Anywhere else it reads `**` as `*`,
+    # so `lib/**`, `lib/**.rb`, and `lib/a**/b.rb` match files in one folder, where their reader
+    # may think that the folders below are covered too.
+    #
+    # === Examples
+    #
+    #   Alibi::Glob::DoubleStars.new("lib/**/*.rb").refuse_in("lib/**/*.rb")
+    #   # => nil
+    #   Alibi::Glob::DoubleStars.new("lib/**.rb").refuse_in("{lib,app}/**.rb")
+    #   # raises Alibi::Glob::Fault
+    class DoubleStars
+      FACT: String
+
+      # What to write when the alternative doesn't show which glob was meant.
+      EXAMPLE: String
+
+      @text: String
+      @segments: Array[Segment]
+
+      # The `**` of the alternative +text+.
+      def initialize: (String text) -> void
+
+      # Raises Fault, about the glob +glob+ that the alternative is of, when it has a `**` that
+      # matches no folders. The remedy is the alternative to write, when it shows which one was
+      # meant.
+      def refuse_in: (String glob) -> nil
+
+      private def remedy: () -> String
+    end
+  end
+end

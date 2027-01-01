@@ -2,7 +2,8 @@ module Alibi
   # The glob of an alibi file, from its `files` node: which of the project's files the
   # alibi file applies to, by their paths from the project root.
   #
-  # `*` matches any part of a name, and `**/` any number of folders. A star matches a
+  # `*` matches any part of a name, and `**/` any number of folders. A `**` anywhere else
+  # matches no folders, and a command that chooses files by the glob refuses it. A star matches a
   # name that starts with a dot, as `**/*.yml` matches `.github/workflows/ci.yml`, and
   # braces list alternatives, as in `{lib,test}/**/*.rb`. Paths use `/` between folders
   # on every system.

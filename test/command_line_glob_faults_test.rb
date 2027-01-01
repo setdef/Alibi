@@ -18,6 +18,18 @@ class CommandLineGlobFaultsTest < Minitest::Test
     assert_equal("alibi: todo.kdl: #{CROWDED_LINE}", @err.string)
   end
 
+  def test_a_check_gives_the_glob_to_write_in_a_new_alibi_file_for_a_double_star_that_matches_no_folders
+    write_with_glob("lib/**")
+
+    assert_equal(2, run_with("todo.kdl"))
+    assert_equal(
+      "alibi: todo.kdl: the glob \"lib/**\" leaves out the files in deeper folders, since `**` matches any number of " \
+        "folders only as a whole name with a `/` after it: write \"lib/**/*\" in place of \"lib/**\", in a new " \
+        "alibi file from alibi init, since no command changes a glob\n",
+      @err.string
+    )
+  end
+
   def test_add_and_remove_stale_refuse_it_as_a_check_does
     write_with_glob(CROWDED)
 

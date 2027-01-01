@@ -58,6 +58,8 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `Glob::Alternatives` | The alternatives of a glob: chooses, among a project's paths, the ones that one of them matches, says which folders a walk has to enter for them, and refuses a glob that stands for too many. | No |
 | `Glob::Fault` | The `Error` for a glob that a check refuses, with what to do about a glob that someone gives `alibi init`, and about the glob of an alibi file, which no command changes. | No |
 | `Glob::Braces` | The alternatives that a glob's braces stand for. | No |
+| `Glob::DoubleStars` | Refuses an alternative with a `**` that matches no folders, with the alternative to write when it shows which one was meant. | No |
+| `Glob::Segment` | One segment of an alternative: whether it has such a `**`, and the segments to write for it. | No |
 | `Glob::Folders` | The folders along a path, and whether an alternative spells each skipped one among them. | No |
 | `Glob::Alternative` | One alternative: whether it matches a path, with each skipped folder on the way spelled, and whether it could match anything in a folder. | No |
 | `ProjectPath` | Refuses a path or glob that leaves the project root: an absolute one, or one with a `..` segment. | No |
@@ -286,6 +288,12 @@ The program finds the spec relative to its own files, `File.dirname(__FILE__)` i
 - **`Advice` given to `Excuses`, which `AlibiFile#check` makes, and handed down to the alibis in place of the name** won. The name went down two classes only to reach `Excuses`, so passing the `Excuses` itself replaced a parameter and added none. `Excuses` holds the `Advice` alone, since the name and the advice together made five instance variables with the three it collects, which RubyCritic's Reek refused: the `Advice` holds the name already, for the advice on a match, and gives the command line that lists an alibi from it.
 
 **A glob that matches no file is an error.** An alibi file that checks nothing passes whatever the project holds, so a mistyped glob would leave a ban unenforced, unseen, for as long as nobody looks. Alibi refuses a bare `alibi` with no alibi file to run for the same reason. It is a fact about the alibi file and a project together, since the same glob matches in one project and none in another, so `Glob#files_in` takes the project and decides it, and `Verdict` only reports what was checked.
+
+**A `**` that matches no folders is an error.** Ruby's `File.fnmatch?` matches any number of folders with a `**` only when it is a whole segment with a `/` after it, and reads any other `**` as `*`. Checked on Ruby 4.1.0: `lib/**` and `lib/**.rb` don't match `lib/a/b.rb`, and `lib/a**/b.rb` doesn't match `lib/ax/y/b.rb`. In a `.gitignore`, `lib/**` matches everything in `lib/`, so a reader of such a glob can think that a check covers files that it never read. A star after a backslash, or in brackets, is a character of a name, so it is none of this. The options weighed:
+
+- **Reading `lib/**` as `lib/**/*`** lost because a glob would then mean something else in an alibi file than in Ruby.
+- **Refusing only a glob that ends in `**`** lost because `lib/**.rb` misleads the same way.
+- **The fault without the glob to write** lost because a `**` at the start of a segment shows what was meant. `a**` doesn't, since it could mean `a*` or `a/**/*`, so the line for it gives an example.
 
 **Only a command that chooses files by the glob refuses what its alternatives are.** A check, `alibi init`, `alibi add`, and `alibi remove --stale` open the glob. `alibi list`, `alibi amend`, and `alibi remove` with IDs read no project, and keep the glob as text, so a glob costs them nothing. A glob that they refused would hide the alibis from whoever has to move them to a new alibi file, and as git's textconv driver `alibi list` would stop `git log -p` at each commit that holds such a glob. The options weighed:
 

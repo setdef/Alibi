@@ -9,6 +9,7 @@ module Alibi
         excess = braces.excess(texts.size)
         raise(Fault.new("the glob #{text.inspect} #{excess}", remedy: "write a glob with fewer")) if excess
 
+        texts.each { |alternative| DoubleStars.new(alternative).refuse_in(text) }
         @alternatives = texts.map { |alternative| Alternative.new(alternative) }
         freeze
       end

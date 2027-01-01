@@ -16,7 +16,9 @@ module Alibi
       # The alternatives of the glob +text+.
       #
       # Raises Fault when its braces stand for more than Braces::LIMIT alternatives, or it holds
-      # more `{` than Braces::OPENINGS, since a check would spend its time and memory on them.
+      # more `{` than Braces::OPENINGS, since a check would spend its time and memory on them. Raises
+      # Fault too as DoubleStars#refuse_in does, since a check would pass on fewer files than a
+      # reader of the glob thinks.
       def initialize: (String text) -> void
 
       # The +paths+ that one of them matches, in their order.

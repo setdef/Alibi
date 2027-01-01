@@ -1,0 +1,34 @@
+module Alibi
+  class Glob
+    # One segment of an alternative of a glob: the name between two `/`, with the
+    # `/` after it.
+    #
+    # === Examples
+    #
+    #   Alibi::Glob::Segment.new("**.rb").deepened
+    #   # => "**/*.rb"
+    #   Alibi::Glob::Segment.new("a**").deepened
+    #   # => nil
+    class Segment
+      # What makes a star a character of a name: a backslash, or brackets.
+      LITERAL: Regexp
+
+      # A segment that starts with `**`, and the rest of it.
+      LEADING: Regexp
+
+      @text: String
+
+      # The segment +text+, with the `/` after it when it has one.
+      def initialize: (String text) -> void
+
+      # Whether it has a `**` that Ruby reads as `*`. An escaped star, and one in brackets, is
+      # a character of a name.
+      def shallow?: () -> bool
+
+      # The segments to write for it, so that its `**` matches any number of folders; the same
+      # segment when it isn't shallow; or nil when it doesn't show what was meant, as `a**`
+      # doesn't.
+      def deepened: () -> String?
+    end
+  end
+end

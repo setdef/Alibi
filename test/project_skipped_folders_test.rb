@@ -8,8 +8,6 @@ class ProjectSkippedFoldersTest < Minitest::Test
   GLOBS = <<~'GLOBS'.split("\n")
     **/*
     *
-    **
-    lib/**
     lib/**/*.rb
     {lib,vendor/gem}/**/*
     vendor/**/*
