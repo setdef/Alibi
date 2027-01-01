@@ -34,8 +34,7 @@ module Alibi
         reason:
         `total` mirrors the tax authority's worksheet.
     OUT
-    NONE = "alibi: no alibi files in .config/alibi/: name one on the command line, run Alibi at the top of the " \
-      "project if this folder isn't it, or write one with alibi init\n"
+    NONE = "alibi: no alibi files in .config/alibi/: add one there, or name one on the command line\n"
     OTHER = SealedText.of(%(files "**/*.c"\npattern "x"\nalibi "b.rb" {\n  snippet "x"\n  reason "Why."\n}\n))
     private_constant(:NoProject, :TOTAL_SHORT, :TOTAL, :TOTAL_LINES, :NONE, :OTHER)
 

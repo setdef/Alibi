@@ -14,8 +14,7 @@ module Alibi
     TODOS = SealedText.of(%(files "lib/**/*.rb"\npattern "TODO"\n))
     FIXMES = SealedText.of(%(files "lib/**/*.rb"\npattern "FIXME"\n))
     FIXED = "x = 1 # FIXME\n\n# FIXME too\n"
-    NONE = "alibi: no alibi files in .config/alibi/: name one on the command line, run Alibi at the top of the " \
-      "project if this folder isn't it, or write one with alibi init\n"
+    NONE = "alibi: no alibi files in .config/alibi/: add one there, or name one on the command line\n"
     private_constant(:TODOS, :FIXMES, :FIXED, :NONE)
 
     class InterruptedProject

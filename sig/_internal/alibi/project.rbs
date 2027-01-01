@@ -6,13 +6,12 @@ module Alibi
     # +root+ is a whole path.
     def initialize: (String root) -> void
 
-    # Raises Unreadable.
+    # Raises Error when a folder that the glob enters can't be read.
     def paths: (Glob::Alternatives glob) -> Array[String]
 
-    # The file at +path+, read now. Raises Error when it isn't UTF-8, and Unreadable when it can't
-    # be read.
+    # The file at +path+, read now. Raises Error when it can't be read or isn't UTF-8.
     def file: (String path) -> ProjectFile
 
-    private def bytes: (String path) -> String
+    private def reading: [T] () { () -> T } -> T
   end
 end

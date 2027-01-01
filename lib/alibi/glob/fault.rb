@@ -6,9 +6,9 @@ module Alibi
       ELSEWHERE = ", in a new alibi file from alibi init, since no command changes a glob"
       private_constant(:ELSEWHERE)
 
-      def initialize(fact, remedy:, written: "#{remedy}#{ELSEWHERE}")
+      def initialize(fact, remedy:)
         super("#{fact}: #{remedy}")
-        @written = "#{fact}: #{written}"
+        @written = "#{fact}: #{remedy}#{ELSEWHERE}"
       end
 
       def in_alibi_file

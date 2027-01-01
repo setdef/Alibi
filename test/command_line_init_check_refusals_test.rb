@@ -35,13 +35,13 @@ module Alibi
 
     def test_an_absolute_glob_is_refused_as_a_check_refuses_it
       assert_equal(2, glob_with("/etc/*"))
-      assert_equal(%(alibi: the glob "/etc/*" is absolute: write it from the folder where Alibi runs\n), @err.string)
+      assert_equal(%(alibi: the glob "/etc/*" is absolute: write it relative to the project root\n), @err.string)
     end
 
     def test_a_glob_with_a_dot_dot_segment_is_refused_as_a_check_refuses_it
       assert_equal(2, glob_with("../x/*"))
       assert_equal(
-        %(alibi: the glob "../x/*" has a ".." segment: keep it inside the folder where Alibi runs\n),
+        %(alibi: the glob "../x/*" has a ".." segment: write it inside the project root\n),
         @err.string
       )
     end
@@ -49,8 +49,8 @@ module Alibi
     def test_a_glob_that_matches_no_file_of_the_project_is_refused_as_a_check_refuses_it
       assert_equal(2, glob_with("src/**/*.ts"))
       assert_equal(
-        "alibi: the glob \"src/**/*.ts\" matches no file under the folder where Alibi runs: " \
-          "run Alibi at the top of the project if this folder isn't it, or check the glob for a typo\n",
+        "alibi: the glob \"src/**/*.ts\" matches no file in the project: " \
+          "check it for a typo, or delete the alibi file\n",
         @err.string
       )
     end

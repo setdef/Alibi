@@ -129,6 +129,12 @@ module Alibi
       assert_equal("run alibi init --help to see how to use alibi init", SPEC.hint(%w[init a.kdl --bogus]))
     end
 
+    def test_the_help_of_init_says_where_a_glob_starts
+      words = SPEC.help("init").split.join(" ")
+
+      assert_includes(words, "The glob of the files the alibi file applies to, from the project root --help")
+    end
+
     private def read(*arguments)
       SPEC.read(arguments)
     end

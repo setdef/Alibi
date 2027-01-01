@@ -37,18 +37,15 @@ module Alibi
       error = assert_raises(Error) { Pattern.new("(a)\\1") }
 
       assert_equal(
-        "Ruby can't match the pattern /(a)\\1/ in linear time, so it could hang Alibi. Common causes are a " \
-          "back-reference, a conditional, or an absence operator; a capture, an atomic group, or a possessive " \
-          "quantifier, when it is inside a lookahead; and nested repetitions with large counts, such as " \
-          "(?:a{1000}){1000}. Write the pattern without them",
+        "Ruby can't match the pattern /(a)\\1/ in linear time, so it could hang Alibi. Common causes are " \
+          "back-references, captures inside lookarounds, absence operators, and conditionals. Rewrite the pattern " \
+          "without them; Regexp.linear_time? says whether Ruby accepts the pattern",
         error.message
       )
     end
 
     def test_ruby_refuses_a_pattern_for_each_cause_that_the_message_gives
-      [
-        "(a)\\1", "(a)?(?(1)b|c)", "(?~ab)c", "(?=(a))b", "(?=(?>a))b", "(?=a*+b)c", "(?:a{1000}){1000}"
-      ].each do |source|
+      ["(a)\\1", "(?=(a))b", "(?~ab)c", "(a)?(?(1)b|c)"].each do |source|
         error = assert_raises(Error, source) { Pattern.new(source) }
 
         assert_includes(error.message, "in linear time", source)

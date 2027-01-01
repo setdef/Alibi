@@ -7,8 +7,8 @@ module Alibi
 
       @written: String
 
-      # +written+ is the remedy for a glob that is already in an alibi file.
-      def initialize: (String fact, remedy: String, ?written: String) -> void
+      # +remedy+ says how to write the glob instead.
+      def initialize: (String fact, remedy: String) -> void
 
       # The error for a glob in an alibi file.
       def in_alibi_file: () -> Error

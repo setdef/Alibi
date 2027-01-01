@@ -1,7 +1,0 @@
-module Alibi
-  # A folder or file of the project that the system can't read.
-  class Unreadable < Error
-    # +path+ and +root+ are whole paths. They can be the same.
-    def initialize: (String path, SystemCallError error, root: String) -> void
-  end
-end

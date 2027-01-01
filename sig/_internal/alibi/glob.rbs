@@ -10,13 +10,13 @@ module Alibi
     # Works them out on each call. Raises Fault as Alternatives.new does.
     def alternatives: () -> Alternatives
 
-    # The paths in +project+ that it matches. Raises Fault when there are none, and as #alternatives
-    # does.
+    # The paths in +project+ that it matches. Raises Error when there are none, and Fault as
+    # #alternatives does.
     def files_in: (_Project project) -> Array[String]
 
     # The glob as written.
     def to_s: () -> String
 
-    private def unmatched: () -> Fault
+    private def unmatched: () -> Error
   end
 end

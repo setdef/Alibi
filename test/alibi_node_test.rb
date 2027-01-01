@@ -32,9 +32,9 @@ module Alibi
 
     def test_a_path_outside_the_project_root_is_an_error
       absolute = "#{AlibiIds.called('x', path: '/etc/x')} has the path \"/etc/x\", which is absolute: write it " \
-        "from the folder where Alibi runs"
-      outside = "#{AlibiIds.called('x', path: '../x')} has the path \"../x\", which has a \"..\" segment: keep it " \
-        "inside the folder where Alibi runs"
+        "relative to the project root"
+      outside = "#{AlibiIds.called('x', path: '../x')} has the path \"../x\", which has a \"..\" segment: write it " \
+        "inside the project root"
 
       assert_error(absolute, sealed_nodes("#{HEAD}alibi \"/etc/x\" {\n#{OTHERS}  #{BODY}}\n"))
       assert_error(outside, sealed_nodes("#{HEAD}alibi \"../x\" {\n#{OTHERS}  #{BODY}}\n"))

@@ -30,7 +30,7 @@ module Alibi
 
       error = assert_raises(Error) { project.paths(Glob.new("**/*").alternatives) }
 
-      assert_equal("can't read the folder where Alibi runs: no such file or directory", error.message)
+      assert_match(%r{\ANo such file or directory .*/gone\z}, error.message)
     end
 
     def test_a_file_that_can_not_be_read_is_an_error_that_names_it
@@ -38,7 +38,7 @@ module Alibi
 
       error = assert_raises(Error) { project.file("lib/gone.rb") }
 
-      assert_equal("can't read lib/gone.rb, which the glob reaches: no such file or directory", error.message)
+      assert_match(%r{\ANo such file or directory @ .+/lib/gone\.rb\z}, error.message)
     end
 
     # Windows, and a run as root, can read the folder anyway.
@@ -60,7 +60,7 @@ module Alibi
 
       assert_equal(%w[data/inside.txt lib/a.rb], paths)
     rescue Error => e
-      assert_equal("can't read data, which the glob reaches: permission denied", e.message)
+      assert_match(%r{\APermission denied @ .+/data\z}, e.message)
     end
   end
 end

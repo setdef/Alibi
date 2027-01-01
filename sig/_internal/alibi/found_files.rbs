@@ -4,16 +4,13 @@ module Alibi
     @root: String
     @glob: Glob::Alternatives
 
-    @reached: String
-
     # +root+ is a whole path.
     def initialize: (String root, Glob::Alternatives glob) -> void
 
-    # Sorted paths from the root, some of which the glob may not match. Raises Unreadable.
+    # Sorted paths from the root, some of which the glob may not match. Raises SystemCallError
+    # when it can't read a folder.
     def paths: () -> Array[String]
 
     private def listed: (String path) -> String?
-
-    private def passed_by?: (String relative) -> bool
   end
 end

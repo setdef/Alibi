@@ -27,7 +27,7 @@ module Alibi
       ["/etc/*", "\\\\server\\share\\*", "C:/Users/*", "c:\\x", "~/notes/*"].each do |text|
         error = assert_raises(Error) { Glob.new(text) }
 
-        assert_equal("the glob #{text.inspect} is absolute: write it from the folder where Alibi runs", error.message)
+        assert_equal("the glob #{text.inspect} is absolute: write it relative to the project root", error.message)
       end
     end
 
@@ -35,9 +35,7 @@ module Alibi
       ["../*.rb", "lib/../../*", "lib\\..\\x"].each do |text|
         error = assert_raises(Error) { Glob.new(text) }
 
-        assert_equal(
-          "the glob #{text.inspect} has a \"..\" segment: keep it inside the folder where Alibi runs", error.message
-        )
+        assert_equal("the glob #{text.inspect} has a \"..\" segment: write it inside the project root", error.message)
       end
     end
 

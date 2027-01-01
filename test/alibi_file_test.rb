@@ -39,7 +39,10 @@ module Alibi
     def test_a_glob_that_matches_no_file_is_an_error
       error = assert_raises(Error) { check(["test/a.rb", "# TODO\n"]) }
 
-      assert_includes(error.message, "write a new alibi file for them with alibi init")
+      assert_equal(
+        'the glob "lib/**/*.rb" matches no file in the project: check it for a typo, or delete the alibi file',
+        error.message
+      )
     end
 
     def test_a_project_with_no_file_is_an_error_too

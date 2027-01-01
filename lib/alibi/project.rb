@@ -9,17 +9,17 @@ module Alibi
     end
 
     def paths(glob)
-      FoundFiles.new(@root, glob).paths
+      reading { FoundFiles.new(@root, glob).paths }
     end
 
     def file(path)
-      ProjectFile.new(path, bytes(File.join(@root, path)))
+      ProjectFile.new(path, reading { File.binread(File.join(@root, path)) })
     end
 
-    private def bytes(path)
-      File.binread(path)
+    private def reading
+      yield
     rescue SystemCallError => e
-      raise(Unreadable.new(path, e, root: @root))
+      raise(Error, e.message)
     end
   end
 end

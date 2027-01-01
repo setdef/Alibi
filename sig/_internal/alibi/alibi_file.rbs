@@ -69,7 +69,7 @@ module Alibi
     # pattern's time limit.
     def matches_in: (ProjectFile file) -> Array[Match]
 
-    # The paths in +project+ that the glob matches. Doesn't read the files. Raises Glob::Fault as
+    # The paths in +project+ that the glob matches. Doesn't read the files. Raises as
     # Glob#files_in does.
     def files_in: (_Project project) -> Array[String]
 
