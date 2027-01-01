@@ -168,7 +168,7 @@ Alibi opens only the folders a glob can reach. It never follows a symlink, and i
 | --- | --- |
 | 0 | Every alibi file passed, or a command did what it was asked, or the command line was `--version` or `--help`. |
 | 1 | An alibi file failed, and none had an error. Only a check exits with 1. |
-| 2 | An error, which outweighs a failure: a command line Alibi can't use; an alibi file that is missing, unreadable, written by hand, or isn't valid; a glob that matches no file; a pattern Alibi refuses; a matched file that isn't UTF-8 text; or a bare `alibi` with no `*.kdl` file in `.config/alibi/`. A command that writes an alibi file writes nothing when it exits with 2, except that a walk keeps the alibis it wrote before the error. |
+| 2 | An error, which outweighs a failure: a command line Alibi can't use; an alibi file that is missing, unreadable, written by hand, or isn't valid; a glob that matches no file; a pattern Alibi refuses; a matched file that isn't UTF-8 text; a folder or a file that the glob reaches and Alibi can't read; or a bare `alibi` with no `*.kdl` file in `.config/alibi/`. A command that writes an alibi file writes nothing when it exits with 2, except that a walk keeps the alibis it wrote before the error. |
 | 130 | You pressed Ctrl-C. Alibi writes `alibi: interrupted`, with no backtrace, and leaves no file half written. On Linux and macOS it ends by SIGINT, so a shell loop or an `&&` chain stops too; on Windows it exits with 130. |
 
 With several alibi files, Alibi checks each one, and the highest status wins: an error in one alibi file doesn't stop it from checking the others.

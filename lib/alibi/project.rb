@@ -12,27 +12,34 @@ module Alibi
     end
 
     def paths(glob)
-      walk(glob).sort!
-    rescue SystemCallError => e
-      # Every command that reads the project answers an Error with one line, where Ruby would end with a backtrace.
-      raise(Error, e.message)
+      walk(glob, @root.dup).sort
     end
 
     def file(path)
-      ProjectFile.new(path, File.binread(File.join(@root, path)))
-    rescue SystemCallError => e
-      raise(Error, e.message)
+      ProjectFile.new(path, bytes(File.join(@root, path)))
     end
 
-    private def walk(glob)
-      prefix = File.join(@root, "")
+    private def bytes(path)
+      File.binread(path)
+    rescue SystemCallError => e
+      raise(Unreadable.new(path, e, root: @root))
+    end
+
+    private def walk(glob, reached)
       # Find never follows a symlink to a folder. It ignores a folder it can't
       # read unless told not to, and a check that skipped it would pass on files
       # it never saw.
-      Find.find(@root, ignore_error: false).filter_map { |path| listed(path, path.delete_prefix(prefix), glob) }
+      Find.find(@root, ignore_error: false).filter_map do |path|
+        reached.replace(path)
+        listed(path, glob)
+      end
+    rescue SystemCallError => e
+      # Find reads a folder right after it gives its path, so what it couldn't read is the last path it gave.
+      raise(Unreadable.new(reached, e, root: @root))
     end
 
-    private def listed(path, relative, glob)
+    private def listed(path, glob)
+      relative = path.delete_prefix(File.join(@root, ""))
       Find.prune if passed_by?(path, relative, glob)
       relative if File.lstat(path).file?
     end

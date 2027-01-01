@@ -31,7 +31,7 @@ class ProjectTest < Minitest::Test
 
     error = assert_raises(Alibi::Error) { project.paths(Alibi::Glob.new("**/*")) }
 
-    assert_includes(error.message, File.join(ProjectTree::ROOT, "gone"))
+    assert_equal("can't read the folder where Alibi runs: no such file or directory", error.message)
   end
 
   def test_a_file_that_can_not_be_read_is_an_error_that_names_it
@@ -39,7 +39,7 @@ class ProjectTest < Minitest::Test
 
     error = assert_raises(Alibi::Error) { project.file("lib/gone.rb") }
 
-    assert_includes(error.message, "lib/gone.rb")
+    assert_equal("can't read lib/gone.rb, which the glob reaches: no such file or directory", error.message)
   end
 
   # A system where a folder can't be made unreadable (Windows, or a run as root) lists its files, as that system's
@@ -52,16 +52,16 @@ class ProjectTest < Minitest::Test
     File.chmod(0o000, folder)
 
     assert_equal(%w[lib/a.rb], project.paths(Alibi::Glob.new("lib/**/*.rb")))
-    assert_unreadable(project, folder)
+    assert_unreadable(project)
   ensure
     File.chmod(0o700, folder)
   end
 
-  private def assert_unreadable(project, folder)
-    everything = Alibi::Glob.new("**/*")
+  private def assert_unreadable(project)
+    paths = project.paths(Alibi::Glob.new("**/*"))
 
-    return assert_equal(%w[data/inside.txt lib/a.rb], project.paths(everything)) if File.readable?(folder)
-
-    assert_raises(Alibi::Error) { project.paths(everything) }
+    assert_equal(%w[data/inside.txt lib/a.rb], paths)
+  rescue Alibi::Error => e
+    assert_equal("can't read data, which the glob reaches: permission denied", e.message)
   end
 end
