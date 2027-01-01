@@ -56,6 +56,7 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `BlankAnswers` | An alibi's answers: which one is blank, and what to write instead. | No |
 | `Glob` | Chooses, among a project's paths, the ones the alibi file applies to, and says which folders a walk has to enter for them. | No |
 | `Glob::Braces` | The patterns that a glob's braces stand for, each with no braces. | No |
+| `Glob::Folders` | The folders along a path, and whether a pattern spells each skipped one among them. | No |
 | `Glob::Alternative` | One of those patterns: whether it matches a path, with each skipped folder on the way spelled, and whether it could match anything in a folder. | No |
 | `ProjectPath` | Refuses a path or glob that leaves the project root: an absolute one, or one with a `..` segment. | No |
 | `Pattern` | Compiles and vets the regexp: it refuses one that can match empty text or can't match in linear time. | No |
@@ -84,7 +85,7 @@ The decisions sit in objects that do no I/O, and the I/O sits at the edges, in o
 | `Questions` | The four questions that an alibi's answers answer, in #57's order, each with how to stop in the words of the command that asks, the subject they are asked for, and, for a question asked again, the answer it starts from. | No |
 | `Interview` | The four questions of `alibi add`, each with how to stop and fix the code instead; it shows a question that no flag answers and no editor can ask as the next question. | No |
 | `ExistingFile` | An alibi file that a command changes, read once: the alibi file it holds, read as a check reads it, and a write that replaces it whole through `WholeWrite`, only when it is still as it was read, which gives the file as it is then, so that the next write compares with what this wrote. | Reads a file, and writes and renames one |
-| `Locating` | What a command's names stand for, from the folder where Alibi runs: the alibi files a request names, and an alibi file to write or to change, read and checked against the project as a `CheckedAlibiFile`. It holds the project too. | Works through the classes it makes and the project it holds |
+| `Locating` | What a command's names stand for, from the folder where Alibi runs: the alibi files a request names, and an alibi file to write or to change, read and checked against the project as a `CheckedAlibiFile`. It answers for the project too, so that a command holds one object for both. | Works through the classes it makes and the project it holds |
 | `Starting` | Where the alibi file `init` writes begins: its glob and pattern from the flags, or from an example it is given, and the about that the example says. `--files` replaces an example's glob. | No |
 | `Examples`, `Example` | The example alibi files that come with Alibi, by name, which of them have a given glob and pattern, and one of them, which is written by hand: its glob and its pattern, read with the nodes of `Formats.example`, and its opening comment as an about, with the comment markers off. | Lists a folder and reads a file |
 | `NewFile` | A file that Alibi writes whole and only when it doesn't exist, through `WholeWrite`, after it makes the folders above it, and in the words of its refusals. It hands `WholeWrite` a `Linking` to give the file its name. | Makes folders, and writes through `WholeWrite` |
