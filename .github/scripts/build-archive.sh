@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Builds PLATFORM's archive into OUTPUT_DIR. Run it from a fresh checkout, since
-# Fledge packs every file that git doesn't ignore. A musl build changes
-# fledge.kdl there: don't commit that.
+# Fledge packs every file that git doesn't ignore.
 #
 #   build-archive.sh PLATFORM OUTPUT_DIR
 
@@ -29,10 +28,6 @@ export BUNDLE_PATH=${BUNDLE_PATH:-${TMPDIR:-/tmp}/alibi-bundle}
 export BUNDLE_WITHOUT=check
 case "$platform" in
   *-musl)
-    # The std that ferro-std carries needs libgcc_s.so.1, which a plain Alpine
-    # lacks. Only the musl build lists it, since fledge build refuses the entry
-    # for glibc: https://github.com/setdef/Fledge/issues/736
-    printf '\nlinux {\n  system-libraries "libgcc_s.so.1"\n}\n' >> fledge.kdl
     # bundle install would compile the Ferro gems for this Ruby, and fledge
     # build compiles them again for the app's. Install Fledge's gem alone, the
     # file that Gemfile.lock has the checksum of.

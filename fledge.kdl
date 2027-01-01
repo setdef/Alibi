@@ -4,3 +4,9 @@ description "Checks files in any language against an alibi file that records eac
 homepage "https://github.com/setdef/Alibi"
 
 program "exe/alibi" name="alibi"
+
+// The std that ferro-std carries needs libgcc_s.so.1, which a plain Alpine
+// lacks. Every Linux with glibc has it, so the entry changes nothing there.
+linux {
+    system-libraries "libgcc_s.so.1"
+}
