@@ -1,0 +1,160 @@
+// The KDL Schema of an alibi file in format 1, which Alibi writes and reads. A change to format 1 changes this file in
+// the same commit: the tests in test/ whose names start with schema_ fail when the two differ.
+document {
+    info {
+        title "An alibi file of Alibi, in format 1"
+        description """
+            Alibi also refuses what this schema can't say. The seal is the last line, and the SHA-256 digest of the
+            text above it. An id is worked out from its alibi's path, snippet, and occurrence. No two alibis have the
+            same reason once whitespace is collapsed. The pattern is a Ruby regexp that Ruby can match in linear
+            time, and that can't match empty text. No value has a type annotation, and an occurrence is written as an
+            integer.
+            """
+        link "https://github.com/setdef/Alibi" rel="documentation"
+        license "MIT License" spdx="MIT" {
+            link "https://opensource.org/license/mit"
+        }
+    }
+    node "format" {
+        min 1
+        max 1
+        value {
+            min 1
+            max 1
+            type "number"
+            enum 1
+        }
+        children {}
+    }
+    node "about" {
+        min 1
+        max 1
+        value {
+            min 1
+            max 1
+            type "string"
+            pattern #"\S"#
+        }
+        children {}
+    }
+    node "files" {
+        min 1
+        max 1
+        value {
+            min 1
+            max 1
+            type "string"
+            pattern #"^(?![/\\~]|[A-Za-z]:)(?!(?:[\s\S]*[/\\])?\.\.(?:[/\\]|$))[^\x00]*$"#
+        }
+        children {}
+    }
+    node "pattern" {
+        min 1
+        max 1
+        value {
+            min 1
+            max 1
+            type "string"
+            min-length 1
+        }
+        children {}
+    }
+    node "alibi" {
+        value {
+            min 1
+            max 1
+            type "string"
+            pattern #"^(?![/\\~]|[A-Za-z]:)(?!(?:[\s\S]*[/\\])?\.\.(?:[/\\]|$))[^\x00]*$"#
+        }
+        children {
+            node "id" {
+                min 1
+                max 1
+                value {
+                    min 1
+                    max 1
+                    type "string"
+                    pattern #"^[0-9a-f]{7,64}$"#
+                }
+                children {}
+            }
+            node "snippet" {
+                min 1
+                max 1
+                value {
+                    min 1
+                    max 1
+                    type "string"
+                    min-length 1
+                }
+                children {}
+            }
+            node "occurrence" {
+                max 1
+                value {
+                    min 1
+                    max 1
+                    type "number"
+                    ">=" 1
+                    "%" 1
+                }
+                children {}
+            }
+            node "tried" {
+                min 1
+                max 1
+                value {
+                    min 1
+                    max 1
+                    type "string"
+                    pattern #"\S"#
+                }
+                children {}
+            }
+            node "evidence" {
+                min 1
+                max 1
+                value {
+                    min 1
+                    max 1
+                    type "string"
+                    pattern #"\S"#
+                }
+                children {}
+            }
+            node "unfixable" {
+                min 1
+                max 1
+                value {
+                    min 1
+                    max 1
+                    type "string"
+                    pattern #"\S"#
+                }
+                children {}
+            }
+            node "reason" {
+                min 1
+                max 1
+                value {
+                    min 1
+                    max 1
+                    type "string"
+                    pattern #"\S"#
+                }
+                children {}
+            }
+        }
+    }
+    node "seal" {
+        min 1
+        max 1
+        value {
+            min 1
+            max 1
+            type "string"
+            pattern #"^sha256:[0-9a-f]{64}$"#
+        }
+        children {}
+    }
+}

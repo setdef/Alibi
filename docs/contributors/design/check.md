@@ -1,6 +1,6 @@
 # The check
 
-How Alibi reaches a verdict on an alibi file, and why it is built this way, for the people who change it. The words are the [glossary](../../glossary.md)'s: alibi file, glob, pattern, project root, project file, match, verdict, report, alibi, claim, snippet, occurrence, ID, reason, about, tried, evidence, unfixable, node, format, format version, frame, unexcused match, stale alibi, ambiguous alibi, canonical form, seal, command, command line, bare word, bare command, match address, file word, linking, ID start, ID selection, list, usage spec, advice, hint, interruption, question, next question, answer, template, subject, editor, add, walk, amend, remove, and written by hand.
+How Alibi reaches a verdict on an alibi file, and why it is built this way, for the people who change it. The words are the [glossary](../../glossary.md)'s: alibi file, glob, pattern, project root, project file, match, verdict, report, alibi, claim, snippet, occurrence, ID, reason, about, tried, evidence, unfixable, node, format, format version, frame, unexcused match, stale alibi, ambiguous alibi, canonical form, seal, schema, command, command line, bare word, bare command, match address, file word, linking, ID start, ID selection, list, usage spec, advice, hint, interruption, question, next question, answer, template, subject, editor, add, walk, amend, remove, and written by hand.
 
 ## What the check does
 
@@ -884,6 +884,18 @@ The parser then vets the nodes at the top and in each `alibi` node through the f
 
 - **A hint in each description, with `known` taking a hash of names and hints,** as the first version had it, lost because `known` read only the names, so nothing read the hints it was given, and the word means something else here.
 - **Showing what each node holds in the message for an unknown node** lost because that message lists the names the level has, to say what to write instead, and a line that also said what each holds would bury them. The message for a missing node already says what that node holds.
+
+### The schema for other tools
+
+[#73](https://github.com/setdef/Alibi/issues/73) asks for a KDL Schema of the alibi file format, so that a tool can read and check alibi files without running Alibi. It is `schemas/alibi-file.kdl-schema.kdl`, which a contributor writes, and Alibi never reads it. `test/schema_test.rb` and `test/schema_values_test.rb` keep it in step with format 1: they take the names of the nodes from what Alibi says about a node it doesn't know, change a file that Alibi wrote to learn which nodes Alibi requires and allows once, and give the schema's rule for a value the same samples as the code that refuses the value. The options weighed:
+
+- **Generating it from `Formats.one`,** and comparing the two in the gate, as the command-line reference is compared with the usage spec, lost because a format holds each node's name, kind, and count, and not what a value may be, which the classes that refuse a value hold. A generator would need a second table of those rules beside its own code.
+- **A KDL Schema validator in the tests,** to check written files against the schema, lost because a search of RubyGems and the kdl gem, 2.2.0, found none for Ruby, and writing one is more code than the tests that read the rules they need.
+- **A schema that a contributor writes, and tests that compare it with what Alibi does,** won.
+
+The schema is versioned by the git tag: the one at a release's tag describes what that release writes. A `version` node in its `info` lost because a release stamps Alibi's version into its build and commits none to `trunk`, so the number in the file would be one that someone has to remember to change. The name has no format version, which the `format` node's rule gives, since until 1.0.0 a release may change what format 1 holds, and only the tag tells those apart.
+
+A file that matches the schema can still be one that Alibi refuses, and the schema's `description` lists why, for its reader: each is a rule that the language can't state, since it compares two parts of the file, computes a digest, depends on Ruby's regexp engine, or is about how the text is written. Its patterns are PCRE, as KDL Schema's [schema of itself](https://github.com/kdl-org/kdl/blob/main/examples/kdl-schema.kdl) says, and use `^` and `$` for the ends of the text. Two of them differ from Alibi at an edge: `\S` counts a no-break space as text in some engines, where Alibi calls an answer of nothing else blank, and `"%" 1` allows an occurrence written `1.0`.
 
 ### Writing the canonical form
 

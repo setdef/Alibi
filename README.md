@@ -437,7 +437,7 @@ added the alibi a533552 for lib/invoice.rb:2:26 to .config/alibi/rubocop-disable
 
 ### The alibi file and its seal
 
-An alibi file is [KDL](https://kdl.dev/) that Alibi writes in format 1, the same way each time, so that a diff shows only what changed. It opens with a comment and `format 1`, then the about, the glob, and the pattern, then a block for each alibi, and it ends with a seal:
+An alibi file is [KDL](https://kdl.dev/) that Alibi writes in format 1, the same way each time, so that a diff shows only what changed. It opens with a comment and `format 1`, then the about, the glob, and the pattern, then a block for each alibi, and it ends with a seal. For a tool that reads alibi files without running Alibi, [`schemas/alibi-file.kdl-schema.kdl`](schemas/alibi-file.kdl-schema.kdl) is their [KDL Schema](https://github.com/kdl-org/kdl/blob/main/SCHEMA-SPEC.md), and its `description` lists what Alibi checks beyond it.
 
 ```kdl
 // Alibi wrote this file. Change it only with alibi init, add, amend, or remove: an edit by hand breaks its seal.

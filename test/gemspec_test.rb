@@ -14,6 +14,13 @@ class GemspecTest < Minitest::Test
     assert_includes(spec.files, "alibi.usage.kdl")
   end
 
+  # Other tools read alibi files by this schema, so a copy of Alibi carries the one for the format it writes.
+  def test_the_gem_carries_the_kdl_schema_of_the_alibi_file_format
+    spec = Gem::Specification.load(File.join(ROOT, "alibi.gemspec"))
+
+    assert_includes(spec.files, "schemas/alibi-file.kdl-schema.kdl")
+  end
+
   # `alibi init --example` reads the examples at run time, from beside lib/, so a build that leaves them out can't run
   # it.
   def test_the_gem_carries_each_example_alibi_file_that_init_starts_from

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A [KDL Schema](https://github.com/kdl-org/kdl/blob/main/SCHEMA-SPEC.md) of the alibi file format,
+  `schemas/alibi-file.kdl-schema.kdl`, for tools that read alibi files without running Alibi.
+
 ## [0.5.3] - 2026-12-05
 
 ### Added
