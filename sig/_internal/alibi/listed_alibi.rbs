@@ -1,0 +1,24 @@
+module Alibi
+  # The lines that show one alibi. They aren't escaped.
+  class ListedAlibi
+    # An alibi's shown ID, its path, the lines of its snippet, and each answer as its question's
+    # name and its lines.
+    type facts = [String, String, Array[String], Array[[String, Array[String]]]]
+
+    INDENT: String
+
+    @id: String
+    @path: String
+    @snippet: Array[String]
+    @answers: Array[[String, Array[String]]]
+
+    # The arguments are the parts of `facts`, in order.
+    def initialize: (String id, String path, Array[String] snippet, Array[[String, Array[String]]] answers) -> void
+
+    # The first line, as `alibi 0a916d4 lib/a.rb`.
+    def heading: () -> String
+
+    # The heading, and then the snippet and the answers, indented. No line is empty.
+    def lines: () -> Array[String]
+  end
+end

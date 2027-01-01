@@ -12,7 +12,6 @@ module Alibi
       end
 
       def in_alibi_file
-        # Advice to change the glob would send its reader to edit a sealed file by hand.
         Error.new(@written)
       end
     end

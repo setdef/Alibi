@@ -1,0 +1,23 @@
+module Alibi
+  # Runs a program in the terminal of this one, without a shell.
+  class Launch
+    # What starts a program.
+    interface _Process
+      # Starts +command+, as `[path, name]`, and returns its process ID.
+      def spawn: ([ String, String ] command, *String arguments) -> Integer
+
+      # Waits for the process +pid+, and returns its ID and status.
+      def wait2: (Integer pid) -> [ Integer, Process::Status ]
+    end
+
+    @process: _Process
+
+    # The default is Ruby's Process.
+    def initialize: (?process: _Process) -> void
+
+    # Runs +program+ to its end, and returns its status as ShellStatus#code gives it. Raises
+    # SystemCallError when it can't start. On Windows, a `.cmd` or `.bat` file on the PATH works
+    # too, and Ruby expands a wildcard in an argument.
+    def run: (String program, Array[String] arguments) -> Integer
+  end
+end

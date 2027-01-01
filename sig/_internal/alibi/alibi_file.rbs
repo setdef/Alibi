@@ -1,0 +1,406 @@
+module Alibi
+  # The files that an alibi file is checked against.
+  interface _Project
+    # Paths from the project root, of at least every file that +glob+ matches.
+    def paths: (Glob::Alternatives glob) -> Array[String]
+
+    # The file at +path+, one of #paths.
+    def file: (String path) -> ProjectFile
+  end
+
+  # A glob, a pattern, an about, and the alibis for the pattern's matches. The methods that change
+  # one return a changed copy.
+  class AlibiFile
+    @glob: Glob
+    @pattern: Pattern
+    @alibis: Alibis
+    @about: String?
+
+    # +about+ may be nil only for an alibi file that won't be written. Raises Error when +about+ is
+    # blank, or when two alibis share a reason.
+    def initialize: (glob: Glob, pattern: Pattern, ?alibis: Array[Alibi], ?about: String?) -> void
+
+    # The values of the nodes at the top of the file.
+    def values: () -> NodeValues
+
+    # The path and the node values of each alibi, in order.
+    def alibi_values: () -> Array[[String, NodeValues]]
+
+    # The node values of +alibi+, one of the file's alibis.
+    def values_of: (Alibi alibi) -> NodeValues
+
+    # Reads the text of an alibi file. +name+ is what the message for a file written by hand calls
+    # it.
+    #
+    # Raises Error unless +source+ is UTF-8, KDL 2, and in format 1, with a seal and IDs that match,
+    # and has a glob, a pattern, and alibis that Glob.new, Pattern.new, Alibi.new, and AlibiFile.new
+    # accept.
+    def self.parse: (String source, ?name: String) -> AlibiFile
+
+    # The facts that a list shows about each alibi, in order.
+    def listed: () -> Array[ListedAlibi::facts]
+
+    # A copy with +alibi+ after the last alibi for the same path, or at the end. Raises Error when
+    # another alibi has its reason.
+    def adding: (Alibi alibi) -> AlibiFile
+
+    # A copy without any alibi whose ID is in +ids+. IDs that no alibi has are ignored.
+    def removing: (Set[Id] ids) -> AlibiFile
+
+    # A copy in which each alibi whose ID is +id+ has +answers+. When no alibi has it, nothing
+    # differs. Raises Error when an answer is blank, or when another alibi has the reason.
+    def amending: (Id id, Hash[Symbol, String] answers) -> AlibiFile
+
+    # The digits that show the ID of +alibi+, one of the file's alibis.
+    def name_of: (Alibi alibi) -> String
+
+    # As #listed, for the alibis whose IDs are in +ids+.
+    def listed_among: (Set[Id] ids) -> Array[ListedAlibi::facts]
+
+    # The distinct IDs that start with +digits+, in either case, each with the digits that show it.
+    def ids_starting: (String digits) -> Hash[Id, String]
+
+    # Checks the alibi file against +project+. With +name+, each line about an alibi ends with the
+    # command line that lists it. Raises Error when #files_in would, when a matched file isn't
+    # UTF-8, and when the pattern reaches its time limit.
+    def check: (_Project project, ?name: String?) -> Verdict
+
+    # The pattern's matches in +file+, whether or not the glob matches its path. Raises Error at the
+    # pattern's time limit.
+    def matches_in: (ProjectFile file) -> Array[Match]
+
+    # The paths in +project+ that the glob matches. Doesn't read the files. Raises Glob::Fault as
+    # Glob#files_in does.
+    def files_in: (_Project project) -> Array[String]
+
+    private def covered_in: (_Project project) -> Array[String]
+
+    # One alibi. As a Hash key, it equals only itself, so two alibis with one ID stay apart.
+    class Alibi
+      @path: String
+      @snippet: Snippet
+      @answers: Hash[Symbol, String]
+      @occurrence: Integer?
+
+      # +answers+ has each answer by the name of its question, and +occurrence+ counts from 1.
+      # Raises Error when Refusal finds a fault.
+      def initialize: (path: String, snippet: Snippet, answers: Hash[Symbol, String], ?occurrence: Integer?) -> void
+
+      # The alibi's ID.
+      def id: () -> Id
+
+      # The alibi and its path, as `the alibi b819d75 for "x # TODO" in lib/a.rb`.
+      def located: (Ids ids) -> String
+
+      # The path and the node values. As in every method here that takes +ids+, it sets how many
+      # digits show the ID.
+      def values: (Ids ids) -> [String, NodeValues]
+
+      # The alibi with +answers+ when its ID is +id+, and otherwise itself. Raises Error when an
+      # answer is blank.
+      def amending: (Id id, Hash[Symbol, String] answers) -> Alibi
+
+      # The facts that a list shows. The snippet's lines have no indent.
+      def listed: (Ids ids) -> ListedAlibi::facts
+
+      # The reason and the alibi.
+      def reasoned: () -> [Reason, Alibi]
+
+      # Whether +other+ is for the same path.
+      def beside?: (Alibi other) -> bool
+
+      # Whether the alibi is for the file at +path+.
+      def for?: (String path) -> bool
+
+      # The path and the snippet to look for there.
+      def wanted: () -> [String, Snippet]
+
+      # Records in +excuses+ which match the alibi excuses in +files+, or why it excuses none.
+      # +files+ has to be built with this alibi.
+      def claim: (CheckedFiles files, Excuses excuses, Ids ids) -> _Excuses
+
+      # The alibi with the shortest form of its ID, as `the alibi b819d75 for "x # TODO"`.
+      def to_s: () -> String
+
+      private def reason: () -> Reason
+
+      private def called: (Ids ids) -> String
+    end
+
+    # The alibis of one alibi file, in order. Its methods that change the alibis return a plain
+    # Array.
+    class Alibis
+      @alibis: Array[Alibi]
+      @ids: Ids
+
+      # Raises Error when two of +alibis+ share a reason.
+      def initialize: (Array[Alibi] alibis) -> void
+
+      # As AlibiFile#alibi_values.
+      def values: () -> Array[[String, NodeValues]]
+
+      # As AlibiFile#values_of.
+      def values_of: (Alibi alibi) -> NodeValues
+
+      # As AlibiFile#listed.
+      def listed: () -> Array[ListedAlibi::facts]
+
+      # The alibis with +alibi+ placed as AlibiFile#adding places it.
+      def adding: (Alibi alibi) -> Array[Alibi]
+
+      # The alibis whose IDs aren't in +ids+.
+      def removing: (Set[Id] ids) -> Array[Alibi]
+
+      # The alibis, with +answers+ in each whose ID is +id+.
+      def amending: (Id id, Hash[Symbol, String] answers) -> Array[Alibi]
+
+      # As AlibiFile#name_of.
+      def name_of: (Alibi alibi) -> String
+
+      # As AlibiFile#listed_among.
+      def listed_among: (Set[Id] ids) -> Array[ListedAlibi::facts]
+
+      # As AlibiFile#ids_starting.
+      def ids_starting: (String digits) -> Hash[Id, String]
+
+      # As Claims#verdict.
+      def verdict: (Hash[String, ProjectFile] files, Hash[String, Array[Match]] matches, Excuses excuses) -> Verdict
+
+      private def list: (Array[Alibi] alibis) -> Array[ListedAlibi::facts]
+    end
+
+    # The match that one alibi excuses, or why it excuses none.
+    class Claim
+      @name: String
+      @path: String
+      @snippet: Snippet
+      @occurrence: Integer?
+
+      # +name+ is what messages call the alibi. +occurrence+ counts from 1, and is nil when the
+      # alibi has none.
+      def initialize: (String name, String path, Snippet snippet, Integer? occurrence) -> void
+
+      # Records the claim on +file+ in +excuses+, which it returns. The alibi excuses a match only
+      # when its snippet occurs once and holds one match, or as many as the occurrence counts to.
+      def on: (CheckedFile file, ExcusesFor excuses) -> _Excuses
+
+      private def hold: (CheckedFile file, Range[Integer] lines, _Excuses excuses) -> _Excuses
+
+      private def ambiguous: (Range[Integer] lines, Range[Integer] again) -> String
+
+      private def none: (Range[Integer] lines, String why) -> String
+    end
+
+    # The claims of all the alibis in one alibi file.
+    class Claims
+      @alibis: Array[Alibi]
+      @ids: Ids
+
+      # +ids+ sets how many digits show each alibi's ID.
+      def initialize: (Array[Alibi] alibis, Ids ids) -> void
+
+      # The verdict on +files+, given the +matches+ in each, both by path. Records every claim in
+      # +excuses+, so give it one that is empty.
+      def verdict: (Hash[String, ProjectFile] files, Hash[String, Array[Match]] matches, Excuses excuses) -> Verdict
+    end
+
+    # Parses the text of an alibi file as KDL 2.
+    class KdlReader
+      # What parses the text.
+      interface _Document
+        # The document in +text+. Raises Ferro::Kdl::KdlError when +text+ isn't KDL.
+        def parse: (String text) -> Ferro::Kdl::KdlDocument
+      end
+
+      @text: String
+      @document: _Document
+
+      # +source+ is read as UTF-8, whatever its encoding says.
+      def initialize: (String source, ?document: _Document) -> void
+
+      # The nodes at the top of the document. Raises Error when the text isn't UTF-8 or isn't KDL 2,
+      # with the place of the first fault in the message. Ruby can't interrupt the parse, so a time
+      # limit doesn't stop it.
+      def nodes: () -> Array[Ferro::Kdl::KdlNode]
+
+      private def parse: () -> Ferro::Kdl::KdlDocument
+    end
+
+    # A KDL syntax error in the words Alibi shows.
+    class Diagnostic
+      @message: String
+      @fault: Ferro::Kdl::KdlDiagnostic?
+      @lines: Lines
+
+      # The diagnostic of +error+.
+      def initialize: (Ferro::Kdl::KdlError error) -> void
+
+      # The first fault and where it starts, as `MESSAGE (LINE:COLUMN)`, both counting from 1 and
+      # the column in characters. The place is left out when +error+ has no fault.
+      def to_s: () -> String
+
+      private def place: (Integer offset) -> String
+    end
+
+    # What is wrong with the parts of an alibi.
+    class Refusal
+      @path: String
+      @answers: Hash[Symbol, String]
+      @occurrence: Integer?
+
+      # The parts are as Alibi.new takes them.
+      def initialize: (path: String, answers: Hash[Symbol, String], occurrence: Integer?) -> void
+
+      # The first fault, as words that follow the alibi's name, or nil: a path outside the project
+      # root, a blank answer, or an occurrence below 1.
+      def message: () -> String?
+
+      private def occurrence: () -> String?
+    end
+
+    # Reads the text of an alibi file.
+    class Parser
+      @source: String
+      @name: String
+      @nodes: Nodes
+
+      # Takes what AlibiFile.parse does. Raises Error when +source+ isn't UTF-8 or isn't KDL 2.
+      def initialize: (String source, String name) -> void
+
+      # The alibi file. Raises Error for the other faults that AlibiFile.parse refuses.
+      def alibi_file: () -> AlibiFile
+
+      private def built: (Array[Alibi] alibis) -> AlibiFile
+    end
+
+    # The KDL nodes at one level of an alibi file.
+    class Nodes
+      @nodes: Array[Node]
+
+      # The nodes, in order.
+      def initialize: (Array[Node] nodes) -> void
+
+      # Raises Error when a node's name isn't in +names+. +owner+ says in the message what holds the
+      # nodes, as `an alibi file`.
+      def known: (Array[Symbol] names, String owner) -> void
+
+      # Raises Error unless exactly one node is named +name+. +holds+ says in the message what a
+      # missing node needs.
+      def once: (Symbol name, String holds) -> void
+
+      # Raises Error when several nodes are named +name+.
+      def at_most_once: (Symbol name) -> void
+
+      # The string argument of the first node named +name+, or nil when there is none. Raises Error
+      # as Argument#string does.
+      def string: (Symbol name) -> String
+
+      # The integer argument of the first node named +name+, or nil when there is none. Raises Error
+      # as Argument#integer does.
+      def integer: (Symbol name) -> Integer?
+
+      # The nodes named +name+, in order.
+      def named: (Symbol name) -> Array[Node]
+
+      private def more_than_one: (Symbol name) -> bot
+    end
+
+    # One KDL node of an alibi file.
+    class Node
+      @node: Ferro::Kdl::KdlNode
+      @children: Array[Ferro::Kdl::KdlNode]
+      @argument: Argument
+
+      # Wraps +node+.
+      def initialize: (Ferro::Kdl::KdlNode node) -> void
+
+      # Whether the node's name is +name+.
+      def named?: (Symbol name) -> bool
+
+      # Raises Error when the node's name isn't in +names+. +owner+ is as for Nodes#known.
+      def known: (Array[Symbol] names, String owner) -> void
+
+      # As #string, or nil when the node has another name.
+      def string_if_named: (Symbol name) -> String?
+
+      # As #integer, or nil when the node has another name.
+      def integer_if_named: (Symbol name) -> Integer?
+
+      # As Argument#string.
+      def string: () -> String
+
+      # As Argument#integer.
+      def integer: () -> Integer
+
+      # As Argument#path.
+      def path: () -> String
+
+      # The nodes inside this one.
+      def children: () -> Nodes
+    end
+
+    # The single argument that an alibi file allows on a node.
+    class Argument
+      @node: Ferro::Kdl::KdlNode
+      @children: Array[Ferro::Kdl::KdlNode]
+
+      # +children+ are the nodes inside +node+.
+      def initialize: (Ferro::Kdl::KdlNode node, Array[Ferro::Kdl::KdlNode] children) -> void
+
+      # The string. Raises Error unless the node has one string argument and nothing else: no
+      # property, child, or type annotation.
+      def string: () -> String
+
+      # The integer. Raises Error unless the node has one integer argument and nothing else.
+      def integer: () -> Integer
+
+      # The string, for a node that may have children. Raises Error as #string does otherwise.
+      def path: () -> String
+
+      private def childless?: () -> bool
+
+      private def one: [T] (String wanted) { (Ferro::Kdl::KdlEntry entry) -> T? } -> T
+
+      private def lone: () -> Ferro::Kdl::KdlEntry?
+    end
+
+    # The `alibi` nodes of an alibi file, each with the alibi it holds.
+    class AlibiNodes
+      @read: Hash[Alibi, AlibiNode]
+
+      # Reads every node. Raises Error as AlibiNode#alibi does.
+      def initialize: (Array[Node] nodes, FormatNodes format) -> void
+
+      # The alibis, in the order of the nodes.
+      def alibis: () -> Array[Alibi]
+
+      # Returns +alibi_file+, which has to be built from #alibis. Raises Error as AlibiNode#check
+      # does.
+      def checked: (AlibiFile alibi_file) -> AlibiFile
+    end
+
+    # One `alibi` node.
+    class AlibiNode
+      @node: Node
+      @children: Nodes
+      @format: FormatNodes
+
+      # +format+ has the nodes that the node may hold.
+      def initialize: (Node node, FormatNodes format) -> void
+
+      # The alibi in the node. Raises Error, with the node's path in the message, when the format
+      # doesn't allow what the node holds. Raises Error as Alibi.new does.
+      def alibi: () -> Alibi
+
+      # Raises Error when a node that copies a worked-out value, such as `id`, differs from
+      # +values+.
+      def check: (NodeValues values) -> void
+
+      private def read: () -> [Snippet, Hash[Symbol, String], Integer?]
+
+      private def answers: () -> Hash[Symbol, String]
+
+      private def named_by: [T] (String path) { () -> T } -> T
+    end
+  end
+end

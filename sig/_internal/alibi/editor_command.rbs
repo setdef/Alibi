@@ -1,0 +1,26 @@
+module Alibi
+  # The command that opens an editor. No shell reads it, so `~` and `$NAME` are plain text.
+  class EditorCommand
+    NONE: Array[String]
+
+    @question: Question
+    @program: String
+    @arguments: Array[String]
+
+    # +question+ words the errors. Raises Unanswered when neither variable is set, or when the
+    # command has an unmatched quote.
+    def initialize: (env: Editor::_Env, question: Question) -> void
+
+    # Opens the file at +path+, and waits. Raises EditorStopped when the editor's exit status isn't
+    # 0, and Unanswered when it can't start.
+    def run: (Editor::_Launch launch, String path) -> void
+
+    private def named_in: (Editor::_Env env) -> String
+
+    private def stopped_by: (Integer status) -> EditorStopped
+
+    private def cant_start: (SystemCallError error) -> Error
+
+    private def split: (String command) -> Array[String]
+  end
+end

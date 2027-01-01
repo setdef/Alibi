@@ -3,8 +3,7 @@
 module Alibi
   class Interruption
     def initialize(signals:, windows:, out:, process: Process, signal: Signal)
-      # Ruby's Signal.list has "INT" on Windows too, though a signal sent there ends the process outright
-      # and no shell reads it as SIGINT, so the list alone doesn't say.
+      # Ruby lists INT on Windows too, where no shell can tell that it ended a process.
       @by_signal = signals.key?("INT") && !windows
       @out = out
       @process = process
@@ -18,9 +17,8 @@ module Alibi
     end
 
     private def signal_self
-      # A program that catches SIGINT and then exits normally leaves a shell running the rest of a loop or an `&&`
-      # chain; only a child that SIGINT ended makes bash stop. Ruby's handler turns the signal into an Interrupt,
-      # so the system's default is put back before the signal is sent.
+      # A shell stops a loop or an `&&` chain only when SIGINT itself ended the child, so Ruby's handler, which raises
+      # Interrupt, has to go first. A process that a signal ends doesn't flush its output.
       @out.flush
       @signal.trap("INT", "SYSTEM_DEFAULT")
       @process.kill("INT", @process.pid)

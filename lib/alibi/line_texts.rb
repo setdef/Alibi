@@ -7,7 +7,7 @@ module Alibi
     private_constant(:NO_TEXT_AFTER)
 
     def initialize(texts)
-      # The empty text before the first puts each line at the index of its number.
+      # Puts line 1 at index 1.
       @texts = ["", *texts].freeze
       freeze
     end
@@ -21,7 +21,6 @@ module Alibi
     end
 
     def closed(lines)
-      # A snippet drops the blank lines that end it, so lines that end on one hold less than they cover.
       last = lines.end
       return lines if text?(last)
       raise(Error, NO_TEXT_AFTER) unless text_after?(last)

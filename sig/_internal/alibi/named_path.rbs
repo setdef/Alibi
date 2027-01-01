@@ -1,0 +1,19 @@
+module Alibi
+  # The whole path of an alibi file.
+  class NamedPath
+    @path: String
+    @folder: String
+
+    # A relative +name+ starts at +folder+.
+    def initialize: (String name, folder: String) -> void
+
+    # Raises Error when the path isn't below the folder. A symlink in the folder counts as inside,
+    # wherever it leads.
+    def refuse_outside: () -> nil
+
+    # The path.
+    def to_s: () -> String
+
+    private def inside?: () -> bool
+  end
+end

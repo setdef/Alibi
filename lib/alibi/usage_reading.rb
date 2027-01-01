@@ -3,8 +3,8 @@
 module Alibi
   class UsageReading
     def initialize(output)
-      # The first word is the program's name. usage reads a command after the flags, but Alibi only as the first word,
-      # so a command after a flag is one of the words that name alibi files, for a request to refuse.
+      # The first token is the program's name. usage also accepts a command after a flag, but Alibi only as the first
+      # word, so any later one stays among the words for BareWords to refuse.
       tokens = output.tokens.drop(1)
       words = tokens.map { |token| UsageWord.new(token) }
       commands = words.first(1).select(&:command?)

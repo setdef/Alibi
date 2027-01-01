@@ -1,0 +1,30 @@
+module Alibi
+  # Some lines of a file that could be a snippet.
+  class SnippetCandidate
+    @texts: LineTexts
+    @lines: Range[Integer]
+    @turn: Integer
+
+    # +turn+ counts the steps taken. It decides which side grows next.
+    def initialize: (LineTexts texts, Range[Integer] lines, ?Integer turn) -> void
+
+    # The candidate with one more line of text, and any blank lines before it, after or before these
+    # lines in turn.
+    def wider: () -> SnippetCandidate
+
+    # This candidate or the first wider one that occurs once in +index+, which has to hold the same
+    # file.
+    def unique_in: (SnippetIndex index) -> SnippetCandidate
+
+    # Whether the lines occur once in +index+. The whole file always does.
+    def once?: (SnippetIndex index) -> bool
+
+    # The lines as a snippet, with their indent.
+    def snippet: () -> Snippet
+
+    # Whether +match+ starts and ends within the lines.
+    def holds?: (Match match) -> bool
+
+    private def after?: () -> bool
+  end
+end

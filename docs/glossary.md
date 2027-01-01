@@ -1,69 +1,110 @@
 # Glossary
 
-The words Alibi's code, documentation, and issues use, with the meaning each has here.
+The words Alibi's code, documentation, and issues use, with the meaning each has here. The last column lists words not to use for that meaning.
+
+## Alibis and what they excuse
 
 | Word | Meaning | Avoid |
 | --- | --- | --- |
-| **match** | What an alibi file's pattern finds in the files the alibi file applies to. | hit |
-| **match address** | Where a match starts, as a command line names it: its path from the project root, a colon, and the line where it starts, as the check's `PATH:LINE: TEXT` line gives them, such as `lib/invoice.rb:2`. When several matches start on that line, a colon and the column where the match starts follow, counting characters from 1, such as `lib/invoice.rb:2:5`. | location, position, place (a place is where a snippet occurs) |
-| **alibi** | One item in an alibi file: the path of a file, from the project root, a snippet of that file that identifies one match, and the reason that match is necessary at its place. It also holds its ID and the answers to three more questions: `tried`, `evidence`, and `unfixable`. It excuses that match and no other. | entry, approval, exception, allow |
-| **alibi file** | A KDL file, named on the command line, that lists the files it applies to, a pattern, and its alibis, with its `about` and a seal, in format 1. An alibi file with no `format` node was written by hand, and Alibi refuses it. | ledger, exceptions file, allow-list, baseline (a baseline lists existing violations to tolerate, with nothing in the source marking them) |
-| **glob** | An alibi file's `files` value: a pattern of paths, from the project root, that matches the files the alibi file applies to. | file pattern (a pattern is the regexp) |
-| **alternative** | One of the globs with no braces that a glob's braces stand for: `{lib,test}/**/*.rb` has the alternatives `lib/**/*.rb` and `test/**/*.rb`, and a glob with no braces is its one alternative. Each matches files, and spells skipped folders, by itself. | expansion, choice, pattern (a pattern is the regexp) |
-| **pattern** | An alibi file's `pattern` value: a Ruby regular expression that Alibi runs over the text of each file the glob matches. It may ban anything, not only a suppression. | rule, ban, regex |
-| **about** | An alibi file's `about` value: what the alibi file bans, and why the project bans it, for a reader who wasn't there when it was created. Alibi refuses a blank one. | description, summary, header (the comment above the nodes, which Alibi doesn't read) |
-| **project root** | The folder where Alibi runs. Every path in a glob, and in Alibi's output, starts there, and an alibi file that a command checks against the project is in it or below it. | repository root, base folder |
-| **project file** | A file in the project that Alibi may read: a regular file on disk under the project root, whatever version control makes of it. Alibi reads only the project files that a glob matches, and none in a skipped folder that the glob doesn't spell. | source file (a project file may hold any text) |
-| **skipped folder** | A folder whose files a glob doesn't match unless it spells the folder's name as a whole segment: `.git` and `node_modules` at any depth, and `vendor`, `tmp`, and `target` directly under the project root. | excluded folder, ignored folder |
-| **verdict** | What Alibi concludes about one alibi file: it passes or it fails. On an error, such as an alibi file that isn't valid, Alibi reaches no verdict on that file. | result, status, outcome |
-| **report** | What the check prints for one alibi file: a line that says whether its verdict is a pass or a failure, how many files and matches it covers, and, when some match has no alibi, the advice, then a line for each failure. | output, log, summary |
-| **snippet** | Lines copied from a file, written as a KDL string in any of its forms, that occur exactly once in that file and contain exactly one match of the alibi file's pattern, or several that the alibi's occurrence picks from. A KDL multi-line raw string, which takes no escapes, keeps the code as written. Alibi ignores each line's leading whitespace when it compares a snippet with the file. | excerpt |
-| **occurrence** | An alibi's optional `occurrence` value: a positive integer that says which of the matches in its snippet the alibi excuses, counting from 1, for matches that share a line. | index, nth |
-| **reason** | The text in an alibi that says why that match is necessary at its place, written for a reader who wasn't there when it was added. Alibi refuses a blank reason, and two alibis in one alibi file with the same reason once whitespace is collapsed. | justification, comment |
-| **tried** | An alibi's `tried` answer: what someone tried, to fix the code instead of writing the alibi. Alibi refuses a blank one. | attempts, workaround |
-| **evidence** | An alibi's `evidence` answer: what shows that the match is necessary at its place, such as an issue, a measurement, or a document that a reader can look up. Alibi refuses a blank one. | proof, justification |
-| **unfixable** | An alibi's `unfixable` answer: why no fix of the code can remove the match. Alibi refuses a blank one. | blocker, why not |
-| **ID** | What Alibi calls an alibi it has read in every message about the alibi: the first seven lowercase hexadecimal digits of the SHA-256 digest of the alibi's path, a NUL byte, its snippet's lines without their indent joined with LF, a NUL byte, and its occurrence as a decimal number, which is empty when the alibi has none. Alibi derives it each time. An alibi file holds a copy in each alibi's `id`, so that `grep` finds the alibi whose ID a message shows, and the check refuses a copy that isn't the ID. When two alibis in one alibi file share their first seven digits, each is shown with as many digits as tell it apart from the other, as Git lengthens a short commit hash. Someone may write the first seven to 64 digits of one, as an ID start, which `alibi list --id`, `alibi remove`, and `alibi amend` take. | name, label, key, number, hash |
-| **command line** | The words of one run of `alibi`, as a person types them or pastes them from Alibi's output, such as `alibi list .config/alibi/todos.kdl --id 0a916d4`. | invocation, call, command (a command is only its first argument) |
-| **command** | The first argument of `alibi`, when it is exactly one of the words Alibi has. Today they are `add`, `amend`, `init`, `list`, and `remove`; a bare `alibi` and `alibi FILE.kdl` check. No command has a `.` or a `/` in its name, so no command line that names a file changes meaning when one is added. | subcommand, verb |
-| **bare word** | A word of a command line, before a `--`, that has no `.` and no `/`, such as `unsafe` in `alibi unsafe`. It could be the name of a command, so Alibi never takes it for an alibi file: it refuses it, and says to write `./unsafe` for a file of that name. The name of a command anywhere but first is a bare word too. | unknown command, stray argument |
-| **bare command** | A command with nothing after it, such as `alibi init` or `alibi list`. A bare command that works with no argument, as `alibi list` does, runs. One that can't, which `alibi add`, `alibi amend`, `alibi init`, and `alibi remove` are today, gets no fault and no hint. It gets the help page of the command on standard error, as clig.dev asks of a command that needs arguments and gets none, and the status is 2. | empty command, no-arg command |
-| **add** | What `alibi add FILE.kdl PATH:LINE` writes: an alibi for the match at the match address, in an alibi file in format 1 that `alibi init` wrote, after four questions, `tried`, `evidence`, `unfixable`, and `reason`, which it asks one at a time and keeps as the alibi's answers. It chooses the snippet, refuses first a match that it can't excuse, writes the alibi file whole, and says which alibi it added and the command that checks it. | excuse, allow, approve, suppress |
-| **walk** | What `alibi add FILE.kdl` does, with no match address, for a project that adopts Alibi on many matches: at a terminal, it goes through each unexcused match of the alibi file in turn, in the order the check prints them. For each it shows the match as the check prints it and how many matches are left, asks the four questions of `add` in the editor, and writes the alibi as soon as its four answers are in, so that Ctrl-C keeps the alibis already written. An answer with nothing in it leaves that match for a fix of the code, writes nothing for it, and goes on to the next. It says how many alibis it wrote and how many matches it left, and the command that checks the alibi file. With no terminal, or after `--no-input`, it asks nothing and is refused, with the command line of `add` for the first unexcused match and how many there are, so that one match at a time goes through `alibi add FILE.kdl PATH:LINE`. Nothing writes alibis for many matches at once. | adopt (what a project does with the walk), bulk, batch, import, baseline, wizard |
-| **init** | What `alibi init FILE.kdl --files=GLOB --pattern=REGEX` writes: a new alibi file in format 1, sealed, with the glob, the pattern, an `about`, and no alibis. It writes only a file that doesn't exist, whole or not at all, and refuses first what a check would refuse. It says which alibi file it wrote, and the command that checks it. | create, new, scaffold |
-| **remove** | What `alibi remove FILE.kdl ID ...` does: takes each alibi whose ID an ID start names out of an alibi file in format 1 that `alibi init` wrote, writes the alibi file whole, sealed, and says which alibis it removed, by their IDs, and the command that checks the alibi file. With `--stale` in place of the ID starts, it takes out every stale alibi, which it finds as a check does. It refuses first an alibi file that is missing, was written by hand, or isn't valid, every ID start that picks no alibi or several, with the faults of `alibi list --id`, and, with `--stale`, an alibi file with no stale alibi, and writes nothing. It asks no question, since fixing the code is what leads to removing an alibi. Alibis that share an ID go together, and it says so. | delete, drop, forget, strip |
-| **amend** | What `alibi amend FILE.kdl ID` does: asks the four questions of one alibi again, `tried`, `evidence`, `unfixable`, and `reason`, and writes the answers in its place in an alibi file in format 1 that `alibi init` wrote, whole, sealed. Each answer comes from the file that its flag names, or, on a terminal, from an editor that starts with the old answer. With no terminal, an answer that no flag gives stays as it was. It changes no path, snippet, or occurrence, so the alibi keeps its ID. It refuses first an alibi file that is missing, was written by hand, or isn't valid, an ID start that picks no alibi or several, and answers that are all as they were, and writes nothing. | edit, update, change, replace |
-| **example** | A file in `examples/alibi/` that comes with Alibi, named for what it bans, with `-never` at the end, such as `rubocop-disable-never`. `alibi init --example NAME` starts a new alibi file from it: its glob, its pattern, and an `about` that is its opening comment, with the comment markers off. An example is written by hand, as the source that `init --example` reads, with no `format` node, so it is no alibi file, and a copy of one in `.config/alibi/` is written by hand, which Alibi refuses. | template, sample |
-| **linking** | Giving a file its name by a hard link, which the system refuses when the name is taken, so that a file that appears is never replaced. | publish, move into place, atomic rename (a rename replaces a file) |
-| **list** | What `alibi list` prints for the alibi files it reads: for each alibi, in the order its alibi file lists them, a line with its ID and path, then its snippet and its answers, each after a line with its name, such as `reason:`, indented. It is plain text for a person to read, and it shows an alibi's ID. With `--id`, it prints only the alibis, from one alibi file, whose IDs start with the digits given. | report (a report is what the check prints), dump, inventory |
-| **file word** | An alibi file's name as someone writes it in a command line, so that a shell reads it as that name and no other: with a backslash before each character a POSIX shell reads, or in double quotes on Windows when the name holds more than letters, digits, and `_ - . : + /`, and with a `./` before a name that starts with a dash or has neither a `.` nor a `/`, which Alibi would take for an option or a command. | quoted name, escaped path |
-| **ID start** | What someone writes after `--id`, or after the alibi file in `alibi remove` or `alibi amend`, to name an alibi: seven to 64 hexadecimal digits, in either case, that the ID of the alibi starts with. It picks an alibi when it starts the ID of that alibi and of no other. Alibi compares it with all 64 digits of each ID in the alibi file, so it may have more digits than a message shows. | partial ID, short ID, prefix |
-| **ID selection** | The alibis of one alibi file that the ID starts on a command line pick, in the order the alibi file lists them, each once however many ID starts pick it, or every alibi when the command line has no ID start. An ID start that picks none, or that starts the IDs of several, is a fault. | filter, query |
-| **usage spec** | `alibi.usage.kdl`, the file that describes Alibi's command line in the format of [usage](https://usage.jdx.dev/spec/): its flags, its command, its alibi files, its exit statuses, and its examples. Alibi reads its command line, and writes its `--help`, from it, and `docs/reference/cli.md` is generated from it. | command-line schema, CLI definition |
-| **advice** | The end of a failed check's first line, when a match has no alibi, which says once for all such matches what to do: `fix the code, or run alibi add FILE.kdl PATH:LINE for each match with no alibi`, with the alibi file's name as a file word. The line about a stale alibi ends with advice too: `run alibi remove FILE.kdl ID, and, if its match is still there, alibi add FILE.kdl PATH:LINE for it`, with the alibi file's name as a file word, since nobody can edit a snippet of an alibi file. | remedy, suggestion, hint (the hint is the last line for a command line Alibi can't use) |
-| **hint** | The last line of what Alibi writes for a command line it can't use, after a line for each fault: `alibi: run alibi --help to see how to use Alibi`, or, when the first argument is a command such as `list`, `alibi: run alibi list --help to see how to use alibi list`. It says which `--help` to run, and comes last because a person reads the end of the output first. An error in an alibi file has none, since its message already says what to do, and neither has a bare `alibi add`, `alibi amend`, `alibi init`, or `alibi remove`. | suggestion, tip, next step |
-| **interruption** | Someone ends Alibi with Ctrl-C. Alibi writes `alibi: interrupted` on standard error, then ends by SIGINT where the system has that signal, so a shell sees the signal, or exits with 130 on Windows, which has none. | interrupt (the name of Ruby's exception for it), cancel, abort |
-| **question** | What a command that writes an alibi asks before it writes anything: a name, which gives its flag (`reason` gives `--reason-file`), the text a person reads, and a way to stop. No question takes its answer as text on the command line. | prompt (a prompt waits for typing at a terminal, and Alibi never requires one), field, input |
-| **next question** | What a command that asks several questions in turn writes, on standard error, when no flag names a file for a question and no one can answer it in an editor: which question it is, its text, how to answer it with its flag, and how to stop instead. The command writes nothing and exits with 2, and the person or agent answers that question, and only that one, before running the command again. | prompt, form, all the questions |
-| **answer** | The text a question gets: UTF-8, with a leading byte order mark dropped, each CRLF read as LF, and the trailing whitespace of the whole text trimmed, each line keeping its own spacing. It comes from the file that the question's flag names, where `-` is standard input, or, on a terminal, from the file an editor leaves, minus its comment lines. An answer with nothing in it stops the command, and nothing is written. | input, response, reply |
-| **editor** | The program that `$VISUAL`, or else `$EDITOR`, names, in which a person writes the answer to a question when no flag names a file. Alibi starts it with the words of that value and the path of the file as the last, and never through a shell. It has to wait until the person is done, as `code --wait` does. | text editor, prompt |
-| **template** | The text of the file an editor opens for a question: the answer, which is an empty first line for a question that is asked the first time and the old answer for one that `alibi amend` asks again, then the subject as a comment line, then the question's text as comment lines, then how to answer and how to stop. Each line that starts with its comment character is dropped from the answer, as git drops comment lines from a commit message. | form, skeleton |
-| **comment character** | The character that starts each comment line of a template: `#`, unless a line of the old answer or the subject starts with it, and then the first of `; @ ! $ % ^ & \| :` that starts none, as git's `core.commentChar=auto` picks one, so that dropping the comment lines drops no line of the old answer. The template says which it is, in its last lines. A template with no character left is an error. | marker, delimiter, prefix |
-| **subject** | The match or the alibi that a question is for, as the template shows it: the match as the check prints it, `PATH:LINE: TEXT`, for `alibi add` and the walk, and the alibi's ID and path, as the first line of `alibi list` shows it, `alibi ID PATH`, for `alibi amend`. The template shows it on one comment line, with each control character of a project file as an escape, so that a full-screen editor shows what the alibi is for. `alibi init` has none, since its about is for no alibi. | topic, context, header |
-| **unexcused match** | A match that no alibi excuses. Each one fails the verdict. | violation, offense |
-| **stale alibi** | An alibi that matches nothing: its snippet occurs nowhere in its file, or the glob doesn't match its file. It fails the verdict until someone removes it with `alibi remove`, and, if its match is still there, writes it again with `alibi add`. | orphan, dead entry |
-| **ambiguous alibi** | An alibi whose snippet occurs more than once in its file. It excuses none of those places, and fails the verdict until its snippet has enough lines to occur once. | duplicate |
-| **claim** | The match that one alibi excuses in the files its alibi file's glob matched, or why it excuses none, as the check works it out from the alibi's path, snippet, and occurrence alone. The check gathers the claims of every alibi into the verdict. | vote, result |
-| **canonical form** | The one way Alibi writes an alibi file's KDL, so that two runs on the same alibis write the same bytes and a diff shows only what changed: UTF-8 with no byte order mark, LF line breaks, four spaces for each level of nesting, a multi-line raw string for each multi-line text, a one-line raw string for a pattern, and a quoted string for a glob, a path, an ID, or a seal. | style, pretty print, normalized form |
-| **node** | KDL's word for one item of a document: a name, its arguments, and the nodes it holds, between braces. An alibi file's top holds a node for each of its values, such as `files "lib/**/*.rb"`, and an `alibi` node for each alibi, which holds a node for each of the alibi's values, such as its `snippet`. | element, field, entry (KDL's word for an argument or a property of a node) |
-| **format** | The nodes an alibi file holds, at its top and in each alibi, and how Alibi writes each. A format version picks it, and format 1 is the one Alibi reads and writes. An alibi file with no `format` node has no format version: it was written by hand. | schema, layout, grammar |
-| **format version** | The integer in an alibi file's `format` node, which says which nodes the file holds and how Alibi writes each. Alibi writes format 1: a comment that says Alibi wrote the file, the `format` node, an `about`, the glob and the pattern, each alibi with an `id` and four answers (`tried`, `evidence`, `unfixable`, and `reason`), and a seal. An alibi file with no `format` node was written by hand, which Alibi refuses. | schema version, file version, version (a version of Alibi is a release) |
-| **schema** | `schemas/alibi-file.kdl-schema.kdl`, which describes the format in the [KDL Schema](https://github.com/kdl-org/kdl/blob/main/SCHEMA-SPEC.md) language, for other tools to read. Alibi never reads it, and refuses more than the schema can say, such as a wrong seal. | KDL schema file, specification, model |
-| **frame** | What Alibi writes around a format's nodes in a file in format 1: the comment that says Alibi wrote the file, the `format` node, and the seal. | header (the comment alone), envelope, wrapper |
-| **seal** | The last node of an alibi file in format 1, `seal "sha256:…"`: `sha256:` and the lowercase hexadecimal SHA-256 digest of the text `alibi seal` and a line break, followed by every byte of the alibi file above the seal line, with each CRLF read as LF. It changes when anything above it changes, so a file that something other than Alibi changed no longer matches its seal. It has no key, so it doesn't stop someone who reads Alibi's source and writes a seal on purpose. | checksum, signature, hash, lock |
-| **written by hand** | What an alibi file is when it has no `format` node: someone wrote it, or copied it from an example, and Alibi didn't write it. Alibi reads only an alibi file that it wrote and sealed, so it refuses this one, with exit status 2, in a check, a list, and every command that reads an alibi file, and the message says how to create it anew: move it aside, `alibi init` with its glob and pattern, or with `--example` and the example's name when its glob and pattern are an example's, then `alibi add`, which walks each match. | legacy, old format, unsealed |
-| **check** | What `alibi FILE.kdl`, or a bare `alibi`, does: it runs each alibi file's pattern over the files the glob matches, compares the matches with the alibis, prints a line that says whether each alibi file passed and a line for each fault, and exits with 0, 1, or 2. `alibi add` runs the same steps to find the matches, and `alibi remove --stale` to find the stale alibis. | run, scan, lint (a lint is one tool's word for a tool check) |
-| **tool check** | One thing a linter, type checker, or compiler verifies about code, such as a Clippy lint, a RuboCop cop, a clang-tidy check, or Steep's type checking of a call. Where a sentence is about a tool, it says "a check of RuboCop" or "a tool's check", and where it is about Alibi's own run, it says "a check" alone. | lint, cop, rule (each is one tool's word), check (that is what Alibi does) |
-| **suppression** | The most common thing a pattern matches: code with which someone switches a tool check off at one place, written in the checking tool's syntax, such as `#[allow(clippy::needless_pass_by_value)]`, `# rubocop:disable Metrics/AbcSize`, `@ts-ignore`, or `// NOLINT`, or a construct with the same effect, such as RBS's `untyped`. | exception (in most languages it means a thrown error), ignore, directive |
+| **suppression** | Code that switches a tool check off at one place, such as `# rubocop:disable Metrics/AbcSize`, `#[allow(...)]`, or `@ts-ignore`, or a construct with the same effect, such as RBS's `untyped`. It is the most common thing a pattern bans. | exception (in most languages it means a thrown error), ignore, directive |
+| **tool check** | One thing a linter, type checker, or compiler verifies, such as a RuboCop cop or a Clippy lint. "A check" alone is Alibi's. | lint, cop, rule (each is one tool's word) |
+| **pattern** | The Ruby regular expression that finds what an alibi file bans. | rule, ban, regex |
+| **match** | One thing the pattern finds in a file the glob matches. | hit |
+| **alibi** | The record that excuses one match: the path of its file, a snippet, an occurrence when it needs one, and the four answers. | entry, approval, exception, allow |
+| **snippet** | The lines, copied from a file, by which an alibi finds its match. | excerpt |
+| **occurrence** | Which of the matches in its snippet an alibi excuses, counting from 1. An alibi has one only when its snippet holds several. | index, nth |
+| **ID** | The hexadecimal digits that name an alibi in messages, worked out from its path, snippet, and occurrence. | name, label, key, number, hash |
+| **claim** | The match one alibi excuses, or why it excuses none. | vote, result |
 | **whoever answers for the code** | The person or agent responsible for the code an alibi file covers: a maintainer, a reviewer, an orchestrating agent, or an auditor. | owner, team |
-| **approved-exceptions file** | One of the files of approved exceptions, with the check that read it, kept in projects such as setdef/Tokra and setdef/Lota before Alibi. | earlier version (a version of Alibi is a release), predecessor |
+
+## The four answers
+
+| Word | Meaning | Avoid |
+| --- | --- | --- |
+| **tried** | What someone tried, to fix the code instead of writing the alibi. | attempts, workaround |
+| **evidence** | What shows that the match is necessary at its place, which a reader can look up. | proof, justification |
+| **unfixable** | Why no change to the code can remove the match. | blocker, why not |
+| **reason** | Why the match is necessary at its place, for a reader who wasn't there. | justification, comment |
+
+## The alibi file
+
+| Word | Meaning | Avoid |
+| --- | --- | --- |
+| **alibi file** | A KDL file, written and sealed by Alibi, that holds an about, a glob, a pattern, and the alibis for that pattern's matches. | ledger, exceptions file, allow-list, baseline (a list of existing violations to tolerate) |
+| **about** | What an alibi file bans and why, for a reader who wasn't there. | description, summary, header (the comment at the top of the file) |
+| **glob** | The pattern of paths that says which files an alibi file applies to. | file pattern (a pattern is the regexp) |
+| **alternative** | One of the globs that a glob's braces stand for. | expansion, choice |
+| **node** | KDL's word for one item of a document: a name, its arguments, and the nodes inside it. | element, field, entry (KDL's word for an argument or a property) |
+| **format** | Which nodes an alibi file holds, and how Alibi writes each. | schema, layout, grammar |
+| **format version** | The number, in the `format` node, that says which format a file is in. | schema version, file version, version (a version of Alibi is a release) |
+| **schema** | The description of the format, in the KDL Schema language, for other tools to read. | model |
+| **frame** | What surrounds a format's nodes in the file: the opening comment, the `format` node, and the seal. | header (the comment alone), envelope, wrapper |
+| **seal** | The last node of an alibi file: a digest of everything above it, which no longer matches once something other than Alibi changes the file. | checksum, signature, hash, lock |
+| **canonical form** | The one way Alibi writes given nodes as KDL, so that a diff shows only what changed. | style, pretty print, normalized form |
+| **written by hand** | Said of an alibi file with no `format` node, which Alibi didn't write and refuses. | legacy, old format, unsealed |
+| **example** | A file in `examples/alibi/`, written by hand, that `alibi init --example` starts a new alibi file from. It isn't an alibi file itself. | template, sample |
+
+## The project
+
+| Word | Meaning | Avoid |
+| --- | --- | --- |
+| **project root** | The folder where Alibi runs, and where every path in an alibi file starts. | repository root, base folder |
+| **project file** | A file Alibi may read: any regular file under the project root, outside the skipped folders. | source file (a project file may hold any text) |
+| **skipped folder** | A folder that a glob reaches into only when it names it: `.git` or `node_modules` anywhere, or `vendor`, `tmp`, or `target` at the project root. | excluded folder, ignored folder |
+
+## Checking
+
+| Word | Meaning | Avoid |
+| --- | --- | --- |
+| **check** | Comparing the matches of an alibi file's pattern with its alibis. | run, scan, lint |
+| **verdict** | What a check concludes about one alibi file: it passes or it fails. After an error there is no verdict. | result, status, outcome |
+| **report** | What a check prints for one alibi file. | output, log, summary |
+| **advice** | The part of a report that says what to do about a failure. | remedy, suggestion, hint (it follows a refused command line) |
+| **unexcused match** | A match with no alibi. | violation, offense |
+| **stale alibi** | An alibi that matches nothing: its snippet is nowhere in its file, or the glob doesn't match its file. | orphan, dead entry |
+| **ambiguous alibi** | An alibi whose snippet occurs more than once in its file, so it excuses nothing. | duplicate |
+
+## Commands
+
+| Word | Meaning | Avoid |
+| --- | --- | --- |
+| **init** | Writes a new alibi file with no alibis. | create, new, scaffold |
+| **add** | Writes an alibi for a match, after four questions. | excuse, allow, approve, suppress |
+| **walk** | What add does when no match is named: it takes each unexcused match in turn. | adopt (what a project does with the walk), bulk, batch, import, baseline, wizard |
+| **amend** | Changes the answers of one alibi. | edit, update, change, replace |
+| **remove** | Takes alibis out of an alibi file. | delete, drop, forget, strip |
+| **list** | Prints alibis for a person to read. The word also means what it prints. | report (what a check prints), dump, inventory |
+
+## The command line
+
+| Word | Meaning | Avoid |
+| --- | --- | --- |
+| **command line** | All the words of one run of `alibi`. | invocation, call, command (only its first argument) |
+| **command** | The first argument, when it is one of the words Alibi has for what to do, such as `list`. | subcommand, verb |
+| **bare command** | A command with nothing after it. | empty command, no-arg command |
+| **bare word** | A word before any `--` that has no `.` and no `/`, so it could be the name of a command. Alibi never takes one for an alibi file. | unknown command, stray argument |
+| **file word** | An alibi file's name, written so that a shell and Alibi both read it as that file. | quoted name, escaped path |
+| **match address** | Where a match starts, as a command line gives it: `PATH:LINE`, or `PATH:LINE:COLUMN` when several matches start on the line. | location, position, place (where a snippet occurs) |
+| **ID start** | The first digits of an ID, at least seven, that someone writes to name an alibi. | partial ID, short ID, prefix |
+| **ID selection** | The alibis of one alibi file that the ID starts on a command line pick. | filter, query |
+| **usage spec** | `alibi.usage.kdl`, which describes Alibi's command line in the format of [usage](https://usage.jdx.dev/spec/). | command-line schema, CLI definition |
+| **hint** | The last line after a command line Alibi can't use, which says which help to read. | suggestion, tip, next step |
+| **interruption** | Someone ending Alibi with Ctrl-C. | interrupt (Ruby's exception for it), cancel, abort |
+
+## Questions
+
+| Word | Meaning | Avoid |
+| --- | --- | --- |
+| **question** | What a command asks before it writes. | prompt (it waits for typing at a terminal), field, input |
+| **answer** | The text given to a question, from a file, standard input, or an editor. | input, response, reply |
+| **next question** | The one unanswered question a command shows, and stops at, when no one can answer in an editor. | prompt, form, all the questions |
+| **editor** | The program, named by `$VISUAL` or else `$EDITOR`, in which a person writes an answer. | text editor, prompt |
+| **template** | What the editor's file holds when it opens: the old answer, if any, then comment lines with the subject, the question, and how to stop. | form, skeleton |
+| **subject** | The match or alibi that a question is about, as the template shows it. | topic, context, header |
+| **comment character** | The character that starts each comment line of a template. | marker, delimiter, prefix |
+
+## Writing files
+
+| Word | Meaning | Avoid |
+| --- | --- | --- |
+| **linking** | Giving a new file its name with a hard link, which never replaces a file. | publish, move into place, atomic rename (a rename replaces a file) |

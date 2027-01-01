@@ -1,0 +1,42 @@
+module Alibi
+  # Alibi's command line, as `alibi.usage.kdl` describes it.
+  class UsageSpec
+    PATH: String
+    PROGRAM: String
+
+    # What parses one command line.
+    interface _Parser
+      # What the spec makes of +words+, which start with the program's name. The output has the
+      # faults that didn't stop the parse. Raises Ferro::UsageLib::Miette::Error for one that did.
+      def explain: (Array[String] words) -> Ferro::UsageLib::Parse::ParseOutput
+    end
+
+    # What makes parsers.
+    interface _ParserClass
+      # A parser for +spec+.
+      def new: (Ferro::UsageLib::Spec spec) -> _Parser
+    end
+
+    @spec: Ferro::UsageLib::Spec
+    @parser: _ParserClass
+
+    # The defaults are the usage spec that comes with Alibi, and usage-lib.
+    def initialize: (?path: String, ?parser: _ParserClass) -> void
+
+    # Reads +arguments+, the words after `alibi`, with `--help` handled as HelpAnywhere does. Raises
+    # UsageError when the spec doesn't allow them, and Error when usage-lib itself fails. Leaves the
+    # rules that the spec can't state to Request.
+    def read: (Array[String] arguments) -> ParsedCommandLine
+
+    # The help of +command+, or of Alibi for nil or an unknown command. It has no color.
+    def help: (?String? command) -> String
+
+    # The line that says which help to read after a command line that Alibi can't use. +arguments+
+    # may be any words.
+    def hint: (Array[String] arguments) -> String
+
+    private def page_of: (String? command) -> Ferro::UsageLib::SpecCommand
+
+    private def explain: (Array[String] arguments) -> Ferro::UsageLib::Parse::ParseOutput
+  end
+end

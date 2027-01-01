@@ -1,0 +1,7 @@
+module Alibi
+  # Raised when every candidate for the comment character already starts a line.
+  class NoCommentCharacter < Error
+    # +characters+ are the candidates, as the message shows them.
+    def initialize: (String characters) -> void
+  end
+end

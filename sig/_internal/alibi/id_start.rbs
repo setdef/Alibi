@@ -1,0 +1,28 @@
+module Alibi
+  # The first digits of an ID, as someone wrote them.
+  class IdStart
+    DIGITS: Regexp
+
+    @digits: String
+    @candidates: Hash[Id, String]
+
+    # +digits+ may be any text.
+    def initialize: (String digits, AlibiFile alibi_file) -> void
+
+    # The one ID that starts with the digits. Empty when none does, when several do, and when the
+    # text isn't 7 to 64 hexadecimal digits.
+    def picks: () -> Array[Id]
+
+    # Why it picks nothing, as a line that starts with +name+, the alibi file's name, or nil when it
+    # picks an ID.
+    def fault: (String name) -> String?
+
+    private def well_formed?: () -> bool
+
+    private def malformed: (String name) -> String
+
+    private def missing: (String name) -> String
+
+    private def several: (String name) -> String
+  end
+end

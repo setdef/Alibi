@@ -1,0 +1,30 @@
+module Alibi
+  # Writes a file whole or not at all.
+  class WholeWrite
+    # What gives a finished file its name.
+    interface _Naming
+      # Gives the file at +from+ the name +to+.
+      def call: (String from, String to) -> void
+    end
+
+    # What makes random digits.
+    interface _Random
+      # Hexadecimal digits for +bytes+ random bytes.
+      def hex: (Integer bytes) -> String
+    end
+
+    @path: String
+    @naming: _Naming
+    @random: _Random
+
+    # The folder of +path+ has to exist. +naming+ decides what happens to a file that is there: the
+    # default replaces it.
+    def initialize: (String path, ?naming: _Naming, ?random: _Random) -> void
+
+    # Writes +text+ with its line endings as they are. Raises SystemCallError when it can't, or what
+    # the naming raises. Always removes the temporary file.
+    def write: (String text) -> void
+
+    private def through: (String temporary, String text) -> void
+  end
+end

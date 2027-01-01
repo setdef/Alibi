@@ -1,0 +1,89 @@
+module Alibi
+  # The nodes that an alibi file holds in one format version.
+  class Format
+    # The end of the message for an alibi file that something other than Alibi changed.
+    CHANGED: String
+
+    @top: FormatNodes
+    @alibi: FormatNodes
+    @frame: Array[Symbol]
+
+    # +top+ has the nodes at the top of the file, and +alibi+ those inside each `alibi` node.
+    # +frame+ names other nodes to accept at the top.
+    def initialize: (FormatNodes top, FormatNodes alibi, ?Array[Symbol] frame) -> void
+
+    # Raises Error unless +nodes+, from the top of an alibi file, are ones the format allows.
+    # Doesn't look inside `alibi` nodes.
+    def vet: (AlibiFile::Nodes nodes) -> void
+
+    # The `alibi` nodes among +nodes+. Raises Error as AlibiNodes.new does.
+    def alibi_nodes: (AlibiFile::Nodes nodes) -> AlibiFile::AlibiNodes
+
+    # A node that has to be there once, with a string.
+    class RequiredText
+      # How to write the string.
+      type kind = singleton(CanonicalForm::Quoted) | singleton(CanonicalForm::Raw) | singleton(CanonicalForm::Text)
+
+      @name: Symbol
+      @kind: kind
+      @holds: String
+
+      # +holds+ says in messages what the node is for.
+      def initialize: (Symbol name, kind kind, String holds) -> void
+
+      # The node's name.
+      def to_sym: () -> Symbol
+
+      # Raises Error unless +nodes+ has exactly one node of this name.
+      def vet: (AlibiFile::Nodes nodes) -> void
+
+      # The node with its text from +values+. Raises Error when there is none.
+      def node: (NodeValues values) -> CanonicalForm::Node
+
+      # Accepts anything.
+      def check: (AlibiFile::Nodes nodes, NodeValues values) -> void
+    end
+
+    # A node that may be there once, with an integer.
+    class OptionalNumber
+      @name: Symbol
+
+      # The node's name.
+      def initialize: (Symbol name) -> void
+
+      # The node's name.
+      def to_sym: () -> Symbol
+
+      # Raises Error when +nodes+ has several nodes of this name.
+      def vet: (AlibiFile::Nodes nodes) -> void
+
+      # The node with its number from +values+, or nil when there is none.
+      def node: (NodeValues values) -> CanonicalForm::Node?
+
+      # Accepts anything.
+      def check: (AlibiFile::Nodes nodes, NodeValues values) -> void
+    end
+
+    # A node that has to be there once, with a string that Alibi can work out from the rest of the
+    # file.
+    class Copy
+      @name: Symbol
+      @node: RequiredText
+
+      # Takes what RequiredText.new does.
+      def initialize: (Symbol name, RequiredText::kind kind, String holds) -> void
+
+      # The node's name.
+      def to_sym: () -> Symbol
+
+      # As RequiredText#vet.
+      def vet: (AlibiFile::Nodes nodes) -> void
+
+      # As RequiredText#node.
+      def node: (NodeValues values) -> CanonicalForm::Node
+
+      # Raises Error when the string in +nodes+ differs from the text in +values+.
+      def check: (AlibiFile::Nodes nodes, NodeValues values) -> void
+    end
+  end
+end

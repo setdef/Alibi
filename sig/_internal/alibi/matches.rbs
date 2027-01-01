@@ -1,0 +1,32 @@
+module Alibi
+  # Matches, with the alibis that excuse each.
+  class Matches
+    @matches: Array[Match]
+    @excused: Hash[Match, Array[_ToS]]
+
+    # +excused+ has the alibis of each match that has any.
+    def initialize: (Array[Match] matches, Hash[Match, Array[_ToS]] excused) -> void
+
+    # How many matches there are.
+    def size: () -> Integer
+
+    # What each match without exactly one alibi fails as, as Match#failure gives it.
+    def failures: () -> Array[Match | String]
+
+    # The matches that start on +line+, written as `PATH:LINE`.
+    def starting_on: (String line) -> Array[Match]
+
+    # The alibis that excuse +match+.
+    def alibis_of: (Match match) -> Array[_ToS]
+
+    # The alibis that excuse the match at +address+, which has to have a column. Empty when no match
+    # is there.
+    def alibis_at: (String address) -> Array[_ToS]
+
+    # How many matches have no alibi.
+    def without_alibi: () -> Integer
+
+    # The matches with no alibi, in order.
+    def unexcused: () -> Array[Match]
+  end
+end

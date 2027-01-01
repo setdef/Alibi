@@ -21,15 +21,12 @@ module Alibi
 
     def refuse(name)
       faults = faults(name)
-      # One ID start that picks no alibi stops a command that writes, since a person who wrote it didn't mean the others
-      # alone.
       raise(Faults.new(*faults)) unless faults.empty?
 
       self
     end
 
     def one(name)
-      # Without a fault, the one ID start picks one Id.
       id = refuse(name).picked.first #: Id
       return id if @alibi_file.listed_among(Set.new([id])).one?
 
@@ -41,7 +38,6 @@ module Alibi
     end
 
     private def shared(id, name)
-      # Alibis that share an Id are shown with its first seven digits, since no more digits tell them apart.
       count = @alibi_file.listed_among(Set.new([id])).size
       "#{count} alibis in #{name} share the ID #{id}, so no command can tell them apart: take them out with " \
         "alibi remove #{FileWord.new(name)} #{id}, and write the alibi again with alibi add"

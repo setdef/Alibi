@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-# Stands in for starting a program, as Alibi::Launch does: records each list of words and the file its last word names
-# as it was, lets a block play the editor on that file, and answers the status that was chosen.
 class RecordingLaunch
   attr_reader :started, :seen
 

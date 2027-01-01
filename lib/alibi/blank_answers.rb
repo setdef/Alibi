@@ -17,7 +17,6 @@ module Alibi
     end
 
     def refusal
-      # An answer has nothing in it by the rule that stops a command when a question gets none.
       blank = @answers.find { |_question, text| Answer.new(text, source: "an alibi's answer").empty? }
       name, = blank
       "has a blank #{name}: #{ADVICE[name]}" if name

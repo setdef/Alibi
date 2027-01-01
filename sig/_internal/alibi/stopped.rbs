@@ -1,0 +1,5 @@
+module Alibi
+  # Raised when a command stops before it writes, at an empty answer or a failed editor.
+  class Stopped < Error
+  end
+end

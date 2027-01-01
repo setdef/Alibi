@@ -19,8 +19,7 @@ module Alibi
 
     private def write(name)
       file = @locating.new_file(name)
-      # Everything that a check would refuse, and a file that exists, comes before the first question, so that no one
-      # answers for an alibi file that can't be written.
+      # The write refuses a taken name too, but only after someone has answered the question.
       file.refuse_taken
       file.write(Formats.one.write(alibi_file))
     end

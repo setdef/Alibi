@@ -1,0 +1,29 @@
+module Alibi
+  # What a command line asks of `alibi amend`.
+  class AmendRequest
+    include NamesAlibiFile
+    include TakesAnswers
+
+    @parsed: ParsedCommandLine
+
+    # +parsed+ may be for any command.
+    def initialize: (ParsedCommandLine parsed) -> void
+
+    # Whether the command is `amend`.
+    def asked?: () -> bool
+
+    # The command to run.
+    def writing: (Locating locating, Asking asking, IO | StringIO out) -> Amending
+
+    # Raises BareCommand when nothing follows `amend`, and UsageError when the alibi file or the ID
+    # is missing. Accepts any other command, and `amend --help`.
+    def refuse_incomplete: () -> void
+
+    # The ID as written, not checked. Empty when there is none.
+    def id: () -> String
+
+    private def unnamed_file: () -> String?
+
+    private def unnamed_id: () -> String?
+  end
+end

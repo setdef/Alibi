@@ -1,0 +1,30 @@
+module Alibi
+  # Gets answers in the editor from `VISUAL`, or else `EDITOR`.
+  class Editor
+    # The environment variables.
+    interface _Env
+      # The value of the variable +name+, or nil.
+      def []: (String name) -> String?
+    end
+
+    # What starts the editor.
+    interface _Launch
+      # Runs +program+ to its end, and returns its exit status.
+      def run: (String program, Array[String] arguments) -> Integer
+    end
+
+    @env: _Env
+    @launch: _Launch
+    @tmpdir: String
+
+    # +tmpdir+ is where to make the temporary folder for each question.
+    def initialize: (env: _Env, launch: _Launch, tmpdir: String) -> void
+
+    # The answer that the person leaves in the editor, empty when they change nothing in a new
+    # question's file. Removes the file on every path. Raises Error as EditorCommand.new,
+    # EditorCommand#run, and Question#template do.
+    def answer: (Question question) -> Answer
+
+    private def edit: (EditorCommand command, Question question, String folder) -> Answer
+  end
+end

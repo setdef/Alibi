@@ -1,0 +1,33 @@
+module Alibi
+  class Glob
+    # Expands the braces of a glob as File.fnmatch? does.
+    class Braces
+      FIRST: Regexp
+      CHOICE: Regexp
+      LIMIT: Integer
+      OPENINGS: Integer
+
+      @text: String
+
+      # +text+ is the glob.
+      def initialize: (String text) -> void
+
+      # None when a `{` is never closed. Unusable when #excess gives a fault for their number.
+      def alternatives: () -> Array[String]
+
+      # What the glob has too many of, as words that follow it, or nil. +count+ is how many
+      # #alternatives gave.
+      def excess: (Integer count) -> String?
+
+      # The globs for +texts+, with the first pair of braces in each replaced by its choices. They can
+      # be incomplete once there are too many.
+      def self.round: (Array[String] texts) -> Array[String]
+
+      # One glob for each choice in the first pair, or the glob itself when it has no braces. They can
+      # be incomplete once there are too many.
+      def first_pair_opened: () -> Array[String]
+
+      private def deep?: () -> bool
+    end
+  end
+end

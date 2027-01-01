@@ -2,25 +2,22 @@
 
 require_relative("test_helper")
 
-# SimpleCov starts in test_helper, so it must load before the code it measures.
+# After test_helper, so that SimpleCov measures it.
 require_relative("../tasks/critic_faults")
 
-# Checks that the gate names a score under the floor, each file rated below A, and each smell.
 class CriticFaultsTest < Minitest::Test
   FLOOR = 95
   private_constant(:FLOOR)
 
-  # The faults in a report with the given analyzed files, as RubyCritic's JSON format has them.
   def faults(*modules, score: 100.0)
+    # RubyCritic's JSON report spells it "analysed".
     CriticFaults.in_report(JSON.generate(analysed_modules: modules, score:), floor: FLOOR)
   end
 
-  # One analyzed file, as RubyCritic's JSON format has it.
   def critic_module(path: "lib/a.rb", rating: "A", smells: [])
     { name: "A", path:, rating:, smells: }
   end
 
-  # One smell, as RubyCritic's JSON format has it.
   def smell(lines: [4], type: "DuplicateMethodCall", message: "calls 'x.y' 2 times")
     locations = lines.map { |line| { path: "lib/a.rb", line: } }
     { context: "A#b", message:, type:, locations: }

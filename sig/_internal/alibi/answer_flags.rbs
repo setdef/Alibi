@@ -1,0 +1,15 @@
+module Alibi
+  # The flags of `alibi add` for files of answers.
+  class AnswerFlags
+    @parsed: ParsedCommandLine
+
+    # +parsed+ is a command line for `add`.
+    def initialize: (ParsedCommandLine parsed) -> void
+
+    # Why a walk through the alibi file +name+ can't use the flags that were given, or nil when none
+    # was.
+    def refusal: (String name) -> String?
+
+    private def flags_given: () -> Array[String]
+  end
+end

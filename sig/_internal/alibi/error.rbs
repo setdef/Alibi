@@ -1,0 +1,7 @@
+module Alibi
+  # A problem to show to whoever runs Alibi, which then exits with ExitStatus::ERRORED.
+  class Error < StandardError
+    # The lines to show.
+    def faults: () -> Array[String]
+  end
+end

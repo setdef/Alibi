@@ -24,8 +24,7 @@ module Alibi
 
     def check(before, after)
       refuse("doesn't excuse it") unless after.alibis_at(@match.address).one?
-      # An alibi's claim depends on its own path, snippet, and occurrence alone, so the new alibi changes no other's.
-      # One match fewer fails, the one the new alibi excuses, and the same alibis fail as before.
+      # Counting is enough, since what an alibi excuses never depends on another alibi.
       return if after.matches_failed == before.matches_failed - 1 && after.alibis_failed == before.alibis_failed
 
       refuse("changes what the other alibis excuse")

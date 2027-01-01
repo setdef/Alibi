@@ -1,0 +1,20 @@
+module Alibi
+  # The questions that `alibi amend` asks about one alibi.
+  class Reinterview
+    @answers: Hash[Symbol, String]
+    @questions: Questions
+    @request: AmendRequest
+
+    # +answers+ are the old answers, and +subject+ is the alibi as the editor's file shows it.
+    def initialize: (AmendRequest request, Hash[Symbol, String] answers, subject: String) -> void
+
+    # The path given for each question whose flag the command line has.
+    def files: () -> Hash[Question, String]
+
+    # The text of each answer by its question's name. An answer stays as it was when no one can give
+    # another. Raises otherwise as Answers#ask does.
+    def answers: (Answers answers) -> Hash[Symbol, String]
+
+    private def asked: (Answers answers, Question question) -> String
+  end
+end

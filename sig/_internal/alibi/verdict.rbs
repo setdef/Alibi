@@ -1,0 +1,56 @@
+module Alibi
+  # The verdict on one alibi file. Enumerates the failures.
+  class Verdict
+    include Enumerable[_ToS]
+
+    @paths: Array[String]
+    @matches: Matches
+    @failures: Array[String]
+    @stale: Set[Id]
+
+    # +paths+ are the files the glob matched. +excused+ has the alibis of each match that has any,
+    # +failures+ a line for each alibi that excuses none, and +stale+ the IDs of those that are
+    # stale.
+    def initialize: (paths: Array[String], matches: Array[Match], ?excused: Hash[Match, Array[_ToS]], ?failures: Array[String], ?stale: Set[Id]) -> void
+
+    # Yields each failure, to show as its +to_s+: first the matches without exactly one alibi, then
+    # the alibis that excuse no match.
+    def each: () { (_ToS failure) -> void } -> Array[_ToS]
+
+    # How many files the glob matched.
+    def files_checked: () -> Integer
+
+    # How many matches there are, excused or not.
+    def matches_found: () -> Integer
+
+    # How many matches don't have exactly one alibi.
+    def matches_failed: () -> Integer
+
+    # How many matches have no alibi.
+    def matches_without_alibi: () -> Integer
+
+    # The matches with no alibi, in order. One with several isn't among them, though it fails.
+    def unexcused_matches: () -> Array[Match]
+
+    # How many alibis excuse no match.
+    def alibis_failed: () -> Integer
+
+    # The matches that start on +line+, written as `PATH:LINE`, excused or not.
+    def starting_on: (String line) -> Array[Match]
+
+    # The alibis that excuse +match+.
+    def alibis_of: (Match match) -> Array[_ToS]
+
+    # The alibis that excuse the match at +address+, which has to have a column. Empty when no match
+    # is there.
+    def alibis_at: (String address) -> Array[_ToS]
+
+    # A copy of the IDs of the stale alibis.
+    def stale: () -> Set[Id]
+
+    # Whether there are no failures.
+    def passed?: () -> bool
+
+    private def unexcused: () -> Array[Match | String]
+  end
+end

@@ -1,0 +1,19 @@
+module Alibi
+  # What `alibi init` starts a new alibi file with.
+  class Starting
+    @request: InitRequest
+    @example: Example?
+
+    # Raises Error when the example in +request+ isn't in +examples+.
+    def initialize: (InitRequest request, Examples examples) -> void
+
+    # The glob from the flag, or else from the example. Raises Error as Glob.new does.
+    def glob: () -> Glob
+
+    # The pattern from the example, or else from the flag. Raises Error as Pattern.new does.
+    def pattern: () -> Pattern
+
+    # The example's about, or nil without an example.
+    def about: () -> String?
+  end
+end

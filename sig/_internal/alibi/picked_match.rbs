@@ -1,0 +1,26 @@
+module Alibi
+  # The match that `alibi add` is to excuse.
+  class PickedMatch
+    @address: MatchAddress
+    @name: String
+
+    # +name+ is the alibi file's name, for messages.
+    def initialize: (MatchAddress address, String name) -> void
+
+    # The match in +verdict+ that the address picks. Raises Error when it picks none or several, or
+    # one that has an alibi.
+    def in: (Verdict verdict) -> Match
+
+    private def one_of: (Array[Match] starting) -> Match
+
+    private def only: (Array[Match] picked, Array[Match] starting) -> Match
+
+    private def nowhere: () -> String
+
+    private def elsewhere: (Array[Match] starting) -> String
+
+    private def several: (Array[Match] picked) -> String
+
+    private def excused: (Array[_ToS] alibis) -> String
+  end
+end

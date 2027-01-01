@@ -1,0 +1,23 @@
+module Alibi
+  # Runs `alibi amend`.
+  class Amending
+    @request: AmendRequest
+    @locating: Locating
+    @asking: Asking
+    @out: IO | StringIO
+
+    # +out+ gets the line that says what was amended.
+    def initialize: (AmendRequest request, locating: Locating, asking: Asking, out: IO | StringIO) -> void
+
+    # Asks the questions, writes the new answers, and returns ExitStatus::PASSED. Raises as
+    # Locating#existing_file, IdSelection#one, Reinterview#answers, Amendment#alibi_file, and
+    # ExistingFile#write do, with nothing written.
+    def run: () -> Integer
+
+    private def amendment_in: (AlibiFile alibi_file) -> Amendment
+
+    private def answered: (Amendment amendment) -> Hash[Symbol, String]
+
+    private def tell: (Amendment amendment) -> Integer
+  end
+end

@@ -19,7 +19,6 @@ module Alibi
     end
 
     def given(path)
-      # Standard input is read once, so a `-` that gave an answer would give none when the command line runs again.
       "#{flag} #{(path == '-') ? 'PATH' : ShellWord.new(path)}"
     end
 

@@ -16,8 +16,7 @@ module Alibi
       end
 
       private def one_line?
-        # The text and its closing quote after the opening `#"` must not begin with two more quotes: `#"""` is the start
-        # of a multi-line string, whatever the number of hashes.
+        # KDL 2 forbids a one-line raw string that opens with `#"""`, though ferro-kdl 0.3.0 reads some of them.
         !@text.include?("\n") && !Escaping.new(@text).unsafe? && !"#{@text}\"".start_with?('""')
       end
     end

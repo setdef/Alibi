@@ -1,0 +1,22 @@
+module Alibi
+  # The glob of an alibi file. A star also matches a name that starts with a dot.
+  class Glob
+    @text: String
+
+    # Raises Error when +text+ could match outside the project root, or has a null character. Only
+    # #alternatives raises for other faults.
+    def initialize: (String text) -> void
+
+    # Works them out on each call. Raises Fault as Alternatives.new does.
+    def alternatives: () -> Alternatives
+
+    # The paths in +project+ that it matches. Raises Fault when there are none, and as #alternatives
+    # does.
+    def files_in: (_Project project) -> Array[String]
+
+    # The glob as written.
+    def to_s: () -> String
+
+    private def unmatched: () -> Fault
+  end
+end

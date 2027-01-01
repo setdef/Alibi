@@ -1,0 +1,29 @@
+module Alibi
+  # The text that `alibi list` prints.
+  class AlibiList
+    # The alibis to list from one alibi file.
+    interface _Listing
+      # The facts about each alibi, as AlibiFile#listed gives them.
+      def listed: () -> Array[ListedAlibi::facts]
+    end
+
+    @files: Enumerable[[String, _Listing]]
+    @headed: bool
+
+    # +files+ are pairs of a name and what to list. The names are shown only when there are several.
+    def initialize: (Enumerable[[String, _Listing]] files) -> void
+
+    # Writes the lines to +out+.
+    def write: (IO | StringIO out) -> nil
+
+    # The lines, safe to print to a terminal. An empty line comes only between alibis and between
+    # files.
+    def lines: () -> Array[String]
+
+    private def blocks: () -> Array[Array[String]]
+
+    private def listing: (String name, _Listing file) -> Array[Array[String]]
+
+    private def headed: (String name, Array[Array[String]] listing) -> Array[Array[String]]
+  end
+end

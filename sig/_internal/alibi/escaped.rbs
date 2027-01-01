@@ -1,0 +1,17 @@
+module Alibi
+  # Text that is safe to print to a terminal.
+  class Escaped
+    CONTROL: Regexp
+
+    @text: String
+
+    # The text, in any state: it may be invalid UTF-8.
+    def initialize: (String text) -> void
+
+    # The text with a tab as it is. Any other control character, line break, bidirectional override
+    # or isolate, or invalid byte is written by its bytes, as `\x1B`.
+    def to_s: () -> String
+
+    private def escape: (String text) -> String
+  end
+end

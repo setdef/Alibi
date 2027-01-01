@@ -1,0 +1,23 @@
+module Alibi
+  # The questions that `alibi add` asks about one match.
+  class Interview
+    @request: AddRequest
+    @questions: Questions
+
+    # +subject+ is the match as the editor's file shows it.
+    def initialize: (AddRequest request, subject: String) -> void
+
+    # The path given for each question whose flag the command line has.
+    def files: () -> Hash[Question, String]
+
+    # The text of each answer by its question's name, asked in order. Raises NextQuestion at the
+    # first question that no one can answer, and otherwise as Answers#ask does.
+    def answers: (Answers answers) -> Hash[Symbol, String]
+
+    private def asked: (Answers answers, Question question, Integer index) -> String
+
+    private def heading: (Integer index) -> String
+
+    private def command: () -> String
+  end
+end

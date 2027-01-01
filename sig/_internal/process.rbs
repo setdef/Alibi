@@ -1,0 +1,6 @@
+# Adds a form of Process.spawn that Ruby's signatures leave out.
+module Process
+  # Starts +command+, as `[path, name]`, without a shell, and returns its process ID. Raises
+  # SystemCallError when it can't start.
+  def self.spawn: ([ String, String ] command, *String arguments) -> Integer
+end

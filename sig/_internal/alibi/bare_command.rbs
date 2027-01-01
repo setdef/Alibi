@@ -1,0 +1,13 @@
+module Alibi
+  # Raised when a command that needs arguments has none. It isn't an Error.
+  class BareCommand < StandardError
+    @command: String
+
+    # +command+ is the command's name.
+    def initialize: (String command) -> void
+
+    # Writes the command's help to +err+. It takes +arguments+ only so that callers can treat it as
+    # a UsageError.
+    def explain_to: (IO | StringIO err, UsageSpec usage_spec, Array[String] arguments) -> void
+  end
+end

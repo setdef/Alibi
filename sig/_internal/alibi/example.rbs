@@ -1,0 +1,27 @@
+module Alibi
+  # An example that `alibi init` can start from.
+  class Example
+    COMMENT: Regexp
+
+    @name: String
+    @text: String
+    @glob: Glob
+    @pattern: Pattern
+
+    # +text+ is the example's KDL. Raises Error unless it has one `files` node, one `pattern` node,
+    # and no others, with a glob and a pattern that Alibi accepts.
+    def initialize: (String name, String text) -> void
+
+    # The glob's text.
+    def glob: () -> String
+
+    # The pattern's source.
+    def pattern: () -> String
+
+    # Whether the example has exactly this glob and pattern.
+    def has?: (String? glob, String? pattern) -> bool
+
+    # The comment that opens the example, without its markers. Empty when there is none.
+    def about: () -> String
+  end
+end

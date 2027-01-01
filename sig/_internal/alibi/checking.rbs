@@ -1,0 +1,15 @@
+module Alibi
+  # Runs a check of the alibi files on a command line.
+  class Checking
+    @files: AlibiFiles
+    @project: _Project
+    @out: IO | StringIO
+
+    # +out+ gets the reports.
+    def initialize: (AlibiFiles files, project: _Project, out: IO | StringIO) -> void
+
+    # Checks each file, writes each report before the next check, and returns the exit status for
+    # all of them.
+    def run: () -> Integer
+  end
+end

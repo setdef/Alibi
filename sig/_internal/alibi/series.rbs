@@ -1,0 +1,13 @@
+module Alibi
+  # Items as a list in a sentence.
+  class Series
+    @items: Array[String]
+    @conjunction: String
+
+    # Each item is shown as its +to_s+.
+    def initialize: (Array[_ToS] items, ?conjunction: String) -> void
+
+    # The list, as `a`, `a and b`, or `a, b, and c`. Empty when there are no items.
+    def to_s: () -> String
+  end
+end

@@ -1,0 +1,30 @@
+module Alibi
+  # An alibi file on disk, as it was when it was read.
+  class ExistingFile
+    @name: String
+    @path: String
+    @bytes: String
+    @whole: WholeWrite
+
+    # Reads the file +name+, relative to +folder+. +name+ is also what messages call it. A symlink
+    # stands for the file it links to. Raises Error when the file can't be read.
+    def self.read: (String name, folder: String, ?rename: WholeWrite::_Naming) -> ExistingFile
+
+    # Use ExistingFile.read instead.
+    def initialize: (String name, String path, String bytes, WholeWrite whole) -> void
+
+    # The alibi file in the bytes that were read. Raises Error as AlibiFile.parse does, with the
+    # file's name in the message.
+    def alibi_file: () -> AlibiFile
+
+    # Replaces the whole file with +text+, and returns the file as it is now. Raises Error, and
+    # leaves the file alone, when it has changed since it was read or can't be written.
+    def write: (String text) -> ExistingFile
+
+    def self.unread: (String name, SystemCallError error) -> String
+
+    private def named: [T] () { () -> T } -> T
+
+    private def changed: () -> String
+  end
+end

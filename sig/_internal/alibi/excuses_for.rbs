@@ -1,0 +1,22 @@
+module Alibi
+  # Collects the claim of one alibi.
+  class ExcusesFor
+    @excuses: Excuses
+    @command_line: ListCommandLine?
+    @id: Id
+    @remedy: String
+
+    # Records in +excuses+. +command_line+ lists the alibi, and is nil when its alibi file has no
+    # name. +remedy+ is what to do if it is stale.
+    def initialize: (Excuses excuses, ListCommandLine? command_line, Id id, String remedy) -> void
+
+    # Records that the alibi is stale. +subject+ starts its line.
+    def stale: (String subject) -> ExcusesFor
+
+    # Records that +alibi+ excuses +match+.
+    def excused: (Match match, _ToS alibi) -> ExcusesFor
+
+    # Records +failure+, with the command line that lists the alibi at its end.
+    def failed: (String failure) -> ExcusesFor
+  end
+end

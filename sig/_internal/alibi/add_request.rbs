@@ -1,0 +1,36 @@
+module Alibi
+  # What a command line asks of `alibi add`.
+  class AddRequest
+    include NamesAlibiFile
+    include TakesAnswers
+
+    @parsed: ParsedCommandLine
+    @match: String?
+
+    # +match+ replaces the match address in +parsed+, which may be for any command.
+    def initialize: (ParsedCommandLine parsed, ?match: String?) -> void
+
+    # Whether the command is `add`.
+    def asked?: () -> bool
+
+    # The command to run: Walking when #walk?, and otherwise Adding.
+    def writing: (Locating locating, Asking asking, IO | StringIO out) -> (Adding | Walking)
+
+    # Raises BareCommand when nothing follows `add`. Raises UsageError when the alibi file is
+    # missing, when the match address is malformed, and when a walk has a flag for a file of
+    # answers. Accepts any other command, and `add --help`.
+    def refuse_incomplete: () -> void
+
+    # The address of the match to excuse. For a walk, it is an empty address, which
+    # MatchAddress#refusal refuses.
+    def address: () -> MatchAddress
+
+    # Whether the request is for every match with no alibi.
+    def walk?: () -> bool
+
+    # The same request for the one match at the address +match+.
+    def at: (String match) -> AddRequest
+
+    private def unnamed_file: () -> String?
+  end
+end

@@ -2,7 +2,6 @@
 
 require "test_helper"
 
-# Checks that a Ruby warning about this project's own code fails the run, and that a warning about anything else does not.
 class ProjectWarningsTest < Minitest::Test
   ROOT = File.expand_path("..", __dir__)
   UNUSED = "warning: assigned but unused variable - unused\n"

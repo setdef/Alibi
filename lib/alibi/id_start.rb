@@ -7,7 +7,6 @@ module Alibi
 
     def initialize(digits, alibi_file)
       @digits = digits
-      # The distinct IDs it starts, each with the digits that a list shows for it.
       @candidates = well_formed? ? alibi_file.ids_starting(digits) : {} #: Hash[Id, String]
       freeze
     end

@@ -1,0 +1,20 @@
+module Alibi
+  # A file to create, never replacing one that exists.
+  class NewFile
+    @name: String
+    @path: String
+    @whole: WholeWrite
+
+    # +name+ is relative to +folder+, and is what messages call the file.
+    def initialize: (String name, folder: String, ?link: Linking::_Link, ?rename: WholeWrite::_Naming, ?random: WholeWrite::_Random) -> void
+
+    # Raises Error when anything is at the path, a symlink that points nowhere included.
+    def refuse_taken: () -> void
+
+    # Creates the file whole, and the folders above it. Raises Error when something is at the path,
+    # even if it just appeared, or when the file can't be written. Linking has the one exception.
+    def write: (String text) -> void
+
+    private def taken: () -> Error
+  end
+end

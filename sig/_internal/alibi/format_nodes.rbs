@@ -1,0 +1,34 @@
+module Alibi
+  # The nodes that a format has at one level of an alibi file.
+  class FormatNodes
+    # One node of a format.
+    interface _Node
+      # The node's name.
+      def to_sym: () -> Symbol
+
+      # Raises Error unless +nodes+ has this node as many times as the format allows.
+      def vet: (AlibiFile::Nodes nodes) -> void
+
+      # The node to write for +values+, or nil when it is optional and has no value.
+      def node: (NodeValues values) -> CanonicalForm::Node?
+
+      # Raises Error when the node holds a copy of a worked-out value that differs from +values+.
+      def check: (AlibiFile::Nodes nodes, NodeValues values) -> void
+    end
+
+    @nodes: Array[_Node]
+
+    # The nodes, in the order to write them.
+    def initialize: (Array[_Node] nodes) -> void
+
+    # Raises Error for a node that is unknown, missing, or repeated. +others+ are more names to
+    # accept, and +owner+ says in messages what holds the nodes, as `an alibi file`.
+    def vet: (AlibiFile::Nodes nodes, String owner, ?Array[Symbol] others) -> void
+
+    # Raises Error as _Node#check does, for any of the nodes.
+    def check: (AlibiFile::Nodes nodes, NodeValues values) -> void
+
+    # The nodes to write for +values+. Raises Error when a required one has no value.
+    def nodes: (NodeValues values) -> Array[CanonicalForm::Node]
+  end
+end

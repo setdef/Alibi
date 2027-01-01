@@ -3,7 +3,6 @@
 module Alibi
   class Amendment
     def self.for(alibi_file, id)
-      # What a list shows of the alibi, from which each answer is its lines joined as they were written.
       _digits, _path, _snippet, answers = alibi_file.listed_among(Set.new([id])).first
       old = answers.to_h { |question, lines| [question.to_sym, lines.join("\n")] }
       new(alibi_file, id, old, old)

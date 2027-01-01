@@ -1,0 +1,32 @@
+module Alibi
+  # The alibis that the ID starts on a command line pick.
+  class IdSelection
+    @alibi_file: AlibiFile
+    @starts: Array[IdStart]
+    @unrestricted: bool
+
+    # +written+ are the ID starts. With none, every alibi is selected.
+    def initialize: (AlibiFile alibi_file, Array[String] written) -> void
+
+    # The facts that a list shows about each selected alibi, each once, in the order of the alibi
+    # file.
+    def listed: () -> Array[ListedAlibi::facts]
+
+    # The IDs that the ID starts pick. Empty when there were no ID starts, though every alibi is
+    # selected then.
+    def picked: () -> Set[Id]
+
+    # Returns the selection. Raises Faults when #faults has any.
+    def refuse: (String name) -> IdSelection
+
+    # The ID that a selection with one ID start picks. Raises Faults as #refuse does, and Error when
+    # several alibis share the ID.
+    def one: (String name) -> Id
+
+    # What is wrong with each ID start that picks no alibi, as a line that starts with +name+, the
+    # alibi file's name.
+    def faults: (String name) -> Array[String]
+
+    private def shared: (Id id, String name) -> String
+  end
+end

@@ -4,10 +4,9 @@ require "fileutils"
 require "tmpdir"
 require_relative("test_helper")
 
-# SimpleCov starts in test_helper, so it must load before the code it measures.
+# After test_helper, so that SimpleCov measures it.
 require_relative("../tasks/usage_references")
 
-# Checks that the gate finds a command-line reference that is missing, edited by hand, or older than the spec.
 class UsageReferencesTest < Minitest::Test
   SPEC = File.expand_path("../alibi.usage.kdl", __dir__)
   private_constant(:SPEC)
@@ -64,7 +63,6 @@ class UsageReferencesTest < Minitest::Test
     end
   end
 
-  # A project folder with the spec and the reference that usage generates from it.
   private def in_project
     Dir.mktmpdir do |folder|
       FileUtils.mkdir_p(File.join(folder, "docs/reference"))

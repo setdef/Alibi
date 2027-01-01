@@ -1,0 +1,26 @@
+module Alibi
+  class Glob
+    # A glob with no braces.
+    class Alternative
+      FLAGS: Integer
+      UNSURE: Regexp
+
+      @text: String
+      @folders: Array[String]
+      @fixed: Array[String]
+
+      # +text+ has no braces to expand.
+      def initialize: (String text) -> void
+
+      # Whether it matches +path+ and names every skipped folder on the way there.
+      def match?: (String path) -> bool
+
+      # Whether it could match a file at any depth in +folder+. True when it can't tell.
+      def enters?: (String folder) -> bool
+
+      private def open?: (Array[String] names) -> bool
+
+      private def reaches?: (Array[String] names) -> bool
+    end
+  end
+end

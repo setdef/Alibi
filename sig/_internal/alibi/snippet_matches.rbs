@@ -1,0 +1,19 @@
+module Alibi
+  # The matches inside an alibi's snippet.
+  class SnippetMatches
+    @matches: Array[Match]
+    @occurrence: Integer?
+
+    # +occurrence+ counts from 1, and is nil when the alibi has none.
+    def initialize: (Array[Match] matches, Integer? occurrence) -> void
+
+    # Records in +excuses+, which it returns, the match that +alibi+ excuses. When it excuses none,
+    # it yields the reason, as `its snippet holds none: ...`, and records the line that the block
+    # makes of it.
+    def claim: (_Excuses excuses, _ToS alibi) { (String why) -> String } -> _Excuses
+
+    private def excused: () -> Match?
+
+    private def problem: () -> String
+  end
+end

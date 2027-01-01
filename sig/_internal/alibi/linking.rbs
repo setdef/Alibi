@@ -1,0 +1,33 @@
+module Alibi
+  # Gives a file a second name, and never takes a name that is in use, except in an instant on a
+  # file system without hard links.
+  class Linking
+    # What makes a hard link, as File.link does.
+    interface _Link
+      # Links +to+ to the file at +from+. Raises Errno::EEXIST when +to+ is in use.
+      def call: (String from, String to) -> void
+    end
+
+    # What makes the error for a name in use.
+    interface _Taken
+      # The error to raise.
+      def call: () -> Error
+    end
+
+    NO_LINKS: Array[singleton(SystemCallError)]
+
+    @taken: _Taken
+    @link: _Link
+    @rename: WholeWrite::_Naming
+
+    # +rename+ is used only where the file system has no hard links.
+    def initialize: (taken: _Taken, ?link: _Link, ?rename: WholeWrite::_Naming) -> void
+
+    # Gives the file at +from+ the name +to+. The name +from+ stays too, unless it had to rename.
+    # Raises what +taken+ makes when +to+ is in use, and SystemCallError when the system refuses for
+    # another reason.
+    def call: (String from, String to) -> void
+
+    private def rename: (String from, String to) -> void
+  end
+end

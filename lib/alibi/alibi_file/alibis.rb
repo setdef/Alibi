@@ -24,7 +24,7 @@ module Alibi
       end
 
       def adding(alibi)
-        # After the last alibi for the same file, so that a file's alibis stay together, or last.
+        # Keeps the alibis for one file together.
         last = @alibis.rindex { |each| each.beside?(alibi) }
         @alibis.dup.insert(last ? last + 1 : @alibis.size, alibi)
       end

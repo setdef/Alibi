@@ -8,7 +8,7 @@ module Alibi
     end
 
     def run(program, arguments)
-      # The program is named twice, as [path, name], so that Ruby starts it itself and never gives a shell a string.
+      # Given a command as [path, name], Ruby never starts a shell.
       _, status = @process.wait2(@process.spawn([program, program], *arguments))
       ShellStatus.new(status).code
     end

@@ -1,0 +1,20 @@
+module Alibi
+  # The examples in a folder.
+  class Examples
+    PATH: String
+
+    @folder: String
+
+    # The default is the folder that comes with Alibi.
+    def initialize: (?String folder) -> void
+
+    # The name of each example, in order.
+    def names: () -> Array[String]
+
+    # The names of the examples with exactly this glob and pattern, in order.
+    def matching: (String? glob, String? pattern) -> Array[String]
+
+    # The example called +name+. Raises Error when there is none.
+    def named: (String name) -> Example
+  end
+end

@@ -1,0 +1,17 @@
+module Alibi
+  # A text as one word of a command line.
+  class ShellWord
+    PLAIN: Regexp
+
+    @text: String
+    @windows: bool
+
+    # +windows+ says whether to write for PowerShell and cmd.exe, or for a POSIX shell. The default
+    # is the system that Alibi runs on.
+    def initialize: (String text, ?windows: bool) -> void
+
+    # The word, ready to paste into a shell. On Windows, the quotes don't stop PowerShell from
+    # expanding a `$`, or a batch file from expanding a `%`.
+    def to_s: () -> String
+  end
+end

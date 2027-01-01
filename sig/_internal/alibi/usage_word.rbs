@@ -1,0 +1,27 @@
+module Alibi
+  # One word of a command line, as usage-lib read it.
+  class UsageWord
+    ROLE: singleton(Ferro::UsageLib::Parse::TokenRole)
+
+    # The usage spec's name for the argument that is an alibi file.
+    FILE: String
+
+    @token: Ferro::UsageLib::Parse::TokenBinding
+
+    # One of the tokens in a parse's output.
+    def initialize: (Ferro::UsageLib::Parse::TokenBinding token) -> void
+
+    # Whether it is the name of a command.
+    def command?: () -> bool
+
+    # Whether it is the `--` that ends the options.
+    def separator?: () -> bool
+
+    # The word when it is an alibi file, or else nothing. A command's name counts as an alibi file,
+    # since it is one anywhere but first.
+    def file_names: () -> Array[String]
+
+    # The word as written.
+    def to_s: () -> String
+  end
+end

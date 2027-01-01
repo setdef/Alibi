@@ -1,0 +1,25 @@
+module Alibi
+  # Handles one match of a walk.
+  class WalkStep
+    @match: Match
+    @left: Integer
+    @adding: AddingMatch
+    @out: IO | StringIO
+
+    # +left+ counts the matches left, this one included. +adding+ has to be for +match+.
+    def initialize: (Match match, Integer left, AddingMatch adding, out: IO | StringIO) -> void
+
+    # Shows the match, asks its questions, writes its alibi, and returns the walk after it. An empty
+    # answer leaves the match, with nothing written for it. Raises otherwise as AddingMatch#addition
+    # and CheckedAlibiFile#write do.
+    def take: (Walk walk) -> Walk
+
+    private def add: (CheckedAlibiFile checked) -> CheckedAlibiFile
+
+    private def show: () -> void
+
+    private def declined: () -> String
+
+    private def say: (_ToS text) -> void
+  end
+end

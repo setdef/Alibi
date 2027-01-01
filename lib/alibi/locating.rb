@@ -30,7 +30,6 @@ module Alibi
     def refuse_outside(name)
       NamedPath.new(name, folder: @folder).refuse_outside
     rescue Error => e
-      # As a check names the alibi file in an error about it.
       raise(Error, "#{name}: #{e.message}")
     end
 

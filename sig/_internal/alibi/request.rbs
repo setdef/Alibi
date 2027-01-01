@@ -1,0 +1,47 @@
+module Alibi
+  # What a command line asks Alibi to do.
+  class Request
+    # What writes help.
+    interface _Help
+      # The help of +command+, or of Alibi for nil.
+      def help: (String? command) -> String
+    end
+
+    @parsed: ParsedCommandLine
+
+    # Raises UsageError, or BareCommand for a command that needs arguments and has none, when the
+    # command line breaks a rule that the usage spec can't state.
+    def initialize: (ParsedCommandLine parsed) -> void
+
+    # What to print for `--version` and `--help`. When it isn't empty, do nothing else.
+    def answers: (_Help usage_spec) -> Array[String]
+
+    # Whether the command is `list`.
+    def list?: () -> bool
+
+    # The request to `init`. Like the other three, it is there whatever the command is.
+    def init: () -> InitRequest
+
+    # The request to `add`.
+    def add: () -> AddRequest
+
+    # The request to `remove`.
+    def remove: () -> RemoveRequest
+
+    # The request to `amend`.
+    def amend: () -> AmendRequest
+
+    # The command to run when it writes an alibi file, or nil for a check or a list.
+    def writing: (Locating locating, Asking asking, IO | StringIO out) -> (Initializing | Adding | Walking | Removing | Amending)?
+
+    # The values of `--id` as written, not checked.
+    def ids: () -> Array[String]
+
+    # The alibi files on the command line, or what the block returns when there are none.
+    def alibi_files: () { () -> Array[String] } -> Array[String]
+
+    private def commands: () -> Array[InitRequest | AddRequest | RemoveRequest | AmendRequest]
+
+    private def one_file_for_ids: () -> void
+  end
+end

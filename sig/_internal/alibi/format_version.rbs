@@ -1,0 +1,31 @@
+module Alibi
+  # The format version that an alibi file says it is in.
+  class FormatVersion
+    SEALS: Hash[Symbol, String]
+
+    @nodes: AlibiFile::Nodes
+    @source: String
+    @name: String
+
+    # +nodes+ and +source+ are the same alibi file, parsed and not. +name+ is what the message for a
+    # file written by hand calls it.
+    def initialize: (AlibiFile::Nodes nodes, String source, String name) -> void
+
+    # The format to read the file in. Raises Error when the file was written by hand, when Alibi
+    # can't read its format version, and when its seal is missing, repeated, out of place, or
+    # doesn't match.
+    def format: () -> Format
+
+    private def hand_written: () -> String
+
+    private def copied: () -> Array[String]
+
+    private def vet_version: () -> void
+
+    private def newer: () -> String
+
+    private def none: () -> String
+
+    private def vet_seal: () -> void
+  end
+end

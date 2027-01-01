@@ -12,11 +12,11 @@ module Alibi
     def wider
       first = @lines.begin
       last = @lines.end
+      # Goes past blank lines, which tell one place from another no better than the lines around them.
       SnippetCandidate.new(@texts, after? ? first..(@texts.after(last)) : (@texts.before(first))..last, @turn + 1)
     end
 
     def unique_in(index)
-      # Each step takes in a line, so the steps are at most the lines of the file.
       once?(index) ? self : wider.unique_in(index)
     end
 
@@ -35,7 +35,6 @@ module Alibi
     end
 
     private def after?
-      # The lines after a match come first, since they are most often the code that the match applies to.
       @texts.text_after?(@lines.end) && (@lines.begin <= 1 || @turn.even?)
     end
   end

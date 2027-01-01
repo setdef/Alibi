@@ -1,0 +1,33 @@
+module Alibi
+  # Finds the alibi files for the names on a command line, and stands for the project.
+  class Locating
+    @folder: String
+    @project: _Project
+
+    # Relative names start at +folder+, the root of +project+.
+    def initialize: (folder: String, project: _Project) -> void
+
+    # The alibi files in +request+, or those in `.config/alibi` when it has none. Raises Error when
+    # there are none there. +err+ gets the error lines.
+    def alibi_files: (Request request, err: IO | StringIO) -> AlibiFiles
+
+    # The file to create for +name+. Raises Error as #refuse_outside does.
+    def new_file: (String name) -> NewFile
+
+    # The alibi file +name+, read now. Raises Error as ExistingFile.read does.
+    def existing_file: (String name) -> ExistingFile
+
+    # The alibi file +name+, read and checked now. Raises Error as #refuse_outside, #existing_file,
+    # and CheckedAlibiFile.new do.
+    def checked_alibi_file: (String name) -> CheckedAlibiFile
+
+    # Raises Error when +name+ is outside the folder.
+    def refuse_outside: (String name) -> nil
+
+    # The project's paths.
+    def paths: (Glob::Alternatives glob) -> Array[String]
+
+    # The project's file.
+    def file: (String path) -> ProjectFile
+  end
+end

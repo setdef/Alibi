@@ -1,0 +1,21 @@
+module Alibi
+  # Turns what usage-lib read into a ParsedCommandLine.
+  class UsageReading
+    @command: String?
+    @output: Ferro::UsageLib::Parse::ParseOutput
+    @words: Array[UsageWord]
+
+    # +output+ is as Ferro::UsageLib::Parser#explain gives it.
+    def initialize: (Ferro::UsageLib::Parse::ParseOutput output) -> void
+
+    # The command line. A command's name that isn't the first word is among its alibi files. Raises
+    # UsageError when usage-lib found faults.
+    def read: () -> ParsedCommandLine
+
+    private def before: () -> Array[String]
+
+    private def after: () -> Array[String]
+
+    private def separator_at: () -> Integer
+  end
+end

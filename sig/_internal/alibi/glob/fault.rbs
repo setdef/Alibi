@@ -1,0 +1,17 @@
+module Alibi
+  class Glob
+    # A glob that Alibi can't choose files by. The message is for someone who can still change the
+    # glob.
+    class Fault < Error
+      ELSEWHERE: String
+
+      @written: String
+
+      # +written+ is the remedy for a glob that is already in an alibi file.
+      def initialize: (String fact, remedy: String, ?written: String) -> void
+
+      # The error for a glob in an alibi file.
+      def in_alibi_file: () -> Error
+    end
+  end
+end

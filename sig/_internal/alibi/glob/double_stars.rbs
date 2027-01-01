@@ -1,0 +1,20 @@
+module Alibi
+  class Glob
+    # Finds each `**` that Ruby reads as `*`, which is any but a whole segment with a `/` after it.
+    class DoubleStars
+      FACT: String
+      EXAMPLE: String
+
+      @text: String
+      @segments: Array[Segment]
+
+      # +text+ has no braces to expand.
+      def initialize: (String text) -> void
+
+      # Raises Fault when it finds one. +glob+ is the glob to name in the message.
+      def refuse_in: (String glob) -> nil
+
+      private def remedy: () -> String
+    end
+  end
+end

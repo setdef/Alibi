@@ -1,0 +1,12 @@
+module Alibi
+  # Several lines for standard error.
+  class ErrorLines
+    @faults: Array[String]
+
+    # The messages, as for ErrorLine.
+    def initialize: (Array[String] faults) -> void
+
+    # Writes a line for each message to +err+.
+    def write: (IO | StringIO err) -> Array[String]
+  end
+end

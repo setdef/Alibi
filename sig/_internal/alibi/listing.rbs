@@ -1,0 +1,20 @@
+module Alibi
+  # Runs `alibi list`.
+  class Listing
+    @files: AlibiFiles
+    @ids: Array[String]
+    @out: IO | StringIO
+    @err: IO | StringIO
+
+    # +ids+ are ID starts. With none, it lists every alibi.
+    def initialize: (AlibiFiles files, ids: Array[String], out: IO | StringIO, err: IO | StringIO) -> void
+
+    # Lists the alibis, writes an error line for each file or ID start that has a fault, and returns
+    # the exit status.
+    def run: () -> Integer
+
+    private def selections: (ReadAlibiFiles read) -> Array[[String, IdSelection]]
+
+    private def write: (Array[[String, IdSelection]] selections) -> Array[String]
+  end
+end

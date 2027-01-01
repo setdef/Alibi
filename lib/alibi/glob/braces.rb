@@ -10,7 +10,6 @@ module Alibi
       private_constant(:FIRST, :CHOICE, :LIMIT, :OPENINGS)
 
       def self.round(texts)
-        # Lazy, so that a round builds no more than it takes to pass the limit.
         texts.lazy
           .flat_map { |text| Braces.new(text).first_pair_opened }
           .first(LIMIT + 1)
@@ -23,7 +22,7 @@ module Alibi
 
       def alternatives
         texts = [@text]
-        # Rounds, since a glob may hold more pairs than Ruby's stack has room to recurse into.
+        # Not recursion, since a glob can hold more pairs than Ruby's stack has room for.
         loop do
           opened = Braces.round(texts)
           return opened if opened == texts || opened.size > LIMIT
@@ -41,6 +40,7 @@ module Alibi
       def first_pair_opened
         return [] if deep?
 
+        # FIRST is possessive, or a brace that nothing closes would make it backtrack.
         before, pair, after = FIRST.match(@text)&.values_at(:before, :pair, :after)
         return [before && @text].compact unless pair
 
@@ -50,7 +50,6 @@ module Alibi
       end
 
       private def deep?
-        # Each round takes longer the deeper the braces nest, so they are counted before any.
         @text.count("{") > OPENINGS
       end
     end

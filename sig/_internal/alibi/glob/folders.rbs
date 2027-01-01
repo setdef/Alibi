@@ -1,0 +1,20 @@
+module Alibi
+  class Glob
+    # A path's folders, some of which Alibi skips.
+    class Folders
+      SKIPPED: Array[String]
+      SKIPPED_AT_ROOT: Array[String]
+
+      @names: Array[String]
+
+      # The segments of +path+, which needn't be valid UTF-8.
+      def self.names: (String path) -> Array[String]
+
+      # +names+ start at the project root.
+      def initialize: (Array[String] names) -> void
+
+      # Whether +spelled+ has the name of every skipped folder among them.
+      def open_to?: (Array[String] spelled) -> bool
+    end
+  end
+end

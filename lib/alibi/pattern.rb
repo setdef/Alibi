@@ -16,7 +16,7 @@ module Alibi
     end
 
     def source
-      # Regexp gives the source of a pattern of ASCII alone as US-ASCII, and an alibi file is UTF-8.
+      # Regexp gives US-ASCII for an ASCII pattern, and CanonicalForm refuses any text that isn't labeled UTF-8.
       @regexp.source.encode(Encoding::UTF_8)
     end
 

@@ -1,0 +1,41 @@
+module Alibi
+  # New answers for one alibi in an alibi file, not yet written.
+  class Amendment
+    @alibi_file: AlibiFile
+    @id: Id
+    @old: Hash[Symbol, String]
+    @answers: Hash[Symbol, String]
+
+    # The amendment of the alibi whose ID is +id+, which has to be in +alibi_file+. It starts with
+    # the alibi's answers.
+    def self.for: (AlibiFile alibi_file, Id id) -> Amendment
+
+    # +old+ and +answers+ are the answers before and after, by the names of their questions.
+    def initialize: (AlibiFile alibi_file, Id id, Hash[Symbol, String] old, Hash[Symbol, String] answers) -> void
+
+    # A copy of the answers it would write.
+    def answers: () -> Hash[Symbol, String]
+
+    # The amendment of the same alibi with +answers+.
+    def with: (Hash[Symbol, String] answers) -> Amendment
+
+    # The alibi file with the answers in it. Raises UnchangedAnswers when none differs, and Error as
+    # AlibiFile#amending does.
+    def alibi_file: () -> AlibiFile
+
+    # The alibi, as `the alibi 0a916d4`.
+    def said: () -> String
+
+    # The alibi, as `alibi 0a916d4 lib/invoice.rb`.
+    def subject: () -> String
+
+    # The names of the answers that differ, as `tried and reason`.
+    def changed: () -> String
+
+    private def changed_names: () -> Array[Symbol]
+
+    private def shown: () -> String
+
+    private def listed: () -> ListedAlibi::facts
+  end
+end

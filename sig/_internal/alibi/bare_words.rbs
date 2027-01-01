@@ -1,0 +1,16 @@
+module Alibi
+  # The words before any `--` that a command line gives as alibi files.
+  class BareWords
+    @words: Array[String]
+
+    # The words, in order.
+    def initialize: (Array[String] words) -> void
+
+    # Raises UsageError for the first word with no `.` and no `/`.
+    def refuse: () -> void
+
+    private def refuse_word: (String word) -> void
+
+    private def only_first: (String command) -> String
+  end
+end

@@ -12,7 +12,7 @@ module Alibi
 
     def to_s
       text = @blocks.map(&:written).join("\n")
-      # The reader of alibi files reads the text, so the writer can't write a file that the reader refuses.
+      # Raises when the reader of alibi files would refuse the text.
       AlibiFile::KdlReader.new(text).nodes
       text
     rescue Error => e
@@ -20,7 +20,7 @@ module Alibi
     end
 
     def sealed
-      # The seal is the last block, so a blank line sets it apart, and the digest covers that line.
+      # The seal covers the blank line above it too.
       Seal.new("#{self}\n").sealed
     end
   end

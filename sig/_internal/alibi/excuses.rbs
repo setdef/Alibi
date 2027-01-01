@@ -1,0 +1,37 @@
+module Alibi
+  # What collects the claims of alibis. Each method returns the receiver.
+  interface _Excuses
+    # Records that +alibi+ excuses +match+.
+    def excused: (Match match, _ToS alibi) -> _Excuses
+
+    # Records the line that says why an alibi excuses no match.
+    def failed: (String failure) -> _Excuses
+  end
+
+  # Collects the claims of an alibi file's alibis for a verdict.
+  class Excuses
+    @advice: Advice
+    @excused: Hash[Match, Array[_ToS]]
+    @failures: Array[String]
+    @stale: Set[Id]
+
+    # Starts empty.
+    def initialize: (Advice advice) -> void
+
+    # A collector for the alibi whose ID is +id+, shown as +shown+, that records in this one.
+    def for: (String shown, Id id) -> ExcusesFor
+
+    # Records that the alibi whose ID is +id+ is stale. Record its line with #failed too, as
+    # ExcusesFor#stale does.
+    def stale: (Id id) -> Excuses
+
+    # Records that +alibi+ excuses +match+.
+    def excused: (Match match, _ToS alibi) -> Excuses
+
+    # Records the line that says why an alibi excuses no match.
+    def failed: (String failure) -> Excuses
+
+    # The verdict on +matches+ in the files at +paths+, from what has been recorded.
+    def verdict: (paths: Array[String], matches: Array[Match]) -> Verdict
+  end
+end

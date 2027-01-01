@@ -1,0 +1,15 @@
+module Alibi
+  # Raised for a command line that Alibi can't use. It isn't an Error.
+  class UsageError < StandardError
+    @faults: Array[String]
+
+    # The faults, in order.
+    def initialize: (*String faults) -> void
+
+    # A copy of the faults.
+    def faults: () -> Array[String]
+
+    # Writes each fault to +err+, and then the hint for +arguments+.
+    def explain_to: (IO | StringIO err, UsageSpec usage_spec, Array[String] arguments) -> void
+  end
+end

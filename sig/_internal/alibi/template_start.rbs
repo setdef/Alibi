@@ -1,0 +1,13 @@
+module Alibi
+  # What the editor's file for a question has besides the question.
+  class TemplateStart
+    @answer: String
+    @subject: String
+
+    # The arguments are as for Template.
+    def initialize: (?answer: String, ?subject: String) -> void
+
+    # The template for the question +text+. Raises NoCommentCharacter as Template.new does.
+    def template: (String text) -> Template
+  end
+end

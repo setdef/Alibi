@@ -1,0 +1,161 @@
+module Alibi
+  # A KDL document in the one form that Alibi writes.
+  class CanonicalForm
+    STEP: String
+
+    # A comment or a node.
+    interface _Item
+      # The item's lines at +indent+, each ending with a line break.
+      def written: (String indent) -> String
+    end
+
+    # An argument of a node.
+    interface _Argument
+      # The argument, for a node at +indent+.
+      def written: (String indent) -> String
+    end
+
+    @blocks: Array[Block]
+
+    # Each of +blocks+ is a list of comments and nodes. A blank line separates the blocks.
+    def initialize: (Array[Array[_Item]] blocks) -> void
+
+    # The document. Raises Error when it isn't KDL that Alibi can read back.
+    def to_s: () -> String
+
+    # The document with its seal as the last node. Raises Error as #to_s does.
+    def sealed: () -> String
+
+    # Comments and nodes with no blank line between them.
+    class Block
+      @items: Array[_Item]
+
+      # The items, in order.
+      def initialize: (Array[_Item] items) -> void
+
+      # The lines of the items.
+      def written: () -> String
+    end
+
+    # A node with its arguments and children.
+    class Node
+      @name: String
+      @arguments: Array[_Argument]
+      @children: Array[_Item]
+
+      # +name+ is written as it is, so it has to be a KDL identifier.
+      def initialize: (String name, Array[_Argument] arguments, ?Array[_Item] children) -> void
+
+      # The node's lines at +indent+.
+      def written: (String indent) -> String
+    end
+
+    # A comment of one line.
+    class Comment
+      @text: String
+
+      # +text+ is written as it is, so it can't have a line break or a character that KDL forbids.
+      def initialize: (String text) -> void
+
+      # The comment's line at +indent+.
+      def written: (String indent) -> String
+    end
+
+    # An integer argument.
+    class Number
+      @integer: Integer
+
+      # The integer to write.
+      def initialize: (Integer integer) -> void
+
+      # The integer in decimal.
+      def written: (String indent) -> String
+    end
+
+    # A string argument on one line, with escapes.
+    class Quoted
+      @escaping: Escaping
+
+      # Raises Error when +text+ isn't UTF-8.
+      def initialize: (String text) -> void
+
+      # The text in double quotes.
+      def written: (String indent) -> String
+    end
+
+    # A string argument on one line, with no escapes, for a pattern.
+    class Raw
+      @text: String
+
+      # Raises Error when +text+ isn't UTF-8.
+      def initialize: (String text) -> void
+
+      # The text as a raw string, or as Text writes it when KDL can't hold it raw on one line.
+      def written: (String indent) -> String
+
+      private def one_line?: () -> bool
+    end
+
+    # A string argument that spans lines, one level deeper than its node.
+    class Text
+      BLANK: Regexp
+
+      @text: String
+      @lines: Array[String]
+      @raw: bool
+
+      # Raises Error when +text+ isn't UTF-8.
+      def initialize: (String text) -> void
+
+      # The text as a raw string, or with escapes when KDL can't hold it raw.
+      def written: (String indent) -> String
+
+      private def body: (String inner) -> String
+
+      private def shown: (String line) -> String
+    end
+
+    # The hashes that fence a raw string.
+    class Hashes
+      @longest: Integer
+
+      # +quotes+ are the quotes that would end the raw string of +text+.
+      def initialize: (String text, String quotes) -> void
+
+      # The fewest hashes, at least one, that let nothing in the text end the string.
+      def to_s: () -> String
+    end
+
+    # A text that has to be UTF-8.
+    class Unicode
+      @text: String
+
+      # The text to vet.
+      def initialize: (String text) -> void
+
+      # The text. Raises Error unless it is valid UTF-8 and labeled as UTF-8.
+      def to_s: () -> String
+    end
+
+    # A text with KDL's escapes.
+    class Escaping
+      UNSAFE: Regexp
+      SPECIAL: Regexp
+
+      @text: String
+      @special: Regexp
+
+      # +special+ matches each character to escape. Raises Error when +text+ isn't UTF-8.
+      def initialize: (String text, ?special: Regexp) -> void
+
+      # Whether the text has a character that no raw string can hold: one that KDL forbids, or a
+      # line break other than LF.
+      def unsafe?: () -> bool
+
+      # The text with its escapes, without quotes around it.
+      def to_s: () -> String
+
+      private def escape: (String character) -> String
+    end
+  end
+end

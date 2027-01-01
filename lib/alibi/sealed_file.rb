@@ -8,8 +8,7 @@ module Alibi
     private_constant(:ANY_SEAL)
 
     def initialize(bytes)
-      # The bytes as they are, since Seal reads each CRLF as LF itself, and a second reading would also turn the CR and
-      # the CRLF of a CR CRLF into one LF, so that a CR added to a line break would leave the digest as it was.
+      # Don't turn CRLF into LF here: Seal does, and doing it twice would hide a CR that someone added before a CRLF.
       @text = bytes.b.freeze
       freeze
     end

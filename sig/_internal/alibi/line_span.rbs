@@ -1,0 +1,13 @@
+module Alibi
+  # A range of line numbers in words.
+  class LineSpan
+    @first: Integer
+    @last: Integer
+
+    # +lines+ includes its end.
+    def initialize: (Range[Integer] lines) -> void
+
+    # The span, as `line 3` or `lines 2 to 5`.
+    def to_s: () -> String
+  end
+end

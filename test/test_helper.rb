@@ -1,13 +1,12 @@
 # frozen_string_literal: true
 
-# A warning about the project's own code raises, so a run with one fails.
+# First, so that it sees the warnings of everything that loads after it.
 require_relative("project_warnings")
 
 # SimpleCov starts before anything from lib loads, so it sees every line.
 require "simplecov"
 
 SimpleCov.start do
-  # A deprecated SimpleCov setting raises instead of warning.
   deprecations(:raise)
   cover("lib/**/*.rb")
   cover("tasks/**/*.rb")
@@ -15,8 +14,7 @@ SimpleCov.start do
   minimum_coverage(line: 100, branch: 100)
   coverage(:line) { minimum(100, per: :file) }
   coverage(:branch) { minimum(100, per: :file) }
-  # Merging would add the coverage of an earlier run, named differently, to
-  # this run's, and report lines no test in this run executes.
+  # Merging would count lines that only an earlier run, under another name, covered.
   merging(false)
   refuse_coverage_drop
 end

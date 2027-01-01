@@ -1,0 +1,12 @@
+module Alibi
+  # For the request of a command that asks questions. The class has to set +@parsed+.
+  module TakesAnswers
+    @parsed: ParsedCommandLine
+
+    # The first value of the flag +name+, given without dashes, or nil.
+    def option: (String name) -> String?
+
+    # Whether an editor may open: false after `--no-input`.
+    def input?: () -> bool
+  end
+end

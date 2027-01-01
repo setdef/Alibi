@@ -24,8 +24,7 @@ module Alibi
     end
 
     private def unmatched
-      # The likeliest remedy comes last, where a reader looks first. For an alibi file that alibi init wrote, that isn't
-      # a typo, since init refuses a glob that matches no file.
+      # A written glob isn't a typo, since `alibi init` refuses one that matches no file.
       Fault.new(
         "the glob #{@text.inspect} matches no file under the folder where Alibi runs",
         remedy: "run Alibi at the top of the project if this folder isn't it, or check the glob for a typo",

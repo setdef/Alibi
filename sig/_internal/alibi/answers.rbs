@@ -1,0 +1,38 @@
+module Alibi
+  # The answers to a command's questions, each from a file, standard input, or an editor.
+  class Answers
+    # Standard input.
+    interface _Stdin
+      # Everything that is left to read.
+      def read: () -> String
+    end
+
+    # What answers a question that has no file.
+    interface _Otherwise
+      # The answer to +question+. Raises Error when it can't get one.
+      def answer: (Question question) -> Answer
+    end
+
+    STANDARD_INPUT: String
+
+    @files: Hash[Question, String]
+    @stdin: _Stdin
+    @folder: String
+    @otherwise: _Otherwise
+
+    # +files+ has the path given for each question, relative to +folder+, or `-` for +stdin+. Raises
+    # Error when several are `-`.
+    def initialize: (files: Hash[Question, String], stdin: _Stdin, folder: String, otherwise: _Otherwise) -> void
+
+    # The text of the answer to +question+. Raises StoppedAtQuestion when it is empty, and Error
+    # when a file can't be read or isn't UTF-8. Raises as +otherwise+ does for a question with no
+    # file. Standard input can be read only once.
+    def ask: (Question question) -> String
+
+    private def from: (String path, Question question) -> Answer
+
+    private def refuse_two_from_standard_input: () -> void
+
+    private def named_from_standard_input: () -> Array[String]
+  end
+end

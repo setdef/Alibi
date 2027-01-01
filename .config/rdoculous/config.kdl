@@ -1,12 +1,12 @@
-// The documentation site, which RDoculous builds for trunk and each release. These settings count for every version:
-// https://github.com/setdef/RDoculous/blob/v1.0.0/docs/reference/settings.md
+// These settings count for every version: https://github.com/setdef/RDoculous/blob/v1.0.0/docs/reference/settings.md
 name "Alibi"
 root "latest"
 
-// What no reader of the site needs: the instructions for AI agents, the tools that build and check Alibi, and the
-// signature that adds to a method of Ruby.
 exclude "AGENTS.md" "CLAUDE.md" "Gemfile*" "Rakefile" "Steepfile" "mise.toml" "REUSE.toml" "fledge.yml" "alibi.gemspec"
-exclude "build" "tasks" "sig/process.rbs"
+exclude "build" "tasks"
 
-// Pages that another page links to, for people who change Alibi or who look for its terms of use.
+// RDoc would show the private classes from these.
+exclude "lib" "sig/_internal" "sig/process.rbs"
+
+// Other pages link to these.
 hide "CONTRIBUTING.md" "docs/contributors" "LICENSE" "LICENSES" "alibi.usage.kdl"

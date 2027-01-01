@@ -1,0 +1,17 @@
+module Alibi
+  # The character that marks the comment lines in an editor's file.
+  class CommentCharacter
+    CANDIDATES: Array[String]
+
+    @answers: Array[Answer]
+
+    # +texts+ are the texts in the file that must not lose a line.
+    def initialize: (Array[String] texts) -> void
+
+    # `#`, or another character when a line of the texts starts with it. Raises NoCommentCharacter
+    # when no candidate is free.
+    def to_s: () -> String
+
+    private def free?: (String character) -> bool
+  end
+end

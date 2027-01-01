@@ -1,0 +1,15 @@
+module Alibi
+  # The message that refuses an alibi file written by hand.
+  class HandWritten
+    @name: String
+    @examples: Array[String]
+
+    # +examples+ are the names of the examples it could be a copy of. The message uses the first.
+    def initialize: (String name, ?Array[String] examples) -> void
+
+    private def creating: (FileWord file) -> String
+
+    # The message, without the alibi file's name before it.
+    def to_s: () -> String
+  end
+end

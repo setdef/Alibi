@@ -1,0 +1,16 @@
+module Alibi
+  # Reads an alibi file from disk.
+  class AlibiFileReader
+    @path: String
+    @name: String
+
+    # +name+ is what messages call the file at +path+.
+    def initialize: (String path, String name) -> void
+
+    # The alibi file. Raises Error as #bytes and AlibiFile.parse do.
+    def alibi_file: () -> AlibiFile
+
+    # The file's bytes. Raises Error when it can't be read.
+    def bytes: () -> String
+  end
+end

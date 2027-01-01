@@ -1,0 +1,15 @@
+module Alibi
+  # A fault that usage-lib found, in words for whoever runs Alibi.
+  class UsageFault
+    TOO_MANY: singleton(Ferro::UsageLib::Error::UsageErr::VarFlagTooMany)
+
+    @error: Ferro::UsageLib::Error::UsageErr
+
+    # One of the errors in a parse's output.
+    def initialize: (Ferro::UsageLib::Error::UsageErr error) -> void
+
+    # The fault, without `alibi: `. For a flag given too often, it says to give it once, which is
+    # right only while no flag in the usage spec may be given a limited number of times above one.
+    def to_s: () -> String
+  end
+end

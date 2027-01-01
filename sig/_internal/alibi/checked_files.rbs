@@ -1,0 +1,17 @@
+module Alibi
+  # The files that some alibis are for, searched for the alibis' snippets.
+  class CheckedFiles
+    @files: Hash[String, ProjectFile]
+    @matches: Hash[String, Array[Match]]
+    @checked: Hash[String, CheckedFile]
+
+    # +files+ and +matches+ are by path. Searches the files at once, each one time.
+    def initialize: (Hash[String, ProjectFile] files, Hash[String, Array[Match]] matches, Enumerable[AlibiFile::Alibi] alibis) -> void
+
+    # The file at +path+, which has to be the path of one of the alibis. It is empty when the glob
+    # doesn't match it.
+    def at: (String path) -> CheckedFile
+
+    private def checked: (String path, Array[Snippet] snippets) -> CheckedFile
+  end
+end

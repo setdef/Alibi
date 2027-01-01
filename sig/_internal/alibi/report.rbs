@@ -1,0 +1,25 @@
+module Alibi
+  # The report on one alibi file.
+  class Report
+    @name: String
+    @verdict: Verdict
+    @advice: _ToS
+
+    # +name+ is the alibi file's name. +advice+ says what to do about matches with no alibi.
+    def initialize: (String name, Verdict verdict, _ToS advice) -> void
+
+    # Writes the report to +out+, safe to print to a terminal: a line with the verdict, and then a
+    # line for each failure.
+    def write: (IO | StringIO out) -> void
+
+    private def summary: () -> String
+
+    private def excused: () -> String
+
+    private def failed: () -> String
+
+    private def advice: () -> String
+
+    private def scope: () -> String
+  end
+end

@@ -1,0 +1,21 @@
+module Alibi
+  # The matches with no alibi, for a walk.
+  class UnexcusedMatches
+    include Enumerable[[Match, Integer]]
+
+    @matches: Array[Match]
+
+    # The matches, in the order of the check.
+    def initialize: (Array[Match] matches) -> void
+
+    # Whether there are none.
+    def none?: () -> bool
+
+    # Yields each match, with how many are left, itself included.
+    def each: () { ([Match, Integer]) -> void } -> void
+
+    # The error for a walk through the alibi file +name+ when no one can answer, because of +cause+.
+    # There has to be a match.
+    def refusal: (String name, String cause) -> Unwalkable
+  end
+end

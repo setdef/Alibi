@@ -1,0 +1,55 @@
+module Alibi
+  # What a command line says, before Request vets it.
+  class ParsedCommandLine
+    # The name of every command.
+    COMMANDS: Array[String]
+
+    # What writes help.
+    interface _Help
+      # The help of +command+, or of Alibi for nil.
+      def help: (String? command) -> String
+    end
+
+    @command: String?
+    @flags: Hash[Symbol, Array[String]]
+    @files_before_separator: Array[String]
+    @files_after_separator: Array[String]
+
+    # +flags+ has the values of each flag by its name without dashes, and of each argument that
+    # isn't an alibi file, such as `match`. A flag without a value has an empty Array.
+    def initialize: (?command: String?, ?flags: Hash[Symbol, Array[String]], ?files_before_separator: Array[String], ?files_after_separator: Array[String]) -> void
+
+    # Whether the command is `list`.
+    def list?: () -> bool
+
+    # Whether the command is `init`.
+    def init?: () -> bool
+
+    # Whether the command is `add`.
+    def add?: () -> bool
+
+    # Whether the command is `amend`.
+    def amend?: () -> bool
+
+    # Whether the command is `remove`.
+    def remove?: () -> bool
+
+    # Whether there are no flags, other arguments, or alibi files.
+    def bare?: () -> bool
+
+    # The help of the command, or of Alibi when there is none.
+    def help: (_Help usage_spec) -> String
+
+    # Whether the command line has the flag +name+, given without dashes.
+    def flag?: (String name) -> bool
+
+    # The values of the flag or argument +name+, in the order written. Empty when there are none.
+    def values: (String name) -> Array[String]
+
+    # The alibi files, with those before a `--` first.
+    def alibi_files: () -> Array[String]
+
+    # The alibi files that don't come after a `--`.
+    def unseparated_files: () -> Array[String]
+  end
+end

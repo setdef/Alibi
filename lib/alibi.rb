@@ -1,5 +1,8 @@
 # frozen_string_literal: true
 
+# First, so that its hook sees every constant.
+require_relative("alibi/namespace")
+
 require_relative("alibi/add_command_line")
 require_relative("alibi/add_request")
 require_relative("alibi/adding")
@@ -116,6 +119,7 @@ require_relative("alibi/node_values")
 require_relative("alibi/parsed_command_line")
 require_relative("alibi/pattern")
 require_relative("alibi/picked_match")
+require_relative("alibi/program")
 require_relative("alibi/project")
 require_relative("alibi/project_file")
 require_relative("alibi/project_path")

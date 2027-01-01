@@ -1,0 +1,8 @@
+module Alibi
+  # Raised when a walk has no one to answer its questions.
+  class Unwalkable < Error
+    # +count+ is how many matches have no alibi, and +first+ is the address of the first. +windows+
+    # is as for ShellWord.
+    def initialize: (String name, Integer count, String first, String cause, ?windows: bool) -> void
+  end
+end

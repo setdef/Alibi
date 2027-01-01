@@ -1,0 +1,17 @@
+module Alibi
+  # A number with the word for what it counts.
+  class Count
+    @number: Integer
+    @one: String
+    @many: String
+
+    # +one+ is the word for one thing, and +many+ for any other number.
+    def initialize: (Integer number, String one, String many) -> void
+
+    # Whether the number is 0.
+    def none?: () -> bool
+
+    # The number and the word, as `1 match` or `0 files`.
+    def to_s: () -> String
+  end
+end

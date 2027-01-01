@@ -1,0 +1,32 @@
+module Alibi
+  # A match address, as someone wrote it.
+  class MatchAddress
+    FORM: Regexp
+
+    @text: String
+    @line: String?
+    @path: String
+    @column: String?
+
+    # +text+ may be any text. Use the other methods only when #refusal is nil.
+    def initialize: (String text) -> void
+
+    # What is wrong with the address, or nil.
+    def refusal: () -> String?
+
+    # The file at the address's path. Raises as _Project#file does.
+    def file_in: (_Project project) -> ProjectFile
+
+    # The address without its column.
+    def line: () -> String
+
+    # Whether the address picks +match+, which has to start on its line. Without a column, it picks
+    # every one.
+    def picks?: (Match match) -> bool
+
+    # The address as written.
+    def to_s: () -> String
+
+    private def malformed: () -> String
+  end
+end

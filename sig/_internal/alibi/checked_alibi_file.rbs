@@ -1,0 +1,29 @@
+module Alibi
+  # An alibi file on disk with the verdict of its check, for adding alibis to it.
+  class CheckedAlibiFile
+    @file: ExistingFile
+    @project: _Project
+    @name: String
+    @before: Verdict
+
+    # Checks the alibi file against +project+, unless +before+ is the verdict of that check. Raises
+    # Error as ExistingFile#alibi_file and AlibiFile#check do.
+    def initialize: (ExistingFile file, _Project project, String name, ?before: Verdict) -> void
+
+    # The matches with no alibi, in the order of the check.
+    def unexcused: () -> UnexcusedMatches
+
+    # The match at +address+. Raises Error as PickedMatch#in does.
+    def match: (MatchAddress address) -> Match
+
+    # The addition of an alibi for the match at +address+, with the answers that the block gives for
+    # it. Raises Error as #match and SnippetChoice.new do, before it yields. Writes nothing.
+    def addition: (MatchAddress address) { (Match match) -> Hash[Symbol, String] } -> Addition
+
+    # Writes the alibi file with +addition+, and returns it checked, ready for the next. Raises
+    # Error, with nothing written, as Addition#check and ExistingFile#write do.
+    def write: (Addition addition) -> CheckedAlibiFile
+
+    private def choice: (MatchAddress address, Match match) -> SnippetChoice
+  end
+end

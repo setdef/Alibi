@@ -1,0 +1,16 @@
+module Alibi
+  # The `alibi add` command line for one match, for a message to show.
+  class AddCommandLine
+    @name: String
+    @address: String
+    @given: Array[String]
+    @windows: bool
+
+    # +given+ goes at the end as it is, so each item has to be written for a shell already.
+    # +windows+ is as for ShellWord.
+    def initialize: (String name, String address, ?given: Array[String], ?windows: bool) -> void
+
+    # The command line, ready to paste into a shell.
+    def to_s: () -> String
+  end
+end

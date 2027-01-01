@@ -16,9 +16,7 @@ module Alibi
     def to_s
       return Shellwords.escape(@text) unless @windows
 
-      # PowerShell and cmd.exe read a backslash as part of a path, not as the escape that Shellwords writes, and both
-      # read double quotes as one word. A backslash puts a word in quotes too, since bash on Windows reads a bare one
-      # as an escape.
+      # PLAIN leaves out the backslash, since bash on Windows reads a bare one as an escape.
       PLAIN.match?(@text) ? @text : %("#{@text}")
     end
   end

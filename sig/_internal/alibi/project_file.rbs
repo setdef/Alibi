@@ -1,0 +1,23 @@
+module Alibi
+  # The text of a project file, with each CRLF as LF.
+  class ProjectFile
+    @path: String
+    @text: String
+    @lines: Lines
+
+    # +content+ is read as UTF-8, whatever its encoding says. Raises Error when it isn't valid.
+    def initialize: (String path, String content) -> void
+
+    # Every match of +regexp+, in order. Raises Error when it reaches its timeout.
+    def matches: (Regexp regexp) -> Array[Match]
+
+    # The text of each line, without its line break.
+    def line_texts: () -> Array[String]
+
+    # A new index of the lines. Building one reads the whole text, so keep it for as many searches
+    # as you have.
+    def snippet_index: () -> SnippetIndex
+
+    private def match_at: (MatchData match_data) -> Match
+  end
+end

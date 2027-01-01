@@ -1,0 +1,23 @@
+module Alibi
+  # Finds the line and column of an offset, in bytes, in a text. Each search takes the log of the
+  # number of lines.
+  class Lines
+    @text: String
+    @starts: Array[Integer]
+
+    # +text+ has LF line breaks.
+    def initialize: (String text) -> void
+
+    # The line that holds +offset+, from 1. At the end of a text that ends with a line break, it is
+    # the line after.
+    def number: (Integer offset) -> Integer
+
+    # The column of +offset+ on its line, in characters from 1.
+    def column: (Integer offset) -> Integer
+
+    # The text of the line that holds +offset+, without its line break.
+    def at: (Integer offset) -> String
+
+    private def line_start: (Integer offset) -> Integer
+  end
+end

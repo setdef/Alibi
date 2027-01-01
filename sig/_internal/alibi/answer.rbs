@@ -1,0 +1,30 @@
+module Alibi
+  # The answer to a question, as text with LF line breaks, and without a byte order mark or trailing
+  # whitespace. Every method raises Error when the bytes aren't UTF-8.
+  class Answer
+    TRAILING: Regexp
+
+    BYTE_ORDER_MARK: String
+
+    @bytes: String
+    @source: String
+
+    # +source+ says in an error where +bytes+ came from, as `standard input`.
+    def initialize: (String bytes, source: String) -> void
+
+    # The text.
+    def to_s: () -> String
+
+    # Whether there is no text but whitespace.
+    def empty?: () -> bool
+
+    # The answer without the lines that start with +marker+. A line with whitespace before the
+    # marker stays.
+    def without_comments: (String marker) -> Answer
+
+    # Whether #without_comments would drop a line.
+    def marked_with?: (String marker) -> bool
+
+    private def lines: () -> Array[String]
+  end
+end

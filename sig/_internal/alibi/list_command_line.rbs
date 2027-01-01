@@ -1,0 +1,13 @@
+module Alibi
+  # The `alibi list` command line for one alibi file, for a message to show.
+  class ListCommandLine
+    @name: String
+    @id: String?
+
+    # +id+ is an ID start. Without one, the command line lists every alibi.
+    def initialize: (String name, ?id: String?) -> void
+
+    # The command line, ready to paste into a shell.
+    def to_s: () -> String
+  end
+end

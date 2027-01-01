@@ -17,8 +17,7 @@ module Alibi
     end
 
     def offer(lines, start)
-      # Runs of lines that differ can share a hash, so each one is compared in full,
-      # and the first two equal ones are all an ambiguous alibi's message needs.
+      # Different runs can share a hash.
       @firsts << start.succ if @firsts.size < 2 && lines[start, size] == @numbers
       self
     end

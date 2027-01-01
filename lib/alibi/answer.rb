@@ -33,6 +33,7 @@ module Alibi
       text = @bytes.dup.force_encoding(Encoding::UTF_8)
       raise(Error, "the answer in #{@source} isn't UTF-8 text") unless text.valid_encoding?
 
+      # Some Windows editors start a file with the mark, where its author can't see it.
       text.delete_prefix(BYTE_ORDER_MARK).gsub("\r\n", "\n").lines
     end
   end

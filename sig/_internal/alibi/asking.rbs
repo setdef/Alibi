@@ -1,0 +1,31 @@
+module Alibi
+  # Where commands get their answers from. Each default is the running program's.
+  class Asking
+    # Standard input.
+    interface _Stdin
+      # Everything that is left to read.
+      def read: () -> String
+
+      # Whether it is a terminal.
+      def tty?: () -> bool
+    end
+
+    @stdin: _Stdin
+    @editor: Interactive::_Editor
+    @terminal: bool
+    @folder: String
+
+    # +terminal+ says whether someone is there to use +editor+. Relative paths of answers start at
+    # +folder+.
+    def initialize: (?stdin: _Stdin, ?editor: Interactive::_Editor, ?terminal: bool, ?folder: String) -> void
+
+    # The answers to a command's questions, from +files+ as Answers.new takes it. When +input+ is
+    # false, no editor opens.
+    def answers: (Hash[Question, String] files, input: bool) -> Answers
+
+    # Why no editor can open, as Interactive#unavailable gives it, or nil.
+    def unavailable: (input: bool) -> String?
+
+    private def interactive: (bool input) -> Interactive
+  end
+end

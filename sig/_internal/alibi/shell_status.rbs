@@ -1,0 +1,14 @@
+module Alibi
+  # The status of a program that has ended, as a shell shows it.
+  class ShellStatus
+    OF_SIGNAL: Integer
+
+    @status: Process::Status
+
+    # The status that Ruby gives.
+    def initialize: (Process::Status status) -> void
+
+    # The exit status, or 128 and the signal's number when a signal ended the program.
+    def code: () -> Integer
+  end
+end

@@ -1,0 +1,24 @@
+module Alibi
+  # A search for one snippet in a file's lines, given as numbers that are equal for equal lines.
+  class Search
+    @snippet: Snippet
+    @numbers: Array[Integer]
+    @firsts: Array[Integer]
+
+    # How many lines the snippet has.
+    def size: () -> Integer
+
+    # The RollingHash of the snippet, worked out at each call.
+    def fingerprint: () -> Integer
+
+    # +numbers+ are the numbers of the snippet's lines.
+    def initialize: (Snippet snippet, Array[Integer] numbers) -> void
+
+    # Records the place at index +start+ of +lines+ when the snippet is there, and returns itself.
+    # It keeps the first two places offered.
+    def offer: (Array[Integer] lines, Integer start) -> Search
+
+    # The snippet, and the lines it covers at each place recorded.
+    def found: () -> [Snippet, Array[Range[Integer]]]
+  end
+end

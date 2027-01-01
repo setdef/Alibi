@@ -23,7 +23,6 @@ module Alibi
     end
 
     private def version
-      # `--version` is the program's flag alone, so it stays only where no command comes first.
       (command.empty? && @options.any?(VERSION)) ? ["--version"] : []
     end
   end

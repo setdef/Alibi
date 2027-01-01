@@ -1,0 +1,16 @@
+module Alibi
+  # Raised when an editor's exit status isn't 0.
+  class EditorStopped < Stopped
+    @program: String
+    @status: Integer
+
+    # The editor's name and its exit status.
+    def initialize: (String program, Integer status) -> void
+
+    # The error to raise instead during a walk, for the match at +address+. +kept+ says which alibis
+    # stay.
+    def in_walk: (String address, String kept) -> Stopped
+
+    private def ended: () -> String
+  end
+end

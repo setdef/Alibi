@@ -1,5 +1,3 @@
-// The KDL Schema of an alibi file in format 1, which Alibi writes and reads. A change to format 1 changes this file in
-// the same commit: the tests in test/ whose names start with schema_ fail when the two differ.
 document {
     info {
         title "An alibi file of Alibi, in format 1"

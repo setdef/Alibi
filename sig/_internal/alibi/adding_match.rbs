@@ -1,0 +1,16 @@
+module Alibi
+  # Gets the answers for one match, and makes its alibi without writing it.
+  class AddingMatch
+    @request: AddRequest
+    @asking: Asking
+
+    # +request+ can't be a walk.
+    def initialize: (AddRequest request, asking: Asking) -> void
+
+    # The addition of the match's alibi to +checked+. Raises Error as CheckedAlibiFile#addition
+    # does, before it asks anything, and then as Interview#answers does.
+    def addition: (CheckedAlibiFile checked) -> Addition
+
+    private def answered: (Match match) -> Hash[Symbol, String]
+  end
+end

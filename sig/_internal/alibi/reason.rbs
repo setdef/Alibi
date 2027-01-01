@@ -1,0 +1,19 @@
+module Alibi
+  # A reason, for telling whether another is the same.
+  class Reason
+    @words: Array[String]
+
+    # The text of the reason.
+    def initialize: (String text) -> void
+
+    # Whether the words are the same, whatever the whitespace between them. +other+ has to be a
+    # Reason.
+    def eql?: (Reason other) -> bool
+
+    # Whether the words are exactly +words+.
+    def same_words?: (Array[String] words) -> bool
+
+    # Equal for reasons that are the same.
+    def hash: () -> Integer
+  end
+end

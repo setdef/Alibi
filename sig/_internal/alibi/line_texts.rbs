@@ -1,0 +1,32 @@
+module Alibi
+  # The lines of a file by number, from 1. A line of only whitespace counts as blank.
+  class LineTexts
+    NO_TEXT_AFTER: String
+
+    @texts: Array[String]
+
+    # The text of each line, without its line break.
+    def initialize: (Array[String] texts) -> void
+
+    # How many lines there are.
+    def count: () -> Integer
+
+    # The text of +lines+, joined with LF.
+    def text: (Range[Integer] lines) -> String
+
+    # The range +lines+, extended to the next line that isn't blank when it ends on a blank one.
+    # Raises Error when only blank lines follow.
+    def closed: (Range[Integer] lines) -> Range[Integer]
+
+    # The next line after +line+ that isn't blank, or the last line.
+    def after: (Integer line) -> Integer
+
+    # Whether a line after +line+ isn't blank.
+    def text_after?: (Integer line) -> bool
+
+    # The nearest line before +line+ that isn't blank, or line 1.
+    def before: (Integer line) -> Integer
+
+    private def text?: (Integer line) -> bool
+  end
+end

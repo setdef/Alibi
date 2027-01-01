@@ -1,0 +1,12 @@
+module Alibi
+  # The faults that usage-lib found in one command line.
+  class UsageFaults
+    @faults: Array[UsageFault]
+
+    # The errors in a parse's output.
+    def initialize: (Array[Ferro::UsageLib::Error::UsageErr] errors) -> void
+
+    # Raises UsageError with every fault, when there are any.
+    def refuse: () -> void
+  end
+end

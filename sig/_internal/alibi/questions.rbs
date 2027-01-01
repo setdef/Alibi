@@ -1,0 +1,29 @@
+module Alibi
+  # The four questions about an alibi, in the order to ask them.
+  class Questions
+    include Enumerable[Question]
+
+    # The flags of a command line.
+    interface _Options
+      # The value of the flag +name+, or nil.
+      def option: (String name) -> String?
+    end
+
+    TEXTS: Hash[Symbol, String]
+
+    @questions: Array[Question]
+
+    # The flag of each question, in order.
+    def self.flags: () -> Array[String]
+
+    # +answers+ has old answers to start from, by the questions' names. +instead+ and +subject+ are
+    # as for Question.
+    def initialize: (instead: String, ?answers: Hash[Symbol, String], ?subject: String) -> void
+
+    # Yields each question, in order.
+    def each: () { (Question question) -> void } -> Array[Question]
+
+    # The path that +request+ gives for each question whose flag it has.
+    def files_in: (_Options request) -> Hash[Question, String]
+  end
+end

@@ -1,0 +1,15 @@
+module Alibi
+  # The reasons of the alibis in one alibi file.
+  class Reasons
+    SHARED: String
+
+    @alibis: Array[AlibiFile::Alibi]
+
+    # The alibis, in order.
+    def initialize: (Array[AlibiFile::Alibi] alibis) -> void
+
+    # Raises Error when alibis share a reason, naming the first of them that do. +ids+ sets how many
+    # digits show their IDs.
+    def refuse_shared: (Ids ids) -> void
+  end
+end

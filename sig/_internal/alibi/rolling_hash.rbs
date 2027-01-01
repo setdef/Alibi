@@ -1,0 +1,18 @@
+module Alibi
+  # A hash of any run in a sequence of numbers, in constant time. Runs that differ can hash alike,
+  # so compare them.
+  class RollingHash
+    BASE: Integer
+    MODULUS: Integer
+
+    @prefixes: Array[Integer]
+    @powers: Array[Integer]
+
+    # +numbers+ are integers from 0 up.
+    def initialize: (Array[Integer] numbers) -> void
+
+    # The hash of the +size+ numbers from index +start+, which have to be inside the sequence. Equal
+    # runs have equal hashes, in different sequences too.
+    def of: (Integer start, Integer size) -> Integer
+  end
+end

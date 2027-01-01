@@ -30,7 +30,6 @@ module Alibi
     end
 
     private def advice
-      # A match with several alibis has a line of its own that says what to do, so only a match with none is advised.
       @verdict.matches_without_alibi.zero? ? "" : ": #{Escaped.new(@advice.to_s)}"
     end
 

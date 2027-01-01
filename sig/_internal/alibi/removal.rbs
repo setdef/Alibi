@@ -1,0 +1,22 @@
+module Alibi
+  # Alibis to take out of an alibi file, not yet written.
+  class Removal
+    @alibi_file: AlibiFile
+    @ids: Set[Id]
+    @adjective: String?
+
+    # Takes out every alibi whose ID is in +ids+. +adjective+ describes them in #said, as `stale`.
+    def initialize: (AlibiFile alibi_file, Set[Id] ids, ?adjective: String?) -> void
+
+    # The alibi file without them.
+    def alibi_file: () -> AlibiFile
+
+    # What is removed, as `the alibis 0a916d4 and 3716f88`, with a note for an ID that several
+    # alibis share.
+    def said: () -> String
+
+    private def shown: () -> Array[String]
+
+    private def shared: (Integer count) -> String
+  end
+end

@@ -1,0 +1,16 @@
+module Alibi
+  # The `.config/alibi` folder.
+  class AlibiFolder
+    PATH: String
+    NONE: String
+
+    @folder: String
+
+    # +folder+ is the one that holds `.config/alibi`.
+    def initialize: (String folder) -> void
+
+    # The path of each `*.kdl` file directly in the folder, from the folder that holds
+    # `.config/alibi`, in order of name. Raises Error when there are none.
+    def names: () -> Array[String]
+  end
+end

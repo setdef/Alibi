@@ -1,0 +1,20 @@
+module Alibi
+  # The exit statuses of the `alibi` program.
+  module ExitStatus
+    # Every alibi file passed, or a command did its work.
+    PASSED: Integer
+
+    # An alibi file failed its check, and nothing had an error.
+    FAILED: Integer
+
+    # Something had an error, whatever else passed or failed.
+    ERRORED: Integer
+
+    # Someone pressed Ctrl-C. A shell shows this status for a program that SIGINT ended.
+    INTERRUPTED: Integer
+
+    # The status of a check. +passes+ says whether each checked file passed, and +named+ is how many
+    # files there were to check.
+    def self.of: (Array[bool] passes, named: Integer) -> Integer
+  end
+end

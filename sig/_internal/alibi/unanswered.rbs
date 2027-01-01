@@ -1,0 +1,19 @@
+module Alibi
+  # Raised when there is no way to get an answer.
+  class Unanswered < Error
+    STANDARD_INPUT: String
+
+    @question: Question
+    @cause: String
+    @remedies: Array[String]
+
+    # The arguments are as for Question#missing, which makes one.
+    def initialize: (Question question, String cause, Array[String] remedies) -> void
+
+    # The error to raise instead when the command shows its questions one at a time. +heading+ says
+    # which question it is, and +command+ is the command line to add the question's flag to.
+    def next_question: (String heading, String command) -> NextQuestion
+
+    private def remedied: (String last) -> String
+  end
+end

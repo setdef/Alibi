@@ -1,0 +1,23 @@
+module Alibi
+  # What an editor's file holds for a question.
+  class Template
+    @text: String
+    @comment: String
+    @answer: String
+    @subject: String
+
+    # +text+ is the question. +answer+ is what the file starts with, and +subject+ is shown above
+    # the question, escaped. Raises NoCommentCharacter when no comment character is free.
+    def initialize: (String text, ?answer: String, ?subject: String) -> void
+
+    # The text to write to the file.
+    def to_s: () -> String
+
+    # The answer in +bytes+, the file as the editor left it, without the comment lines.
+    def answer: (String bytes) -> Answer
+
+    private def subject_lines: () -> Array[String]
+
+    private def how_to_answer: () -> Array[String]
+  end
+end

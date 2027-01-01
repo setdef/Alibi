@@ -1,0 +1,24 @@
+module Alibi
+  # Runs `alibi init`.
+  class Initializing
+    @request: InitRequest
+    @locating: Locating
+    @asking: Asking
+    @out: IO | StringIO
+
+    # +out+ gets the line that says what was written.
+    def initialize: (InitRequest request, locating: Locating, asking: Asking, out: IO | StringIO) -> void
+
+    # Asks for the about unless an example has it, writes the alibi file, and returns
+    # ExitStatus::PASSED. Raises Error, with nothing written, when the file exists, when a check
+    # would refuse the glob or the pattern, when the about has no answer, and when the file can't be
+    # written.
+    def run: () -> Integer
+
+    private def write: (String name) -> void
+
+    private def alibi_file: () -> AlibiFile
+
+    private def ask: () -> String
+  end
+end

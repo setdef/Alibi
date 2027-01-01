@@ -1,0 +1,16 @@
+module Alibi
+  # The verdicts on the alibi files on a command line.
+  class Verdicts
+    include Enumerable[[String, Verdict, Advice]]
+
+    @files: AlibiFiles
+    @project: _Project
+
+    # +project+ is what each file is checked against.
+    def initialize: (AlibiFiles files, project: _Project) -> void
+
+    # Yields each file's name, verdict, and advice, checking the file only then. A file that can't
+    # be read or checked gets an error line and isn't yielded.
+    def each: () { ([String, Verdict, Advice] verdict) -> void } -> self
+  end
+end

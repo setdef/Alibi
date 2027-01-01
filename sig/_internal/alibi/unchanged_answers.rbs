@@ -1,0 +1,7 @@
+module Alibi
+  # Raised when `alibi amend` would leave every answer as it was.
+  class UnchangedAnswers < Error
+    # +said+ is the alibi, as Amendment#said gives it.
+    def initialize: (String said) -> void
+  end
+end

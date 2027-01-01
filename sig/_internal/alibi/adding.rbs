@@ -1,0 +1,19 @@
+module Alibi
+  # Runs `alibi add` for one match.
+  class Adding
+    @request: AddRequest
+    @locating: Locating
+    @asking: Asking
+    @out: IO | StringIO
+
+    # +out+ gets the line that says what was added.
+    def initialize: (AddRequest request, locating: Locating, asking: Asking, out: IO | StringIO) -> void
+
+    # Asks the questions, writes the alibi, and returns ExitStatus::PASSED. Raises as
+    # Locating#checked_alibi_file, AddingMatch#addition, and CheckedAlibiFile#write do, with nothing
+    # written.
+    def run: () -> Integer
+
+    private def tell: (Addition addition) -> Integer
+  end
+end

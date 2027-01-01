@@ -1,0 +1,15 @@
+module Alibi
+  # Answers to vet for blank ones.
+  class BlankAnswers
+    ADVICE: Hash[Symbol, String]
+
+    @answers: Hash[Symbol, String]
+
+    # Each answer by its name: one of the four, or `:about`.
+    def initialize: (Hash[Symbol, String] answers) -> void
+
+    # What is wrong with the first blank answer, as words that follow what holds it, or nil. An
+    # answer of only whitespace is blank.
+    def refusal: () -> String?
+  end
+end

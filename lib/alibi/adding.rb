@@ -11,8 +11,6 @@ module Alibi
     end
 
     def run
-      # The match, and everything a check would refuse, comes before the first question, so that no one answers for
-      # an alibi that can't be written.
       checked = @locating.checked_alibi_file(@request.alibi_file)
       addition = AddingMatch.new(@request, asking: @asking).addition(checked)
       checked.write(addition)

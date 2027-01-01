@@ -1,4 +1,3 @@
-# Alibi checks files in any language against an alibi file, which lists each place
-# where a check is switched off, with the reason.
+# Checks a project's files against alibi files.
 module Alibi
 end

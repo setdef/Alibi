@@ -8,8 +8,7 @@ module Alibi
     end
 
     def to_s
-      # Ruby follows the system's reason with " @ rb_sysopen - PATH" or " - PATH", which says nothing to someone who ran
-      # alibi, so the reason is the text before the first of them.
+      # Ruby adds " @ rb_sysopen - PATH" or " - PATH" to what the system says.
       @error.message.split(/ @ | - /, 2).first.to_s.downcase
     end
   end

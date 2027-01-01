@@ -1,0 +1,40 @@
+module Alibi
+  # Ends the program after Ctrl-C.
+  class Interruption
+    # The running process.
+    interface _Process
+      # Its process ID.
+      def pid: () -> Integer
+
+      # Sends the signal +name+ to the process +pid+.
+      def kill: (String name, Integer pid) -> Integer
+    end
+
+    # The process's signal handlers.
+    interface _Signal
+      # Makes +handler+ the handler of the signal +name+.
+      def trap: (String name, String handler) -> void
+    end
+
+    # The stream to flush.
+    interface _Output
+      # Writes what is held back.
+      def flush: () -> void
+    end
+
+    @by_signal: bool
+    @out: _Output
+    @process: _Process
+    @signal: _Signal
+
+    # +signals+ is as Signal.list gives it. +windows+ is separate because Ruby lists `INT` on
+    # Windows too.
+    def initialize: (signals: Hash[String, Integer], windows: bool, out: _Output, ?process: _Process, ?signal: _Signal) -> void
+
+    # The status to exit with, which is +status+. For ExitStatus::INTERRUPTED it doesn't return
+    # where the system has SIGINT: it flushes the output and ends the process by that signal.
+    def end_with: (Integer status) -> Integer
+
+    private def signal_self: () -> Integer
+  end
+end

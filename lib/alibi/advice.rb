@@ -11,12 +11,10 @@ module Alibi
     end
 
     def to_s
-      # An edit by hand breaks the seal of an alibi file, so each of its alibis comes from alibi add.
       "fix the code, or run alibi add #{FileWord.new(@name.to_s)} PATH:LINE for each match with no alibi"
     end
 
     def stale(shown)
-      # Without a name for the alibi file, no command line can name it.
       name = @name
       return UNNAMED unless name
 

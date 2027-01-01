@@ -22,7 +22,6 @@ module Alibi
     end
 
     def read
-      # A file that can't be read has had its error line written, and gives no pair.
       pairs = map(NONE) do |name, _path, file|
         [[name, file]] #: Array[[String, AlibiFile]]
       end

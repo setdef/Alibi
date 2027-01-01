@@ -1,0 +1,15 @@
+module Alibi
+  # The values of a command line, by name.
+  class UsageValues
+    @output: Ferro::UsageLib::Parse::ParseOutput
+
+    # +output+ is as Ferro::UsageLib::Parser#explain gives it.
+    def initialize: (Ferro::UsageLib::Parse::ParseOutput output) -> void
+
+    # The values of each flag, and of each argument that isn't an alibi file, with the argument's
+    # name in lowercase.
+    def to_h: () -> Hash[Symbol, Array[String]]
+
+    private def arguments: () -> Hash[Symbol, Array[String]]
+  end
+end

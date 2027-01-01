@@ -5,7 +5,6 @@ module Alibi
     def initialize(text, answer: "", subject: "")
       @text = text
       @answer = answer
-      # The subject may quote a project file, so no line break or control character in it can end its comment line.
       @subject = Escaped.new(subject).to_s
       @comment = CommentCharacter.new([answer, @subject]).to_s
       freeze

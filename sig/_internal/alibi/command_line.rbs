@@ -1,0 +1,29 @@
+module Alibi
+  # The `alibi` program.
+  class CommandLine
+    @out: IO | StringIO
+    @err: IO | StringIO
+    @locating: Locating
+    @asking: Asking
+
+    # Relative paths start at +folder+. An +asking+ has a folder too, which has to be the same one.
+    def initialize: (out: IO | StringIO, err: IO | StringIO, ?folder: String, ?project: _Project, ?asking: Asking) -> void
+
+    # Runs +arguments+, and returns an exit status from ExitStatus. It writes the errors it expects
+    # to +err+ instead of raising them, and answers Ctrl-C with ExitStatus::INTERRUPTED.
+    # `docs/reference/cli.md` describes each command.
+    def run: (Array[String] arguments) -> Integer
+
+    private def understand: (UsageSpec usage_spec, Array[String] arguments) -> Integer
+
+    private def answer: (Array[String] lines) -> Integer?
+
+    private def perform: (Request request) -> Integer
+
+    private def check_or_list: (Request request) -> Integer
+
+    private def interrupted: () -> Integer
+
+    private def fail_with: (Array[String] faults) -> Integer
+  end
+end

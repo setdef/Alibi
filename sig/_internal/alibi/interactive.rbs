@@ -1,0 +1,23 @@
+module Alibi
+  # Answers questions in an editor when someone is there to use it.
+  class Interactive
+    # What asks a person.
+    interface _Editor
+      # The person's answer to +question+.
+      def answer: (Question question) -> Answer
+    end
+
+    @terminal: bool
+    @input: bool
+    @editor: _Editor
+
+    # +input+ is false after `--no-input`.
+    def initialize: (terminal: bool, input: bool, editor: _Editor) -> void
+
+    # The answer to +question+ from the editor. Raises Unanswered when #unavailable gives a cause.
+    def answer: (Question question) -> Answer
+
+    # Why no one can answer, as `standard input isn't a terminal`, or nil when someone can.
+    def unavailable: () -> String?
+  end
+end

@@ -1,0 +1,27 @@
+module Alibi
+  # Runs `alibi add` for each match that has no alibi.
+  class Walking
+    @request: AddRequest
+    @locating: Locating
+    @asking: Asking
+    @out: IO | StringIO
+
+    # +request+ has to be a walk. +out+ gets what the walk says.
+    def initialize: (AddRequest request, locating: Locating, asking: Asking, out: IO | StringIO) -> void
+
+    # Walks the matches, and returns ExitStatus::PASSED, even when it leaves some. Raises
+    # Unwalkable, before it asks anything, when no one can answer. Raises otherwise as
+    # Locating#checked_alibi_file, Walk#step, and WalkStep#take do. The alibis already written stay.
+    def run: () -> Integer
+
+    private def refuse: (UnexcusedMatches matches) -> void
+
+    private def go_through: (UnexcusedMatches matches, CheckedAlibiFile checked) -> Walk
+
+    private def step: (Match match, Integer left, Walk walk) -> Walk
+
+    private def finish: (Walk walk) -> Integer
+
+    private def nothing_to_add: () -> Integer
+  end
+end

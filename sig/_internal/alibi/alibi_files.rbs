@@ -1,0 +1,26 @@
+module Alibi
+  # The alibi files on a command line. One that can't be read becomes an error line, and doesn't
+  # stop the others.
+  class AlibiFiles
+    NONE: Array[[String, AlibiFile]]
+
+    @names: Array[String]
+    @folder: String
+    @err: IO | StringIO
+
+    # Relative +names+ start at +folder+. +err+ gets the error lines.
+    def initialize: (Array[String] names, folder: String, err: IO | StringIO) -> void
+
+    # How many files there are, whether or not each can be read.
+    def size: () -> Integer
+
+    # What the block returns for each file, in order. When a file can't be read, or the block raises
+    # Error or SystemCallError, it writes an error line and uses +failure+ instead.
+    def map: [T, F] (F failure) { (String name, NamedPath path, AlibiFile alibi_file) -> T } -> Array[T | F]
+
+    # Reads every file, and writes an error line for each one that can't be read.
+    def read: () -> ReadAlibiFiles
+
+    private def attempt: [T, F] (String name, F failure) { (String name, NamedPath path, AlibiFile alibi_file) -> T } -> (T | F)
+  end
+end

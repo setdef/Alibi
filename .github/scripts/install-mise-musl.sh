@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Installs mise 2026.10.11 from mise's own release for Linux with musl, into
 # FOLDER, after checking the download against a SHA-256 written here. Alpine's
-# package of mise is older than the version that mise.toml and CI pin, so the
+# package of mise is older than the version that mise.toml and the build pin, so the
 # install proof in an Alpine image uses this instead.
 #
 #   install-mise-musl.sh FOLDER
 #
-# Keep version and the checksums in step with the `version:` that CI gives
+# Keep version and the checksums in step with the `version:` that the build gives
 # jdx/mise-action. The checksums are GitHub's record of each asset of
 # https://github.com/jdx/mise/releases/tag/v2026.10.11, which a download of
 # each asset reproduced. Needs bash, wget, tar, and sha256sum, which Alpine's

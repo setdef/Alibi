@@ -10,7 +10,6 @@ module Alibi
       def initialize(text)
         @text = text
         @folders = text.split("/", -1)[0...-1].to_a
-        # The first folders, which File.fnmatch? can judge one by one.
         @fixed = @folders.take_while { |segment| segment != "**" && !UNSURE.match?(segment) }
         freeze
       end

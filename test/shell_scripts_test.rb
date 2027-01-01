@@ -3,10 +3,9 @@
 require "tmpdir"
 require_relative("test_helper")
 
-# SimpleCov starts in test_helper, so it must load before the code it measures.
+# After test_helper, so that SimpleCov measures it.
 require_relative("../tasks/shell_scripts")
 
-# Checks that the gate finds every shell script among a project's files, by its name or by its first line.
 class ShellScriptsTest < Minitest::Test
   SHELLS = [
     ["sh", "#!/bin/sh\n"],
@@ -24,7 +23,6 @@ class ShellScriptsTest < Minitest::Test
   ].freeze
   private_constant(:SHELLS, :OTHERS)
 
-  # The names that ShellScripts.among picks from a folder holding +files+, each a pair of a name and a content.
   def picked(files)
     Dir.mktmpdir do |dir|
       paths = files.map do |name, content|

@@ -1,0 +1,9 @@
+module Alibi
+  # For the request of a command that writes one alibi file. The class has to set +@parsed+.
+  module NamesAlibiFile
+    @parsed: ParsedCommandLine
+
+    # The first alibi file on the command line, or an empty string.
+    def alibi_file: () -> String
+  end
+end

@@ -1,0 +1,18 @@
+module Alibi
+  # The IDs in one alibi file, and how many digits show each.
+  class Ids
+    @distinct: Array[Id]
+    @lengths: Hash[Id, Integer]
+
+    # +ids+ may repeat.
+    def initialize: (Array[Id] ids) -> void
+
+    # The digits that show +id+: at least Id::SHORT, and enough to tell it apart from the others.
+    def name: (Id id) -> String
+
+    # Each distinct ID that starts with +digits+, with the digits that show it.
+    def starting: (String digits) -> Hash[Id, String]
+
+    private def lengthen: (Array[Id] ids, Integer length) -> void
+  end
+end

@@ -27,7 +27,6 @@ module Alibi
       added = addition.alibi_file
       after = added.check(@project, name: @name)
       addition.check(@before, after)
-      # The check with the new alibi is the check that finds the matches that have no alibi after it.
       CheckedAlibiFile.new(@file.write(Formats.one.write(added)), @project, @name, before: after)
     end
 

@@ -1,0 +1,18 @@
+module Alibi
+  # The alibi files that could be read.
+  class ReadAlibiFiles
+    include Enumerable[[String, AlibiFile]]
+
+    @files: Array[[String, AlibiFile]]
+    @named: Integer
+
+    # +named+ is how many files there were to read.
+    def initialize: (Array[[String, AlibiFile]] files, named: Integer) -> void
+
+    # Yields each file's name and AlibiFile, in order.
+    def each: () { ([String, AlibiFile] file) -> void } -> Array[[String, AlibiFile]]
+
+    # Whether every file could be read.
+    def complete?: () -> bool
+  end
+end

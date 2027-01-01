@@ -2,12 +2,11 @@
 
 require_relative("test_helper")
 
-# SimpleCov starts in test_helper, so it must load before the code it measures.
+# After test_helper, so that SimpleCov measures it.
 require_relative("../tasks/timed_command")
 
 require "tmpdir"
 
-# Checks that a command runs to its end under its limit, and that one past its limit is ended with everything it started.
 class TimedCommandTest < Minitest::Test
   def test_a_command_that_ends_in_time_returns_its_status
     status = TimedCommand.new(*ruby("exit 3"), seconds: 60).run
@@ -56,22 +55,18 @@ class TimedCommandTest < Minitest::Test
     refute(ender.end_group(pid))
   end
 
-  # A command that runs the Ruby that runs the tests, with the given script.
   private def ruby(script)
     [RbConfig.ruby, "-e", script]
   end
 
-  # A command that ends process groups the way this system does.
   private def ender
     TimedCommand.new("unused", seconds: 1)
   end
 
-  # The way this system starts a process group.
   private def own_system
     Gem.win_platform? ? TimedCommand::Windows.new : TimedCommand::Unix.new
   end
 
-  # A script that starts a process which writes to +beat+ ten times a second, and then runs until it is ended.
   private def parent_script(beat)
     child = "loop { File.write(#{beat.inspect}, '.', mode: 'a'); sleep 0.1 }"
     "Process.spawn(#{RbConfig.ruby.inspect}, '-e', #{child.inspect}); sleep"
@@ -82,7 +77,6 @@ class TimedCommandTest < Minitest::Test
     sleep(0.05) until yield || Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
   end
 
-  # Asserts that +beat+ is not empty and stops growing, which it does once nothing writes to it.
   private def assert_silent_for_a_while(beat)
     sleep(0.15)
     size = File.size(beat)

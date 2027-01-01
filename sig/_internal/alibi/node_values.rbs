@@ -1,0 +1,16 @@
+module Alibi
+  # The values to write in the nodes at one level of an alibi file, by the nodes' names.
+  class NodeValues
+    @texts: Hash[Symbol, String?]
+    @numbers: Hash[Symbol, Integer?]
+
+    # A nil value is the same as none.
+    def initialize: (Hash[Symbol, String?] texts, ?Hash[Symbol, Integer?] numbers) -> void
+
+    # The text for the node +name+, or nil.
+    def text: (Symbol name) -> String?
+
+    # The number for the node +name+, or nil.
+    def number: (Symbol name) -> Integer?
+  end
+end

@@ -1,0 +1,33 @@
+module Alibi
+  # The ID of an alibi. Two alibis with the same path, snippet, and occurrence have one ID, and it
+  # is one Hash key.
+  class Id
+    # The fewest digits that a message shows.
+    SHORT: Integer
+
+    # How many digits an ID has.
+    FULL: Integer
+
+    @digest: String
+
+    # The ID is the SHA-256 digest of +path+, the snippet's text, and +occurrence+, with a null
+    # character between them. A nil occurrence adds nothing.
+    def initialize: (path: String, snippet: Snippet, occurrence: Integer?) -> void
+
+    # The first +length+ digits, or all of them when there are fewer.
+    def prefix: (Integer length) -> String
+
+    # Whether the ID starts with +digits+, in either case. The empty string starts every ID.
+    def start_with?: (String digits) -> bool
+
+    # Whether the IDs are the same. +other+ has to be an Id.
+    def eql?: (Id other) -> bool
+
+    # Equal for IDs that are the same.
+    def hash: () -> Integer
+
+    # The first SHORT digits, which another alibi may share. Ids#name gives digits that tell them
+    # apart.
+    def to_s: () -> String
+  end
+end

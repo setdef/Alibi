@@ -1,0 +1,27 @@
+module Alibi
+  # The formats that Alibi knows.
+  module Formats
+    # The format version that Alibi writes, and the newest that it reads.
+    WRITTEN: Integer
+
+    # The nodes of an example.
+    def self.example: () -> FormatNodes
+
+    # Format 1.
+    def self.one: () -> SealedFormat
+
+    def self.about: () -> Format::RequiredText
+
+    def self.answered: () -> Array[Format::RequiredText | Format::Copy | Format::OptionalNumber]
+
+    def self.files: () -> Format::RequiredText
+
+    def self.pattern: () -> Format::RequiredText
+
+    def self.snippet: () -> Format::RequiredText
+
+    def self.reason: () -> Format::RequiredText
+
+    def self.occurrence: () -> Format::OptionalNumber
+  end
+end

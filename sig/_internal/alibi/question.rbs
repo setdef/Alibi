@@ -1,0 +1,40 @@
+module Alibi
+  # A question that a command asks.
+  class Question
+    @name: String
+    @text: String
+    @instead: String
+    @start: TemplateStart
+
+    # +name+ makes the flag, so it has only lowercase letters and hyphens. +instead+ says what to do
+    # when the answer is empty. The editor's file starts with +answer+, and shows +subject+ above
+    # the question.
+    def initialize: (String name, String text, ?instead: String, ?answer: String, ?subject: String) -> void
+
+    # The name.
+    def to_s: () -> String
+
+    # The flag for a file with the answer, as `--reason-file`.
+    def flag: () -> String
+
+    # The flag with +path+, written for a shell. For `-` the path is `PATH`, since standard input
+    # can't be read again.
+    def given: (String path) -> String
+
+    # What the editor's file holds. Raises Error when no comment character is free.
+    def template: () -> Template
+
+    # The error to raise for an empty answer.
+    def stopped: () -> StoppedAtQuestion
+
+    # The lines of the text, indented.
+    def shown: () -> Array[String]
+
+    # The line that says how to stop.
+    def how_to_stop: () -> String
+
+    # The error to raise when there is no way to get an answer. +cause+ says why, and +remedies+
+    # what to do besides using the flag, as `set VISUAL`.
+    def missing: (String cause, *String remedies) -> Unanswered
+  end
+end

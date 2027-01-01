@@ -13,8 +13,6 @@ module Alibi
     end
 
     def call(from, to)
-      # A link makes the system refuse a name that is taken, a file, a folder, or a symlink that points nowhere, in
-      # the one step that gives the file its name, so that a file that appears at any instant is never replaced.
       @link.call(from, to)
     rescue Errno::EEXIST
       raise(@taken.call)
@@ -25,7 +23,6 @@ module Alibi
     end
 
     private def rename(from, to)
-      # A rename replaces what it finds, so one more look narrows the window that is left, where links fail.
       raise(@taken.call) if File.exist?(to) || File.symlink?(to)
 
       @rename.call(from, to)

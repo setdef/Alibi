@@ -14,7 +14,7 @@ repository "https://github.com/setdef/Alibi"
 
 about "Fail your build when a pattern you ban turns up in your project's files"
 long_about #"""
-Alibi checks each alibi file you name, or each `*.kdl` file directly in `.config/alibi/` when you name none. For each one, it prints whether it passed, and a line for each match that has no alibi. It checks the files on disk under the folder where it runs, so run it at the top of the project. `alibi list` prints the alibis in those files instead. [README.md](../../README.md#running-alibi) says how Alibi reads an alibi file and what it prints.
+Alibi checks each alibi file you name, or each `*.kdl` file directly in `.config/alibi/` when you name none. For each one, it prints whether it passed, and a line for each match that has no alibi. It checks the files on disk under the folder where it runs, so run it at the top of the project. `alibi list` prints the alibis in those files instead.
 
 This page is generated from [`alibi.usage.kdl`](../../alibi.usage.kdl). Regenerate it with `usage generate markdown --file alibi.usage.kdl --out-file docs/reference/cli.md` and never edit it by hand.
 """#
@@ -95,7 +95,7 @@ cmd "add" help="Write an alibi for one match, or for each match that has none, a
 Run alibi add at the top of the project: every glob and every path starts in the folder where it runs.
 
 Report a problem: https://github.com/setdef/Alibi/issues
-Documentation: https://github.com/setdef/Alibi/blob/trunk/README.md#adding-an-alibi
+Documentation: https://github.com/setdef/Alibi/blob/trunk/docs/reference/cli.md#alibi-add
 Source: https://github.com/setdef/Alibi
 """#
   after_help_md ""
@@ -145,7 +145,7 @@ cmd "amend" help="Re-ask the four questions of an alibi, and write the new answe
   example "alibi amend .config/alibi/rubocop-disable-never.kdl 0a916d4 --reason-file reason.txt" lang="sh" header="Change the reason of an alibi" help="The other answers stay as they were. At a terminal, an editor opens for each question that no flag answers, with the old answer."
   after_help #"""
 Report a problem: https://github.com/setdef/Alibi/issues
-Documentation: https://github.com/setdef/Alibi/blob/trunk/README.md#amending-an-alibi
+Documentation: https://github.com/setdef/Alibi/blob/trunk/docs/reference/cli.md#alibi-amend
 Source: https://github.com/setdef/Alibi
 """#
   after_help_md ""
@@ -197,7 +197,7 @@ cmd "init" help="Write a new alibi file that bans a pattern, with no alibis" {
 Run alibi init at the top of the project: every glob and every path starts in the folder where it runs.
 
 Report a problem: https://github.com/setdef/Alibi/issues
-Documentation: https://github.com/setdef/Alibi/blob/trunk/README.md#writing-an-alibi-file
+Documentation: https://github.com/setdef/Alibi/blob/trunk/docs/reference/cli.md#alibi-init
 Source: https://github.com/setdef/Alibi
 """#
   after_help_md ""
@@ -230,7 +230,7 @@ cmd "list" help="Print every alibi in the alibi files, with its ID" {
   example "alibi list .config/alibi/rubocop-disable-never.kdl --id 0a916d4" lang="sh" header="List one alibi by its ID" help="Give --id again for more alibis in the same alibi file."
   after_help #"""
 Report a problem: https://github.com/setdef/Alibi/issues
-Documentation: https://github.com/setdef/Alibi/blob/trunk/README.md#listing-the-alibis
+Documentation: https://github.com/setdef/Alibi/blob/trunk/docs/reference/cli.md#alibi-list
 Source: https://github.com/setdef/Alibi
 """#
   after_help_md ""
@@ -270,7 +270,7 @@ cmd "remove" help="Take alibis out of an alibi file, by their IDs or all that ma
 Run alibi remove --stale at the top of the project: every glob and every path starts in the folder where it runs.
 
 Report a problem: https://github.com/setdef/Alibi/issues
-Documentation: https://github.com/setdef/Alibi/blob/trunk/README.md#removing-alibis
+Documentation: https://github.com/setdef/Alibi/blob/trunk/docs/reference/cli.md#alibi-remove
 Source: https://github.com/setdef/Alibi
 """#
   after_help_md ""
@@ -283,8 +283,8 @@ Source: https://github.com/setdef/Alibi
 // https://usage.jdx.dev/spec/reference/#help-variants: usage renders `after_help` as the last part of a help page, after
 // the examples, and renders no `exit_code`, so the help page has the statuses here, in fewer words than the nodes below,
 // with the support path and the documentation that clig.dev asks of help text. `alibi list --help` has its own
-// `after_help`, since usage gives a command's page that command's alone, and links to the part of the README about
-// `list`, as clig.dev asks of a command's page. `usage generate markdown` leaves the root's
+// `after_help`, since usage gives a command's page that command's alone, and links to its part of
+// docs/reference/cli.md, as clig.dev asks of a command's page. `usage generate markdown` leaves the root's
 // `after_help` out of docs/reference/cli.md, which has the statuses in a table and the repository in its header, and
 // writes a command's as one run-on paragraph, so `list` has an empty `after_help_md`.
 // test/usage_spec_help_test.rb checks that the page has each status the nodes below have, and the repository's URLs.
@@ -304,7 +304,6 @@ Source: https://github.com/setdef/Alibi
 """#
 
 // https://usage.jdx.dev/spec/reference/output: the statuses Alibi exits with.
-// README.md's exit-status table says the same, in more words.
 exit_code 0 "Every alibi file passed, or the command line was --version or --help."
 exit_code 1 "An alibi file failed, and none had an error."
 exit_code 2 "An error: a command line Alibi can't use, such as an unknown option or a word with no `.` or `/` in it; an alibi file that is missing, unreadable, outside the folder where alibi runs, written by hand, or isn't valid; a glob that matches no file; a pattern Alibi refuses; a matched file that isn't UTF-8 text; a folder or a file that the glob reaches and Alibi can't read; or a bare `alibi` with no `*.kdl` file in `.config/alibi/`."

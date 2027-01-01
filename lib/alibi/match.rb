@@ -42,7 +42,6 @@ module Alibi
       count = alibis.size
       return self if count.zero?
 
-      # One alibi for each match, so each reason is tied to one place.
       "#{on}: #{count} alibis excuse this match: #{Series.new(alibis)}; keep one: #{@text}" if count > 1
     end
 

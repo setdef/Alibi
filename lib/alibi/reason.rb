@@ -3,7 +3,7 @@
 module Alibi
   class Reason
     def initialize(text)
-      # Whitespace is anything Unicode calls it, so a no-break space between words counts as any other.
+      # `\s` would miss whitespace outside ASCII, such as a no-break space.
       @words = text.split(/[[:space:]]+/).reject(&:empty?).freeze
       freeze
     end

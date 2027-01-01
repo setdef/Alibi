@@ -1,0 +1,25 @@
+module Alibi
+  # Finds where snippets occur in a text, whatever the indent.
+  class SnippetIndex
+    @numbers: Hash[String, Integer]
+    @lines: Array[Integer]
+    @hashes: RollingHash
+
+    # +text+ has LF line breaks.
+    def initialize: (String text) -> void
+
+    # The lines that +snippet+ covers at each place: none, one, or only the first two of several.
+    # They may overlap. Each call reads the whole text, so use #places_of for several snippets.
+    def places: (Snippet snippet) -> Array[Range[Integer]]
+
+    # What #places gives for each snippet. Reads the text once for each distinct number of lines
+    # among +snippets+.
+    def places_of: (Array[Snippet] snippets) -> Hash[Snippet, Array[Range[Integer]]]
+
+    private def searched: (Array[Snippet] snippets) -> Array[Search]
+
+    private def scan: (Integer size, Array[Search] searches) -> void
+
+    private def offer: (Array[Search]? searches, Integer start) -> void
+  end
+end

@@ -1,0 +1,36 @@
+module Alibi
+  # How far a walk has gone. Each step returns another Walk.
+  class Walk
+    @name: String
+    @checked: CheckedAlibiFile
+    @steps: Array[bool]
+
+    # +checked+ is the alibi file as the walk has left it. +steps+ has true for each match that got
+    # an alibi, and false for each that was left.
+    def initialize: (String name, CheckedAlibiFile checked, ?Array[bool] steps) -> void
+
+    # Takes a step for each of +matches+, and returns the walk after the last.
+    def through: (UnexcusedMatches matches) { (Match match, Integer left, Walk walk) -> Walk } -> Walk
+
+    # Yields +match+, +left+, and this walk, and returns what the block does, which has to come from
+    # #adding or #leaving. When an editor fails in the block, raises Stopped, with what the walk has
+    # written in the message.
+    def step: (Match match, Integer left) { (Match match, Integer left, Walk walk) -> Walk } -> Walk
+
+    # The walk after writing an alibi. The block gets the alibi file, writes the alibi, and returns
+    # the alibi file as written.
+    def adding: () { (CheckedAlibiFile checked) -> CheckedAlibiFile } -> Walk
+
+    # The walk after leaving a match without an alibi.
+    def leaving: () -> Walk
+
+    # What the walk did, and the command line that checks the alibi file.
+    def to_s: () -> String
+
+    private def outcome: () -> String
+
+    private def kept: () -> String
+
+    private def written: () -> Integer
+  end
+end

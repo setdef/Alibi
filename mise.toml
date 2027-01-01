@@ -1,9 +1,8 @@
-# The tools a contributor and CI need, pinned. Run each command through
+# The tools a contributor and the build need, pinned. Run each command through
 # mise, as `mise x -- bundle exec rake`, and mise installs what this file
 # pins first.
 
-# The mise that CI's gate and builds run, and the oldest known to read this
-# file. CI's install check runs an older one, on the README's recipe alone.
+# The oldest mise known to read this file.
 min_version = "2026.11.10"
 
 [tools]
@@ -22,12 +21,9 @@ usage = "7.4.1"
 actionlint = "1.7.12"
 shellcheck = "0.11.0"
 
-# The Ruby that contributors and CI run, on every system: one of Outfit's
-# rubies, which Fledge puts in the apps it builds and the precompiled gems of
-# ferro-kdl and ferro-usage_lib are compiled for. On Windows, those gems read
-# wrong String lengths on a Ruby 4.1 whose lengths are 32 bits. mise compares
-# the download with the SHA-256 that GitHub records, and verifies GitHub's
-# attestation of the release.
+# Outfit's Ruby, which Fledge puts in the apps it builds. The Ferro gems are
+# compiled for it: on a Windows Ruby 4.1 whose String lengths are 32 bits,
+# they read wrong lengths.
 [tools."github:outfit-rb/builds"]
 version = "1.5.0"
 matching_regex = '(macos|linux|musl|windows)\.tar\.gz$'
@@ -41,18 +37,14 @@ version = "20261112.002116"
 os = ["windows"]
 platforms.windows-x64 = { url = "https://github.com/ruby/setup-msys2-gcc/releases/download/v20261112.002116/msys2-ucrt64.7z", checksum = "sha256:2b1b2508f754bfed6e343b7a1f8211646c8df3bb7fb9cb5a42592929f11f1499", bin_path = "ucrt64/bin" }
 
-# MSYS2's own programs, from the same archive: the make that RubyGems runs to
-# compile a gem's C, and the sh and coreutils its Makefile runs. A second
-# entry, since an entry puts one folder on PATH.
+# The make and sh that compile a gem's C, from the same archive, since an entry
+# puts one folder on PATH.
 [tools."http:msys2-usr"]
 version = "20261112.002116"
 os = ["windows"]
 platforms.windows-x64 = { url = "https://github.com/ruby/setup-msys2-gcc/releases/download/v20261112.002116/msys2-ucrt64.7z", checksum = "sha256:2b1b2508f754bfed6e343b7a1f8211646c8df3bb7fb9cb5a42592929f11f1499", bin_path = "usr/bin" }
 
-# On Windows, the variables that MSYS2's compiler and its programs read, from
-# .config/mise/windows-x64.env, and where MSYS2 is, for
-# .github/scripts/windows-ruby-env.sh. Elsewhere mise reads no file, and
-# MSYS2_PATH is empty.
+# For Windows. Elsewhere mise finds no file, and MSYS2_PATH is empty.
 [env]
 _.file = { path = ".config/mise/{{ os() }}-{{ arch() }}.env", tools = true }
 MSYS2_PATH = { value = '{% if os() == "windows" %}{{ tools["http:msys2"].path }}{% endif %}', tools = true }

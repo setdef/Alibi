@@ -1,0 +1,27 @@
+module Alibi
+  # The pattern of an alibi file, a regular expression that is safe to run on any text.
+  class Pattern
+    TIMEOUT: Float
+
+    @regexp: Regexp
+
+    # +timeout+ is in seconds for each file. Raises Error when +source+ isn't a Ruby regexp, can
+    # match empty text, or can't be matched in linear time.
+    def initialize: (String source, ?timeout: Float) -> void
+
+    # The matches in +file+, in order. Raises Error at the time limit.
+    def matches: (ProjectFile file) -> Array[Match]
+
+    # The pattern as written.
+    def source: () -> String
+
+    # The pattern as a regexp literal.
+    def to_s: () -> String
+
+    private def refuse_empty_matches: () -> void
+
+    private def refuse_superlinear: () -> void
+
+    private def compile: (String source, Float timeout) -> Regexp
+  end
+end

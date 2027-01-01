@@ -1,0 +1,16 @@
+module Alibi
+  # A path or a glob that has to stay inside the project root.
+  class ProjectPath
+    ABSOLUTE: Regexp
+    SEPARATOR: Regexp
+
+    @text: String
+
+    # The path as written.
+    def initialize: (String text) -> void
+
+    # Why the path can't be used, as words that follow it, or nil. It gives the same answer on every
+    # system.
+    def refusal: () -> String?
+  end
+end

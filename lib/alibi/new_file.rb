@@ -7,9 +7,8 @@ module Alibi
   class NewFile
     def initialize(name, folder:, link: File.method(:link), rename: File.method(:rename), random: SecureRandom)
       @name = name
-      # Not `File.expand_path`, which reads `~x` as the home folder of a user, and fails when no user has that name.
+      # `File.expand_path` would read a leading `~` as a home folder.
       @path = File.absolute_path(name, folder)
-      # Linking gives the file its name here, and never replaces a file.
       @whole = WholeWrite.new(@path, naming: Linking.new(taken: method(:taken), link:, rename:), random:)
       freeze
     end

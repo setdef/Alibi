@@ -1,0 +1,6 @@
+module Alibi
+  # Raised to show the next question to someone who can't answer in an editor. It has a line for
+  # each part.
+  class NextQuestion < Faults
+  end
+end

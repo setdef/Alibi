@@ -1,0 +1,14 @@
+module Alibi
+  # The `alibi` program.
+  class Program
+    @out: IO | StringIO
+    @err: IO | StringIO
+
+    # The streams to write output and errors to.
+    def initialize: (?out: IO | StringIO, ?err: IO | StringIO) -> void
+
+    # Runs a command line, and returns the status to exit with. After Ctrl-C, it ends the process by
+    # SIGINT instead, where the system has that signal.
+    def run: (Array[String] arguments) -> Integer
+  end
+end

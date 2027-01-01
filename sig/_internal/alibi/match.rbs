@@ -1,0 +1,41 @@
+module Alibi
+  # One match of a pattern. As a Hash key, it equals only itself, so two matches on identical lines
+  # stay apart.
+  class Match
+    @path: String
+    @lines: Range[Integer]
+    @text: String
+    @column: Integer
+
+    # +text+ is the whole line where the match starts. +column+ counts characters. Lines and columns
+    # count from 1.
+    def initialize: (path: String, line: Integer, text: String, ?last_line: Integer, ?column: Integer) -> void
+
+    # Whether the match starts before +line+.
+    def starts_before?: (Integer line) -> bool
+
+    # Whether the match starts and ends within +lines+.
+    def within?: (Range[Integer] lines) -> bool
+
+    # Whether the match starts on +line+, written as `PATH:LINE`.
+    def starts_on?: (String line) -> bool
+
+    # The lines from the match's start to its end.
+    def span: () -> Range[Integer]
+
+    # The match address with the column, as `lib/a.rb:3:7`.
+    def address: () -> String
+
+    # An alibi for the match's file. Raises Error as Alibi.new does.
+    def alibi: (Snippet snippet, Hash[Symbol, String] answers, Integer? occurrence) -> AlibiFile::Alibi
+
+    # The match, as `lib/a.rb:3: x = 1 # TODO`.
+    def to_s: () -> String
+
+    # How the match fails when +alibis+ excuse it: as itself for none, as a line about them for
+    # several, and nil for one.
+    def failure: (Array[_ToS] alibis) -> (Match | String | nil)
+
+    private def on: () -> String
+  end
+end

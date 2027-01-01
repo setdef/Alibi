@@ -11,14 +11,12 @@ module Alibi
     end
 
     def paths
-      # Find never follows a symlink to a folder. It ignores a folder it can't
-      # read unless told not to, and a check that skipped it would pass on files
-      # it never saw.
+      # Otherwise Find skips a folder it can't read, and a check would pass on files it never saw.
       Find.find(@root, ignore_error: false)
         .filter_map { |path| listed(path) }
         .sort!
     rescue SystemCallError => e
-      # Find reads a folder right after it gives its path, so what it couldn't read is the last path it gave.
+      # Find gives a folder's path just before it reads the folder.
       raise(Unreadable.new(@reached, e, root: @root))
     end
 

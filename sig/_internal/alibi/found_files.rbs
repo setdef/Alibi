@@ -1,0 +1,19 @@
+module Alibi
+  # The regular files on disk in the folders that a glob enters. It follows no symlink.
+  class FoundFiles
+    @root: String
+    @glob: Glob::Alternatives
+
+    @reached: String
+
+    # +root+ is a whole path.
+    def initialize: (String root, Glob::Alternatives glob) -> void
+
+    # Sorted paths from the root, some of which the glob may not match. Raises Unreadable.
+    def paths: () -> Array[String]
+
+    private def listed: (String path) -> String?
+
+    private def passed_by?: (String relative) -> bool
+  end
+end

@@ -29,10 +29,9 @@ module Alibi
     end
 
     private def copied
-      # A copy of an example has the example's glob and pattern, whatever its file is called.
       Examples.new.matching(@nodes.string(:files), @nodes.string(:pattern))
     rescue Error
-      # A file that is no copy may hold anything in these nodes, and the refusal of it judges none.
+      # In a file written by hand, these nodes can hold anything.
       []
     end
 
@@ -57,7 +56,7 @@ module Alibi
       seal = SEALS[SealedFile.new(@source).state]
       raise(Error, "#{seal}: #{Format::CHANGED}") if seal
 
-      # A second seal sits in the text above the last one, so the digest says nothing about it.
+      # The digest covers an earlier seal like any other text, so a matching seal doesn't rule one out.
       @nodes.once(:seal, "the seal")
     end
   end

@@ -13,7 +13,6 @@ module Alibi
     end
 
     private def path
-      # An option starts with a dash, and a command has no `.` or `/`, so a name with either fault is written as a path.
       plain = @name.match?(%r{[./]}) && !@name.start_with?("-")
       plain ? @name : "./#{@name}"
     end

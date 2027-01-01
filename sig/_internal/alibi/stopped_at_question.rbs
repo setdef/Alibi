@@ -1,0 +1,5 @@
+module Alibi
+  # Raised for an empty answer. A walk goes on to its next match after one.
+  class StoppedAtQuestion < Stopped
+  end
+end

@@ -8,7 +8,6 @@ module Alibi
     end
 
     def explain_to(err, usage_spec, _arguments)
-      # The page says how to use the command, so it has no fault before it and no hint after it.
       err.puts(usage_spec.help(@command))
     end
   end

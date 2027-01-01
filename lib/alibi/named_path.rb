@@ -3,7 +3,7 @@
 module Alibi
   class NamedPath
     def initialize(name, folder:)
-      # Not `File.expand_path`, which reads `~x` as the home folder of a user, and fails when no user has that name.
+      # Not `File.expand_path`, which reads `~x` as a user's home folder.
       @path = File.absolute_path(name, folder)
       @folder = folder
       freeze
@@ -24,8 +24,7 @@ module Alibi
     end
 
     private def inside?
-      # Two spellings of a path can lead to one folder, through a symlink or in another letter case, and Ruby gives the
-      # folder where it runs in only one of them. So the folders are compared and not their names.
+      # A symlink or another letter case can give one folder two names.
       Pathname.new(@path).ascend.drop(1).any? { |above| File.identical?(above, @folder) }
     end
   end

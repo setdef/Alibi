@@ -1,0 +1,26 @@
+module Alibi
+  # An alibi to add to an alibi file, not yet written.
+  class Addition
+    ISSUES: String
+
+    @alibi_file: AlibiFile
+    @alibi: AlibiFile::Alibi
+    @match: Match
+    @name: String
+
+    # +alibi_file+ is the file without +alibi+, and +name+ is what messages call it.
+    def initialize: (AlibiFile alibi_file, AlibiFile::Alibi alibi, Match match, String name) -> void
+
+    # The alibi file with the alibi in it. Raises Error as AlibiFile#adding does.
+    def alibi_file: () -> AlibiFile
+
+    # What was added, as `the alibi 0a916d4 for lib/a.rb:2:5 to todo.kdl`.
+    def said: () -> String
+
+    # Raises Error unless +after+, the verdict with the alibi, differs from +before+ only in that
+    # the match now has exactly one alibi.
+    def check: (Verdict before, Verdict after) -> void
+
+    private def refuse: (String what) -> bot
+  end
+end

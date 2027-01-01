@@ -1,0 +1,22 @@
+module Alibi
+  # The snippet and the occurrence for a match's new alibi.
+  class SnippetChoice
+    @match: Match
+    @matches: Array[Match]
+    @chosen: SnippetCandidate
+
+    # +matches+ are all the pattern's matches in +file+, in order. Searches the file once, and once
+    # more for each line it has to add. Raises Error when the match ends on a blank line with only
+    # blank lines after it.
+    def initialize: (ProjectFile file, Match match, Array[Match] matches) -> void
+
+    # The fewest lines around the match that occur once in the file.
+    def snippet: () -> Snippet
+
+    # The alibi for the match with +answers+. Raises Error as Alibi.new does.
+    def alibi: (Hash[Symbol, String] answers) -> AlibiFile::Alibi
+
+    # Which match in the snippet this one is, from 1, or nil when it is the only one.
+    def occurrence: () -> Integer?
+  end
+end

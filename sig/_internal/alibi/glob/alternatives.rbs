@@ -1,0 +1,19 @@
+module Alibi
+  class Glob
+    # The globs that a glob's braces stand for.
+    class Alternatives
+      @alternatives: Array[Alternative]
+
+      # Raises Fault when +text+ has too many braces, or a `**` that matches no folders.
+      def initialize: (String text) -> void
+
+      # The +paths+ that any of them matches, in order.
+      def select: (Array[String] paths) -> Array[String]
+
+      # Whether any of them could match a file at any depth in +folder+. True when it can't tell.
+      def enters?: (String folder) -> bool
+
+      private def match?: (String path) -> bool
+    end
+  end
+end

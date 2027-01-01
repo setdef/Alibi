@@ -1,0 +1,16 @@
+module Alibi
+  # An alibi file's name as a word of a command line, which neither a shell nor Alibi mistakes for
+  # something else.
+  class FileWord
+    @name: String
+    @windows: bool
+
+    # +windows+ is as for ShellWord.
+    def initialize: (String name, ?windows: bool) -> void
+
+    # The word, as `./unsafe` for a file named `unsafe`.
+    def to_s: () -> String
+
+    private def path: () -> String
+  end
+end

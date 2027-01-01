@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# A class loads after the modules it includes, and `alibi.rb` loads files in the order of their names.
+# Loaded here because `alibi.rb` loads files in alphabetical order.
 require_relative("names_alibi_file")
 require_relative("takes_answers")
 
@@ -29,10 +29,8 @@ module Alibi
     end
 
     def refuse_incomplete
-      # `alibi init --help` asks for the help, which needs no alibi file.
       return unless @parsed.init? && !@parsed.flag?("help")
 
-      # clig.dev asks for concise help when a command that needs arguments gets none, and a fault would hide it.
       raise(BareCommand, "init") if @parsed.bare?
 
       faults = [unnamed_file, *FLAGS.map { |flag, advice| missing(flag, advice) }].compact

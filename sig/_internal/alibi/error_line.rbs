@@ -1,0 +1,12 @@
+module Alibi
+  # One line for standard error.
+  class ErrorLine
+    @message: String
+
+    # The message, without `alibi: `.
+    def initialize: (String message) -> void
+
+    # Writes `alibi: ` and the message to +err+, safe to print to a terminal.
+    def write: (IO | StringIO err) -> nil
+  end
+end

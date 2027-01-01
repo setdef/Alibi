@@ -2,12 +2,10 @@
 
 require_relative("test_helper")
 
-# SimpleCov starts in test_helper, so it must load before the code it measures.
+# After test_helper, so that SimpleCov measures it.
 require_relative("../tasks/ruby_doc_comments")
 
-# Checks that the gate names each comment RDoc would take as documentation.
 class RubyDocCommentsTest < Minitest::Test
-  # The faults in a source, with a path that the messages name.
   def faults(source)
     RubyDocComments.in_source(source, "lib/a.rb")
   end

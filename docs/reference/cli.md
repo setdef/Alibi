@@ -4,7 +4,7 @@
 - **License:** MIT
 - **Repository:** https://github.com/setdef/Alibi
 
-Alibi checks each alibi file you name, or each `*.kdl` file directly in `.config/alibi/` when you name none. For each one, it prints whether it passed, and a line for each match that has no alibi. It checks the files on disk under the folder where it runs, so run it at the top of the project. `alibi list` prints the alibis in those files instead. [README.md](../../README.md#running-alibi) says how Alibi reads an alibi file and what it prints.
+Alibi checks each alibi file you name, or each `*.kdl` file directly in `.config/alibi/` when you name none. For each one, it prints whether it passed, and a line for each match that has no alibi. It checks the files on disk under the folder where it runs, so run it at the top of the project. `alibi list` prints the alibis in those files instead.
 
 This page is generated from [`alibi.usage.kdl`](../../alibi.usage.kdl). Regenerate it with `usage generate markdown --file alibi.usage.kdl --out-file docs/reference/cli.md` and never edit it by hand.
 

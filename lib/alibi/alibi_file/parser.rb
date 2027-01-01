@@ -13,7 +13,7 @@ module Alibi
         format = FormatVersion.new(@nodes, @source, @name).format
         format.vet(@nodes)
         alibi_nodes = format.alibi_nodes(@nodes)
-        # How many digits an ID needs depends on every alibi, so the copies wait for the built file.
+        # The length of each ID depends on every other alibi, so no `id` can be checked before all of them are read.
         alibi_nodes.checked(built(alibi_nodes.alibis))
       end
 

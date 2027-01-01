@@ -5,7 +5,7 @@ module Alibi
     def initialize(
       out:,
       err:,
-      # Not Dir.pwd, which on Windows gives a symlink that leads to the folder, and a walk of the project follows none.
+      # Not Dir.pwd, which on Windows can give a symlink, and the walk follows none.
       folder: File.realpath("."),
       project: Project.new(folder),
       asking: Asking.new(folder:)

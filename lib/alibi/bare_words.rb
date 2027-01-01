@@ -12,8 +12,6 @@ module Alibi
     end
 
     private def refuse_word(word)
-      # No command's name will have a `.` or a `/`, so a command added later can't change
-      # what an existing command line does.
       return if word.match?(%r{[./]})
 
       raise(UsageError, only_first(word)) if ParsedCommandLine::COMMANDS.include?(word)

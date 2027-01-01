@@ -1,0 +1,22 @@
+module Alibi
+  # The seal of an alibi file.
+  class Seal
+    PREFIX: String
+
+    @text: String
+    @above: String
+
+    # +above+ is everything above the seal's line. It may be any bytes.
+    def initialize: (String above) -> void
+
+    # `sha256:` and the digest of `alibi seal`, a line break, and the text above, with each CRLF
+    # read as LF.
+    def to_s: () -> String
+
+    # The seal as the last line of the file.
+    def line: () -> String
+
+    # The text above with the seal's line after it.
+    def sealed: () -> String
+  end
+end

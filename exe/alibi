@@ -3,5 +3,4 @@
 
 require "alibi"
 
-status = Alibi::CommandLine.new(out: $stdout, err: $stderr).run(ARGV)
-exit(Alibi::Interruption.new(signals: Signal.list, windows: Gem.win_platform?, out: $stdout).end_with(status))
+exit(Alibi::Program.new.run(ARGV))

@@ -1,0 +1,23 @@
+module Alibi
+  # A format that Alibi writes.
+  class SealedFormat < Format
+    HEADER: String
+
+    FRAME: Array[Symbol]
+
+    @version: Integer
+    @at_top: FormatNodes
+    @in_alibi: FormatNodes
+
+    # +top+ and +alibi+ are as Format.new takes them.
+    def initialize: (Integer version, FormatNodes top, FormatNodes alibi) -> void
+
+    # The text of +alibi_file+ in this format, sealed. Doesn't write a file. Raises Error when the
+    # alibi file lacks a value that the format requires, or has text that isn't UTF-8.
+    def write: (AlibiFile alibi_file) -> String
+
+    private def blocks: (AlibiFile alibi_file) -> Array[Array[CanonicalForm::Node]]
+
+    private def alibi: (String path, NodeValues values) -> CanonicalForm::Node
+  end
+end

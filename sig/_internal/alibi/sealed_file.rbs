@@ -1,0 +1,23 @@
+module Alibi
+  # An alibi file's bytes, to vet for their seal.
+  class SealedFile
+    LAST_LINE: Regexp
+    ANY_SEAL: Regexp
+
+    @text: String
+
+    # The bytes, which may not be UTF-8.
+    def initialize: (String bytes) -> void
+
+    # What the seal is:
+    #
+    # `:matches`:: It is the last line, and matches the text above it.
+    # `:mismatched`:: It is the last line, and doesn't match the text above it.
+    # `:misplaced`:: It isn't the last line, no line break ends it, or it has more than one
+    #   string.
+    # `:missing`:: There is none.
+    #
+    # It doesn't notice a second seal above the last line.
+    def state: () -> (:matches | :mismatched | :misplaced | :missing)
+  end
+end

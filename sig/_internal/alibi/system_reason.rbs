@@ -1,0 +1,12 @@
+module Alibi
+  # Why the system refused something, in words for whoever runs Alibi.
+  class SystemReason
+    @error: SystemCallError
+
+    # The error that Ruby raised.
+    def initialize: (SystemCallError error) -> void
+
+    # The reason, as `no such file or directory`, without the call or the path that Ruby adds.
+    def to_s: () -> String
+  end
+end

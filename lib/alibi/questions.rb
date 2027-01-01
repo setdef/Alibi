@@ -28,7 +28,6 @@ module Alibi
     private_constant(:TEXTS)
 
     def self.flags
-      # The flags don't depend on the words that stop a question, so any words will do.
       new(instead: "").map(&:flag)
     end
 

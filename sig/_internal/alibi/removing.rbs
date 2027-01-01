@@ -1,0 +1,24 @@
+module Alibi
+  # Runs `alibi remove`.
+  class Removing
+    @request: RemoveRequest
+    @locating: Locating
+    @out: IO | StringIO
+
+    # +out+ gets the line that says what was removed.
+    def initialize: (RemoveRequest request, locating: Locating, out: IO | StringIO) -> void
+
+    # Takes the alibis out of the file, and returns ExitStatus::PASSED. Raises Faults when an ID
+    # start picks no alibi. Raises Error when `--stale` finds none, and as Locating#existing_file
+    # and ExistingFile#write do. Nothing is written then.
+    def run: () -> Integer
+
+    private def removal_in: (AlibiFile alibi_file, String name) -> Removal
+
+    private def stale_in: (AlibiFile alibi_file, String name) -> Removal
+
+    private def none_stale: () -> String
+
+    private def tell: (Removal removal) -> Integer
+  end
+end

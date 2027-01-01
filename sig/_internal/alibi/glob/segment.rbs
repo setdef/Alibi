@@ -1,0 +1,21 @@
+module Alibi
+  class Glob
+    # One segment of a glob, with the `/` after it.
+    class Segment
+      LITERAL: Regexp
+      LEADING: Regexp
+
+      @text: String
+
+      # +text+ has its `/`, except in the last segment.
+      def initialize: (String text) -> void
+
+      # Whether it has a `**` that Ruby reads as `*`.
+      def shallow?: () -> bool
+
+      # The correction for a shallow one, or nil when what was meant isn't clear. Any other stays
+      # the same.
+      def deepened: () -> String?
+    end
+  end
+end

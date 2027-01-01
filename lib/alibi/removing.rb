@@ -26,7 +26,6 @@ module Alibi
 
     private def stale_in(alibi_file, name)
       @locating.refuse_outside(name)
-      # The check is what calls an alibi stale, so it runs against the project, as a check does.
       stale = alibi_file.check(@locating, name:).stale
       raise(Error, none_stale) if stale.empty?
 

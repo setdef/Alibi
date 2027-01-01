@@ -1,0 +1,21 @@
+module Alibi
+  # What a failed check tells its reader to do.
+  class Advice
+    UNNAMED: String
+
+    @name: String?
+
+    # +name+ is the alibi file's name, or nil when the check doesn't have one.
+    def initialize: (String? name) -> void
+
+    # What to do about matches with no alibi. Needs a name.
+    def to_s: () -> String
+
+    # The command line that lists the alibi whose ID is shown as +shown+, or nil without a name.
+    def listing: (String shown) -> ListCommandLine?
+
+    # What to do about the stale alibi whose ID is shown as +shown+. Without a name, it can't
+    # suggest a command.
+    def stale: (String shown) -> String
+  end
+end

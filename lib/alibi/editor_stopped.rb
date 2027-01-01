@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# A class loads after the classes it inherits from, and `alibi.rb` loads files in the order of their names.
+# Loaded here because `alibi.rb` loads files in alphabetical order.
 require_relative("error")
 require_relative("stopped")
 

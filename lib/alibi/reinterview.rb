@@ -24,7 +24,6 @@ module Alibi
     private def asked(answers, question)
       answers.ask(question)
     rescue Unanswered
-      # No flag names a file and no one can answer in an editor, so the answer stays as it was.
       @answers[question.to_s.to_sym].to_s
     end
   end

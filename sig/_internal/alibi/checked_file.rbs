@@ -1,0 +1,19 @@
+module Alibi
+  # One file's matches, and where its alibis' snippets occur.
+  class CheckedFile
+    @places: Hash[Snippet, Array[Range[Integer]]]
+    @matches: Array[Match]
+
+    # +places+ is as SnippetIndex#places_of gives it, and +matches+ is in the order they start.
+    def initialize: (Hash[Snippet, Array[Range[Integer]]] places, Array[Match] matches) -> void
+
+    # Where +snippet+ occurs, as SnippetIndex#places gives it, or nil for a snippet that isn't in
+    # +places+.
+    def places: (Snippet snippet) -> Array[Range[Integer]]
+
+    # The matches that both start and end within +lines+, in order.
+    def matches_within: (Range[Integer] lines) -> Array[Match]
+
+    private def first_starting_on: (Integer line) -> Integer
+  end
+end

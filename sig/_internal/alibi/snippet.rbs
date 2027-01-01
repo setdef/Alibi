@@ -1,0 +1,36 @@
+module Alibi
+  # The snippet of an alibi. Two snippets with the same lines, whatever their indent, are one Hash
+  # key.
+  class Snippet
+    @copied: String
+    @lines: Array[String]
+
+    # Raises Error when +text+ is empty.
+    def initialize: (String text) -> void
+
+    # The lines that the snippet covers when it starts on each of +firsts+.
+    def covering: (Array[Integer] firsts) -> Array[Range[Integer]]
+
+    # A search among lines numbered by their text without its indent, or nil when a line of the
+    # snippet isn't in +numbers+.
+    def search: (Hash[String, Integer] numbers) -> Search?
+
+    # Whether the lines are the same, whatever their indent. +other+ has to be a Snippet.
+    def eql?: (Snippet other) -> bool
+
+    # Whether the lines without their indent are +lines+.
+    def same_lines?: (Array[String] lines) -> bool
+
+    # Equal for snippets with the same lines.
+    def hash: () -> Integer
+
+    # The text with its indent, as it was given.
+    def as_copied: () -> String
+
+    # The lines without their indent, joined with LF.
+    def text: () -> String
+
+    # The first line in double quotes, without its indent.
+    def to_s: () -> String
+  end
+end

@@ -2,130 +2,132 @@
 
 require "test_helper"
 
-class WalkTest < Minitest::Test
-  MATCH = Alibi::Match.new(path: "lib/a.rb", line: 2, text: "x # TODO", column: 5)
-  CHECKED = Object.new
-  private_constant(:MATCH, :CHECKED)
+module Alibi
+  class WalkTest < Minitest::Test
+    MATCH = Match.new(path: "lib/a.rb", line: 2, text: "x # TODO", column: 5)
+    CHECKED = Object.new
+    private_constant(:MATCH, :CHECKED)
 
-  def test_says_how_many_alibis_it_wrote_and_the_command_that_checks_them
-    walk = Alibi::Walk.new("todo.kdl", CHECKED, [true, true, true])
+    def test_says_how_many_alibis_it_wrote_and_the_command_that_checks_them
+      walk = Walk.new("todo.kdl", CHECKED, [true, true, true])
 
-    assert_equal("wrote 3 alibis; to check it, run alibi todo.kdl", walk.to_s)
-  end
-
-  def test_says_how_many_matches_it_left_for_a_fix_of_the_code
-    walk = Alibi::Walk.new("todo.kdl", CHECKED, [true, false, true])
-
-    assert_equal("wrote 2 alibis and left 1 match for a fix of the code; to check it, run alibi todo.kdl", walk.to_s)
-  end
-
-  def test_says_it_wrote_no_alibi_when_it_wrote_none
-    walk = Alibi::Walk.new("todo.kdl", CHECKED, [false, false, false])
-
-    assert_equal(
-      "wrote no alibi and left 3 matches for a fix of the code; to check it, run alibi todo.kdl",
-      walk.to_s
-    )
-  end
-
-  def test_counts_one_alibi_as_one_and_writes_the_alibi_file_as_a_file_word
-    walk = Alibi::Walk.new("unsafe", CHECKED, [true])
-
-    assert_equal("wrote 1 alibi; to check it, run alibi #{Alibi::FileWord.new('unsafe')}", walk.to_s)
-  end
-
-  def test_a_summary_of_no_steps_is_where_a_walk_starts
-    assert_equal("wrote no alibi; to check it, run alibi todo.kdl", Alibi::Walk.new("todo.kdl", CHECKED).to_s)
-  end
-
-  def test_goes_through_each_match_with_how_many_are_left_and_adds_a_step_for_what_the_block_answers
-    matches = Alibi::UnexcusedMatches.new([MATCH, MATCH])
-    seen = []
-    walked = Alibi::Walk.new("todo.kdl", CHECKED).through(matches) do |match, left, walk|
-      seen.push([match.address, left])
-      (seen.size == 1) ? walk.adding { CHECKED } : walk.leaving
+      assert_equal("wrote 3 alibis; to check it, run alibi todo.kdl", walk.to_s)
     end
 
-    assert_equal([["lib/a.rb:2:5", 2], ["lib/a.rb:2:5", 1]], seen)
-    assert_equal("wrote 1 alibi and left 1 match for a fix of the code; to check it, run alibi todo.kdl", walked.to_s)
-  end
+    def test_says_how_many_matches_it_left_for_a_fix_of_the_code
+      walk = Walk.new("todo.kdl", CHECKED, [true, false, true])
 
-  def test_each_step_gets_what_the_check_before_it_found_that_is_the_checked_alibi_file_the_step_before_it_answered
-    matches = Alibi::UnexcusedMatches.new([MATCH, MATCH, MATCH])
-    seen = []
-    Alibi::Walk.new("todo.kdl", :first).through(matches) do |_match, _left, walk|
-      walk.adding { |checked| :"after#{seen.push(checked).size}" }
+      assert_equal("wrote 2 alibis and left 1 match for a fix of the code; to check it, run alibi todo.kdl", walk.to_s)
     end
 
-    assert_equal(%i[first after1 after2], seen)
-  end
+    def test_says_it_wrote_no_alibi_when_it_wrote_none
+      walk = Walk.new("todo.kdl", CHECKED, [false, false, false])
 
-  def test_a_step_that_leaves_its_match_keeps_the_checked_alibi_file_it_was_given_so_the_next_step_checks_nothing_again
-    matches = Alibi::UnexcusedMatches.new([MATCH, MATCH])
-    seen = []
-    Alibi::Walk.new("todo.kdl", :first).through(matches) do |_match, _left, walk|
-      walk.adding { |checked| seen.push(checked) }
-      walk.leaving
+      assert_equal(
+        "wrote no alibi and left 3 matches for a fix of the code; to check it, run alibi todo.kdl",
+        walk.to_s
+      )
     end
 
-    assert_equal(%i[first first], seen)
-  end
+    def test_counts_one_alibi_as_one_and_writes_the_alibi_file_as_a_file_word
+      walk = Walk.new("unsafe", CHECKED, [true])
 
-  def test_goes_through_a_match_as_one_more_step_for_what_the_block_answers
-    wrote = Alibi::Walk.new("todo.kdl", CHECKED).step(MATCH, 1) { |_match, _left, walk| walk.adding { CHECKED } }
-      .step(MATCH, 1) { |_match, _left, walk| walk.leaving }
-
-    assert_equal("wrote 1 alibi and left 1 match for a fix of the code; to check it, run alibi todo.kdl", wrote.to_s)
-  end
-
-  def test_going_through_a_match_leaves_the_summary_it_started_from_as_it_was
-    walk = Alibi::Walk.new("todo.kdl", CHECKED)
-    walk.step(MATCH, 1) { |_match, _left, step| step.adding { CHECKED } }
-
-    assert_equal("wrote no alibi; to check it, run alibi todo.kdl", walk.to_s)
-  end
-
-  def test_an_editor_that_failed_at_a_match_says_nothing_was_written_for_it_and_that_the_alibis_before_it_stay
-    walk = Alibi::Walk.new("todo.kdl", CHECKED, [true, false, true])
-    error = assert_raises(Alibi::Stopped) { walk.step(MATCH, 1) { raise(Alibi::EditorStopped.new("vim", 1)) } }
-
-    assert_equal(
-      [
-"nothing was written for lib/a.rb:2:5, since the editor `vim` ended with status 1; " \
-  "todo.kdl keeps the 2 alibis that this walk added before it",
-],
-      error.faults
-    )
-  end
-
-  def test_an_editor_that_failed_after_one_alibi_keeps_one_alibi
-    walk = Alibi::Walk.new("todo.kdl", CHECKED, [true])
-    error = assert_raises(Alibi::Stopped) { walk.step(MATCH, 1) { raise(Alibi::EditorStopped.new("vim", 1)) } }
-
-    assert_includes(error.message, "todo.kdl keeps the 1 alibi that this walk added before it")
-  end
-
-  def test_an_editor_that_failed_before_any_alibi_says_the_walk_had_added_none
-    error = assert_raises(Alibi::Stopped) do
-      Alibi::Walk.new("todo.kdl", CHECKED, [false]).step(MATCH, 1) { raise(Alibi::EditorStopped.new("vim", 1)) }
+      assert_equal("wrote 1 alibi; to check it, run alibi #{FileWord.new('unsafe')}", walk.to_s)
     end
 
-    assert_operator(error.message, :end_with?, "; this walk had added no alibi before it")
-  end
-
-  def test_any_other_stop_of_a_step_ends_the_walk_as_it_is
-    error = assert_raises(Alibi::Stopped) do
-      Alibi::Walk.new("todo.kdl", CHECKED).step(MATCH, 1) { raise(Alibi::Stopped, "nothing was written") }
+    def test_a_summary_of_no_steps_is_where_a_walk_starts
+      assert_equal("wrote no alibi; to check it, run alibi todo.kdl", Walk.new("todo.kdl", CHECKED).to_s)
     end
 
-    assert_equal("nothing was written", error.message)
-  end
+    def test_goes_through_each_match_with_how_many_are_left_and_adds_a_step_for_what_the_block_answers
+      matches = UnexcusedMatches.new([MATCH, MATCH])
+      seen = []
+      walked = Walk.new("todo.kdl", CHECKED).through(matches) do |match, left, walk|
+        seen.push([match.address, left])
+        (seen.size == 1) ? walk.adding { CHECKED } : walk.leaving
+      end
 
-  def test_any_other_error_of_a_step_ends_the_walk_as_it_is
-    error = assert_raises(Alibi::Error) do
-      Alibi::Walk.new("todo.kdl", CHECKED).step(MATCH, 1) { raise(Alibi::Error, "no editor") }
+      assert_equal([["lib/a.rb:2:5", 2], ["lib/a.rb:2:5", 1]], seen)
+      assert_equal("wrote 1 alibi and left 1 match for a fix of the code; to check it, run alibi todo.kdl", walked.to_s)
     end
 
-    assert_equal("no editor", error.message)
+    def test_each_step_gets_what_the_check_before_it_found_that_is_the_checked_alibi_file_the_step_before_it_answered
+      matches = UnexcusedMatches.new([MATCH, MATCH, MATCH])
+      seen = []
+      Walk.new("todo.kdl", :first).through(matches) do |_match, _left, walk|
+        walk.adding { |checked| :"after#{seen.push(checked).size}" }
+      end
+
+      assert_equal(%i[first after1 after2], seen)
+    end
+
+    def test_a_step_that_leaves_its_match_keeps_the_checked_alibi_file_it_was_given_so_the_next_step_checks_nothing
+      matches = UnexcusedMatches.new([MATCH, MATCH])
+      seen = []
+      Walk.new("todo.kdl", :first).through(matches) do |_match, _left, walk|
+        walk.adding { |checked| seen.push(checked) }
+        walk.leaving
+      end
+
+      assert_equal(%i[first first], seen)
+    end
+
+    def test_goes_through_a_match_as_one_more_step_for_what_the_block_answers
+      wrote = Walk.new("todo.kdl", CHECKED).step(MATCH, 1) { |_match, _left, walk| walk.adding { CHECKED } }
+        .step(MATCH, 1) { |_match, _left, walk| walk.leaving }
+
+      assert_equal("wrote 1 alibi and left 1 match for a fix of the code; to check it, run alibi todo.kdl", wrote.to_s)
+    end
+
+    def test_going_through_a_match_leaves_the_summary_it_started_from_as_it_was
+      walk = Walk.new("todo.kdl", CHECKED)
+      walk.step(MATCH, 1) { |_match, _left, step| step.adding { CHECKED } }
+
+      assert_equal("wrote no alibi; to check it, run alibi todo.kdl", walk.to_s)
+    end
+
+    def test_an_editor_that_failed_at_a_match_says_nothing_was_written_for_it_and_that_the_alibis_before_it_stay
+      walk = Walk.new("todo.kdl", CHECKED, [true, false, true])
+      error = assert_raises(Stopped) { walk.step(MATCH, 1) { raise(EditorStopped.new("vim", 1)) } }
+
+      assert_equal(
+        [
+  "nothing was written for lib/a.rb:2:5, since the editor `vim` ended with status 1; " \
+    "todo.kdl keeps the 2 alibis that this walk added before it",
+  ],
+        error.faults
+      )
+    end
+
+    def test_an_editor_that_failed_after_one_alibi_keeps_one_alibi
+      walk = Walk.new("todo.kdl", CHECKED, [true])
+      error = assert_raises(Stopped) { walk.step(MATCH, 1) { raise(EditorStopped.new("vim", 1)) } }
+
+      assert_includes(error.message, "todo.kdl keeps the 1 alibi that this walk added before it")
+    end
+
+    def test_an_editor_that_failed_before_any_alibi_says_the_walk_had_added_none
+      error = assert_raises(Stopped) do
+        Walk.new("todo.kdl", CHECKED, [false]).step(MATCH, 1) { raise(EditorStopped.new("vim", 1)) }
+      end
+
+      assert_operator(error.message, :end_with?, "; this walk had added no alibi before it")
+    end
+
+    def test_any_other_stop_of_a_step_ends_the_walk_as_it_is
+      error = assert_raises(Stopped) do
+        Walk.new("todo.kdl", CHECKED).step(MATCH, 1) { raise(Stopped, "nothing was written") }
+      end
+
+      assert_equal("nothing was written", error.message)
+    end
+
+    def test_any_other_error_of_a_step_ends_the_walk_as_it_is
+      error = assert_raises(Error) do
+        Walk.new("todo.kdl", CHECKED).step(MATCH, 1) { raise(Error, "no editor") }
+      end
+
+      assert_equal("no editor", error.message)
+    end
   end
 end

@@ -1,0 +1,13 @@
+module Alibi
+  # The file that an editor opens for a question.
+  class AnswerFile
+    @path: String
+    @template: Template
+
+    # +path+ is where to write +template+. A file there is overwritten.
+    def initialize: (String path, Template template) -> void
+
+    # Writes the template, yields the path, and returns the answer that the block left in the file.
+    def edit: () { (String path) -> void } -> Answer
+  end
+end

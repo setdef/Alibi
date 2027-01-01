@@ -1,0 +1,12 @@
+module Alibi
+  # The value that usage-lib gives a flag or an argument.
+  class UsageValue
+    @value: Ferro::UsageLib::Parse::ParseValue
+
+    # The value from a parse's output.
+    def initialize: (Ferro::UsageLib::Parse::ParseValue value) -> void
+
+    # Each value as it was written, in order. Empty for a flag that takes none.
+    def to_a: () -> Array[String]
+  end
+end

@@ -1,0 +1,12 @@
+module Alibi
+  # An Error with several lines to show.
+  class Faults < Error
+    @faults: Array[String]
+
+    # The lines, in order.
+    def initialize: (*String faults) -> void
+
+    # A copy of the lines.
+    def faults: () -> Array[String]
+  end
+end

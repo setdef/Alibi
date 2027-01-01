@@ -7,7 +7,6 @@ module Alibi
       raise(Error, "#{path} isn't UTF-8 text: list only text files in the glob") unless text.valid_encoding?
 
       @path = path
-      # A Windows checkout gets the verdict a Linux one does.
       @text = text.gsub("\r\n", "\n").freeze
       @lines = Lines.new(@text)
       freeze

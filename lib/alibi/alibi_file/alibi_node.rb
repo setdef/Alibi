@@ -12,8 +12,6 @@ module Alibi
 
       def alibi
         path = @node.path
-        # An error in the node's own parts names the node by its path, since an
-        # alibi that Alibi can't read has no snippet to name it by.
         snippet, answers, occurrence = named_by(path) { read }
         Alibi.new(path:, snippet:, answers:, occurrence:)
       end
@@ -28,7 +26,7 @@ module Alibi
       end
 
       private def answers
-        # In the order of the questions.
+        # `alibi list` prints the answers in this order.
         questions = %i[tried evidence unfixable reason]
         answered = questions.to_h { |question| [question, @children.string(question)] }
         answered.compact
@@ -37,6 +35,7 @@ module Alibi
       private def named_by(path)
         yield
       rescue Error => e
+        # By its path, since an alibi that can't be read has no ID yet.
         raise(Error, "alibi #{path.inspect}: #{e.message}")
       end
     end

@@ -7,7 +7,6 @@ module Alibi
 
     def initialize(text)
       @text = text
-      # A path may hold a colon, so the line and the column are the numbers at the end.
       path, line, column = FORM.match(text)&.captures
       @line = line && "#{path}:#{line}"
       @path = path.to_s
