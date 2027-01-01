@@ -36,11 +36,29 @@ class PatternTest < Minitest::Test
     error = assert_raises(Alibi::Error) { Alibi::Pattern.new("(a)\\1") }
 
     assert_equal(
-      "Ruby can't match the pattern /(a)\\1/ in linear time, so it could hang Alibi. Common causes are " \
-        "back-references, captures inside lookarounds, nested quantifiers, absence operators, and " \
-        "conditionals. Rewrite the pattern without them; Regexp.linear_time? says whether Ruby accepts the pattern",
+      "Ruby can't match the pattern /(a)\\1/ in linear time, so it could hang Alibi. Common causes are a " \
+        "back-reference, a conditional, an absence operator, a capture, an atomic group, or a possessive " \
+        "quantifier inside a lookahead, and nested repetitions with large counts, such as " \
+        "(?:a{1000}){1000}. Write the pattern without them",
       error.message
     )
+  end
+
+  # A cause in the message that this Ruby accepts would send its reader to rewrite the wrong part.
+  def test_ruby_refuses_a_pattern_for_each_cause_that_the_message_gives
+    [
+      "(a)\\1", "(a)?(?(1)b|c)", "(?~ab)c", "(?=(a))b", "(?=(?>a))b", "(?=a*+b)c", "(?:a{1000}){1000}"
+    ].each do |source|
+      error = assert_raises(Alibi::Error, source) { Alibi::Pattern.new(source) }
+
+      assert_includes(error.message, "in linear time", source)
+    end
+  end
+
+  def test_a_nested_quantifier_and_a_capture_inside_a_lookbehind_are_allowed
+    ["(a+)+", "(?<=(a))b"].each do |source|
+      assert_equal(Regexp.new(source).inspect, Alibi::Pattern.new(source).to_s)
+    end
   end
 
   def test_a_lookahead_that_holds_a_quantifier_and_more_is_allowed
