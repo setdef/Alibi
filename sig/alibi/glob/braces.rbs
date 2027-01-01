@@ -1,0 +1,33 @@
+module Alibi
+  class Glob
+    # The patterns that a glob's braces stand for, each with no braces left, as `{lib,test}/*.rb`
+    # stands for `lib/*.rb` and `test/*.rb`. Each is what File.fnmatch? reads the glob as with
+    # FNM_EXTGLOB.
+    #
+    # === Examples
+    #
+    #   Alibi::Glob::Braces.new("{lib,test/{a,b}}/*.rb").expansions
+    #   # => ["lib/*.rb", "test/a/*.rb", "test/b/*.rb"]
+    #   Alibi::Glob::Braces.new("lib/{a").expansions
+    #   # => []
+    class Braces
+      # A glob up to its first pair of braces, the pair, and the rest. A backslash takes the
+      # character after it with it, so an escaped brace or comma is neither. The possessive
+      # repeats keep a brace that nothing closes from being tried again and again.
+      FIRST: Regexp
+
+      # One choice of a pair of braces, and the comma that ends it.
+      CHOICE: Regexp
+
+      @text: String
+
+      # The braces of the glob +text+.
+      def initialize: (String text) -> void
+
+      # As File.fnmatch? reads braces with FNM_EXTGLOB (ruby_brace_expand, in Ruby's dir.c), a
+      # `}` before any `{` is a character like others. This is the glob with each choice of each pair of braces in turn: the glob itself when it has
+      # no braces, and none when a `{` has no `}`, since such a glob matches nothing.
+      def expansions: () -> Array[String]
+    end
+  end
+end

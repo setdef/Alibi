@@ -1,0 +1,16 @@
+module Alibi
+  class Glob
+    # One of the patterns that a glob's braces stand for.
+    class Alternative
+      FLAGS: Integer
+
+      @text: String
+
+      # The alternative +text+, which has no braces to expand.
+      def initialize: (String text) -> void
+
+      # Whether it matches +path+, from the project root.
+      def match?: (String path) -> bool
+    end
+  end
+end

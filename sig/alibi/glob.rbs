@@ -14,9 +14,8 @@ module Alibi
   #   Alibi::Glob.new("../shared/*.rb")
   #   # raises Alibi::Error
   class Glob
-    FLAGS: Integer
-
     @text: String
+    @alternatives: Array[Alternative]
 
     # The glob +text+, as an alibi file has it.
     #
@@ -31,5 +30,7 @@ module Alibi
 
     # The glob as the alibi file has it.
     def to_s: () -> String
+
+    private def matched?: (String path) -> bool
   end
 end
