@@ -250,8 +250,6 @@ jobs:
       artifact: release
 
   # Not in the release job's `needs:`, since it checks what is already public.
-  # It reads `published`, because a run that held its release back has a version
-  # too.
   install:
     name: Install through mise (${{ matrix.platform }})
     needs: release
