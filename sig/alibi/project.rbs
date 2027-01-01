@@ -14,7 +14,8 @@ module Alibi
   class Project
     @root: String
 
-    # The project whose root is the folder +root+.
+    # The project whose root is the folder +root+. It reads the names under +root+ as UTF-8,
+    # whatever the locale.
     def initialize: (String root) -> void
 
     # The paths of the files, from the root, with `/` between folders, sorted, in the folders

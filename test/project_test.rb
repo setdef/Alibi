@@ -11,6 +11,15 @@ class ProjectTest < Minitest::Test
     )
   end
 
+  # In the C locale, Ruby gives the folder where it runs as bytes, and a glob is UTF-8.
+  def test_a_glob_matches_names_that_are_not_ascii_when_the_root_comes_as_bytes
+    root = ScratchFolder.make("alibi-\u00e9-")
+    ScratchFolder.write(root, [["caf\u00e9/a.rb", "1\n"]])
+    glob = Alibi::Glob.new("{lib,caf\u00e9}/*.rb")
+
+    assert_equal(["caf\u00e9/a.rb"], glob.select(Alibi::Project.new(root.b).paths(glob)))
+  end
+
   def test_reads_a_file_by_its_path_from_the_root
     file = Alibi::Project.new(ProjectTree::ROOT).file("lib/deep/er/b.rb")
 
