@@ -7,6 +7,48 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A [KDL Schema](https://github.com/kdl-org/kdl/blob/main/SCHEMA-SPEC.md) of the alibi file format,
+  `schemas/alibi-file.kdl-schema.kdl`, for tools that read alibi files without running Alibi.
+
+### Changed
+
+- **Breaking:** Alibi chooses the files it checks by each alibi file's glob alone, and no longer needs git. It reads the
+  files on disk, including those that git ignores and those in submodules and other repositories inside the project, so
+  narrow a glob that reaches build output. An alibi goes stale if git's name for its file differs from the name on disk,
+  as it can in letter case on macOS and Windows: remove that alibi, and add it again. Every path starts at the
+  folder where you run Alibi, so run it at the top of the project. A check, `alibi init`, `alibi add`, and
+  `alibi remove --stale` refuse an alibi file outside that folder.
+- **Breaking:** Alibi skips `.git/` and `node_modules/` at any depth, and `vendor/`, `tmp/`, and `target/` at the
+  project root. To check the files in one, spell its name in the glob, as in `vendor/our_gem/**/*.rb`.
+- **Breaking:** A glob with a `**` that isn't a whole name with a `/` after it is an error in a command that reads the
+  project. Such a glob can leave out files in deeper folders, as `lib/**` and `lib/**.rb` did. No command changes a
+  glob: write a new alibi file with `alibi init` and `--files=lib/**/*`, and add its alibis again. `alibi list`
+  still prints the old ones.
+- **Breaking:** In a command that reads the project, a glob's braces may stand for at most 1000 alternatives, and a glob
+  may hold at most 100 `{`.
+- **Breaking:** Alibi runs on Ruby 4.1.0, and accepts some patterns that it refused, such as `^(?!\s*#).*TODO`, because
+  this Ruby can match them in linear time. The message about a pattern that it refuses no longer lists nested
+  quantifiers, or a quantifier followed by more of the pattern inside a lookahead, among the common causes.
+- **Breaking:** The macOS build needs macOS 26 or later, where 0.5.3 needed macOS 14.
+- The build for x86-64 Linux with glibc runs on glibc 2.28 or later, such as Debian 10's, where 0.5.3 needed glibc 2.38.
+- **Breaking:** The build for ARM64 Linux with glibc is for glibc 2.39 or later, where 0.5.3's was for 2.38 or later.
+  The Windows build is for Windows 11 or later.
+- **Breaking:** The help of `alibi add`, `amend`, `init`, `list`, and `remove` links to the command-line reference.
+
+### Fixed
+
+- **Breaking:** When `alibi init`, `alibi add`, or `alibi remove --stale` can't read a folder of the project, or
+  `alibi add` or `alibi remove --stale` can't read a file, it says so in one line, with exit status 2, where it ended
+  with a backtrace.
+- **Breaking:** Alibi checks a project with a non-ASCII folder name when `LC_ALL` is `C` or `POSIX`, where it ended with
+  a backtrace.
+- **Breaking:** A folder that Alibi can't read, and that the glob doesn't reach, no longer stops a check outside a git
+  repository.
+- **Breaking:** On Windows, Alibi checks a project outside a git repository that you reach through a symlink or a
+  junction, where every glob matched no file.
+
 ## [0.5.3] - 2026-12-05
 
 ### Added
