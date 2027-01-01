@@ -4,13 +4,32 @@ module Alibi
     class Alternative
       FLAGS: Integer
 
+      # What a segment holds when splitting the glob at each `/` may not give the segments
+      # that File.fnmatch? reads.
+      UNSURE: Regexp
+
       @text: String
+      # The segments before the last, which name folders.
+      @folders: Array[String]
+
+      # The folders before the first `**`, or before the first that splitting at `/` may have
+      # read wrong.
+      @fixed: Array[String]
 
       # The alternative +text+, which has no braces to expand.
       def initialize: (String text) -> void
 
-      # Whether it matches +path+, from the project root.
+      # Whether it matches +path+, from the project root, with every skipped folder on the way
+      # to it spelled.
       def match?: (String path) -> bool
+
+      # Whether it could match a file in +folder+, from the project root, or below it, or it
+      # can't tell.
+      def enters?: (String folder) -> bool
+
+      private def open?: (Array[String] names) -> bool
+
+      private def reaches?: (Array[String] names) -> bool
     end
   end
 end

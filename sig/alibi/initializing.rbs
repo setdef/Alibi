@@ -10,7 +10,7 @@ module Alibi
   # === Examples
   #
   #   request = Alibi::Request.new(Alibi::UsageSpec.new.read(%w[init todo.kdl --files lib/**/*.rb --pattern TODO]))
-  #   locating = Alibi::Locating.new(folder: Dir.pwd, projects: Alibi::Projects.new(Dir.pwd))
+  #   locating = Alibi::Locating.new(folder: Dir.pwd, project: Alibi::Project.new(Dir.pwd))
   #   Alibi::Initializing.new(request.init, locating:, asking: Alibi::Asking.new, out: $stdout).run
   #   # prints "wrote todo.kdl; to check it, run alibi todo.kdl"
   #   # => 0
@@ -36,7 +36,7 @@ module Alibi
 
     private def write: (String name) -> void
 
-    private def alibi_file: (String name) -> AlibiFile
+    private def alibi_file: () -> AlibiFile
 
     private def ask: () -> String
   end

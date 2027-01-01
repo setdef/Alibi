@@ -14,8 +14,8 @@ class CommandLineListTest < Minitest::Test
 
   # A project that fails the test when asked for anything, since listing needs no project.
   class NoProject
-    def containing(folder)
-      raise(ArgumentError, "listing asked for the project of #{folder}")
+    def paths(_glob)
+      raise(ArgumentError, "listing asked for the project's files")
     end
   end
 
@@ -125,7 +125,7 @@ class CommandLineListTest < Minitest::Test
     write(["list", TOTAL])
     project = MemoryProject.new(["src/a.c", "x = 1\n"])
 
-    command_line = Alibi::CommandLine.new(out: @out, err: @err, folder: @folder, projects: project)
+    command_line = Alibi::CommandLine.new(out: @out, err: @err, folder: @folder, project:)
 
     assert_equal(1, command_line.run(["--", "list"]))
     assert_match(/\Alist: failed: 1 alibi in 1 file/, without_answers(@out.string))
@@ -139,6 +139,6 @@ class CommandLineListTest < Minitest::Test
   end
 
   private def run_with(*arguments)
-    Alibi::CommandLine.new(out: @out, err: @err, folder: @folder, projects: NoProject.new).run(arguments)
+    Alibi::CommandLine.new(out: @out, err: @err, folder: @folder, project: NoProject.new).run(arguments)
   end
 end

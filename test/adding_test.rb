@@ -26,7 +26,7 @@ class AddingTest < Minitest::Test
   private def adding(
     request = Alibi::AddRequest.new(Alibi::UsageSpec.new.read(["add", "todo.kdl", "lib/a.rb:1", *answer_flags]))
   )
-    locating = Alibi::Locating.new(folder: @folder, projects: @projects)
+    locating = Alibi::Locating.new(folder: @folder, project: @projects)
     asking = Alibi::Asking.new(stdin: StringIO.new, terminal: false, folder: @folder)
     Alibi::Adding.new(request, locating:, asking:, out: @out)
   end

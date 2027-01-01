@@ -7,6 +7,12 @@ module Alibi
   # braces list alternatives, as in `{lib,test}/**/*.rb`. Paths use `/` between folders
   # on every system.
   #
+  # Alibi skips the folders `.git` and `node_modules` at any depth, and `vendor` and `tmp`
+  # directly under the project root, unless an alternative spells the folder's name as a
+  # whole segment, as `vendor/our_gem/**/*.rb` spells `vendor`. A name it spells is open at
+  # every depth that the alternative reaches, and a skipped name it doesn't spell stays
+  # skipped, also inside a folder it opened.
+  #
   # === Examples
   #
   #   Alibi::Glob.new("lib/**/*.rb").select(["lib/alibi.rb", "lib/alibi/glob.rb", "test/glob_test.rb"])
@@ -27,6 +33,11 @@ module Alibi
 
     # The +paths+ the glob matches, in their order.
     def select: (Array[String] paths) -> Array[String]
+
+    # Whether a walk of the project has to enter the folder +folder+, from the root: whether
+    # a file in it, or below it, could be one the glob matches. It answers yes when it can't
+    # tell.
+    def enters?: (String folder) -> bool
 
     # The glob as the alibi file has it.
     def to_s: () -> String

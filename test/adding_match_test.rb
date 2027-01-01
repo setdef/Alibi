@@ -44,7 +44,7 @@ class AddingMatchTest < Minitest::Test
   end
 
   private def checked
-    Alibi::Locating.new(folder: @folder, projects: @projects).checked_alibi_file("todo.kdl")
+    Alibi::Locating.new(folder: @folder, project: @projects).checked_alibi_file("todo.kdl")
   end
 
   private def queue_alibi(snippet)

@@ -25,8 +25,8 @@ module Alibi
     end
 
     private def stale_in(alibi_file, name)
-      # The check is what calls an alibi stale, so it runs against the project, which needs git, as a check does.
-      stale = alibi_file.check(@locating.project_of(name), name:).stale
+      # The check is what calls an alibi stale, so it runs against the project, as a check does.
+      stale = alibi_file.check(@locating, name:).stale
       raise(Error, none_stale) if stale.empty?
 
       Removal.new(alibi_file, stale, adjective: "stale")

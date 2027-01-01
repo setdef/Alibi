@@ -78,7 +78,7 @@ case "$printed" in
 esac
 
 # alibi init --example reads examples/alibi/, which comes in the archive too. An example that doesn't exist is an error
-# that lists the names there are, so it shows that they came, and it needs no git, which this run's PATH lacks.
+# that lists the names there are, so it shows that they came.
 printed=$(expect 2 init smoke.kdl --example none)
 case "$printed" in
   *"the examples are "*"rubocop-disable-never"*) echo "alibi init --example: lists its examples" ;;

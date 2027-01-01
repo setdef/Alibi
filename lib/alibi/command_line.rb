@@ -2,10 +2,10 @@
 
 module Alibi
   class CommandLine
-    def initialize(out:, err:, folder: Dir.pwd, projects: Projects.new(folder), asking: Asking.new(folder:))
+    def initialize(out:, err:, folder: Dir.pwd, project: Project.new(folder), asking: Asking.new(folder:))
       @out = out
       @err = err
-      @locating = Locating.new(folder:, projects:)
+      @locating = Locating.new(folder:, project:)
       @asking = asking
     end
 
@@ -39,7 +39,7 @@ module Alibi
 
     private def check_or_list(request)
       files = @locating.alibi_files(request, err: @err)
-      return Checking.new(files, projects: @locating, out: @out).run unless request.list?
+      return Checking.new(files, project: @locating, out: @out).run unless request.list?
 
       Listing.new(files, ids: request.ids, out: @out, err: @err).run
     end

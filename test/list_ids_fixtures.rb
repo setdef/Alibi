@@ -70,6 +70,6 @@ module ListIdsFixtures
   end
 
   private def run_with(*arguments)
-    Alibi::CommandLine.new(out: @out, err: @err, folder: @folder, projects: Object.new).run(arguments)
+    Alibi::CommandLine.new(out: @out, err: @err, folder: @folder, project: Object.new).run(arguments)
   end
 end

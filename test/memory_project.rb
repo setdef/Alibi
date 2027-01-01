@@ -1,22 +1,17 @@
 # frozen_string_literal: true
 
-# Stands in for Alibi::Project, and for the class itself, in memory: a project
-# whose files are the given pairs of path and bytes, whatever folder holds the
-# alibi file.
+# A project whose files are held in memory, as Alibi::Project holds those of a folder. It counts the checks, each of which
+# asks it for its paths once.
 class MemoryProject
-  attr_reader(:folders)
+  attr_reader(:checks)
 
   def initialize(*files)
     @files = files.to_h
-    @folders = []
+    @checks = 0
   end
 
-  def containing(folder)
-    @folders << folder
-    self
-  end
-
-  def paths
+  def paths(_glob)
+    @checks += 1
     @files.keys
   end
 

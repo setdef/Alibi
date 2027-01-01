@@ -80,6 +80,6 @@ class CommandLineOptionsTest < Minitest::Test
   end
 
   private def run_with(*arguments)
-    Alibi::CommandLine.new(out: @out, err: @err, projects: MemoryProject.new).run(arguments)
+    Alibi::CommandLine.new(out: @out, err: @err, project: MemoryProject.new).run(arguments)
   end
 end

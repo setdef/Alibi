@@ -1,21 +1,21 @@
 module Alibi
-  # The check of the alibi files a command line names: each is checked against the project
-  # that holds it, and its verdict is written when it is reached.
+  # The check of the alibi files a command line names: each is checked against the project,
+  # and its verdict is written when it is reached.
   #
   # === Examples
   #
   #   files = Alibi::AlibiFiles.new([".config/alibi/todos.kdl"], folder: ".", err: $stderr)
-  #   Alibi::Checking.new(files, projects: Alibi::Projects.new("."), out: $stdout).run
+  #   Alibi::Checking.new(files, project: Alibi::Project.new("."), out: $stdout).run
   #   # prints ".config/alibi/todos.kdl: passed: no matches in 14 files"
   #   # => 0
   class Checking
     @files: AlibiFiles
-    @projects: _Projects
+    @project: _Project
     @out: IO | StringIO
 
-    # The check of +files+, each against the project that +projects+ finds for the folder of
-    # its alibi file, writing to +out+, which takes anything with a +puts+ method.
-    def initialize: (AlibiFiles files, projects: _Projects, out: IO | StringIO) -> void
+    # The check of +files+, each against +project+, writing to +out+, which takes anything
+    # with a +puts+ method.
+    def initialize: (AlibiFiles files, project: _Project, out: IO | StringIO) -> void
 
     # Checks each alibi file in order, writes its verdict as a Report before it checks the
     # next, and returns the exit status for all of them, as ExitStatus.of gives it: 0 when

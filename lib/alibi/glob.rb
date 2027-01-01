@@ -14,6 +14,10 @@ module Alibi
       paths.select { |path| matched?(path) }
     end
 
+    def enters?(folder)
+      @alternatives.any? { |alternative| alternative.enters?(folder) }
+    end
+
     def to_s
       @text
     end

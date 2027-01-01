@@ -67,7 +67,7 @@ module Alibi
     end
 
     def files_in(project)
-      paths = @glob.select(project.paths)
+      paths = @glob.select(project.paths(@glob))
       return paths unless paths.empty?
 
       # An alibi file that checks nothing most likely has a mistyped glob.

@@ -16,9 +16,9 @@ class CommandLineTest < Minitest::Test
   NONE = "alibi: no alibi files in .config/alibi/: add one there, or name one on the command line\n"
   private_constant(:TODOS, :FIXMES, :FIXED, :NONE)
 
-  # A project that Ctrl-C interrupts while Alibi asks for it.
+  # A project that Ctrl-C interrupts while Alibi lists its files.
   class InterruptedProject
-    def containing(_folder)
+    def paths(_glob)
       raise(Interrupt)
     end
   end
@@ -53,14 +53,6 @@ class CommandLineTest < Minitest::Test
       lib/b.rb:3: # FIXME too
     OUT
     assert_empty(@err.string)
-  end
-
-  def test_looks_for_the_project_from_the_folder_of_the_alibi_file
-    write(["concerns/todos.kdl", TODOS])
-
-    run_with("concerns/todos.kdl")
-
-    assert_equal([File.join(@folder, "concerns")], @projects.folders)
   end
 
   def test_an_invalid_alibi_file_is_an_error_that_names_it
@@ -123,7 +115,7 @@ class CommandLineTest < Minitest::Test
   def test_ctrl_c_is_one_line_on_standard_error_and_status_130_with_no_backtrace
     write(["todos.kdl", TODOS])
 
-    command_line = Alibi::CommandLine.new(out: @out, err: @err, folder: @folder, projects: InterruptedProject.new)
+    command_line = Alibi::CommandLine.new(out: @out, err: @err, folder: @folder, project: InterruptedProject.new)
     status = command_line.run(["todos.kdl"])
 
     assert_equal(130, status)
@@ -139,6 +131,6 @@ class CommandLineTest < Minitest::Test
   end
 
   private def run_with(*arguments)
-    Alibi::CommandLine.new(out: @out, err: @err, folder: @folder, projects: @projects).run(arguments)
+    Alibi::CommandLine.new(out: @out, err: @err, folder: @folder, project: @projects).run(arguments)
   end
 end

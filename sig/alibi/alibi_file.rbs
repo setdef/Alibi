@@ -3,7 +3,7 @@ module Alibi
   # file by its path. Alibi::Project is one, and a test can pass another.
   interface _Project
     # The paths of the project's files, from the project root.
-    def paths: () -> Array[String]
+    def paths: (Glob glob) -> Array[String]
 
     # The file at +path+, one of #paths.
     def file: (String path) -> ProjectFile
@@ -47,7 +47,7 @@ module Alibi
   # === Examples
   #
   #   alibi_file = Alibi::AlibiFile.parse(File.binread(".config/alibi/todos.kdl"))
-  #   alibi_file.check(Alibi::Projects.new(Dir.pwd).containing(".config/alibi")).passed?
+  #   alibi_file.check(Alibi::Project.new(Dir.pwd)).passed?
   #   # => true
   class AlibiFile
     @glob: Glob

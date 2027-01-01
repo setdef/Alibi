@@ -83,7 +83,6 @@ Each [release](https://github.com/setdef/Alibi/releases) has a build for each of
 
 Alibi has no build for Windows on ARM64 or for macOS on Intel.
 
-- **git** has to be on the `PATH` for each command that reads the project: a check, `alibi init`, `alibi add`, and `alibi remove --stale`, which checks too. Alibi runs git to learn whether a folder is in a git working tree, and to list its files. Without git, such a command is an error with exit status 2, since walking the folder instead would read build output that git leaves out. `alibi list`, `alibi amend`, and `alibi remove` with IDs read only the alibi file, and need no git.
 - **libgcc,** for the musl builds, which load `libgcc_s.so.1` from the system. On Alpine, `apk add libgcc` installs it.
 - **An editor,** named by `$VISUAL` or else `$EDITOR`, is where a person at a terminal answers Alibi's questions. It has to wait until you close the file, as `code --wait` does. Without one, give each answer in a file.
 - **A glob or a pattern on a command line** is written `--files=GLOB` or `--pattern=REGEX`, with the whole word in double quotes, as the examples here show. On Windows, Ruby expands a wildcard in an argument, whatever the quotes around it, unless the word starts with `--`. `--files GLOB`, with a space, is accepted too, but there Ruby may expand the glob, or a pattern with a wildcard in it, before Alibi reads it.
@@ -146,7 +145,7 @@ lib/ledger.rb:6:   def close(period) # rubocop:disable Naming/PredicateMethod
 
 An argument with a `.` or a `/` in it is an alibi file, and so is every argument after `--`. An argument with neither, such as `alibi unsafe`, is an error that says to write `./unsafe` for a file of that name. `add`, `amend`, `init`, `list`, and `remove` are commands only as the first argument, so no command added later can change what a command line with a file in it does.
 
-For each alibi file, Alibi prints one line on standard output that says whether it passed and how many files it checked, then a line for each failure. A match with no alibi gets `PATH:LINE: TEXT`, which editors link to and `grep` finds. Paths start at the project root: the top of the git working tree that holds the alibi file. Alibi prints no color. It shows a control character from a file, other than a tab, as an escape such as `\x1B`, and so too each character that would reorder or break the line around it.
+For each alibi file, Alibi prints one line on standard output that says whether it passed and how many files it checked, then a line for each failure. A match with no alibi gets `PATH:LINE: TEXT`, which editors link to and `grep` finds. Paths start at the project root, which is the folder where you run Alibi. Alibi prints no color. It shows a control character from a file, other than a tab, as an escape such as `\x1B`, and so too each character that would reorder or break the line around it.
 
 An alibi file passes when every match has exactly one alibi and every alibi excuses exactly one match. Besides a match with no alibi, these fail, each on a line that says what to do:
 
@@ -154,7 +153,14 @@ An alibi file passes when every match has exactly one alibi and every alibi excu
 - **An ambiguous alibi,** whose snippet occurs more than once in its file. It excuses none of those places.
 - **A match with several alibis,** when their snippets overlap.
 
-Alibi checks the files git lists: the files it tracks, and the untracked ones it doesn't ignore, so a new file counts before you stage it. It skips a symlink and a submodule. Outside a git working tree, the project root is the folder where you run Alibi, and Alibi reads every regular file under it, with no `.gitignore` read, so write the glob for the folders you mean. Alibi reads each file as UTF-8, with each CRLF as LF, so a Windows checkout gets the same answer as Linux. A matched file that isn't valid UTF-8, such as an image, is an error: write the glob so that it matches only text files.
+Alibi checks the files on disk that an alibi file's glob matches under the project root. Run it at the top of the project: every glob and every path starts there, wherever the alibi file is. Alibi asks no version control which files there are, so a glob reaches build output and other ignored files; write it for the folders you mean. It skips these folders:
+
+- `.git/` and `node_modules/`, at any depth.
+- `vendor/` and `tmp/`, directly under the project root only, so that it checks `lib/tmp/`.
+
+A glob that spells a skipped folder's name reaches into it: `vendor/our_gem/**/*.rb` checks the files in `vendor/our_gem/`. Each alternative of braces counts by itself, and a skipped folder that an alternative doesn't spell stays skipped, such as `vendor/our_gem/node_modules/` for that glob.
+
+Alibi opens only the folders a glob can reach. It never follows a symlink, and it reads each file as UTF-8, with each CRLF as LF, so a Windows checkout gets the same answer as Linux. A matched file that isn't valid UTF-8, such as an image, is an error: write the glob so that it matches only text files. So is a folder that the glob reaches and Alibi can't read.
 
 #### Exit statuses
 
@@ -162,7 +168,7 @@ Alibi checks the files git lists: the files it tracks, and the untracked ones it
 | --- | --- |
 | 0 | Every alibi file passed, or a command did what it was asked, or the command line was `--version` or `--help`. |
 | 1 | An alibi file failed, and none had an error. Only a check exits with 1. |
-| 2 | An error, which outweighs a failure: a command line Alibi can't use; an alibi file that is missing, unreadable, written by hand, or isn't valid; a glob that matches no file; a pattern Alibi refuses; a matched file that isn't UTF-8 text; no `git` on the `PATH`; or a bare `alibi` with no `*.kdl` file in `.config/alibi/`. A command that writes an alibi file writes nothing when it exits with 2, except that a walk keeps the alibis it wrote before the error. |
+| 2 | An error, which outweighs a failure: a command line Alibi can't use; an alibi file that is missing, unreadable, written by hand, or isn't valid; a glob that matches no file; a pattern Alibi refuses; a matched file that isn't UTF-8 text; or a bare `alibi` with no `*.kdl` file in `.config/alibi/`. A command that writes an alibi file writes nothing when it exits with 2, except that a walk keeps the alibis it wrote before the error. |
 | 130 | You pressed Ctrl-C. Alibi writes `alibi: interrupted`, with no backtrace, and leaves no file half written. On Linux and macOS it ends by SIGINT, so a shell loop or an `&&` chain stops too; on Windows it exits with 130. |
 
 With several alibi files, Alibi checks each one, and the highest status wins: an error in one alibi file doesn't stop it from checking the others.
@@ -186,7 +192,7 @@ $ alibi init .config/alibi/breakpoint-never.kdl "--files=lib/**/*.rb" "--pattern
 wrote .config/alibi/breakpoint-never.kdl; to check it, run alibi .config/alibi/breakpoint-never.kdl
 ```
 
-- **`--files=GLOB`** is the glob of the files the alibi file applies to, from the project root. `*` matches any part of a name, a name that starts with a dot included, `**/` matches any number of folders, and braces list alternatives, as in `{lib,test}/**/*.rb`. Write `/` between folders on every system.
+- **`--files=GLOB`** is the glob of the files the alibi file applies to, from the project root, minus the [folders Alibi skips](#running-alibi). `*` matches any part of a name, a name that starts with a dot included, `**/` matches any number of folders, and braces list alternatives, as in `{lib,test}/**/*.rb`. Write `/` between folders on every system.
 - **`--pattern=REGEX`** is a [Ruby regular expression](https://docs.ruby-lang.org/en/master/Regexp.html) that Alibi runs over the whole text of each file. It can span lines, and a match on several lines is shown at the line where it starts. `^` and `$` match at each line. Write flags inline, such as `(?i)` to ignore case, or `(?m)` to let `.` match a line break.
 - **The about** says what the alibi file bans, and why the project bans it, for a reader who wasn't there. It comes from the file you give `--about-file`, with `-` for standard input, or, at a terminal, from your editor. With `--no-input`, or with no terminal, `alibi init` opens no editor, and an about that no file gives is an error.
 - **`--example NAME`** takes the glob, the pattern, and the about from an example, and asks nothing. Add `--files=GLOB` to fit its glob to your folders.
@@ -342,7 +348,7 @@ alibi 0a916d4 lib/invoice.rb
 
 An alibi's ID is the first seven hexadecimal digits of a SHA-256 digest of its path, its snippet without the indent, and its occurrence, so it changes only when those do. Alibi refers to an alibi by its ID in every line it prints about it, and a failure line ends with the `alibi list` command line that shows it. When two alibis in one alibi file start with the same seven digits, Alibi shows each with as many digits as tell them apart, as git does with a short commit hash. Each alibi in the file holds a copy of its ID, so `grep` finds it.
 
-With several alibi files, each one's name comes before its alibis. `alibi list` reads only the alibi files, so it needs no git and works on a glob that matches nothing. It exits with 2 when an alibi file can't be read, or an ID start picks no alibi or several, and lists the rest.
+With several alibi files, each one's name comes before its alibis. `alibi list` reads only the alibi files, so it works on a glob that matches nothing. It exits with 2 when an alibi file can't be read, or an ID start picks no alibi or several, and lists the rest.
 
 #### Reviewing a change to an alibi file
 
@@ -404,7 +410,7 @@ $ alibi amend .config/alibi/rubocop-disable-never.kdl 0a916d4 --reason-file new-
 alibi: no answer of the alibi 0a916d4 changed, so nothing was written: give one of --tried-file, --evidence-file, --unfixable-file, or --reason-file a file with an answer that differs from the one it has, or leave the alibi as it is
 ```
 
-The alibi keeps its path, snippet, and occurrence, and so its ID. `alibi amend` reads only the alibi file, and needs no git. Its editor's file starts from the old answer, and shows the alibi as `alibi ID PATH` above the question. When a line of the old answer starts with `#`, Alibi marks the file's comment lines with another character, and says which, so that no line of your answer is dropped. An empty answer stops the command, with nothing written. `alibi amend` refuses a reason that another alibi has, and an ID that several alibis share, since it can't tell which to change: take them out with `alibi remove`, and add the alibi again. To change an alibi's snippet, remove it and add it again.
+The alibi keeps its path, snippet, and occurrence, and so its ID. `alibi amend` reads only the alibi file. Its editor's file starts from the old answer, and shows the alibi as `alibi ID PATH` above the question. When a line of the old answer starts with `#`, Alibi marks the file's comment lines with another character, and says which, so that no line of your answer is dropped. An empty answer stops the command, with nothing written. `alibi amend` refuses a reason that another alibi has, and an ID that several alibis share, since it can't tell which to change: take them out with `alibi remove`, and add the alibi again. To change an alibi's snippet, remove it and add it again.
 
 ### Removing alibis
 
@@ -415,7 +421,7 @@ $ alibi remove .config/alibi/rubocop-disable-never.kdl 31c3615
 removed the alibi 31c3615 from .config/alibi/rubocop-disable-never.kdl; to check it, run alibi .config/alibi/rubocop-disable-never.kdl
 ```
 
-An alibi goes stale when the code it excuses changes: fixing the code removes the match, and any other change to the snippet's lines leaves a match with no alibi. Either way, the check fails until the alibi is gone. `alibi remove FILE.kdl --stale` takes out every stale alibi, which it finds by checking the project, so it needs git. Here someone changed `def total(lines)` to `def total(lines, rate)`, and the match is still necessary, so it gets a new alibi, with a new ID:
+An alibi goes stale when the code it excuses changes: fixing the code removes the match, and any other change to the snippet's lines leaves a match with no alibi. Either way, the check fails until the alibi is gone. `alibi remove FILE.kdl --stale` takes out every stale alibi, which it finds by checking the project. Here someone changed `def total(lines)` to `def total(lines, rate)`, and the match is still necessary, so it gets a new alibi, with a new ID:
 
 ```console
 $ alibi

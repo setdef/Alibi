@@ -2,15 +2,15 @@
 
 module Alibi
   class Checking
-    def initialize(files, projects:, out:)
+    def initialize(files, project:, out:)
       @files = files
-      @projects = projects
+      @project = project
       @out = out
       freeze
     end
 
     def run
-      passes = Verdicts.new(@files, projects: @projects).map do |name, verdict, advice|
+      passes = Verdicts.new(@files, project: @project).map do |name, verdict, advice|
         Report.new(name, verdict, advice).write(@out)
         verdict.passed?
       end

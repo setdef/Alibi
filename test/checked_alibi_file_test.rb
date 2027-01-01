@@ -13,24 +13,9 @@ class CheckedAlibiFileTest < Minitest::Test
   ANSWERS = { tried: "Tried.", evidence: "Issue #1.", unfixable: "Fixed.", reason: "Because." }.freeze
   private_constant(:ANSWERS)
 
-  # A project that counts how many times a check asks it for its paths, which each check does once.
-  class CountingProject < MemoryProject
-    attr_reader(:checks)
-
-    def initialize(*)
-      super
-      @checks = 0
-    end
-
-    def paths
-      @checks += 1
-      super
-    end
-  end
-
   def setup
     @folder = Dir.mktmpdir("alibi-checked-")
-    @project = CountingProject.new(["lib/a.rb", "x # TODO\ny # TODO\n"])
+    @project = MemoryProject.new(["lib/a.rb", "x # TODO\ny # TODO\n"])
     File.binwrite(File.join(@folder, "todo.kdl"), Alibi::Formats.one.write(alibi_file))
   end
 

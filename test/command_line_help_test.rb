@@ -63,6 +63,6 @@ class CommandLineHelpTest < Minitest::Test
   private def run_with(*arguments)
     @out = StringIO.new
     @err = StringIO.new
-    Alibi::CommandLine.new(out: @out, err: @err, projects: MemoryProject.new).run(arguments)
+    Alibi::CommandLine.new(out: @out, err: @err, project: MemoryProject.new).run(arguments)
   end
 end

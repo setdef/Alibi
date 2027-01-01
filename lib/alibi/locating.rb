@@ -2,19 +2,15 @@
 
 module Alibi
   class Locating
-    def initialize(folder:, projects:)
+    def initialize(folder:, project:)
       @folder = folder
-      @projects = projects
+      @project = project
       freeze
     end
 
     def alibi_files(request, err:)
       names = request.alibi_files { AlibiFolder.new(@folder).names }
       AlibiFiles.new(names, folder: @folder, err:)
-    end
-
-    def containing(folder)
-      @projects.containing(folder)
     end
 
     def new_file(name)
@@ -26,14 +22,15 @@ module Alibi
     end
 
     def checked_alibi_file(name)
-      CheckedAlibiFile.new(existing_file(name), project_of(name), name)
+      CheckedAlibiFile.new(existing_file(name), @project, name)
     end
 
-    def project_of(name)
-      # The folders above an alibi file that isn't written yet may not exist, and git knows only those that do.
-      folder = File.dirname(File.absolute_path(name, @folder))
-      folder = File.dirname(folder) until Dir.exist?(folder)
-      containing(folder)
+    def paths(glob)
+      @project.paths(glob)
+    end
+
+    def file(path)
+      @project.file(path)
     end
   end
 end

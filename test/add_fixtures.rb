@@ -67,7 +67,7 @@ module AddFixtures
   private def run_with(*arguments, stdin: "", terminal: false, launch: RecordingLaunch.new, visual: "vim")
     editor = Alibi::Editor.new(env: Variables.new(visual:), launch:, tmpdir: Dir.tmpdir)
     asking = Alibi::Asking.new(stdin: StringIO.new(stdin), editor:, terminal:, folder: @folder)
-    Alibi::CommandLine.new(out: @out, err: @err, folder: @folder, projects: @projects, asking:).run(arguments)
+    Alibi::CommandLine.new(out: @out, err: @err, folder: @folder, project: @projects, asking:).run(arguments)
   end
 
   private def add(address = "lib/a.rb:1", answers = ANSWERS)

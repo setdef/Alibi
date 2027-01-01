@@ -29,6 +29,6 @@ class CommandLineUnreadableTest < Minitest::Test
   end
 
   private def run_with(name)
-    Alibi::CommandLine.new(out: StringIO.new, err: @err, folder: @folder, projects: MemoryProject.new).run([name])
+    Alibi::CommandLine.new(out: StringIO.new, err: @err, folder: @folder, project: MemoryProject.new).run([name])
   end
 end

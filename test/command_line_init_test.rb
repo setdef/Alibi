@@ -23,7 +23,7 @@ class CommandLineInitTest < Minitest::Test
 
   def test_reads_a_relative_file_of_answers_from_its_folder_when_it_is_given_no_asking
     File.write(File.join(@folder, "why.txt"), "#{ABOUT}\n")
-    command_line = Alibi::CommandLine.new(out: @out, err: @err, folder: @folder, projects: @projects)
+    command_line = Alibi::CommandLine.new(out: @out, err: @err, folder: @folder, project: @projects)
 
     assert_equal(0, command_line.run(["init", "todo.kdl", *FLAGS, "--about-file", "why.txt"]))
     assert_equal(WRITTEN, written("todo.kdl"))
@@ -89,14 +89,6 @@ class CommandLineInitTest < Minitest::Test
         "lib/b.rb:1: x # TODO\n",
       @out.string
     )
-  end
-
-  def test_looks_for_the_project_from_the_folder_the_alibi_file_goes_in_or_the_nearest_one_that_exists
-    init("a/b/todo.kdl")
-    FileUtils.mkdir_p(File.join(@folder, "c"))
-    init("c/todo.kdl")
-
-    assert_equal([@folder, File.join(@folder, "c")], @projects.folders)
   end
 
   def test_a_name_that_starts_with_a_tilde_is_a_file_of_that_name_as_for_a_check

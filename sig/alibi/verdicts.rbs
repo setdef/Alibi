@@ -1,22 +1,21 @@
 module Alibi
   # The verdicts on the alibi files of a command line, one for each file that can be read,
-  # each checked against the project that holds the alibi file when it is asked for.
+  # each checked against the project when it is asked for.
   #
   # === Examples
   #
   #   files = Alibi::AlibiFiles.new([".config/alibi/todos.kdl"], folder: ".", err: $stderr)
-  #   verdicts = Alibi::Verdicts.new(files, projects: Alibi::Projects.new("."))
+  #   verdicts = Alibi::Verdicts.new(files, project: Alibi::Project.new("."))
   #   verdicts.map { |name, verdict, _advice| [name, verdict.passed?] }
   #   # => [[".config/alibi/todos.kdl", true]]
   class Verdicts
     include Enumerable[[String, Verdict, Advice]]
 
     @files: AlibiFiles
-    @projects: _Projects
+    @project: _Project
 
-    # The verdicts on +files+, each checked against the project that +projects+ finds for
-    # the folder of its alibi file.
-    def initialize: (AlibiFiles files, projects: _Projects) -> void
+    # The verdicts on +files+, each checked against +project+.
+    def initialize: (AlibiFiles files, project: _Project) -> void
 
     # Yields the name, as the command line gave it, the Verdict of each alibi file, and the
     # Advice for its matches with no alibi, in order. It checks each file when it reaches

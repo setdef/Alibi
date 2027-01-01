@@ -1,34 +1,28 @@
 module Alibi
-  # A listing of paths, as a Project takes it: Alibi::GitListing and Alibi::FolderListing
-  # are two.
-  interface _Listing
-    # The paths of the files, from the project root, with `/` between folders.
-    def paths: () -> Array[String]
-  end
-
-  # The files Alibi may read in a project: the regular files its listing names.
+  # The files Alibi may read in a project: the regular files under the folder where Alibi
+  # runs, found on disk. Alibi asks no version control about them.
   #
-  # A symlink, a folder, a submodule, and a file that no longer exists are not among
-  # them, whatever the listing says.
+  # A symlink, a folder, and a file that no longer exists are not among them. Nor are the
+  # files that the glob it is asked about leaves in a skipped folder, as Glob says.
   #
   # === Examples
   #
-  #   project = Alibi::Projects.new(Dir.pwd).containing(".config/alibi")
-  #   project.paths
-  #   # => [".gitignore", "lib/alibi.rb", "lib/alibi/glob.rb"]
+  #   project = Alibi::Project.new(Dir.pwd)
+  #   project.paths(Alibi::Glob.new("lib/**/*.rb"))
+  #   # => ["lib/alibi.rb", "lib/alibi/glob.rb"]
   #   project.file("lib/alibi.rb").line_texts.first
   class Project
     @root: String
-    @listing: _Listing
 
-    # The project whose root is the folder +root+ and whose files +listing+ names.
-    def initialize: (String root, _Listing listing) -> void
+    # The project whose root is the folder +root+.
+    def initialize: (String root) -> void
 
-    # The paths of the project's files, from its root, with `/` between folders, in the
-    # order the listing gives them.
+    # The paths of the files, from the root, with `/` between folders, sorted, in the folders
+    # that +glob+ enters. Not every one is a file that +glob+ matches.
     #
-    # Raises Error when the listing can't be made, as it can't when the root is gone.
-    def paths: () -> Array[String]
+    # Raises SystemCallError when the root is gone, or when a folder that +glob+ enters can't
+    # be read, since a check that skipped it would pass on files it never saw.
+    def paths: (Glob glob) -> Array[String]
 
     # The file at +path+, from the root, one of #paths.
     #
@@ -36,6 +30,8 @@ module Alibi
     # be read.
     def file: (String path) -> ProjectFile
 
-    private def regular?: (String path) -> bool
+    private def listed: (String path, String relative, Glob glob) -> String?
+
+    private def passed_by?: (String path, String relative, Glob glob) -> bool
   end
 end

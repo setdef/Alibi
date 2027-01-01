@@ -1,0 +1,30 @@
+module Alibi
+  class Glob
+    # The folders on the way to a file, or down to a folder, from the project root, some of
+    # which Alibi skips: `.git` and `node_modules` at any depth, and `vendor` and `tmp`
+    # directly under the root.
+    #
+    # === Examples
+    #
+    #   folders = Alibi::Glob::Folders.new(Alibi::Glob::Folders.names("vendor/gem"))
+    #   folders.open_to?(["vendor", "gem"])
+    #   # => true
+    #   folders.open_to?(["**"])
+    #   # => false
+    class Folders
+      SKIPPED: Array[String]
+      SKIPPED_AT_ROOT: Array[String]
+
+      @names: Array[String]
+
+      # The names along +path+, from the project root.
+      def self.names: (String path) -> Array[String]
+
+      # The folders named +names+, from the one under the root down.
+      def initialize: (Array[String] names) -> void
+
+      # Whether each skipped folder among them is one that +spelled+ names.
+      def open_to?: (Array[String] spelled) -> bool
+    end
+  end
+end

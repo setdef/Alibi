@@ -8,24 +8,9 @@ require "add_walk_fixtures"
 class CommandLineAddWalkChecksTest < Minitest::Test
   include AddWalkFixtures
 
-  # A project that counts how many times a check asks it for its paths, which each check does once.
-  class CountingProject < MemoryProject
-    attr_reader(:checks)
-
-    def initialize(*)
-      super
-      @checks = 0
-    end
-
-    def paths
-      @checks += 1
-      super
-    end
-  end
-
   def setup
     super
-    @projects = CountingProject.new(["lib/a.rb", CODE], ["test/a.rb", "# TODO\n"])
+    @projects = MemoryProject.new(["lib/a.rb", CODE], ["test/a.rb", "# TODO\n"])
   end
 
   def test_checks_the_project_once_at_the_start_and_once_for_each_alibi_it_writes

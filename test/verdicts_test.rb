@@ -47,15 +47,7 @@ class VerdictsTest < Minitest::Test
 
     verdicts_of("a.kdl", "b.kdl").first
 
-    assert_equal(1, @projects.folders.size)
-  end
-
-  def test_looks_for_the_project_from_the_folder_of_each_alibi_file
-    write(["sub/a.kdl", TODOS])
-
-    verdicts_of("sub/a.kdl").to_a
-
-    assert_equal([File.join(@folder, "sub")], @projects.folders)
+    assert_equal(1, @projects.checks)
   end
 
   def test_is_a_collection_of_the_verdicts_it_gives
@@ -73,6 +65,6 @@ class VerdictsTest < Minitest::Test
 
   private def verdicts_of(*names)
     files = Alibi::AlibiFiles.new(names, folder: @folder, err: @err)
-    Alibi::Verdicts.new(files, projects: @projects)
+    Alibi::Verdicts.new(files, project: @projects)
   end
 end

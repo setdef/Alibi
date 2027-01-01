@@ -22,14 +22,14 @@ module Alibi
       # Everything that a check would refuse, and a file that exists, comes before the first question, so that no one
       # answers for an alibi file that can't be written.
       file.refuse_taken
-      file.write(Formats.one.write(alibi_file(name)))
+      file.write(Formats.one.write(alibi_file))
     end
 
-    private def alibi_file(name)
+    private def alibi_file
       starting = Starting.new(@request, Examples.new)
       glob = starting.glob
       pattern = starting.pattern
-      AlibiFile.new(glob:, pattern:).files_in(@locating.project_of(name))
+      AlibiFile.new(glob:, pattern:).files_in(@locating)
       AlibiFile.new(glob:, pattern:, about: starting.about || ask)
     end
 

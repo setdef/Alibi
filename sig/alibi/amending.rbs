@@ -16,7 +16,7 @@ module Alibi
   # === Examples
   #
   #   request = Alibi::Request.new(Alibi::UsageSpec.new.read(%w[amend todo.kdl 0a916d4 --reason-file r.txt]))
-  #   locating = Alibi::Locating.new(folder: Dir.pwd, projects: Alibi::Projects.new(Dir.pwd))
+  #   locating = Alibi::Locating.new(folder: Dir.pwd, project: Alibi::Project.new(Dir.pwd))
   #   Alibi::Amending.new(request.amend, locating:, asking: Alibi::Asking.new, out: $stdout).run
   #   # prints "amended the alibi 0a916d4 in todo.kdl, changing reason; to check it, run alibi todo.kdl"
   #   # => 0

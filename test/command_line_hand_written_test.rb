@@ -73,6 +73,6 @@ class CommandLineHandWrittenTest < Minitest::Test
 
   private def run_with(*arguments)
     projects = MemoryProject.new(["lib/a.rb", "done\n"])
-    Alibi::CommandLine.new(out: @out, err: @err, folder: @folder, projects:).run(arguments)
+    Alibi::CommandLine.new(out: @out, err: @err, folder: @folder, project: projects).run(arguments)
   end
 end

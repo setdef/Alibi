@@ -15,7 +15,7 @@ module Alibi
   # === Examples
   #
   #   request = Alibi::Request.new(Alibi::UsageSpec.new.read(%w[remove todo.kdl 0a916d4]))
-  #   locating = Alibi::Locating.new(folder: Dir.pwd, projects: Alibi::Projects.new(Dir.pwd))
+  #   locating = Alibi::Locating.new(folder: Dir.pwd, project: Alibi::Project.new(Dir.pwd))
   #   Alibi::Removing.new(request.remove, locating:, out: $stdout).run
   #   # prints "removed the alibi 0a916d4 from todo.kdl; to check it, run alibi todo.kdl"
   #   # => 0

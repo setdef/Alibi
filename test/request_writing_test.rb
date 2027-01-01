@@ -7,7 +7,7 @@ require "test_helper"
 # The command that a request asks for, which each command's request says it is, and builds.
 class RequestWritingTest < Minitest::Test
   def setup
-    @locating = Alibi::Locating.new(folder: Dir.pwd, projects: MemoryProject.new)
+    @locating = Alibi::Locating.new(folder: Dir.pwd, project: MemoryProject.new)
     @asking = Alibi::Asking.new(stdin: StringIO.new, terminal: false)
   end
 
