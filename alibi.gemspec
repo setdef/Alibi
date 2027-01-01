@@ -16,9 +16,9 @@ Gem::Specification.new do |spec|
   spec.required_ruby_version = ">= 4.1"
 
   # Reads an alibi file, which is KDL 2.
-  spec.add_dependency("ferro-kdl", "= 0.8.2")
+  spec.add_dependency("ferro-kdl", "= 0.9.0")
   # Reads Alibi's command line, and writes its --help, from alibi.usage.kdl at run time.
-  spec.add_dependency("ferro-usage_lib", "= 0.14.2")
+  spec.add_dependency("ferro-usage_lib", "= 0.15.0")
 
   spec.metadata["rubygems_mfa_required"] = "true"
   spec.metadata["source_code_uri"] = spec.homepage

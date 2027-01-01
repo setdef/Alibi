@@ -15,7 +15,7 @@ module Alibi
       end
 
       def unsafe?
-        # UNSAFE is what KDL 2 forbids anywhere, and every line break it reads but LF. ferro-kdl 0.8.2 lets one
+        # UNSAFE is what KDL 2 forbids anywhere, and every line break it reads but LF. ferro-kdl 0.9.0 lets one
         # forbidden character through, U+007F, but another reader of KDL may not.
         @text.match?(UNSAFE)
       end
