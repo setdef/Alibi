@@ -12,16 +12,24 @@ module Alibi
     end
 
     def paths(glob)
-      prefix = File.join(@root, "")
-      # Find never follows a symlink to a folder. It ignores a folder it can't
-      # read unless told not to, and a check that skipped it would pass on files
-      # it never saw.
-      found = Find.find(@root, ignore_error: false).filter_map { |path| listed(path, path.delete_prefix(prefix), glob) }
-      found.sort!
+      walk(glob).sort!
+    rescue SystemCallError => e
+      # Every command that reads the project answers an Error with one line, where Ruby would end with a backtrace.
+      raise(Error, e.message)
     end
 
     def file(path)
       ProjectFile.new(path, File.binread(File.join(@root, path)))
+    rescue SystemCallError => e
+      raise(Error, e.message)
+    end
+
+    private def walk(glob)
+      prefix = File.join(@root, "")
+      # Find never follows a symlink to a folder. It ignores a folder it can't
+      # read unless told not to, and a check that skipped it would pass on files
+      # it never saw.
+      Find.find(@root, ignore_error: false).filter_map { |path| listed(path, path.delete_prefix(prefix), glob) }
     end
 
     private def listed(path, relative, glob)

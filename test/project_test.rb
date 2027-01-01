@@ -29,7 +29,17 @@ class ProjectTest < Minitest::Test
   def test_a_root_that_is_gone_is_an_error_instead_of_a_project_with_no_files
     project = Alibi::Project.new(File.join(ProjectTree::ROOT, "gone"))
 
-    assert_raises(Errno::ENOENT) { project.paths(Alibi::Glob.new("**/*")) }
+    error = assert_raises(Alibi::Error) { project.paths(Alibi::Glob.new("**/*")) }
+
+    assert_includes(error.message, File.join(ProjectTree::ROOT, "gone"))
+  end
+
+  def test_a_file_that_can_not_be_read_is_an_error_that_names_it
+    project = Alibi::Project.new(ProjectTree::ROOT)
+
+    error = assert_raises(Alibi::Error) { project.file("lib/gone.rb") }
+
+    assert_includes(error.message, "lib/gone.rb")
   end
 
   # A system where a folder can't be made unreadable (Windows, or a run as root) lists its files, as that system's
@@ -52,6 +62,6 @@ class ProjectTest < Minitest::Test
 
     return assert_equal(%w[data/inside.txt lib/a.rb], project.paths(everything)) if File.readable?(folder)
 
-    assert_raises(Errno::EACCES) { project.paths(everything) }
+    assert_raises(Alibi::Error) { project.paths(everything) }
   end
 end

@@ -21,15 +21,16 @@ module Alibi
     # The paths of the files, from the root, with `/` between folders, sorted, in the folders
     # that +glob+ enters. Not every one is a file that +glob+ matches.
     #
-    # Raises SystemCallError when the root is gone, or when a folder that +glob+ enters can't
-    # be read, since a check that skipped it would pass on files it never saw.
+    # Raises Error when the root is gone, or when a folder that +glob+ enters can't be
+    # read, since a check that skipped it would pass on files it never saw.
     def paths: (Glob glob) -> Array[String]
 
     # The file at +path+, from the root, one of #paths.
     #
-    # Raises Error when the file isn't UTF-8 text, and SystemCallError when it can't
-    # be read.
+    # Raises Error when the file isn't UTF-8 text, or can't be read.
     def file: (String path) -> ProjectFile
+
+    private def walk: (Glob glob) -> Array[String]
 
     private def listed: (String path, String relative, Glob glob) -> String?
 
