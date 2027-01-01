@@ -203,7 +203,7 @@ Before it writes, `alibi init` refuses, with exit status 2, what a check would r
 $ alibi init .config/alibi/todo-never.kdl "--files=src/**/*.rb" "--pattern=TODO" --about-file about.txt
 alibi: the glob "src/**/*.rb" matches no file under the folder where Alibi runs: run Alibi at the top of the project if this folder isn't it, or check the glob for a typo
 $ alibi init .config/alibi/todo-never.kdl "--files=lib/**/*.rb" "--pattern=(TODO|FIXME).*\1" --about-file about.txt
-alibi: Ruby can't match the pattern /(TODO|FIXME).*\1/ in linear time, so it could hang Alibi. Common causes are a back-reference, a conditional, an absence operator, a capture, an atomic group, or a possessive quantifier inside a lookahead, and nested repetitions with large counts, such as (?:a{1000}){1000}. Write the pattern without them
+alibi: Ruby can't match the pattern /(TODO|FIXME).*\1/ in linear time, so it could hang Alibi. Common causes are a back-reference, a conditional, or an absence operator; a capture, an atomic group, or a possessive quantifier, when it is inside a lookahead; and nested repetitions with large counts, such as (?:a{1000}){1000}. Write the pattern without them
 ```
 
 Alibi accepts a pattern when `Regexp.linear_time?` says yes for it, in the Ruby that Alibi's build carries, so no list of what it refuses is complete. Back-references, the absence operator, and conditionals always fail that test. A lookahead can't hold a capture, an atomic group, or a possessive quantifier, but it can hold any other quantifier: `^(?![ \t]*#).*\buntyped\b` finds `untyped` on each line that isn't a comment.

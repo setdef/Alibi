@@ -40,8 +40,8 @@ module Alibi
       raise(
         Error,
         "Ruby can't match the pattern #{self} in linear time, so it could hang Alibi. Common causes are a " \
-          "back-reference, a conditional, an absence operator, a capture, an atomic group, or a possessive " \
-          "quantifier inside a lookahead, and nested repetitions with large counts, such as " \
+          "back-reference, a conditional, or an absence operator; a capture, an atomic group, or a possessive " \
+          "quantifier, when it is inside a lookahead; and nested repetitions with large counts, such as " \
           "(?:a{1000}){1000}. Write the pattern without them"
       )
     end
