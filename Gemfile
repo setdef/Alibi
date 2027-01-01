@@ -38,6 +38,9 @@ group :check do
   gem "ostruct", "~> 0.6.3"
   # Generates the RDoc documentation and checks its coverage.
   gem "rdoc", "~> 8.0"
+  # Builds the documentation site, with an RDoc of its own. .github/workflows/docs.yml publishes with the same
+  # release: change both together. It has no build for musl, so a bundle on musl installs only without this group.
+  gem "rdoculous", "1.0.0"
   # Rates the code's quality.
   gem "rubycritic", "~> 5.0"
   # Checks the RBS types against the code.

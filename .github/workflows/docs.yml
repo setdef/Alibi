@@ -1,0 +1,30 @@
+# Publishes the documentation site, which RDoculous builds, to GitHub Pages:
+# https://github.com/setdef/RDoculous/blob/v1.0.0/docs/how-to/publish-your-docs.md
+# How and why: docs/contributors/design/site.md.
+name: Docs
+
+# After each CI run on a branch that CI releases from, which covers a run that
+# tagged a release: Cutter tags with the run's token, and GitHub starts no
+# workflow for such a tag. A run by hand publishes at once.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [trunk, "release/**"]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  docs:
+    # While GitHub Pages is off for the repository, there is nothing to publish
+    # to, and the job is skipped.
+    if: >-
+      github.event.repository.has_pages &&
+      (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    # The release of RDoculous that the Gemfile pins: change both together.
+    uses: setdef/RDoculous/.github/workflows/github-pages.yml@eb086948205a2fa7b29dafa7a32979a5e20bab39 # v1.0.0
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

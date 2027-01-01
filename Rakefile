@@ -15,6 +15,7 @@ multitask default: %w[
   reuse:lint
   rdoc:coverage
   docs:placement
+  docs:site
   usage:lint
   usage:references
   actionlint
