@@ -75,7 +75,7 @@ $ alibi
 | | Details |
 | - | - |
 | macOS | 26 or later, on Apple silicon |
-| Linux | x86-64 with glibc 2.28 or later (such as Debian 10), ARM64 with glibc 2.39 or later (such as Ubuntu 24.04), or either one with musl and the `libgcc` package (such as Alpine) |
+| Linux | x86-64 with glibc 2.28 or later (such as Debian 10), ARM64 with glibc 2.39 or later (such as Ubuntu 24.04), or either one with musl 1.2.5 or later and the `libgcc` package (such as Alpine 3.20) |
 | Windows | 11 or later, on x64 |
 | Ruby | You don't need it. Each build includes the Ruby that Alibi runs on. |
 | Your files | Any language, as UTF-8 text, under the folder where you run Alibi. A glob matches files that Git ignores too, but it skips `.git`, `node_modules`, and, at the top of the project, `vendor`, `tmp`, and `target`, unless it names the folder. |
