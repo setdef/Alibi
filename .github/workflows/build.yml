@@ -265,11 +265,89 @@ jobs:
           pattern: wheel-*
           compression-level: 0
 
+  # Each package installs and runs on its platform before anything is released,
+  # since a registry never takes the same version twice. The runners' own Ruby
+  # and Node stand for a user's.
+  smoke-packages:
+    name: Smoke test the packages (${{ matrix.platform }})
+    needs: [prepare, merge]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: arm64-darwin
+            runner: macos-26
+          - platform: x86_64-linux
+            runner: ubuntu-24.04
+          - platform: aarch64-linux
+            runner: ubuntu-24.04-arm
+          - platform: x86_64-linux-musl
+            runner: ubuntu-24.04
+            image: alpine:3.24.3@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a
+          - platform: aarch64-linux-musl
+            runner: ubuntu-24.04-arm
+            image: alpine:3.24.3@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a
+          - platform: x64-mingw-ucrt
+            runner: windows-2025
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.prepare.outputs.commit }}
+          persist-credentials: false
+          sparse-checkout: |
+            .github/scripts
+            lib/alibi/version.rb
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: packages/release
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-packages
+          path: packages/npm
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: wheels
+          path: packages/wheels
+
+      # The version that mise.toml lists.
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        if: ${{ !matrix.image }}
+        with:
+          version: 0.13.4
+          enable-cache: false
+
+      - name: Install each package and run alibi
+        if: ${{ !matrix.image }}
+        timeout-minutes: 10
+        run: .github/scripts/smoke-packages.sh "$PLATFORM" packages "$VERSION"
+        env:
+          PLATFORM: ${{ matrix.platform }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+
+      - name: Install each package and run alibi in Alpine
+        if: matrix.image
+        timeout-minutes: 10
+        run: >-
+          docker run --rm -v "$GITHUB_WORKSPACE:/work" -w /work "$IMAGE"
+          sh -c 'apk add --no-cache bash libgcc nodejs npm ruby ruby-bundler python3 uv > /dev/null && exec bash .github/scripts/smoke-packages.sh "$0" packages "$1"'
+          "$PLATFORM" "$VERSION"
+        env:
+          PLATFORM: ${{ matrix.platform }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+          IMAGE: ${{ matrix.image }}
+
   # `needs:` lists every job before this one. It starts when one failed too, to
   # say why nothing was released.
   release:
     if: ${{ !cancelled() }}
-    needs: [prepare, gate, build, smoke, merge]
+    needs: [prepare, gate, build, smoke, merge, smoke-packages]
     permissions:
       contents: write
       actions: write
@@ -277,6 +355,52 @@ jobs:
     uses: setdef/Cutter/.github/workflows/release.yml@v3.2.1
     with:
       artifact: release
+
+  # RubyGems.org, npm, and PyPI trust these jobs once an admin of the repository
+  # has connected each. Until then, Cutter files an issue for each release.
+  rubygems:
+    needs: release
+    if: needs.release.outputs.published == 'true'
+    uses: setdef/Cutter/.github/workflows/rubygems.yml@v3.2.1
+    permissions:
+      contents: read
+      id-token: write
+      issues: write
+    with:
+      releases: ${{ needs.release.outputs.releases }}
+      artifact: release
+      environment: rubygems
+
+  npm:
+    needs: release
+    if: needs.release.outputs.published == 'true'
+    uses: setdef/Cutter/.github/workflows/npm.yml@v3.2.1
+    permissions:
+      contents: read
+      id-token: write
+      issues: write
+    with:
+      releases: ${{ needs.release.outputs.releases }}
+      artifact: npm-packages
+      environment: npm
+
+  # Keep this job to Cutter's step: any other step in it could publish Alibi.
+  pypi:
+    needs: release
+    if: needs.release.outputs.published == 'true'
+    runs-on: ubuntu-24.04
+    continue-on-error: true
+    environment:
+      name: pypi
+      deployment: false
+    permissions:
+      id-token: write
+      issues: write
+    steps:
+      - uses: setdef/Cutter/pypi@v3.2.1
+        with:
+          releases: ${{ needs.release.outputs.releases }}
+          artifact: wheels
 
   # Not in the release job's `needs:`, since it checks what is already public.
   install:
