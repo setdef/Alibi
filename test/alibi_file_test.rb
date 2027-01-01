@@ -37,7 +37,8 @@ class AlibiFileTest < Minitest::Test
     error = assert_raises(Alibi::Error) { check(["test/a.rb", "# TODO\n"]) }
 
     assert_equal(
-      'the glob "lib/**/*.rb" matches no file in the project: check it for a typo, or delete the alibi file',
+      "the glob \"lib/**/*.rb\" matches no file under the folder where Alibi runs: " \
+        "run Alibi at the top of the project, check the glob for a typo, or delete the alibi file",
       error.message
     )
   end

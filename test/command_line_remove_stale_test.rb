@@ -87,7 +87,8 @@ class CommandLineRemoveStaleTest < Minitest::Test
 
     assert_equal(2, remove("--stale"))
     assert_equal(
-      "alibi: the glob \"lib/**/*.rb\" matches no file in the project: check it for a typo, or delete the alibi file\n",
+      "alibi: the glob \"lib/**/*.rb\" matches no file under the folder where Alibi runs: " \
+        "run Alibi at the top of the project, check the glob for a typo, or delete the alibi file\n",
       @err.string
     )
     assert_equal(before, written)

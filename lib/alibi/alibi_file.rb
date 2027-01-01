@@ -66,14 +66,14 @@ module Alibi
       @pattern.matches(file)
     end
 
-    def files_in(project)
+    def files_in(project, remedy: "check the glob for a typo, or delete the alibi file")
       paths = @glob.select(project.paths(@glob))
       return paths unless paths.empty?
 
-      # An alibi file that checks nothing most likely has a mistyped glob.
       raise(
         Error,
-        "the glob #{@glob.to_s.inspect} matches no file in the project: check it for a typo, or delete the alibi file"
+        "the glob #{@glob.to_s.inspect} matches no file under the folder where Alibi runs: " \
+          "run Alibi at the top of the project, #{remedy}"
       )
     end
   end

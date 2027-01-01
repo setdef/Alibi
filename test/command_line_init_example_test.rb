@@ -39,12 +39,12 @@ class CommandLineInitExampleTest < Minitest::Test
 
   def test_the_glob_of_the_example_must_match_a_file_of_the_project_as_any_glob_must
     assert_equal(2, run_with("init", "ts.kdl", "--example", NAME))
-    assert_includes(@err.string, "matches no file in the project")
+    assert_includes(@err.string, "matches no file under the folder")
   end
 
   def test_the_glob_that_replaces_the_one_of_the_example_must_match_a_file_of_the_project_too
     assert_equal(2, run_with("init", "ts.kdl", "--example", NAME, "--files", "src/*"))
-    assert_includes(@err.string, %(the glob "src/*" matches no file in the project))
+    assert_includes(@err.string, %(the glob "src/*" matches no file under the folder))
   end
 
   def test_an_example_that_does_not_exist_is_an_error_that_lists_the_names_there_are

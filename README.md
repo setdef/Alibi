@@ -201,7 +201,7 @@ Before it writes, `alibi init` refuses, with exit status 2, what a check would r
 
 ```console
 $ alibi init .config/alibi/todo-never.kdl "--files=src/**/*.rb" "--pattern=TODO" --about-file about.txt
-alibi: the glob "src/**/*.rb" matches no file in the project: check it for a typo, or delete the alibi file
+alibi: the glob "src/**/*.rb" matches no file under the folder where Alibi runs: run Alibi at the top of the project, or check the glob for a typo
 $ alibi init .config/alibi/todo-never.kdl "--files=lib/**/*.rb" "--pattern=(TODO|FIXME).*\1" --about-file about.txt
 alibi: Ruby can't match the pattern /(TODO|FIXME).*\1/ in linear time, so it could hang Alibi. Common causes are back-references, captures inside lookarounds, nested quantifiers, absence operators, and conditionals. Rewrite the pattern without them; Regexp.linear_time? says whether Ruby accepts the pattern
 ```
