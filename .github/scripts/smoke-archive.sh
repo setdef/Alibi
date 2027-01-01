@@ -9,7 +9,8 @@
 set -eu
 
 archive=${1:?usage: smoke-archive.sh ARCHIVE [VERSION]}
-version=${2:-$(sed -n 's/^ *VERSION = "\([^"]*\)".*/\1/p' "$(dirname "$0")/../../lib/alibi/version.rb")}
+root=$(cd "$(dirname "$0")/../.." && pwd)
+version=${2:-$(sed -n 's/^ *VERSION = "\([^"]*\)".*/\1/p' "$root/lib/alibi/version.rb")}
 [ -n "$version" ] || { echo "smoke-archive.sh: lib/alibi/version.rb has no VERSION line" >&2; exit 1; }
 case "$archive" in /* | [A-Za-z]:*) ;; *) archive=$PWD/$archive ;; esac
 [ -f "$archive" ] || { echo "smoke-archive.sh: no file $archive" >&2; exit 1; }
@@ -38,50 +39,6 @@ for candidate in "$work"/unpacked/*/alibi "$work"/unpacked/*/alibi.exe; do
 done
 [ -n "$program" ] || { echo "smoke-archive.sh: no alibi program in $archive" >&2; exit 1; }
 
-# The watcher's output goes nowhere, since its sleep outlives it and would hold
-# the caller's pipe open.
-run() {
-  local limit=60 pid watcher
-  status=0
-  rm -f "$work/timed-out"
-  (cd "$work/project" && exec env PATH="$work/empty" "$program" "$@") > "$work/output.txt" 2>&1 &
-  pid=$!
-  (sleep "$limit"; : > "$work/timed-out"; kill -9 "$pid") > /dev/null 2>&1 &
-  watcher=$!
-  wait "$pid" || status=$?
-  kill "$watcher" > /dev/null 2>&1 || true
-  cat "$work/output.txt"
-  if [ -e "$work/timed-out" ]; then
-    echo "smoke-archive.sh: alibi $* ran longer than $limit seconds" >&2
-  fi
-}
-
-expect() {
-  local wanted=$1
-  shift
-  run "$@"
-  if [ "$status" -ne "$wanted" ]; then
-    echo "smoke-archive.sh: alibi $* exited with $status, expected $wanted" >&2
-    exit 1
-  fi
-}
-
-printed=$(expect 0 --version)
-case "$printed" in
-  "$version" | "alibi $version") echo "alibi --version: $printed" ;;
-  *) echo "smoke-archive.sh: alibi --version printed '$printed', expected '$version'" >&2; exit 1 ;;
-esac
-
-# The error lists the examples in the archive.
-printed=$(expect 2 init smoke.kdl --example none)
-case "$printed" in
-  *"the examples are "*"rubocop-disable-never"*) echo "alibi init --example: lists its examples" ;;
-  *) echo "smoke-archive.sh: alibi init --example none printed '$printed', expected the names of the examples" >&2; exit 1 ;;
-esac
-
-# The help comes from a file in the archive.
-printed=$(expect 0 --help)
-case "$printed" in
-  *"Usage: alibi"*) echo "alibi --help: prints its usage" ;;
-  *) echo "smoke-archive.sh: alibi --help printed '$printed', expected its usage" >&2; exit 1 ;;
-esac
+# An empty PATH puts no Ruby in reach.
+cd "$work/project"
+"$root/.github/scripts/smoke-command.sh" "$version" env PATH="$work/empty" "$program"
