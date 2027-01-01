@@ -57,31 +57,40 @@ class GlobBracesTest < Minitest::Test
     end
   end
 
-  TOO_MANY = "has more than 100 `{`, or braces that stand for more than 1000 patterns: give it fewer braces and choices"
-  private_constant(:TOO_MANY)
-
-  def test_braces_that_stand_for_more_than_1000_patterns_are_an_error
-    text = "{a,b}" * 10
-
-    error = assert_raises(Alibi::Error) { Alibi::Glob.new(text) }
-
-    assert_equal("the glob #{text.inspect} #{TOO_MANY}", error.message)
+  def test_braces_that_stand_for_more_than_1000_alternatives_are_an_error
+    assert_equal(
+      "the glob #{('{a,b}' * 10).inspect} has braces that stand for more than 1000 alternatives: " \
+        "write a glob with fewer",
+      refusal("{a,b}" * 10)
+    )
   end
 
-  def test_braces_that_stand_for_a_million_million_patterns_are_refused_without_building_them
-    assert_raises(Alibi::Error) { Alibi::Glob.new("{a,b}" * 40) }
+  def test_braces_that_stand_for_a_million_million_alternatives_are_refused_without_building_them
+    assert_includes(refusal("{a,b}" * 40), "more than 1000 alternatives")
   end
 
-  def test_more_than_100_openings_are_an_error_however_few_patterns_they_stand_for
-    assert_raises(Alibi::Error) { Alibi::Glob.new("#{'{' * 101}a#{'}' * 101}") }
+  def test_more_than_100_openings_are_an_error_however_few_alternatives_they_stand_for
+    text = "#{'{' * 101}a#{'}' * 101}"
+
+    assert_equal("the glob #{text.inspect} has more than 100 `{`: write a glob with fewer", refusal(text))
     assert_equal(["a"], select("#{'{' * 100}a#{'}' * 100}", "a"))
   end
 
-  def test_braces_that_stand_for_1000_patterns_are_a_glob
+  # A list reads no project, so the glob of an alibi file that it lists costs it nothing, however many it stands for.
+  def test_a_glob_is_a_glob_until_something_asks_for_its_alternatives
+    assert_equal("{a,b}" * 40, Alibi::Glob.new("{a,b}" * 40).to_s)
+  end
+
+  def test_braces_that_stand_for_1000_alternatives_are_a_glob
     assert_equal(["999"], select("{0,1,2,3,4,5,6,7,8,9}" * 3, "999"))
   end
 
   private def select(glob, *paths)
-    Alibi::Glob.new(glob).select(paths)
+    Alibi::Glob.new(glob).alternatives.select(paths)
+  end
+
+  private def refusal(text)
+    error = assert_raises(Alibi::Error) { Alibi::Glob.new(text).alternatives }
+    error.message
   end
 end

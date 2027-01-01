@@ -62,11 +62,11 @@ class ProjectSkippedFoldersTest < Minitest::Test
     files.sort!
 
     GLOBS.each do |text|
-      assert_equal(Alibi::Glob.new(text).select(files), ProjectTree.matched(text), text)
+      assert_equal(Alibi::Glob.new(text).alternatives.select(files), ProjectTree.matched(text), text)
     end
   end
 
   def test_lists_nothing_of_a_folder_that_the_glob_cannot_reach
-    assert_equal(%w[.hidden README lib/a.rb], Alibi::Project.new(ProjectTree::ROOT).paths(Alibi::Glob.new("lib/*")))
+    assert_equal(%w[.hidden README lib/a.rb], Alibi::Project.new(ProjectTree::ROOT).paths(Alibi::Glob.new("lib/*").alternatives))
   end
 end

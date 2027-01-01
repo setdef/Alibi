@@ -53,6 +53,6 @@ class GlobTest < Minitest::Test
   end
 
   private def select(glob, *paths)
-    Alibi::Glob.new(glob).select(paths)
+    Alibi::Glob.new(glob).alternatives.select(paths)
   end
 end

@@ -1,12 +1,12 @@
 module Alibi
   class Glob
-    # The braces of a glob, and the patterns with no braces that they stand for.
+    # The braces of a glob, and the alternatives with no braces that they stand for.
     #
     # === Examples
     #
-    #   Alibi::Glob::Braces.new("{lib,test/{a,b}}/*.rb").expansions
+    #   Alibi::Glob::Braces.new("{lib,test/{a,b}}/*.rb").alternatives
     #   # => ["lib/*.rb", "test/a/*.rb", "test/b/*.rb"]
-    #   Alibi::Glob::Braces.new("lib/{a").expansions
+    #   Alibi::Glob::Braces.new("lib/{a").alternatives
     #   # => []
     class Braces
       # A glob up to its first pair of braces, the pair, and the rest. A backslash takes the
@@ -17,12 +17,12 @@ module Alibi
       # One choice of a pair of braces, and the comma that ends it.
       CHOICE: Regexp
 
-      # The most patterns that a glob may stand for. Each pair of braces multiplies them, so
+      # The most alternatives that a glob may stand for. Each pair of braces multiplies them, so
       # twenty pairs of two choices stand for over a million.
       LIMIT: Integer
 
       # The most `{` that a glob may hold. Braces nested thousands deep take seconds to open,
-      # though they stand for one pattern.
+      # though they stand for one alternative.
       OPENINGS: Integer
 
       @text: String
@@ -30,7 +30,7 @@ module Alibi
       # The braces of the glob +text+.
       def initialize: (String text) -> void
 
-      # The patterns that the glob stands for, with each choice of each pair of braces in
+      # The alternatives that the glob stands for, with each choice of each pair of braces in
       # turn. A glob with no braces stands for itself, and one with a `{` that no `}` closes
       # stands for none, so it matches nothing. A `}` before any `{` is a character like any
       # other. This is how File.fnmatch? reads braces with FNM_EXTGLOB, as Ruby's `dir.c`
@@ -38,17 +38,17 @@ module Alibi
       #
       # It stops once there are more than LIMIT, and then gives the first of them, some with
       # braces still in them. A glob that holds more `{` than OPENINGS gives none.
-      def expansions: () -> Array[String]
+      def alternatives: () -> Array[String]
 
-      # Whether the glob, which #expansions gave +patterns+ patterns for, is past LIMIT or
-      # OPENINGS.
-      def crowded?: (Integer patterns) -> bool
+      # What the glob, which #alternatives gave +count+ of, has too many of, past LIMIT or
+      # OPENINGS, or nil.
+      def excess: (Integer count) -> String?
 
-      # The patterns of +patterns+ with the first pair of braces of each opened, but no more
+      # The globs of +texts+ with the first pair of braces of each opened, but no more
       # than one past LIMIT.
-      def self.round: (Array[String] patterns) -> Array[String]
+      def self.round: (Array[String] texts) -> Array[String]
 
-      # The patterns with the first pair of braces opened, one for each of its choices, but no
+      # The alternatives with the first pair of braces opened, one for each of its choices, but no
       # more than one past LIMIT. A glob with no braces gives itself, and one with a `{` that
       # no `}` closes gives none.
       def first_pair_opened: () -> Array[String]

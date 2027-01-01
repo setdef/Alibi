@@ -3,7 +3,7 @@ module Alibi
   # file by its path. Alibi::Project is one, and a test can pass another.
   interface _Project
     # The paths of the project's files, from the project root.
-    def paths: (Glob glob) -> Array[String]
+    def paths: (Glob::Alternatives glob) -> Array[String]
 
     # The file at +path+, one of #paths.
     def file: (String path) -> ProjectFile
@@ -152,7 +152,8 @@ module Alibi
     # one file's index and one table of it at a time, not a table for each size.
     #
     # Raises Error when the glob matches no file in +project+, since an alibi file that
-    # checks nothing most likely has a mistyped glob. Raises Error when a file the glob
+    # checks nothing leaves its ban unenforced, and when Glob#files_in refuses the glob, with
+    # what to do about the glob of an alibi file, which no command changes. Raises Error when a file the glob
     # matches isn't UTF-8 text, or when the pattern runs over one for longer than its
     # timeout.
     #
@@ -169,11 +170,12 @@ module Alibi
     def matches_in: (ProjectFile file) -> Array[Match]
 
     # The paths of +project+ that the glob matches, which a check reads, though this reads
-    # none of them and runs no pattern. Raises Error when it matches none, as #check does,
-    # so that a command that writes an alibi file refuses a glob that a check would refuse.
-    # The error says to run Alibi at the top of the project, and ends with +remedy+, which by
-    # default says to check the glob for a typo, or to delete the alibi file.
-    def files_in: (_Project project, ?remedy: String) -> Array[String]
+    # none of them and runs no pattern. Raises Glob::Fault for each glob that #check refuses,
+    # so that a command that writes an alibi file refuses it too, with what to do about a glob
+    # that is in no alibi file yet.
+    def files_in: (_Project project) -> Array[String]
+
+    private def covered_in: (_Project project) -> Array[String]
 
     # One alibi in an alibi file: the path of a file, from the project root; a snippet
     # copied from that file, which identifies the match the alibi excuses; the reason

@@ -35,7 +35,7 @@ module Alibi
 
     # The paths of the project's files, as the project gives them. Every alibi file is checked
     # against that one project, whatever folder it is in.
-    def paths: (Glob glob) -> Array[String]
+    def paths: (Glob::Alternatives glob) -> Array[String]
 
     # The project's file at +path+, as the project reads it.
     def file: (String path) -> ProjectFile

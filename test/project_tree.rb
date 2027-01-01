@@ -39,7 +39,7 @@ module ProjectTree
 
   # What the glob +text+ matches of the files the walk lists for it.
   def self.matched(text)
-    glob = Alibi::Glob.new(text)
+    glob = Alibi::Glob.new(text).alternatives
     glob.select(Alibi::Project.new(ROOT).paths(glob))
   end
 end

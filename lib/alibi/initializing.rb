@@ -29,7 +29,7 @@ module Alibi
       starting = Starting.new(@request, Examples.new)
       glob = starting.glob
       pattern = starting.pattern
-      AlibiFile.new(glob:, pattern:).files_in(@locating, remedy: "or check the glob for a typo")
+      AlibiFile.new(glob:, pattern:).files_in(@locating)
       AlibiFile.new(glob:, pattern:, about: starting.about || ask)
     end
 

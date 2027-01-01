@@ -15,37 +15,33 @@ module Alibi
   #
   # === Examples
   #
-  #   Alibi::Glob.new("lib/**/*.rb").select(["lib/alibi.rb", "lib/alibi/glob.rb", "test/glob_test.rb"])
+  #   Alibi::Glob.new("lib/**/*.rb").alternatives.select(["lib/alibi.rb", "lib/alibi/glob.rb", "test/glob_test.rb"])
   #   # => ["lib/alibi.rb", "lib/alibi/glob.rb"]
   #   Alibi::Glob.new("../shared/*.rb")
   #   # raises Alibi::Error
   class Glob
     @text: String
-    @alternatives: Array[Alternative]
 
     # The glob +text+, as an alibi file has it.
     #
     # Raises Error when +text+ is absolute (it starts with `/`, `\`, `~`, or a drive
     # such as `C:`) or has a `..` segment, on every system, since a glob reaches only
     # the files inside the project root, and when +text+ has a null character, which no
-    # path holds. Raises Error too when its braces stand for more than Braces::LIMIT patterns,
-    # or it holds more `{` than Braces::OPENINGS, since a check would spend its time and memory
-    # on them.
+    # path holds. What else Alibi refuses in a glob, it refuses when it chooses files by it,
+    # so that a command that reads only the alibi file reads one with such a glob.
     def initialize: (String text) -> void
 
-    # The +paths+ the glob matches, in their order.
-    def select: (Array[String] paths) -> Array[String]
+    # The globs with no braces that it stands for, opened each time. Raises Fault as
+    # Alternatives.new does.
+    def alternatives: () -> Alternatives
 
-    # Whether a walk of the project has to enter the folder +folder+, from the root: whether
-    # a file in it, or below it, could be one the glob matches. It answers yes when it can't
-    # tell.
-    def enters?: (String folder) -> bool
+    # The paths of the files of +project+ that it matches. Raises Fault when it matches none,
+    # and as #alternatives does.
+    def files_in: (_Project project) -> Array[String]
 
     # The glob as the alibi file has it.
     def to_s: () -> String
 
-    private def crowding: () -> String
-
-    private def matched?: (String path) -> bool
+    private def unmatched: () -> Fault
   end
 end

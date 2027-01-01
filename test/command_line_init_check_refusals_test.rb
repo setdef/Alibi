@@ -44,7 +44,7 @@ class CommandLineInitCheckRefusalsTest < Minitest::Test
     assert_equal(2, glob_with("src/**/*.ts"))
     assert_equal(
       "alibi: the glob \"src/**/*.ts\" matches no file under the folder where Alibi runs: " \
-        "run Alibi at the top of the project, or check the glob for a typo\n",
+        "run Alibi at the top of the project if this folder isn't it, or check the glob for a typo\n",
       @err.string
     )
   end

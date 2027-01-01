@@ -1,6 +1,6 @@
 module Alibi
   class Glob
-    # One of the patterns that a glob's braces stand for.
+    # One of the globs with no braces that a glob's braces stand for.
     class Alternative
       FLAGS: Integer
 

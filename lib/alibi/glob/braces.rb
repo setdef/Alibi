@@ -7,13 +7,12 @@ module Alibi
       CHOICE = /(?<choice>(?:\\.|[^\\{},]|(?<pair>\{(?:\\.|[^\\{}]|\g<pair>)*+\}))*+),/m
       LIMIT = 1000
       OPENINGS = 100
-      private_constant(:FIRST, :CHOICE)
-      public_constant(:LIMIT, :OPENINGS)
+      private_constant(:FIRST, :CHOICE, :LIMIT, :OPENINGS)
 
-      def self.round(patterns)
+      def self.round(texts)
         # Lazy, so that a round builds no more than it takes to pass the limit.
-        patterns.lazy
-          .flat_map { |pattern| Braces.new(pattern).first_pair_opened }
+        texts.lazy
+          .flat_map { |text| Braces.new(text).first_pair_opened }
           .first(LIMIT + 1)
       end
 
@@ -22,19 +21,21 @@ module Alibi
         freeze
       end
 
-      def expansions
-        patterns = [@text]
+      def alternatives
+        texts = [@text]
         # Rounds, since a glob may hold more pairs than Ruby's stack has room to recurse into.
         loop do
-          opened = Braces.round(patterns)
-          return opened if opened == patterns || opened.size > LIMIT
+          opened = Braces.round(texts)
+          return opened if opened == texts || opened.size > LIMIT
 
-          patterns = opened
+          texts = opened
         end
       end
 
-      def crowded?(patterns)
-        deep? || patterns > LIMIT
+      def excess(count)
+        return "has more than #{OPENINGS} `{`" if deep?
+
+        "has braces that stand for more than #{LIMIT} alternatives" if count > LIMIT
       end
 
       def first_pair_opened

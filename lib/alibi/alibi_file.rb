@@ -57,7 +57,7 @@ module Alibi
     end
 
     def check(project, name: nil)
-      files = files_in(project).to_h { |path| [path, project.file(path)] }
+      files = covered_in(project).to_h { |path| [path, project.file(path)] }
       excuses = Excuses.new(Advice.new(name))
       @alibis.verdict(files, files.transform_values { |file| @pattern.matches(file) }, excuses)
     end
@@ -66,15 +66,14 @@ module Alibi
       @pattern.matches(file)
     end
 
-    def files_in(project, remedy: "check the glob for a typo, or delete the alibi file")
-      paths = @glob.select(project.paths(@glob))
-      return paths unless paths.empty?
+    def files_in(project)
+      @glob.files_in(project)
+    end
 
-      raise(
-        Error,
-        "the glob #{@glob.to_s.inspect} matches no file under the folder where Alibi runs: " \
-          "run Alibi at the top of the project, #{remedy}"
-      )
+    private def covered_in(project)
+      files_in(project)
+    rescue Glob::Fault => e
+      raise(e.in_alibi_file)
     end
   end
 end

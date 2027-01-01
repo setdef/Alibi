@@ -4,32 +4,34 @@ module Alibi
   class Glob
     def initialize(text)
       @text = text
-      braces = Braces.new(text)
-      @alternatives = braces.expansions.map { |pattern| Alternative.new(pattern) }
       freeze
-      reason = ProjectPath.new(text).refusal || (crowding if braces.crowded?(@alternatives.size))
+      reason = ProjectPath.new(text).refusal
       raise(Error, "the glob #{text.inspect} #{reason}") if reason
     end
 
-    def select(paths)
-      paths.select { |path| matched?(path) }
+    def alternatives
+      Alternatives.new(@text)
     end
 
-    def enters?(folder)
-      @alternatives.any? { |alternative| alternative.enters?(folder) }
+    def files_in(project)
+      opened = alternatives
+      paths = opened.select(project.paths(opened))
+      paths.empty? ? raise(unmatched) : paths
     end
 
     def to_s
       @text
     end
 
-    private def crowding
-      "has more than #{Braces::OPENINGS} `{`, or braces that stand for more than #{Braces::LIMIT} patterns: " \
-        "give it fewer braces and choices"
-    end
-
-    private def matched?(path)
-      @alternatives.any? { |alternative| alternative.match?(path) }
+    private def unmatched
+      # The likeliest remedy comes last, where a reader looks first. For an alibi file that alibi init wrote, that isn't
+      # a typo, since init refuses a glob that matches no file.
+      Fault.new(
+        "the glob #{@text.inspect} matches no file under the folder where Alibi runs",
+        remedy: "run Alibi at the top of the project if this folder isn't it, or check the glob for a typo",
+        written: "run Alibi at the top of the project if this folder isn't it, delete the alibi file if the project " \
+          "no longer has such files, or, if they moved, write a new alibi file for them with alibi init"
+      )
     end
   end
 end

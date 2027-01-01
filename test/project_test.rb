@@ -15,7 +15,7 @@ class ProjectTest < Minitest::Test
   def test_a_glob_matches_names_that_are_not_ascii_when_the_root_comes_as_bytes
     root = ScratchFolder.make("alibi-\u00e9-")
     ScratchFolder.write(root, [["caf\u00e9/a.rb", "1\n"]])
-    glob = Alibi::Glob.new("{lib,caf\u00e9}/*.rb")
+    glob = Alibi::Glob.new("{lib,caf\u00e9}/*.rb").alternatives
 
     assert_equal(["caf\u00e9/a.rb"], glob.select(Alibi::Project.new(root.b).paths(glob)))
   end
@@ -29,7 +29,7 @@ class ProjectTest < Minitest::Test
   def test_a_root_that_is_gone_is_an_error_instead_of_a_project_with_no_files
     project = Alibi::Project.new(File.join(ProjectTree::ROOT, "gone"))
 
-    error = assert_raises(Alibi::Error) { project.paths(Alibi::Glob.new("**/*")) }
+    error = assert_raises(Alibi::Error) { project.paths(Alibi::Glob.new("**/*").alternatives) }
 
     assert_equal("can't read the folder where Alibi runs: no such file or directory", error.message)
   end
@@ -51,14 +51,14 @@ class ProjectTest < Minitest::Test
     project = Alibi::Project.new(root)
     File.chmod(0o000, folder)
 
-    assert_equal(%w[lib/a.rb], project.paths(Alibi::Glob.new("lib/**/*.rb")))
+    assert_equal(%w[lib/a.rb], project.paths(Alibi::Glob.new("lib/**/*.rb").alternatives))
     assert_unreadable(project)
   ensure
     File.chmod(0o700, folder)
   end
 
   private def assert_unreadable(project)
-    paths = project.paths(Alibi::Glob.new("**/*"))
+    paths = project.paths(Alibi::Glob.new("**/*").alternatives)
 
     assert_equal(%w[data/inside.txt lib/a.rb], paths)
   rescue Alibi::Error => e

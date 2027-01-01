@@ -192,7 +192,7 @@ $ alibi init .config/alibi/breakpoint-never.kdl "--files=lib/**/*.rb" "--pattern
 wrote .config/alibi/breakpoint-never.kdl; to check it, run alibi .config/alibi/breakpoint-never.kdl
 ```
 
-- **`--files=GLOB`** is the glob of the files the alibi file applies to, from the project root, minus the [folders Alibi skips](#running-alibi). `*` matches any part of a name, a name that starts with a dot included, `**/` matches any number of folders, and braces list alternatives, as in `{lib,test}/**/*.rb`. Write `/` between folders on every system. Braces may stand for at most 1000 patterns, with at most 100 `{` in the glob.
+- **`--files=GLOB`** is the glob of the files the alibi file applies to, from the project root, minus the [folders Alibi skips](#running-alibi). `*` matches any part of a name, a name that starts with a dot included, `**/` matches any number of folders, and braces list alternatives, as in `{lib,test}/**/*.rb`. Write `/` between folders on every system. Braces may stand for at most 1000 alternatives, with at most 100 `{` in the glob.
 - **`--pattern=REGEX`** is a [Ruby regular expression](https://docs.ruby-lang.org/en/master/Regexp.html) that Alibi runs over the whole text of each file. It can span lines, and a match on several lines is shown at the line where it starts. `^` and `$` match at each line. Write flags inline, such as `(?i)` to ignore case, or `(?m)` to let `.` match a line break.
 - **The about** says what the alibi file bans, and why the project bans it, for a reader who wasn't there. It comes from the file you give `--about-file`, with `-` for standard input, or, at a terminal, from your editor. With `--no-input`, or with no terminal, `alibi init` opens no editor, and an about that no file gives is an error.
 - **`--example NAME`** takes the glob, the pattern, and the about from an example, and asks nothing. Add `--files=GLOB` to fit its glob to your folders.
@@ -201,7 +201,7 @@ Before it writes, `alibi init` refuses, with exit status 2, what a check would r
 
 ```console
 $ alibi init .config/alibi/todo-never.kdl "--files=src/**/*.rb" "--pattern=TODO" --about-file about.txt
-alibi: the glob "src/**/*.rb" matches no file under the folder where Alibi runs: run Alibi at the top of the project, or check the glob for a typo
+alibi: the glob "src/**/*.rb" matches no file under the folder where Alibi runs: run Alibi at the top of the project if this folder isn't it, or check the glob for a typo
 $ alibi init .config/alibi/todo-never.kdl "--files=lib/**/*.rb" "--pattern=(TODO|FIXME).*\1" --about-file about.txt
 alibi: Ruby can't match the pattern /(TODO|FIXME).*\1/ in linear time, so it could hang Alibi. Common causes are a back-reference, a conditional, an absence operator, a capture, an atomic group, or a possessive quantifier inside a lookahead, and nested repetitions with large counts, such as (?:a{1000}){1000}. Write the pattern without them
 ```

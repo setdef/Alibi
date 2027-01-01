@@ -1,0 +1,28 @@
+module Alibi
+  class Glob
+    # What is wrong with a glob, or with what it matches in a project, and what to do about
+    # it. The message is for a glob that someone gives `alibi init`, who can give another.
+    # #in_alibi_file says it for the glob of an alibi file, which no command changes.
+    #
+    # === Examples
+    #
+    #   fault = Alibi::Glob::Fault.new("the glob \"a\" has more than 100 `{`", remedy: "write a glob with fewer")
+    #   fault.message
+    #   # => "the glob \"a\" has more than 100 `{`: write a glob with fewer"
+    #   fault.in_alibi_file.message
+    #   # => "the glob \"a\" has more than 100 `{`: write a glob with fewer, in a new alibi file from alibi init, since no command changes a glob"
+    class Fault < Error
+      ELSEWHERE: String
+
+      @written: String
+
+      # The fault that +fact+ says, with the +remedy+ for a glob that isn't in an alibi file
+      # yet, and the one for a glob that is, +written+, which by default is +remedy+ in a new
+      # alibi file.
+      def initialize: (String fact, remedy: String, ?written: String) -> void
+
+      # The Error that says the same of the glob of an alibi file that Alibi wrote.
+      def in_alibi_file: () -> Error
+    end
+  end
+end

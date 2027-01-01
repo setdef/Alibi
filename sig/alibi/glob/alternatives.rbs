@@ -1,0 +1,33 @@
+module Alibi
+  class Glob
+    # The alternatives of a glob: the globs with no braces that its braces stand for. A
+    # command that reads the project chooses its files by them.
+    #
+    # === Examples
+    #
+    #   alternatives = Alibi::Glob.new("{lib,exe}/*").alternatives
+    #   alternatives.select(["lib/alibi.rb", "exe/alibi", "test/a.rb"])
+    #   # => ["lib/alibi.rb", "exe/alibi"]
+    #   alternatives.enters?("test")
+    #   # => false
+    class Alternatives
+      @alternatives: Array[Alternative]
+
+      # The alternatives of the glob +text+.
+      #
+      # Raises Fault when its braces stand for more than Braces::LIMIT alternatives, or it holds
+      # more `{` than Braces::OPENINGS, since a check would spend its time and memory on them.
+      def initialize: (String text) -> void
+
+      # The +paths+ that one of them matches, in their order.
+      def select: (Array[String] paths) -> Array[String]
+
+      # Whether a walk of the project has to enter the folder +folder+, from the root: whether
+      # a file in it, or below it, could be one that one of them matches. It answers yes when it
+      # can't tell.
+      def enters?: (String folder) -> bool
+
+      private def match?: (String path) -> bool
+    end
+  end
+end
