@@ -23,6 +23,8 @@ class ProjectSkippedFoldersTest < Minitest::Test
     l?b/*/er/*
     lib/*
     tmp/*
+    target/**/*
+    **/*.rs
     .git/*
     **/t.rb
     {,lib/**/}*.rb
@@ -40,6 +42,11 @@ class ProjectSkippedFoldersTest < Minitest::Test
     assert_equal(%w[vendor/gem/lib/g.rb vendor/other/p.rb], ProjectTree.matched("vendor/**/*"))
     assert_equal(%w[tmp/t.rb], ProjectTree.matched("tmp/*"))
     assert_equal(%w[.git/config], ProjectTree.matched(".git/*"))
+  end
+
+  def test_skips_target_at_the_root_only_unless_the_glob_spells_it
+    assert_equal(%w[crates/a/target/t.rs], ProjectTree.matched("**/*.rs"))
+    assert_equal(%w[target/debug/gen.rs], ProjectTree.matched("target/**/*.rs"))
   end
 
   def test_opens_a_spelled_name_at_every_depth_the_glob_reaches_and_no_name_it_does_not_spell

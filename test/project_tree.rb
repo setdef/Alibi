@@ -23,6 +23,8 @@ module ProjectTree
     node_modules/m.js
     lib/node_modules/n.js
     tmp/t.rb
+    target/debug/gen.rs
+    crates/a/target/t.rs
     vendor/gem/lib/g.rb
     vendor/gem/node_modules/o.js
     vendor/other/p.rb

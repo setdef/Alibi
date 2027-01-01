@@ -156,7 +156,7 @@ An alibi file passes when every match has exactly one alibi and every alibi excu
 Alibi checks the files on disk that an alibi file's glob matches under the project root. Run it at the top of the project: every glob and every path starts there, wherever the alibi file is. In a folder below, a glob such as `**/*.rb` matches only the files below that folder, and the check can pass. Alibi asks no version control which files there are, so a glob reaches build output and other ignored files; write it for the folders you mean. It skips these folders:
 
 - `.git/` and `node_modules/`, at any depth.
-- `vendor/` and `tmp/`, directly under the project root only, so that it checks `lib/tmp/`.
+- `vendor/`, `tmp/`, and `target/` (Cargo's build output), directly under the project root only, so that it checks `lib/tmp/`.
 
 A glob that spells a skipped folder's name reaches into it: `vendor/our_gem/**/*.rb` checks the files in `vendor/our_gem/`. Each alternative of braces counts by itself, and a skipped folder that an alternative doesn't spell stays skipped, such as `vendor/our_gem/node_modules/` for that glob.
 

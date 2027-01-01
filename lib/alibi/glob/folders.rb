@@ -4,7 +4,7 @@ module Alibi
   class Glob
     class Folders
       SKIPPED = %w[.git node_modules].freeze
-      SKIPPED_AT_ROOT = %w[vendor tmp].freeze
+      SKIPPED_AT_ROOT = %w[vendor tmp target].freeze
       private_constant(:SKIPPED, :SKIPPED_AT_ROOT)
 
       def self.names(path)

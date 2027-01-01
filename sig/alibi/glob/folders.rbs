@@ -1,8 +1,8 @@
 module Alibi
   class Glob
     # The folders on the way to a file, or down to a folder, from the project root, some of
-    # which Alibi skips: `.git` and `node_modules` at any depth, and `vendor` and `tmp`
-    # directly under the root.
+    # which Alibi skips: `.git` and `node_modules` at any depth, and `vendor`, `tmp`,
+    # and `target` directly under the root.
     #
     # === Examples
     #

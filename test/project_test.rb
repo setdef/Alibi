@@ -5,10 +5,10 @@ require "project_tree"
 # Real folders, since a walk is I/O.
 class ProjectTest < Minitest::Test
   def test_lists_the_regular_files_dot_files_and_nested_folders_included_and_follows_no_symlink
-    assert_equal(
-      %w[.config/c.yml .hidden README build/out.rb lib/a.rb lib/deep/er/b.rb lib/tmp/t.rb lib/vendor/v.rb],
-      ProjectTree.matched("**/*")
-    )
+    above_lib = %w[.config/c.yml .hidden README build/out.rb crates/a/target/t.rs]
+    lib = %w[lib/a.rb lib/deep/er/b.rb lib/tmp/t.rb lib/vendor/v.rb]
+
+    assert_equal(above_lib + lib, ProjectTree.matched("**/*"))
   end
 
   # In the C locale, Ruby gives the folder where it runs as bytes, and a glob is UTF-8.

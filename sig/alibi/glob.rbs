@@ -7,8 +7,8 @@ module Alibi
   # braces list alternatives, as in `{lib,test}/**/*.rb`. Paths use `/` between folders
   # on every system.
   #
-  # Alibi skips the folders `.git` and `node_modules` at any depth, and `vendor` and `tmp`
-  # directly under the project root, unless an alternative spells the folder's name as a
+  # Alibi skips the folders `.git` and `node_modules` at any depth, and `vendor`, `tmp`, and
+  # `target` directly under the project root, unless an alternative spells the folder's name as a
   # whole segment, as `vendor/our_gem/**/*.rb` spells `vendor`. A name it spells is open at
   # every depth that the alternative reaches, and a skipped name it doesn't spell stays
   # skipped, also inside a folder it opened.
