@@ -1,8 +1,6 @@
 module Alibi
   class Glob
-    # The patterns that a glob's braces stand for, each with no braces left, as `{lib,test}/*.rb`
-    # stands for `lib/*.rb` and `test/*.rb`. Each is what File.fnmatch? reads the glob as with
-    # FNM_EXTGLOB.
+    # The braces of a glob, and the patterns with no braces that they stand for.
     #
     # === Examples
     #
@@ -19,15 +17,43 @@ module Alibi
       # One choice of a pair of braces, and the comma that ends it.
       CHOICE: Regexp
 
+      # The most patterns that a glob may stand for. Each pair of braces multiplies them, so
+      # twenty pairs of two choices stand for over a million.
+      LIMIT: Integer
+
+      # The most `{` that a glob may hold. Braces nested thousands deep take seconds to open,
+      # though they stand for one pattern.
+      OPENINGS: Integer
+
       @text: String
 
       # The braces of the glob +text+.
       def initialize: (String text) -> void
 
-      # As File.fnmatch? reads braces with FNM_EXTGLOB (ruby_brace_expand, in Ruby's dir.c), a
-      # `}` before any `{` is a character like others. This is the glob with each choice of each pair of braces in turn: the glob itself when it has
-      # no braces, and none when a `{` has no `}`, since such a glob matches nothing.
+      # The patterns that the glob stands for, with each choice of each pair of braces in
+      # turn. A glob with no braces stands for itself, and one with a `{` that no `}` closes
+      # stands for none, so it matches nothing. A `}` before any `{` is a character like any
+      # other. This is how File.fnmatch? reads braces with FNM_EXTGLOB, as Ruby's `dir.c`
+      # has it in `ruby_brace_expand`.
+      #
+      # It stops once there are more than LIMIT, and then gives the first of them, some with
+      # braces still in them. A glob that holds more `{` than OPENINGS gives none.
       def expansions: () -> Array[String]
+
+      # Whether the glob, which #expansions gave +patterns+ patterns for, is past LIMIT or
+      # OPENINGS.
+      def crowded?: (Integer patterns) -> bool
+
+      # The patterns of +patterns+ with the first pair of braces of each opened, but no more
+      # than one past LIMIT.
+      def self.round: (Array[String] patterns) -> Array[String]
+
+      # The patterns with the first pair of braces opened, one for each of its choices, but no
+      # more than one past LIMIT. A glob with no braces gives itself, and one with a `{` that
+      # no `}` closes gives none.
+      def first_pair_opened: () -> Array[String]
+
+      private def deep?: () -> bool
     end
   end
 end

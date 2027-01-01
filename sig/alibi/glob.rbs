@@ -28,7 +28,9 @@ module Alibi
     # Raises Error when +text+ is absolute (it starts with `/`, `\`, `~`, or a drive
     # such as `C:`) or has a `..` segment, on every system, since a glob reaches only
     # the files inside the project root, and when +text+ has a null character, which no
-    # path holds.
+    # path holds. Raises Error too when its braces stand for more than Braces::LIMIT patterns,
+    # or it holds more `{` than Braces::OPENINGS, since a check would spend its time and memory
+    # on them.
     def initialize: (String text) -> void
 
     # The +paths+ the glob matches, in their order.
@@ -41,6 +43,8 @@ module Alibi
 
     # The glob as the alibi file has it.
     def to_s: () -> String
+
+    private def crowding: () -> String
 
     private def matched?: (String path) -> bool
   end

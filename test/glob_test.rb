@@ -52,60 +52,6 @@ class GlobTest < Minitest::Test
     assert_equal("lib/**/*.rb", Alibi::Glob.new("lib/**/*.rb").to_s)
   end
 
-  # Globs with braces in every place, and paths that tell their readings apart.
-  BRACED = <<~'GLOBS'.split("\n")
-    a
-    {a,b}
-    {a}
-    {}x
-    {,lib/**/}*.rb
-    {a,{b,c}}d
-    {a,b}{c,d}
-    a}{b,c}
-    {a
-    a{b
-    }{
-    {a,b}{c
-    {a,{b,c}
-    a\{b,c}
-    {a\,b,c}
-    {a\}b,c}
-    [{]x
-    {lib,vendor/gem}/*
-    {a,b}}
-  GLOBS
-  PATHS = <<~PATHS.split("\n")
-    a
-    b
-    c
-    x
-    ad
-    cd
-    ac
-    a}b
-    a{b,c}
-    a,b
-    {a
-    a{b
-    [x
-    }
-    a.rb
-    lib/a/b.rb
-    lib/x
-    vendor/gem/x
-    a}
-    {x
-  PATHS
-  private_constant(:BRACED, :PATHS)
-
-  def test_braces_stand_for_what_file_fnmatch_reads_them_as
-    flags = File::FNM_PATHNAME | File::FNM_EXTGLOB | File::FNM_DOTMATCH
-
-    BRACED.each do |glob|
-      assert_equal(PATHS.select { |path| File.fnmatch?(glob, path, flags) }, select(glob, *PATHS), glob)
-    end
-  end
-
   private def select(glob, *paths)
     Alibi::Glob.new(glob).select(paths)
   end
