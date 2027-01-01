@@ -153,7 +153,7 @@ An alibi file passes when every match has exactly one alibi and every alibi excu
 - **An ambiguous alibi,** whose snippet occurs more than once in its file. It excuses none of those places.
 - **A match with several alibis,** when their snippets overlap.
 
-Alibi checks the files on disk that an alibi file's glob matches under the project root. Run it at the top of the project: every glob and every path starts there, wherever the alibi file is. Alibi asks no version control which files there are, so a glob reaches build output and other ignored files; write it for the folders you mean. It skips these folders:
+Alibi checks the files on disk that an alibi file's glob matches under the project root. Run it at the top of the project: every glob and every path starts there, wherever the alibi file is. In a folder below, a glob such as `**/*.rb` matches only the files below that folder, and the check can pass. Alibi asks no version control which files there are, so a glob reaches build output and other ignored files; write it for the folders you mean. It skips these folders:
 
 - `.git/` and `node_modules/`, at any depth.
 - `vendor/` and `tmp/`, directly under the project root only, so that it checks `lib/tmp/`.

@@ -6,11 +6,10 @@ module Alibi
   # It reads the alibi file, refuses one that is missing or was written by hand, and picks
   # the alibis as `alibi list --id` does, refusing every ID that picks none or several with
   # the same faults, all at once, before it writes anything. With `--stale` it picks every
-  # alibi that a check of the alibi file against its project calls stale, which needs git as
-  # a check does, and refuses when there are none. It asks no question, since removing an
-  # alibi is what fixing the code leads to, and with IDs it reads no project, so it needs no
-  # git. It writes the alibi file whole, through the format-1 writer and WholeWrite, and
-  # only when the file is as it was read.
+  # alibi that a check of the alibi file against its project calls stale, and refuses when
+  # there are none. It asks no question, since removing an alibi is what fixing the code
+  # leads to, and with IDs it reads no project. It writes the alibi file whole, through the
+  # format-1 writer and WholeWrite, and only when the file is as it was read.
   #
   # === Examples
   #
