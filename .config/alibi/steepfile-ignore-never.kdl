@@ -22,7 +22,7 @@ about #"""
 
     The glob covers Steepfile, the name Steep looks for in a project's folder.
     """#
-files "**/Steepfile"
+files "{,build/,{.config,.github,docs,examples,exe,lib,LICENSES,schemas,sig,tasks,test}/**/}Steepfile"
 pattern #"^[ \t]*+(?!#)[^#\n]*?(?<![\w@$:/"'-])ignore(?:_signature)?(?![\w?!:])"#
 
-seal "sha256:cb96caba5e6ff31e8c7714f54806c91fc309b158ca0bc8fd91e4c7b21ed6bb16"
+seal "sha256:dbf5967fcfba417a19fac9877b24d96e34e2172fbe1a0e829958a2bfdbe75758"

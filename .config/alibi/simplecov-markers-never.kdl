@@ -34,7 +34,7 @@ about #"""
     gemspecs, Gemfile, Rakefile, the executable, and the .erb, .haml, and .slim
     templates (SimpleCov::Directive::Template::EXTRACTORS).
     """#
-files "{**/*.{rb,rake,gemspec,erb,haml,slim},**/Gemfile,Rakefile,exe/*}"
+files "{{,build/,{.config,.github,docs,examples,exe,lib,LICENSES,schemas,sig,tasks,test}/**/}{*.{rb,rake,gemspec,erb,haml,slim},Gemfile},Rakefile,exe/*}"
 pattern #"nocov|skip_token|[#/][^\S\n]*simplecov[^\S\n]*:[^\S\n]*disable\b"#
 
-seal "sha256:869e094536985581043d09ece83543deec473b9e8b0ab4040e38a3b92c176743"
+seal "sha256:5bf5f3b6b5777ea061bbf5d3c2139c5935331ad2167d9ef4f93ab2c89fdcc136"

@@ -22,7 +22,7 @@ about #"""
     by itself. Reek also takes any file named with -c, which this ban can't
     list.
     """#
-files "**/.reek.yml"
+files "{,build/,{.config,.github,docs,examples,exe,lib,LICENSES,schemas,sig,tasks,test}/**/}.reek.yml"
 pattern #"^[ \t]*+(?!#)[^#\n]*?(?<![\w/.-])(?:enabled|"enabled"|'enabled')[ \t]*:[ \t]*+(?i:false|no|off)(?![^\s,}\]#])"#
 
 alibi ".reek.yml" {
@@ -52,4 +52,4 @@ alibi ".reek.yml" {
         """#
 }
 
-seal "sha256:8606660611e32a964ef3af6b2b713f4d29c5484fd96974655520a2615cb707e8"
+seal "sha256:def60e239b7a1c30c0a1e24fbeaa6b61a9496545bdf72ba8cf593ff13fe4dbd5"

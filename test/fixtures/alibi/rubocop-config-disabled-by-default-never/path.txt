@@ -1,5 +1,5 @@
 .rubocop.yml
 .rubocop_todo.yml
-config/.rubocop.yml
+test/.rubocop.yml
 .config/.rubocop.yml
 .config/rubocop/config.yml

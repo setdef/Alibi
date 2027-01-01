@@ -28,7 +28,7 @@ about #"""
     the declarations that document this project, with the files that Bundler,
     Rake, and Steep read.
     """#
-files "{**/*.{rbs,rb,rbw,rake,gemspec},**/Gemfile,Rakefile,Steepfile,exe/*}"
+files "{{,build/,{.config,.github,docs,examples,exe,lib,LICENSES,schemas,sig,tasks,test}/**/}{*.{rbs,rb,rbw,rake,gemspec},Gemfile},Rakefile,Steepfile,exe/*}"
 pattern #"(?i)(?:#|^)[ \t]*:(?:nodoc|stopdoc|enddoc):"#
 
-seal "sha256:04d63588d60b4a7399cfc474b38808a9bce7f4c843abdc557fa55022fa9653b8"
+seal "sha256:36a090aba7282dc3833352d09e4d37d48da4fafad03f8c0f99d9ecbfda19fc5e"

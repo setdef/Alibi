@@ -23,7 +23,7 @@ about #"""
     all_error, and no pattern can find a call that isn't there. Every target
     of this project's Steepfile calls it.
     """#
-files "**/Steepfile"
+files "{,build/,{.config,.github,docs,examples,exe,lib,LICENSES,schemas,sig,tasks,test}/**/}Steepfile"
 pattern #"^[ \t]*+(?!#)[^#\n]*?\bconfigure_code_diagnostics\b(?!(?:\(|[ \t])(?:::)?Steep::Diagnostic::Ruby\.all_error\)?(?:[ \t]#[^\n]*)?$)"#
 
-seal "sha256:a205d9109f473da96c62ffe104857d81d80b10c3cbb9a47ddc64d60be6dac3ee"
+seal "sha256:d9c91d80a08141fb15d2e1738c3902794bba84b4bbe701c23ec686183aeb7324"

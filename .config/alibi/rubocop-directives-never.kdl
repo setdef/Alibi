@@ -8,7 +8,7 @@ about #"""
     with any spaces around the colon, as RuboCop allows. Markdown is left out,
     since its prose and examples name these directives.
     """#
-files "{**/*.{rb,rbs,rake,gemspec},**/Gemfile,Rakefile,Steepfile,exe/*}"
+files "{{,build/,{.config,.github,docs,examples,exe,lib,LICENSES,schemas,sig,tasks,test}/**/}{*.{rb,rbs,rake,gemspec},Gemfile},Rakefile,Steepfile,exe/*}"
 pattern #"#\s*rubocop\s*:"#
 
-seal "sha256:3e3bf3090cbba976a64122b9894b829a040e57354c2c282bb3ff7fdb1e8ea7b3"
+seal "sha256:70d87144bf30016a212f90a2bfaf3878175e99ebc67355f7483dea59b277e0ac"

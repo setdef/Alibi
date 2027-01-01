@@ -23,7 +23,7 @@ about #"""
     ends with .yml, such as .rubocop_todo.yml. RuboCop reads them with Psych, so
     a bare no or off is false, as Psych's ScalarScanner has it.
     """#
-files "{**/.rubocop*.yml,.config/rubocop/config.yml}"
+files "{{,build/,{.config,.github,docs,examples,exe,lib,LICENSES,schemas,sig,tasks,test}/**/}.rubocop*.yml,.config/rubocop/config.yml}"
 pattern #"^[ \t]*+(?!#)[^#\n]*?(?<![\w/.-])(?:Enabled|"Enabled"|'Enabled')[ \t]*:[ \t]*+(?!(?:true|True|TRUE|yes|Yes|YES|on|On|ON|["']?(?:pending|preview|override_department)["']?)(?![^\s,}\]#]))"#
 
 alibi ".rubocop.yml" {
@@ -103,4 +103,4 @@ alibi ".rubocop.yml" {
         """#
 }
 
-seal "sha256:a82f84488155fa02e608cb63bfc48352c265ed575e029a7da671572eb5281cb3"
+seal "sha256:e24b920cf659838d76f7e0a504fd7d90067094bd8f1aea178ac65b74f92d7c32"

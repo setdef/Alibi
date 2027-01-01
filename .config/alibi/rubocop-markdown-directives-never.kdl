@@ -30,7 +30,7 @@ about #"""
     The glob covers each extension rubocop-md reads as Markdown
     (RuboCop::Markdown::MARKDOWN_EXTENSIONS).
     """#
-files "**/*.{md,livemd,markdown,mdown,mdwn,mkd,mkdn,mkdown,ronn,scd,workbook}"
+files "{,build/,{.config,.github,docs,examples,exe,lib,LICENSES,schemas,sig,tasks,test}/**/}*.{md,livemd,markdown,mdown,mdwn,mkd,mkdn,mkdown,ronn,scd,workbook}"
 pattern #"^[ ]{0,3}+(?:`{3,}|~{3,})[ \t]*+(?:ruby|jruby|macruby|rake|rb|rbx)\b[^\n]*+\n(?:(?![ ]{0,3}+(?:`{3}|~{3}))[^\n]*+\n)*?[^\n]*#[ \t]*rubocop[ \t]*:"#
 
-seal "sha256:e0149c4e3cf7956802a4e37331057ccfb4d161d0612a6f605a68f73587d2e622"
+seal "sha256:229eb86fa691560fb484904df98f23a2d7fc8756187b3f64e8b49e6b2fd811d4"

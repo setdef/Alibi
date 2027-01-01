@@ -27,6 +27,19 @@ class AlibiFilesTest < Minitest::Test
     end
   end
 
+  # The project's globs name the folders they cover, since `**/` at the root would also reach what git leaves out,
+  # such as build/dist/. A folder that no glob names is one that no alibi file checks. build/ is covered with no
+  # folder below it, for the same reason.
+  def test_each_glob_of_the_project_that_reaches_into_folders_names_every_folder_that_git_tracks
+    paths = IO.popen(%w[git ls-files -z], &:read).split("\0")
+    folders = Set.new(paths.grep(%r{/}) { |path| path[%r{\A[^/]+}] }).delete("build")
+    recursive_globs.each do |name, glob|
+      named = glob[%r{\{,build/,\{([^{}]+)\}/\*\*/\}}, 1].to_s.split(",")
+
+      assert_equal(folders, Set.new(named), "#{name}: name each folder in the glob")
+    end
+  end
+
   def test_each_glob_skips_each_of_its_skipped_paths
     AlibiSamples.all.each do |samples|
       samples.skipped_paths.each do |path|
@@ -53,5 +66,12 @@ class AlibiFilesTest < Minitest::Test
         assert_empty(samples.check(path, "#{text}\n").map(&:to_s), "#{samples.name}: #{text}")
       end
     end
+  end
+
+  private def recursive_globs
+    globs = Dir.glob(".config/alibi/*.kdl").to_h do |path|
+      [path, Alibi::AlibiFile.parse(File.binread(path)).values.text(:files).to_s]
+    end
+    globs.select { |_path, glob| glob.include?("**") }
   end
 end

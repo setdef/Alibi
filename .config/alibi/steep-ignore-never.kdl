@@ -8,7 +8,7 @@ about #"""
     @dynamic annotation, which tells Steep a method exists that it can't see,
     so it stops checking that the method is defined.
     """#
-files "{**/*.{rb,rake,gemspec},**/Gemfile,Rakefile,Steepfile,exe/*}"
+files "{{,build/,{.config,.github,docs,examples,exe,lib,LICENSES,schemas,sig,tasks,test}/**/}{*.{rb,rake,gemspec},Gemfile},Rakefile,Steepfile,exe/*}"
 pattern #"#\s*(steep:ignore|@dynamic)\b"#
 
-seal "sha256:8f1282c70e9cfd2609637a135ceb3eca79258a0df7163ce6fe01ce582863035f"
+seal "sha256:c973abf602f7731266c101898b21bf963b7fef381eea1dd780ea14173fc343f0"

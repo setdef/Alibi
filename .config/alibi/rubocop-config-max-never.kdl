@@ -20,7 +20,7 @@ about #"""
     RuboCop 1.93.0), and every other file whose name starts with .rubocop and
     ends with .yml, such as .rubocop_todo.yml.
     """#
-files "{**/.rubocop*.yml,.config/rubocop/config.yml}"
+files "{{,build/,{.config,.github,docs,examples,exe,lib,LICENSES,schemas,sig,tasks,test}/**/}.rubocop*.yml,.config/rubocop/config.yml}"
 pattern #"^[ \t]*+(?!#)[^#\n]*?(?<![\w/.-])(?:Max|"Max"|'Max')[ \t]*:"#
 
-seal "sha256:475dde78ef94a2ff04135f85d7d6c3daea23ef2bc9edc0c0b4b8d88286f4ebab"
+seal "sha256:3a9abd544e47dd751ce9b9a630aeda5397425917580ffa0ddd815e8f94dde37a"

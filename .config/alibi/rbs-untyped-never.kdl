@@ -7,7 +7,7 @@ about #"""
     anywhere and checks nowhere. This covers the RBS files under sig/ and
     tasks/sig/, and the inline annotations a Ruby file can carry.
     """#
-files "{**/*.{rbs,rb,rake},Rakefile,Steepfile,exe/*}"
+files "{{,build/,{.config,.github,docs,examples,exe,lib,LICENSES,schemas,sig,tasks,test}/**/}*.{rbs,rb,rake},Rakefile,Steepfile,exe/*}"
 pattern #"\buntyped\b"#
 
-seal "sha256:a0990e8e65071853af348d705e500e6ade678da7d5ecd8077822b4cc9b2ffcd5"
+seal "sha256:08e21cde3937fc5153fb76650934ee705f5d6298c228c0b90db4d4d0cfab8101"

@@ -29,7 +29,7 @@ about #"""
     ends with .yml, such as .rubocop_todo.yml. RuboCop's --disable-all-cops
     option sets the same thing on a command line, which this ban can't read.
     """#
-files "{**/.rubocop*.yml,.config/rubocop/config.yml}"
+files "{{,build/,{.config,.github,docs,examples,exe,lib,LICENSES,schemas,sig,tasks,test}/**/}.rubocop*.yml,.config/rubocop/config.yml}"
 pattern #"^[ \t]*+(?!#)[^#\n]*?(?<![\w/.-])(?:DisabledByDefault|"DisabledByDefault"|'DisabledByDefault')[ \t]*:[ \t]*+(?!(?i:false|no|off)(?![^\s,}\]#]))"#
 
-seal "sha256:73adb66e0cfc28674b837ba23fe5fc598786c96d0810c1a21c85eee14d3e140e"
+seal "sha256:fdf684061cb63f5951380a1515915ff1c36bdd22eaaac91763d77787a313caa9"

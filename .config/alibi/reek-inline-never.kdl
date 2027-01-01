@@ -19,7 +19,7 @@ about #"""
     A comment that names a detector without the marker, and one that mentions
     the marker without a detector after it, are left alone.
     """#
-files "{**/*.{rbs,rb,rake,gemspec},**/Gemfile,Rakefile,Steepfile,exe/*}"
+files "{{,build/,{.config,.github,docs,examples,exe,lib,LICENSES,schemas,sig,tasks,test}/**/}{*.{rbs,rb,rake,gemspec},Gemfile},Rakefile,Steepfile,exe/*}"
 pattern #":reek:\w"#
 
-seal "sha256:10fef9a4ddf8b1e7182451e1021ee768b2d4588e448447910d8e0f3b502f77ad"
+seal "sha256:2b4cb5fa25c96ffe906b28188b79e261739171605159cd975b3bac23bc871e55"

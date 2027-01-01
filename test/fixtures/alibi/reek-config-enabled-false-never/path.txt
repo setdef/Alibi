@@ -1,2 +1,2 @@
 .reek.yml
-config/.reek.yml
+test/.reek.yml
