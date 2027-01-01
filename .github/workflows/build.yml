@@ -156,7 +156,8 @@ jobs:
           # The archives are compressed already.
           compression-level: 0
 
-  # On a runner other than the build's, with no Ruby in reach.
+  # On the archive's own system, with no Ruby in reach: the oldest that it
+  # supports, where GitHub's runners or a container give one.
   smoke:
     name: Smoke test (${{ matrix.platform }})
     needs: [version, build]
@@ -167,10 +168,10 @@ jobs:
       matrix:
         include:
           - platform: arm64-darwin
-            runner: macos-15
+            runner: macos-26
           - platform: x86_64-linux
             runner: ubuntu-24.04
-            image: ubuntu:24.04@sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b
+            image: debian:10@sha256:58ce6f1271ae1c8a2006ff7d3e54e9874d839f573d8009c20154ad0f2fb0a225
           - platform: aarch64-linux
             runner: ubuntu-24.04-arm
             image: ubuntu:24.04@sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b
@@ -258,7 +259,7 @@ jobs:
       matrix:
         include:
           - platform: arm64-darwin
-            runner: macos-15
+            runner: macos-26
           - platform: x86_64-linux
             runner: ubuntu-24.04
           - platform: aarch64-linux
