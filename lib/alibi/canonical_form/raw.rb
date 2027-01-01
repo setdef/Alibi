@@ -16,7 +16,7 @@ module Alibi
       end
 
       private def one_line?
-        # KDL 2 forbids a one-line raw string that opens with `#"""`, though ferro-kdl 0.8.1 reads some of them.
+        # KDL 2 forbids a one-line raw string that opens with `#"""`, though ferro-kdl 0.8.2 reads some of them.
         !@text.include?("\n") && !Escaping.new(@text).unsafe? && !"#{@text}\"".start_with?('""')
       end
     end

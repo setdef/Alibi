@@ -11,7 +11,7 @@ module Alibi
         # Only LF separates lines here, since a CR has to stay in its line to be escaped. The added LF keeps an empty
         # last line in the split.
         @lines = "#{@text}\n".split("\n", -1).first(@text.count("\n") + 1)
-        # In a raw string, KDL reads a line of only whitespace as an empty one, and ferro-kdl 0.8.1 refuses a text
+        # In a raw string, KDL reads a line of only whitespace as an empty one, and ferro-kdl 0.8.2 refuses a text
         # that is one quote.
         @raw = !Escaping.new(@text).unsafe? && @lines.none?(BLANK) && @text != '"'
         freeze
