@@ -1,4 +1,4 @@
 module Alibi
-  # The version of Alibi, `0.0.0` in a build that isn't a release.
+  # The version of Alibi. A build that isn't a release has the number of the last one.
   VERSION: String
 end
