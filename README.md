@@ -78,6 +78,7 @@ $ alibi
 | Linux | x86-64 with glibc 2.28 or later (such as Debian 10), ARM64 with glibc 2.39 or later (such as Ubuntu 24.04), or either one with musl 1.2.5 or later and the `libgcc` package (such as Alpine 3.20) |
 | Windows | 11 or later, on x64 |
 | Ruby | You don't need it. Each build includes the Ruby that Alibi runs on. |
+| RubyGems | If you install with `bundle add`, every Linux computer that runs Bundler in your project needs 3.3.21 or later. Debian 12, Ubuntu 22.04, and AlmaLinux 9 come with an older one. |
 | Your files | Any language, as UTF-8 text, under the folder where you run Alibi. A glob matches files that Git ignores too, but it skips `.git`, `node_modules`, and, at the top of the project, `vendor`, `tmp`, and `target`, unless it names the folder. |
 | Your patterns | Ruby regular expressions that Ruby can match in linear time. Alibi refuses any other, such as one with a back-reference, because it could hang your build. |
 
@@ -112,7 +113,7 @@ At the top of your project, say which files to check, and what to ban in them:
 alibi init .config/alibi/eslint-disable-never.kdl "--files=src/**/*.ts" "--pattern=eslint-disable-next-line.*\n.*|eslint-disable"
 ```
 
-Your editor opens and asks what you're banning, and why. Alibi writes it all to an alibi file, which you commit. You can also start from a [ready-made one](examples/alibi/).
+Your editor opens and asks what you're banning, and why. Alibi writes it all to an alibi file, which you commit. You can also start from a [ready-made one](https://github.com/setdef/Alibi/tree/trunk/examples/alibi).
 
 ### Answer for each suppression
 
@@ -142,10 +143,10 @@ alibi add .config/alibi/eslint-disable-never.kdl
 ## Documentation
 
 - The [documentation site](https://alibi.setdef.com/docs/) has the documentation of the latest release.
-- The [command-line reference](docs/reference/cli.md) has every command, flag, and exit status. In a terminal, `alibi --help` and `alibi add --help` print shorter versions.
-- The [examples](examples/alibi/) each say what they ban, why, and what they leave out.
-- The [glossary](docs/glossary.md) defines the words in Alibi's messages.
-- The [changelog](CHANGELOG.md) lists what changed in each release.
+- The [command-line reference](https://github.com/setdef/Alibi/blob/trunk/docs/reference/cli.md) has every command, flag, and exit status. In a terminal, `alibi --help` and `alibi add --help` print shorter versions.
+- The [examples](https://github.com/setdef/Alibi/tree/trunk/examples/alibi) each say what they ban, why, and what they leave out.
+- The [glossary](https://github.com/setdef/Alibi/blob/trunk/docs/glossary.md) defines the words in Alibi's messages.
+- The [changelog](https://github.com/setdef/Alibi/blob/trunk/CHANGELOG.md) lists what changed in each release.
 
 ## Reporting problems
 
@@ -153,11 +154,11 @@ Ask questions and report problems on the [Alibi forum](https://forum.setdef.com/
 
 ## Contributing
 
-[CONTRIBUTING.md](CONTRIBUTING.md) has the project's working rules, and says how to run the tests and the quality checks.
+[CONTRIBUTING.md](https://github.com/setdef/Alibi/blob/trunk/CONTRIBUTING.md) has the project's working rules, and says how to run the tests and the quality checks.
 
 ## License
 
-Alibi is under the [MIT license](LICENSE), and its documentation is under [CC-BY-4.0](LICENSES/CC-BY-4.0.txt). The files in `examples/alibi/` and the examples on this page are under [MIT-0](LICENSES/MIT-0.txt), so you can copy them into your project without a notice.
+Alibi is under the [MIT license](https://github.com/setdef/Alibi/blob/trunk/LICENSE), and its documentation is under [CC-BY-4.0](https://github.com/setdef/Alibi/blob/trunk/LICENSES/CC-BY-4.0.txt). The files in `examples/alibi/` and the examples on this page are under [MIT-0](https://github.com/setdef/Alibi/blob/trunk/LICENSES/MIT-0.txt), so you can copy them into your project without a notice.
 
 ## How this was made
 
