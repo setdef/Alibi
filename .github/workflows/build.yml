@@ -3,7 +3,7 @@ name: Build
 on:
   push:
     branches: [trunk, "release/**"]
-    tags: ["v*"]
+    tags: [v1.0.0]
   # GitHub starts no workflow for a push made with a run's token, so Cutter's
   # release workflow and build cop start this one.
   workflow_dispatch:
@@ -14,7 +14,7 @@ permissions:
 # One run tests every commit pushed while the last one ran, and no push replaces
 # a tag's run, a rerun, or a run that Cutter started.
 concurrency:
-  group: build-${{ github.ref }}${{ (github.event_name == 'workflow_dispatch' || github.run_attempt != '1') && format('-{0}-{1}', github.run_id, github.run_attempt) || '' }}
+  group: ${{ github.workflow }}-${{ github.ref }}${{ (github.event_name != 'push' || github.run_attempt != '1') && format('-{0}-{1}', github.run_id, github.run_attempt) || '' }}
   cancel-in-progress: false
 
 defaults:
@@ -28,14 +28,18 @@ env:
   MISE_FETCH_REMOTE_VERSIONS_TIMEOUT: 120s
 
 jobs:
-  version:
-    name: Version
+  # When the changelog lists something new, Cutter commits the version number and
+  # its dated heading, and every job before the release checks out that commit.
+  prepare:
+    uses: setdef/Cutter/.github/workflows/prepare.yml@v3.2.1
     permissions:
-      contents: read
-    uses: setdef/Cutter/.github/workflows/version.yml@ce831ea8f79395d23b120316b0e9dec2efe080a6 # v0.9.2
+      contents: write
+      actions: read
+      issues: write
 
   gate:
     name: Gate on ${{ matrix.os }}
+    needs: prepare
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
@@ -45,6 +49,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.prepare.outputs.commit }}
           # docs:site builds the docs of each release's tag.
           fetch-depth: 0
           persist-credentials: false
@@ -75,17 +80,18 @@ jobs:
       # On Windows, bash alone would skip this Ruby's bundle.bat and could run
       # another Ruby's bundle.
       - name: Install the bundle
+        timeout-minutes: 10
         run: mise x -- bundle install
 
       - name: Run the gate
+        timeout-minutes: 20
         run: mise x -- bundle exec rake
 
   # The Ferro gems have no precompiled release for musl, so each musl archive
   # is built in Alpine on its own processor, where Fledge compiles them.
   build:
     name: Build (${{ matrix.platform }})
-    needs: version
-    if: needs.version.outputs.version != ''
+    needs: prepare
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     permissions:
@@ -113,6 +119,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.prepare.outputs.commit }}
           persist-credentials: false
 
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
@@ -127,19 +134,19 @@ jobs:
 
       - name: Build the archive
         if: ${{ !matrix.musl }}
-        run: .github/scripts/build-archive.sh "$PLATFORM" "$VERSION" archives
+        timeout-minutes: 50
+        run: .github/scripts/build-archive.sh "$PLATFORM" archives
         env:
           PLATFORM: ${{ matrix.platform }}
-          VERSION: ${{ needs.version.outputs.version }}
 
       - name: Build the archive in Alpine
         if: matrix.musl
+        timeout-minutes: 50
         run: >-
           docker run --rm -v "$GITHUB_WORKSPACE:/work" -w /work -e BUNDLE_PATH=/tmp/alibi-bundle -e BUNDLE_FROZEN
-          "$ALPINE_RUBY" sh .github/scripts/build-archive-alpine.sh "$PLATFORM" "$VERSION" archives
+          "$ALPINE_RUBY" sh .github/scripts/build-archive-alpine.sh "$PLATFORM" archives
         env:
           PLATFORM: ${{ matrix.platform }}
-          VERSION: ${{ needs.version.outputs.version }}
           # Fledge's gem needs a Ruby to start it.
           ALPINE_RUBY: ruby:4.1.0-alpine3.24@sha256:cca515f22ca9f8ca59a9b628da72b655a61d410508b852bad93496cde9800d4e
 
@@ -150,7 +157,7 @@ jobs:
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: archive-${{ matrix.platform }}
+          name: release-${{ matrix.platform }}
           path: archives/
           if-no-files-found: error
           # The archives are compressed already.
@@ -160,7 +167,7 @@ jobs:
   # supports, where GitHub's runners or a container give one.
   smoke:
     name: Smoke test (${{ matrix.platform }})
-    needs: [version, build]
+    needs: [prepare, build]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 15
     strategy:
@@ -186,13 +193,16 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.prepare.outputs.commit }}
           persist-credentials: false
-          sparse-checkout: .github/scripts
+          sparse-checkout: |
+            .github/scripts
+            lib/alibi/version.rb
           sparse-checkout-cone-mode: false
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: archive-${{ matrix.platform }}
+          name: release-${{ matrix.platform }}
           path: archives
 
       - name: Run alibi from the archive
@@ -201,7 +211,7 @@ jobs:
         run: .github/scripts/smoke-archive.sh archives/alibi-"$PLATFORM".* "$VERSION"
         env:
           PLATFORM: ${{ matrix.platform }}
-          VERSION: ${{ needs.version.outputs.version }}
+          VERSION: ${{ needs.prepare.outputs.version }}
 
       - name: Run alibi from the archive in a bare image
         if: matrix.image
@@ -212,38 +222,32 @@ jobs:
           "$PLATFORM" "$VERSION"
         env:
           PLATFORM: ${{ matrix.platform }}
-          VERSION: ${{ needs.version.outputs.version }}
+          VERSION: ${{ needs.prepare.outputs.version }}
           IMAGE: ${{ matrix.image }}
 
   # Cutter's release workflow takes one artifact.
-  collect:
-    name: Collect the archives
-    needs: smoke
+  merge:
+    needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/upload-artifact/merge@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release
-          pattern: archive-*
-          delete-merged: true
-          compression-level: 0
+          pattern: release-*
 
-  # Cutter releases only when every job in `needs:` succeeded. It has to start
-  # even when one failed, since GitHub would otherwise skip it, and a tag would
-  # never be released with nothing to tell a person.
+  # `needs:` lists every job before this one. It starts when one failed too, to
+  # say why nothing was released.
   release:
-    name: Release
     if: ${{ !cancelled() }}
-    needs: [version, gate, build, smoke, collect]
+    needs: [prepare, gate, build, smoke, merge]
     permissions:
       contents: write
       actions: write
       issues: write
-    uses: setdef/Cutter/.github/workflows/release.yml@ce831ea8f79395d23b120316b0e9dec2efe080a6 # v0.9.2
+    uses: setdef/Cutter/.github/workflows/release.yml@v3.2.1
     with:
       artifact: release
-      title: Alibi
 
   # Not in the release job's `needs:`, since it checks what is already public.
   # It reads `published`, because a run that held its release back has a version
@@ -251,7 +255,7 @@ jobs:
   install:
     name: Install through mise (${{ matrix.platform }})
     needs: release
-    if: ${{ !cancelled() && needs.release.outputs.published == 'true' }}
+    if: needs.release.outputs.published == 'true'
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 15
     strategy:

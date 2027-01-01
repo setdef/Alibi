@@ -1,15 +1,14 @@
 #!/usr/bin/env bash
 # Builds PLATFORM's archive into OUTPUT_DIR. Run it from a fresh checkout, since
-# Fledge packs every file that git doesn't ignore. It changes files there: don't
-# commit them.
+# Fledge packs every file that git doesn't ignore. A musl build changes
+# fledge.kdl there: don't commit that.
 #
-#   build-archive.sh PLATFORM VERSION OUTPUT_DIR
+#   build-archive.sh PLATFORM OUTPUT_DIR
 
 set -eu
 
-platform=${1:?usage: build-archive.sh PLATFORM VERSION OUTPUT_DIR}
-version=${2:?usage: build-archive.sh PLATFORM VERSION OUTPUT_DIR}
-output=${3:?usage: build-archive.sh PLATFORM VERSION OUTPUT_DIR}
+platform=${1:?usage: build-archive.sh PLATFORM OUTPUT_DIR}
+output=${2:?usage: build-archive.sh PLATFORM OUTPUT_DIR}
 case "$platform" in
   arm64-darwin | x86_64-linux | aarch64-linux | x86_64-linux-musl | aarch64-linux-musl) extension=tar.gz ;;
   x64-mingw-ucrt) extension=zip ;;
@@ -25,8 +24,6 @@ if [ -n "$found" ]; then
   printf '%s\n' "$found" >&2
   exit 1
 fi
-
-"$root/.github/scripts/stamp-version.sh" "$version"
 
 export BUNDLE_PATH=${BUNDLE_PATH:-${TMPDIR:-/tmp}/alibi-bundle}
 export BUNDLE_WITHOUT=check

@@ -12,19 +12,10 @@ permissions: {}
 
 jobs:
   build-cop:
-    # Contents to push a revert, actions to rerun jobs and start the build, and
-    # issues to report a branch it leaves red.
+    uses: setdef/Cutter/.github/workflows/build-cop.yml@v3.2.1
     permissions:
       contents: write
       actions: write
       issues: write
-    uses: setdef/Cutter/.github/workflows/build-cop.yml@ce831ea8f79395d23b120316b0e9dec2efe080a6 # v0.9.2
     with:
-      # Cutter expects ci.yml.
-      ci-workflow: build.yml
-      revert: true
-      # GitHub sends no workflow_run event for a build that Cutter started, so
-      # without this a bisection would wait for the schedule at each step.
-      watch: true
-      # `*` matches no slash.
-      branches: trunk release/*
+      workflow: build.yml

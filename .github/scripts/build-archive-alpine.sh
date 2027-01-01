@@ -1,7 +1,7 @@
 #!/bin/sh
 # Builds the archive for a musl platform in Alpine's Ruby image.
 #
-#   build-archive-alpine.sh PLATFORM VERSION OUTPUT_DIR
+#   build-archive-alpine.sh PLATFORM OUTPUT_DIR
 
 set -eu
 
