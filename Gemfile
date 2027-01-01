@@ -42,9 +42,4 @@ group :check do
   gem "rubycritic", "~> 5.0"
   # Checks the RBS types against the code.
   gem "steep", "~> 2.1"
-  # The Ruby that mise installs carries erb 6.1.0 as a default gem, which RubyGems
-  # doesn't publish, so Bundler can't lock a checksum for it and a frozen install
-  # refuses the lockfile. RDoc needs erb. Remove this when RubyGems has the
-  # release that Ruby carries.
-  gem "erb", "< 6.1"
 end

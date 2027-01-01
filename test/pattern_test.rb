@@ -37,23 +37,20 @@ class PatternTest < Minitest::Test
 
     assert_equal(
       "Ruby can't match the pattern /(a)\\1/ in linear time, so it could hang Alibi. Common causes are " \
-        "back-references, captures inside lookarounds, nested quantifiers, absence operators, conditionals, and a " \
-        "quantifier followed by more of the pattern inside a lookahead, as in `(?!\\s*#)`. Rewrite the pattern " \
-        "without them; Regexp.linear_time? says whether Ruby accepts the pattern",
+        "back-references, captures inside lookarounds, nested quantifiers, absence operators, and " \
+        "conditionals. Rewrite the pattern without them; Regexp.linear_time? says whether Ruby accepts the pattern",
       error.message
     )
   end
 
-  def test_a_lookahead_that_holds_a_quantifier_and_more_is_refused_as_not_linear_time
+  def test_a_lookahead_that_holds_a_quantifier_and_more_is_allowed
     [
       '^(?!\s*#).*\bstale\b',
       '^(?![ \t]*#).*\bstale\b',
       '^(?![^\S\n]*#).*\bstale\b',
       '^(?![ \t]*\*)[^\n]*eslint-disable',
     ].each do |source|
-      error = assert_raises(Alibi::Error, source) { Alibi::Pattern.new(source) }
-
-      assert_includes(error.message, "a quantifier followed by more of the pattern inside a lookahead", source)
+      assert_equal(Regexp.new(source).inspect, Alibi::Pattern.new(source).to_s)
     end
   end
 
@@ -63,12 +60,12 @@ class PatternTest < Minitest::Test
     end
   end
 
-  def test_the_rewrite_of_a_lookahead_with_a_quantifier_finds_what_the_lookahead_did
+  def test_a_lookahead_leaves_out_the_lines_that_are_comments
     text = "stale\n  # stale\nx = stale\n\t stale y\n"
 
     assert_equal(
       ["app.rb:1: stale", "app.rb:3: x = stale", "app.rb:4: \t stale y"],
-      matches('^[ \t]*+(?!#).*\bstale\b', text)
+      matches('^(?![ \t]*#).*\bstale\b', text)
     )
   end
 

@@ -2,28 +2,10 @@
 # mise, as `mise x -- bundle exec rake`, and mise installs what this file
 # pins first.
 
-# The oldest mise known to read this file. 2026.11.10 is the first mise
-# that finds a precompiled Ruby among the releases GitHub marks as
-# prereleases (jdx/mise#15830), as jdx/ruby marks 4.1.0-preview1.
+# The mise that CI runs, and the oldest known to read this file.
 min_version = "2026.11.10"
 
-# Alibi runs on the Ruby that Fledge's runtimes carry, 4.1.0-preview1.
-# mise installs it from jdx/ruby's precompiled builds. Naming the
-# repository, where a URL template would name each asset, makes mise
-# compare the download with the SHA-256 that GitHub records for the asset
-# and verify the asset's GitHub artifact attestation. A URL template gets
-# neither check. ruby.compile = false makes an install fail when the
-# download does, where mise would otherwise compile Ruby from source
-# against whatever libraries the computer has.
-[settings]
-ruby.precompiled_url = "jdx/ruby"
-ruby.compile = false
-
 [tools]
-# On Windows, mise's ruby installs RubyInstaller's build of a version,
-# and RubyInstaller builds no preview, so the tables at the end of this
-# file install the Ruby that Fledge's Windows runtimes carry instead.
-ruby = { version = "4.1.0-preview1", os = ["linux", "macos"] }
 # The REUSE tool checks every file's copyright and license (rake reuse:lint),
 # installed with uv, on Python 3.12, since reuse needs 3.10 or later and
 # macOS has 3.9. charset-normalizer, pure Python, detects file encodings
@@ -39,49 +21,37 @@ usage = "7.4.1"
 actionlint = "1.7.12"
 shellcheck = "0.11.0"
 
-# On Windows, RubyInstaller's build of Ruby's development branch that
-# Fledge's x64 Windows runtime is built from, by the URL and SHA-256 that
-# Fledge's runtime/sources.yml pins. mise's http backend refuses a
-# download whose SHA-256 differs, unpacks the 7-Zip archive, and puts its
-# bin/ on PATH.
-[tools."http:rubyinstaller-head"]
-version = "20261110"
-os = ["windows"]
-platforms.windows-x64 = { url = "https://github.com/setdef/Fledge/releases/download/inputs-rubyinstaller-head-20261110/rubyinstaller-head-x64.7z", checksum = "sha256:901473edafd6b174d79978fc109d3df3ab73b1436719233f35c1a31b5b18bf58" }
-
-# That build's zlib.so imports libz-1.dll and its digest/blake3.so
-# imports libgcc_s_seh-1.dll, neither of which the build ships, so Ruby's
-# zlib, and with it Bundler, would not load. These are MSYS2's packages
-# of the two DLLs, by the URLs and SHA-256s Fledge pins, and
-# RUBY_DLL_PATH, below, lists their folders.
-[tools."http:msys2-zlib"]
-version = "1.4-2"
-os = ["windows"]
-platforms.windows-x64 = { url = "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-zlib-1.4-2-any.pkg.tar.zst", checksum = "sha256:172541cf5e2391a402f092104988699b0163129d22be1d6b4b201bfb84af6fcf", bin_path = "ucrt64/bin" }
-
-# The build's digest/blake3.so imports libgcc_s_seh-1.dll.
-[tools."http:msys2-libgcc"]
-version = "16.2.0-6"
-os = ["windows/x64"]
-platforms.windows-x64 = { url = "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libgcc-16.2.0-6-any.pkg.tar.zst", checksum = "sha256:80b2497f019977dd9528b1abc8621b1328a0115ab1f724047ccbb56bf323f11d", bin_path = "ucrt64/bin" }
+# The Ruby that contributors and CI run, on every system: one of Outfit's
+# rubies, which Fledge puts in the apps it builds and the precompiled gems of
+# ferro-kdl and ferro-usage_lib are compiled for. On Windows, those gems read
+# wrong String lengths on a Ruby 4.1 whose lengths are 32 bits. mise compares
+# the download with the SHA-256 that GitHub records, and verifies GitHub's
+# attestation of the release.
+[tools."github:outfit-rb/builds"]
+version = "1.5.0"
+matching_regex = '(macos|linux|musl|windows)\.tar\.gz$'
 
 # MSYS2 with its UCRT64 compiler, which compiles the gems with C
-# extensions (bigdecimal, racc, and others) for RubyInstaller's Ruby: the
+# extensions (bigdecimal, racc, and others) for the Ruby above: the
 # build ruby/setup-msys2-gcc made on 2026-11-12, by the SHA-256 GitHub
-# records for it. MSYS2_PATH points RubyInstaller at it, and its
-# compiler's folder is on PATH.
+# records for it. Its compiler's folder is on PATH.
 [tools."http:msys2"]
 version = "20261112.002116"
 os = ["windows"]
 platforms.windows-x64 = { url = "https://github.com/ruby/setup-msys2-gcc/releases/download/v20261112.002116/msys2-ucrt64.7z", checksum = "sha256:2b1b2508f754bfed6e343b7a1f8211646c8df3bb7fb9cb5a42592929f11f1499", bin_path = "ucrt64/bin" }
 
-# On Windows, what `ridk enable` sets besides PATH, so that Bundler
-# compiles gems as it would for a RubyInstaller user, from
-# .config/mise/windows-x64.env. Elsewhere mise reads
-# no file, and these three variables are empty, and only RubyInstaller
-# reads them.
+# MSYS2's own programs, from the same archive: the make that RubyGems runs to
+# compile a gem's C, and the sh and coreutils its Makefile runs. A second
+# entry, since an entry puts one folder on PATH.
+[tools."http:msys2-usr"]
+version = "20261112.002116"
+os = ["windows"]
+platforms.windows-x64 = { url = "https://github.com/ruby/setup-msys2-gcc/releases/download/v20261112.002116/msys2-ucrt64.7z", checksum = "sha256:2b1b2508f754bfed6e343b7a1f8211646c8df3bb7fb9cb5a42592929f11f1499", bin_path = "usr/bin" }
+
+# On Windows, the variables that MSYS2's compiler and its programs read, from
+# .config/mise/windows-x64.env, and where MSYS2 is, for
+# .github/scripts/windows-ruby-env.sh. Elsewhere mise reads no file, and
+# MSYS2_PATH is empty.
 [env]
 _.file = { path = ".config/mise/{{ os() }}-{{ arch() }}.env", tools = true }
 MSYS2_PATH = { value = '{% if os() == "windows" %}{{ tools["http:msys2"].path }}{% endif %}', tools = true }
-RI_DEVKIT = { value = '{% if os() == "windows" %}{{ tools["http:msys2"].path }}{% endif %}', tools = true }
-RUBY_DLL_PATH = { value = '{% if os() == "windows" %}{{ tools["http:msys2-zlib"].path }}/ucrt64/bin;{{ tools["http:msys2-libgcc"].path }}/ucrt64/bin{% endif %}', tools = true }

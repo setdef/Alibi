@@ -40,9 +40,8 @@ module Alibi
       raise(
         Error,
         "Ruby can't match the pattern #{self} in linear time, so it could hang Alibi. Common causes are " \
-          "back-references, captures inside lookarounds, nested quantifiers, absence operators, conditionals, and a " \
-          "quantifier followed by more of the pattern inside a lookahead, as in `(?!\\s*#)`. Rewrite the pattern " \
-          "without them; Regexp.linear_time? says whether Ruby accepts the pattern"
+          "back-references, captures inside lookarounds, nested quantifiers, absence operators, and " \
+          "conditionals. Rewrite the pattern without them; Regexp.linear_time? says whether Ruby accepts the pattern"
       )
     end
 

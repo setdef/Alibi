@@ -196,16 +196,11 @@ Before it writes, `alibi init` refuses, with exit status 2, what a check would r
 ```console
 $ alibi init .config/alibi/todo-never.kdl "--files=src/**/*.rb" "--pattern=TODO" --about-file about.txt
 alibi: the glob "src/**/*.rb" matches no file in the project: check it for a typo, or delete the alibi file
-$ alibi init .config/alibi/todo-never.kdl "--files=lib/**/*.rb" "--pattern=^(?!\s*#).*TODO" --about-file about.txt
-alibi: Ruby can't match the pattern /^(?!\s*#).*TODO/ in linear time, so it could hang Alibi. Common causes are back-references, captures inside lookarounds, nested quantifiers, absence operators, conditionals, and a quantifier followed by more of the pattern inside a lookahead, as in `(?!\s*#)`. Rewrite the pattern without them; Regexp.linear_time? says whether Ruby accepts the pattern
+$ alibi init .config/alibi/todo-never.kdl "--files=lib/**/*.rb" "--pattern=(TODO|FIXME).*\1" --about-file about.txt
+alibi: Ruby can't match the pattern /(TODO|FIXME).*\1/ in linear time, so it could hang Alibi. Common causes are back-references, captures inside lookarounds, nested quantifiers, absence operators, and conditionals. Rewrite the pattern without them; Regexp.linear_time? says whether Ruby accepts the pattern
 ```
 
-Alibi accepts a pattern when `Regexp.linear_time?` says yes for it, in the Ruby that Alibi's build carries, so no list of what it refuses is complete. Back-references, the absence operator, and conditionals always fail that test. A lookahead that holds a quantifier followed by more of the pattern can fail, and the natural pattern for a line that isn't a comment does; move the quantifier out of the lookahead and make it possessive (`*+`):
-
-| Pattern | Alibi |
-| --- | --- |
-| `^(?![ \t]*#).*\buntyped\b` | Refused: Ruby can't match it in linear time. |
-| `^[ \t]*+(?!#).*\buntyped\b` | Accepted. |
+Alibi accepts a pattern when `Regexp.linear_time?` says yes for it, in the Ruby that Alibi's build carries, so no list of what it refuses is complete. Back-references, the absence operator, and conditionals always fail that test. A lookahead can hold neither a capture nor an atomic group, but it can hold a quantifier: `^(?![ \t]*#).*\buntyped\b` finds `untyped` on each line that isn't a comment.
 
 As a backstop, a pattern that runs for more than 2 seconds over one file is an error. A flag given twice, such as `--files`, is an error too, rather than a choice between the two. `alibi init` writes only a file that doesn't exist, makes the folders above it, and writes it whole or not at all. No command changes an alibi file's glob or pattern: to change either, write a new alibi file and add its alibis again.
 
