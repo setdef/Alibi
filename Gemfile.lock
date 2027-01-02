@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    alibi (0.6.0)
+    alibi (0.6.1)
       ferro-kdl (= 0.9.1)
       ferro-usage_lib (= 0.15.1)
 
@@ -886,7 +886,7 @@ DEPENDENCIES
 
 CHECKSUMS
   addressable (2.10.0) sha256=5e13b9c001adf01dd65ad6e0d2a91d2bc07885c0ff2b83f48cbcd95e08d9de62
-  alibi (0.6.0)
+  alibi (0.6.1)
   ast (2.4.3) sha256=954615157c1d6a382bc27d690d973195e79db7f55e9765ac7c481c60bdb4d383
   axiom-types (0.1.1) sha256=c1ff113f3de516fa195b2db7e0a9a95fd1b08475a502ff660d04507a09980383
   bigdecimal (3.1.9) sha256=2ffc742031521ad69c2dfc815a98e426a230a3d22aeac1995826a75dabfad8cc

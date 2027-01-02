@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.1] - 2027-01-02
+
 ### Changed
 
 - The builds for Linux with musl, such as Alpine, run without the `libgcc` package.
@@ -554,7 +556,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   file, a pattern it refuses, an alibi file outside a git working tree, a matched file that isn't UTF-8 text, or a
   bare `alibi` with no `*.kdl` file in `.config/alibi/`.
 
-[Unreleased]: https://github.com/setdef/Alibi/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/setdef/Alibi/compare/v0.6.1...HEAD
+[0.6.1]: https://github.com/setdef/Alibi/releases/tag/v0.6.1
 [0.6.0]: https://github.com/setdef/Alibi/releases/tag/v0.6.0
 [0.5.3]: https://github.com/setdef/Alibi/releases/tag/v0.5.3
 [0.5.2]: https://github.com/setdef/Alibi/releases/tag/v0.5.2
