@@ -31,7 +31,7 @@ jobs:
   # When the changelog lists something new, Cutter commits the version number and
   # its dated heading, and every job before the release checks out that commit.
   prepare:
-    uses: setdef/Cutter/.github/workflows/prepare.yml@v3.2.1
+    uses: setdef/Cutter/.github/workflows/prepare.yml@v3.6.1
     permissions:
       contents: write
       actions: read
@@ -359,7 +359,7 @@ jobs:
       contents: write
       actions: write
       issues: write
-    uses: setdef/Cutter/.github/workflows/release.yml@v3.2.1
+    uses: setdef/Cutter/.github/workflows/release.yml@v3.6.1
     with:
       artifact: release
 
@@ -368,7 +368,7 @@ jobs:
   rubygems:
     needs: release
     if: needs.release.outputs.published == 'true'
-    uses: setdef/Cutter/.github/workflows/rubygems.yml@v3.2.1
+    uses: setdef/Cutter/.github/workflows/rubygems.yml@v3.6.1
     permissions:
       contents: read
       id-token: write
@@ -381,7 +381,7 @@ jobs:
   npm:
     needs: release
     if: needs.release.outputs.published == 'true'
-    uses: setdef/Cutter/.github/workflows/npm.yml@v3.2.1
+    uses: setdef/Cutter/.github/workflows/npm.yml@v3.6.1
     permissions:
       contents: read
       id-token: write
@@ -404,7 +404,7 @@ jobs:
       id-token: write
       issues: write
     steps:
-      - uses: setdef/Cutter/pypi@v3.2.1
+      - uses: setdef/Cutter/pypi@v3.6.1
         with:
           releases: ${{ needs.release.outputs.releases }}
           artifact: wheels
