@@ -1,0 +1,43 @@
+# Finds the license notices that an unpacked archive or package lacks.
+class LicenseNotices
+  # One Ferro gem as an app holds it.
+  class FerroGem
+    STD: String
+
+    @name: String
+    @folder: String
+
+    # +folder+ is where the app has the gem.
+    def initialize: (String name, String folder) -> void
+
+    # What is wrong with the gem's notices, or nil.
+    def fault: () -> String?
+
+    private
+
+    def crates_fault: (String text) -> String?
+
+    def std_fault: (String licenses, String text) -> String?
+
+    def find: (String name) -> String?
+
+    def unwinder?: () -> bool
+  end
+
+  @gems: Hash[String, String]
+
+  # The Ferro gems that a lockfile's text locks, as a Hash of each name to its version.
+  def self.locked: (String lockfile) -> Hash[String, String]
+
+  # +gems+ is each Ferro gem that the app has to hold, by name, with its version.
+  def initialize: (Hash[String, String] gems) -> void
+
+  # What +folder+, an unpacked archive or package, lacks. Empty when it lacks nothing.
+  def faults: (String folder) -> Array[String]
+
+  private
+
+  def file_faults: (String app) -> Array[String]
+
+  def gem_faults: (String app) -> Array[String]
+end

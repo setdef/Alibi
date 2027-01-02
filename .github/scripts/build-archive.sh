@@ -56,6 +56,18 @@ if [ "$platform" != x86_64-linux ]; then
     ! -name '*-darwin*' ! -name '*-linux*' ! -name '*-mingw*' ! -name '*-win32*' -exec rm {} +
 fi
 
+# The archive and the platform's gem, npm package, and wheel hold the app. The
+# other gem and npm package hold only what starts it.
+shopt -s nullglob
+apps=(tmp/dist/alibi-"$platform"."$extension" tmp/dist/*.whl
+  tmp/dist/alibi-*-{darwin,linux,mingw}*.gem tmp/dist/setdef-alibi-{darwin,linux,win32}-*.tgz)
+if [ "${#apps[@]}" -ne 4 ]; then
+  echo "build-archive.sh: expected an archive, a gem, an npm package, and a wheel for $platform; found:" >&2
+  printf '%s\n' "${apps[@]}" >&2
+  exit 1
+fi
+.github/scripts/check-notices.sh "${apps[@]}"
+
 mkdir -p "$output/release" "$output/npm" "$output/wheels"
 cp "tmp/dist/alibi-$platform.$extension" tmp/dist/*.gem "$output/release/"
 cp tmp/dist/*.tgz "$output/npm/"

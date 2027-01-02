@@ -1,0 +1,15 @@
+# The part of Bundler that the tasks call, since neither Bundler nor RBS ships signatures for it.
+module Bundler
+  class LockfileParser
+    # One gem that a lockfile locks.
+    interface _Spec
+      def name: () -> String
+
+      def version: () -> Gem::Version
+    end
+
+    def initialize: (String lockfile) -> void
+
+    def specs: () -> Array[_Spec]
+  end
+end
