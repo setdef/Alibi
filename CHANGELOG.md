@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The builds for Linux with musl, such as Alpine, run without the `libgcc` package.
+
 ## [0.6.0] - 2027-01-01
 
 ### Added
